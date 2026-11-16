@@ -1,0 +1,378 @@
+/* User accounts for Forlab: sign-up, sign-in, and a small per-user document that holds
+   preferences and learning progress. Mounted by server.js.
+
+   Storage: one document per user in the `users` collection.
+     username      as typed (shown in the interface)
+     usernameKey   lower-cased, unique
+     password      { salt, hash } from scrypt, both base64
+     tokenVersion  bumped when the password changes, which signs out every other device
+     data          JSON text: { prefs: {...}, progress: { <subject>: { <key>: {...} } } }
+     rev           incremented on every data write (optimistic concurrency)
+*/
+import crypto from "node:crypto";
+import { promisify } from "node:util";
+import express from "express";
+import rateLimit from "express-rate-limit";
+import { ObjectId } from "mongodb";
+
+const scrypt = promisify(crypto.scrypt);
+
+const TOKEN_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
+const MAX_DATA_CHARS = 60000;
+const USERNAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]{2,23}$/;
+const PASSWORD_MIN = 8;
+const PASSWORD_MAX = 128;
+const KEY_PATTERN = /^[A-Za-z0-9_.:-]{1,40}$/;
+
+function safeEqual(left, right) {
+  const a = Buffer.from(left);
+  const b = Buffer.from(right);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function isPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+async function hashPassword(password, salt = crypto.randomBytes(16)) {
+  const hash = await scrypt(password.normalize("NFKC"), salt, 64);
+  return { salt: salt.toString("base64"), hash: hash.toString("base64") };
+}
+
+async function verifyPassword(password, stored) {
+  if (!stored || typeof stored.salt !== "string" || typeof stored.hash !== "string") {
+    return false;
+  }
+  const candidate = await hashPassword(password, Buffer.from(stored.salt, "base64"));
+  return safeEqual(candidate.hash, stored.hash);
+}
+
+function parseData(text) {
+  try {
+    const value = JSON.parse(text || "{}");
+    return isPlainObject(value) ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+/* Applies a partial update to a user's data and returns { data, conflicts }.
+   prefs: replaces the stored preferences.
+   progress: { subject: { key: object | null } } replaces or (null) removes single entries,
+             and { subject: null } removes a whole subject. Nothing else is touched.
+   base: optional { subject: { key: number } }. For those entries the caller says which version it last saw
+         (the entry's `at`, or 0 for "none"). If the stored entry is a different version, it is left alone and
+         returned in `conflicts`, so that a device holding an older copy cannot overwrite newer work. */
+export function mergeData(current, patch, base) {
+  const conflicts = {};
+  const next = {
+    prefs: isPlainObject(current.prefs) ? current.prefs : {},
+    progress: isPlainObject(current.progress) ? { ...current.progress } : {}
+  };
+
+  if (patch.prefs !== undefined) {
+    if (!isPlainObject(patch.prefs)) {
+      throw new Error("prefs must be an object");
+    }
+    next.prefs = patch.prefs;
+  }
+
+  if (patch.progress !== undefined) {
+    if (!isPlainObject(patch.progress)) {
+      throw new Error("progress must be an object");
+    }
+    for (const [subject, entries] of Object.entries(patch.progress)) {
+      if (!KEY_PATTERN.test(subject)) {
+        throw new Error("Invalid subject name");
+      }
+      if (entries === null) {
+        delete next.progress[subject];
+        continue;
+      }
+      if (!isPlainObject(entries)) {
+        throw new Error("Each subject must be an object or null");
+      }
+      const merged = isPlainObject(next.progress[subject]) ? { ...next.progress[subject] } : {};
+      for (const [key, value] of Object.entries(entries)) {
+        if (!KEY_PATTERN.test(key)) {
+          throw new Error("Invalid progress key");
+        }
+        const seen = isPlainObject(base) && isPlainObject(base[subject]) ? base[subject][key] : undefined;
+        if (value !== null && !isPlainObject(value)) {
+          throw new Error("Each progress entry must be an object or null");
+        }
+        if (seen !== undefined) {
+          const stored = merged[key];
+          const storedAt = isPlainObject(stored) ? Number(stored.at) || 0 : 0;
+          if (typeof seen !== "number" || storedAt !== seen) {
+            (conflicts[subject] ??= {})[key] = isPlainObject(stored) ? stored : null;
+            continue;
+          }
+        }
+        if (value === null) {
+          delete merged[key];
+        } else if (isPlainObject(value)) {
+          merged[key] = value;
+        } else {
+          throw new Error("Each progress entry must be an object or null");
+        }
+      }
+      next.progress[subject] = merged;
+    }
+  }
+
+  return { data: next, conflicts };
+}
+
+/* getUsers: async () => the MongoDB `users` collection, or null when no database is configured.
+   getSecret: () => the session secret, or a falsy value when it is not configured. */
+export function registerAccountRoutes(app, { getUsers, getSecret, limits = {} }) {
+  const limiter = (windowMs, limit, message) => rateLimit({
+    windowMs,
+    limit,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: message }
+  });
+  const registerLimiter = limiter(60 * 60 * 1000, limits.register ?? 10, "Too many new accounts from this network. Please try again later.");
+  const loginLimiter = limiter(15 * 60 * 1000, limits.login ?? 30, "Too many sign-in attempts. Please try again later.");
+  const dataLimiter = limiter(60 * 1000, limits.data ?? 120, "Too many requests. Please slow down.");
+
+  /* User tokens are signed with a key derived from the session secret, never with the secret itself,
+     so a user token can never be accepted where an admin token is expected. */
+  function userKey() {
+    return crypto.createHmac("sha256", getSecret()).update("forlab/user-session/v1").digest();
+  }
+
+  function createToken(user) {
+    const payload = Buffer.from(JSON.stringify({
+      id: String(user._id),
+      v: user.tokenVersion ?? 0,
+      expiresAt: Date.now() + TOKEN_LIFETIME_MS
+    })).toString("base64url");
+    const signature = crypto.createHmac("sha256", userKey()).update(payload).digest("base64url");
+    return `u1.${payload}.${signature}`;
+  }
+
+  function readToken(token) {
+    if (typeof token !== "string") {
+      return null;
+    }
+    const parts = token.split(".");
+    if (parts.length !== 3 || parts[0] !== "u1") {
+      return null;
+    }
+    const expected = crypto.createHmac("sha256", userKey()).update(parts[1]).digest("base64url");
+    if (!safeEqual(parts[2], expected)) {
+      return null;
+    }
+    try {
+      const data = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+      if (typeof data.id !== "string" || !ObjectId.isValid(data.id) || !(data.expiresAt > Date.now())) {
+        return null;
+      }
+      return data;
+    } catch {
+      return null;
+    }
+  }
+
+  let indexReady = null;
+  async function users() {
+    const collection = await getUsers();
+    if (collection) {
+      indexReady ??= collection.createIndex({ usernameKey: 1 }, { unique: true }).catch((error) => {
+        indexReady = null;
+        throw error;
+      });
+      await indexReady;
+    }
+    return collection;
+  }
+
+  /* Wraps a handler: checks configuration, opens the collection, and turns unexpected failures into a 500. */
+  function route(handler) {
+    return async (req, res) => {
+      if (!getSecret()) {
+        return res.status(500).json({ error: "Accounts are not configured" });
+      }
+      try {
+        const collection = await users();
+        if (!collection) {
+          return res.status(500).json({ error: "Accounts are not configured" });
+        }
+        return await handler(req, res, collection);
+      } catch (error) {
+        console.error("Account request failed", error);
+        return res.status(500).json({ error: "Something went wrong. Please try again." });
+      }
+    };
+  }
+
+  function authed(handler) {
+    return route(async (req, res, collection) => {
+      const authorization = req.headers.authorization ?? "";
+      const token = authorization.startsWith("Bearer ") ? authorization.slice("Bearer ".length) : null;
+      const claims = readToken(token);
+      const user = claims ? await collection.findOne({ _id: new ObjectId(claims.id) }) : null;
+      if (!user || (user.tokenVersion ?? 0) !== claims.v) {
+        return res.status(401).json({ error: "Please sign in again" });
+      }
+      return handler(req, res, collection, user);
+    });
+  }
+
+  function session(user) {
+    return {
+      token: createToken(user),
+      expiresIn: Math.floor(TOKEN_LIFETIME_MS / 1000),
+      username: user.username,
+      data: parseData(user.data),
+      updatedAt: user.updatedAt ?? null
+    };
+  }
+
+  function readCredentials(body) {
+    const { username, password } = body ?? {};
+    if (typeof username !== "string" || typeof password !== "string") {
+      return { error: "Username and password are required" };
+    }
+    return { username: username.trim(), password };
+  }
+
+  app.post("/api/account/register", registerLimiter, route(async (req, res, collection) => {
+    const credentials = readCredentials(req.body);
+    if (credentials.error) {
+      return res.status(400).json({ error: credentials.error });
+    }
+    if (!USERNAME_PATTERN.test(credentials.username)) {
+      return res.status(400).json({ error: "Username must be 3 to 24 characters: letters, numbers, dot, dash or underscore, starting with a letter or number" });
+    }
+    if (credentials.password.length < PASSWORD_MIN || credentials.password.length > PASSWORD_MAX) {
+      return res.status(400).json({ error: `Password must be ${PASSWORD_MIN} to ${PASSWORD_MAX} characters` });
+    }
+
+    let initial;
+    try {
+      initial = mergeData({}, isPlainObject(req.body.data) ? req.body.data : {}).data;
+    } catch (error) {
+      return res.status(400).json({ error: error.message });
+    }
+    const text = JSON.stringify(initial);
+    if (text.length > MAX_DATA_CHARS) {
+      return res.status(413).json({ error: "Too much data to save" });
+    }
+
+    const now = new Date();
+    const user = {
+      username: credentials.username,
+      usernameKey: credentials.username.toLowerCase(),
+      password: await hashPassword(credentials.password),
+      tokenVersion: 0,
+      data: text,
+      rev: 0,
+      createdAt: now,
+      updatedAt: now
+    };
+
+    try {
+      const result = await collection.insertOne(user);
+      user._id = result.insertedId;
+    } catch (error) {
+      if (error && error.code === 11000) {
+        return res.status(409).json({ error: "That username is already taken" });
+      }
+      throw error;
+    }
+
+    return res.status(201).json(session(user));
+  }));
+
+  app.post("/api/account/login", loginLimiter, route(async (req, res, collection) => {
+    const credentials = readCredentials(req.body);
+    if (credentials.error) {
+      return res.status(400).json({ error: credentials.error });
+    }
+    const user = credentials.username.length <= 24
+        ? await collection.findOne({ usernameKey: credentials.username.toLowerCase() })
+        : null;
+    /* Always run the hash, so a missing user takes as long as a wrong password. */
+    const valid = user
+        ? await verifyPassword(credentials.password.slice(0, PASSWORD_MAX), user.password)
+        : (await hashPassword(credentials.password.slice(0, PASSWORD_MAX)), false);
+    if (!valid) {
+      return res.status(401).json({ error: "Wrong username or password" });
+    }
+    return res.json(session(user));
+  }));
+
+  app.get("/api/account", dataLimiter, authed(async (_req, res, _collection, user) => {
+    return res.json({ username: user.username, data: parseData(user.data), updatedAt: user.updatedAt ?? null });
+  }));
+
+  app.put("/api/account/data", dataLimiter, authed(async (req, res, collection, user) => {
+    const patch = req.body;
+    if (!isPlainObject(patch) || (patch.prefs === undefined && patch.progress === undefined)) {
+      return res.status(400).json({ error: "Send prefs, progress, or both" });
+    }
+
+    /* Read, merge and write back; retry if another device saved in between. */
+    let current = user;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      let merged;
+      let conflicts;
+      try {
+        ({ data: merged, conflicts } = mergeData(parseData(current.data), patch, patch.base));
+      } catch (error) {
+        return res.status(400).json({ error: error.message });
+      }
+      const text = JSON.stringify(merged);
+      if (text.length > MAX_DATA_CHARS) {
+        return res.status(413).json({ error: "Too much data to save" });
+      }
+      const updatedAt = new Date();
+      const result = await collection.updateOne(
+          { _id: current._id, rev: current.rev ?? 0 },
+          { $set: { data: text, updatedAt, rev: (current.rev ?? 0) + 1 } }
+      );
+      if (result.matchedCount === 1) {
+        return res.json({ data: merged, conflicts, updatedAt });
+      }
+      current = await collection.findOne({ _id: user._id });
+      if (!current) {
+        return res.status(401).json({ error: "Please sign in again" });
+      }
+    }
+    return res.status(409).json({ error: "Your data changed on another device. Please try again." });
+  }));
+
+  app.post("/api/account/password", loginLimiter, authed(async (req, res, collection, user) => {
+    const { currentPassword, newPassword } = req.body ?? {};
+    if (typeof currentPassword !== "string" || typeof newPassword !== "string") {
+      return res.status(400).json({ error: "Current and new password are required" });
+    }
+    if (newPassword.length < PASSWORD_MIN || newPassword.length > PASSWORD_MAX) {
+      return res.status(400).json({ error: `Password must be ${PASSWORD_MIN} to ${PASSWORD_MAX} characters` });
+    }
+    if (!(await verifyPassword(currentPassword.slice(0, PASSWORD_MAX), user.password))) {
+      return res.status(401).json({ error: "Current password is wrong" });
+    }
+    const tokenVersion = (user.tokenVersion ?? 0) + 1;
+    await collection.updateOne(
+        { _id: user._id },
+        { $set: { password: await hashPassword(newPassword), tokenVersion, updatedAt: new Date() } }
+    );
+    return res.json(session({ ...user, tokenVersion }));
+  }));
+
+  app.delete("/api/account", loginLimiter, authed(async (req, res, collection, user) => {
+    const { password } = req.body ?? {};
+    if (typeof password !== "string" || !(await verifyPassword(password.slice(0, PASSWORD_MAX), user.password))) {
+      return res.status(401).json({ error: "Password is wrong" });
+    }
+    await collection.deleteOne({ _id: user._id });
+    return res.json({ deleted: true });
+  }));
+}
+
+export const accountBodyParser = express.json({ limit: "100kb" });

@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { MongoClient, ObjectId } from "mongodb";
+import { accountBodyParser, registerAccountRoutes } from "./api/accounts.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -29,6 +30,8 @@ const client = process.env.MONGODB_URI
     : null;
 let clientPromise;
 
+// Account requests can carry a user's saved progress, so they get a larger body limit.
+app.use("/api/account", accountBodyParser);
 app.use(express.json({ limit: "20kb" }));
 app.set("trust proxy", 1);
 
@@ -39,7 +42,7 @@ app.use((req, res, next) => {
     res.setHeader("Access-Control-Allow-Origin", origin);
   }
   res.setHeader("Vary", "Origin");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
 
   if (req.method === "OPTIONS") {
@@ -252,6 +255,18 @@ app.delete("/api/admin/messages", requireAdmin, async (req, res) => {
   } catch (error) {
     console.error("Failed to delete contact messages", error);
     return res.status(500).json({ error: "Unable to delete messages" });
+  }
+});
+
+registerAccountRoutes(app, {
+  getSecret: () => process.env.SESSION_SECRET,
+  getUsers: async () => {
+    if (!client) {
+      return null;
+    }
+    clientPromise ??= client.connect();
+    const connectedClient = await clientPromise;
+    return connectedClient.db("forlab").collection("users");
   }
 });
 

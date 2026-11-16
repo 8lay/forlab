@@ -18,3 +18,40 @@ Keep these values in Azure App Service settings, never in the repository.
 The homepage links to the interactive learning experience at
 `interactive.forlab.me/subjects/`. The subject and lecture prototypes live in
 the `subjects/` directory and can be deployed to the interactive subdomain.
+
+## Themes and accounts
+
+`theme.js` is loaded by every page on forlab.me and on interactive.forlab.me (each site serves its own copy;
+keep the two copies identical). It provides the settings button: theme, accent colour, text size, and an
+optional account.
+
+Without an account, settings and lecture progress stay in the browser. With an account they are also saved
+through the API, so they follow the user to other devices.
+
+### API
+
+The account routes live in `api/accounts.js` and are mounted by `server.js`:
+
+| Route | Purpose |
+| --- | --- |
+| `POST /api/account/register` | Create an account (`username`, `password`) |
+| `POST /api/account/login` | Sign in |
+| `GET /api/account` | The signed-in user's saved data |
+| `PUT /api/account/data` | Save preferences and/or progress entries |
+| `POST /api/account/password` | Change the password (signs out other devices) |
+| `DELETE /api/account` | Delete the account |
+
+### Configuration
+
+Accounts need no new service. They use the same App Service settings as the messages dashboard:
+
+- `MONGODB_URI`: accounts are stored in the `users` collection of the `forlab` database. The collection and
+  its unique index on the username are created automatically the first time someone registers.
+- `SESSION_SECRET`: signs the sign-in tokens (with a key derived from it, separate from the admin tokens).
+  Changing it signs every user out.
+
+If either setting is missing, the account routes answer "Accounts are not configured" and the rest of the
+site keeps working without accounts.
+
+Passwords are stored only as salted scrypt hashes. Accounts have no email address, so a forgotten password
+cannot be recovered; delete the user's document from the `users` collection and let them register again.
