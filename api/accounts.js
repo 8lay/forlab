@@ -126,7 +126,7 @@ export function mergeData(current, patch, base) {
 
 /* getUsers: async () => the MongoDB `users` collection, or null when no database is configured.
    getSecret: () => the session secret, or a falsy value when it is not configured. */
-export function registerAccountRoutes(app, { getUsers, getSecret, limits = {} }) {
+export function registerAccountRoutes(app, { getUsers, getSecret, ipKeyOf = () => null, limits = {} }) {
   const limiter = (windowMs, limit, message) => rateLimit({
     windowMs,
     limit,
@@ -218,6 +218,10 @@ export function registerAccountRoutes(app, { getUsers, getSecret, limits = {} })
       if (!user || (user.tokenVersion ?? 0) !== claims.v) {
         return res.status(401).json({ error: "Please sign in again" });
       }
+      const block = blockOf(user);
+      if (block) {
+        return refuseBlocked(res, block);
+      }
       return handler(req, res, collection, user);
     });
   }
@@ -229,10 +233,44 @@ export function registerAccountRoutes(app, { getUsers, getSecret, limits = {} })
     return crypto.createHmac("sha256", key).update(String(user._id)).digest("base64url").slice(0, 16);
   }
 
+  /* A short reference shown on the lecture pages, so a screenshot names its account at a glance. */
+  const REF_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+  function refFor(user) {
+    const key = crypto.createHmac("sha256", getSecret()).update("forlab/ref/v1").digest();
+    const bytes = crypto.createHmac("sha256", key).update(String(user._id)).digest();
+    let out = "";
+    for (let i = 0; i < 8; i++) out += REF_ALPHABET[bytes[i] % 32];
+    return out.slice(0, 4) + "-" + out.slice(4);
+  }
+
+  /* a block placed on the account by the owner, or null */
+  function blockOf(user, now = Date.now()) {
+    const b = user && user.block;
+    return b && (b.permanent || b.until > now) ? { until: b.permanent ? null : b.until, permanent: !!b.permanent } : null;
+  }
+  function refuseBlocked(res, block) {
+    return res.status(403).json({
+      error: block.permanent ? "This account has been blocked." : "This account is blocked for now.",
+      accountBlocked: true, until: block.until, permanent: block.permanent
+    });
+  }
+
+  /* remember the (hashed) network address an account was last used from, so the owner can block it */
+  async function touch(collection, user, req) {
+    const ipKey = ipKeyOf(req), now = Date.now();
+    if (!ipKey || (user.ipKey === ipKey && now - (user.lastSeenAt || 0) < 60 * 60 * 1000)) return;
+    try {
+      await collection.updateOne({ _id: user._id }, { $set: { ipKey, lastSeenAt: now } });
+    } catch (error) {
+      console.error("Could not record last use", error);
+    }
+  }
+
   function session(user) {
     return {
       token: createToken(user),
       mark: markFor(user),
+      ref: refFor(user),
       expiresIn: Math.floor(TOKEN_LIFETIME_MS / 1000),
       username: user.username,
       data: parseData(user.data),
@@ -280,7 +318,9 @@ export function registerAccountRoutes(app, { getUsers, getSecret, limits = {} })
       data: text,
       rev: 0,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
+      ipKey: ipKeyOf(req),
+      lastSeenAt: Date.now()
     };
 
     try {
@@ -311,11 +351,17 @@ export function registerAccountRoutes(app, { getUsers, getSecret, limits = {} })
     if (!valid) {
       return res.status(401).json({ error: "Wrong username or password" });
     }
+    const block = blockOf(user);
+    if (block) {
+      return refuseBlocked(res, block);
+    }
+    await touch(collection, user, req);
     return res.json(session(user));
   }));
 
-  app.get("/api/account", dataLimiter, authed(async (_req, res, _collection, user) => {
-    return res.json({ username: user.username, mark: markFor(user), data: parseData(user.data), updatedAt: user.updatedAt ?? null });
+  app.get("/api/account", dataLimiter, authed(async (req, res, collection, user) => {
+    await touch(collection, user, req);
+    return res.json({ username: user.username, mark: markFor(user), ref: refFor(user), data: parseData(user.data), updatedAt: user.updatedAt ?? null });
   }));
 
   app.put("/api/account/data", dataLimiter, authed(async (req, res, collection, user) => {
@@ -402,7 +448,45 @@ export function registerAccountRoutes(app, { getUsers, getSecret, limits = {} })
     return list.map((user) => ({ username: user.username, mark: markFor(user) }));
   }
 
-  return { userFromRequest, allMarks };
+  /* ---- for the owner's admin page */
+  async function listUsers() {
+    if (!getSecret()) return [];
+    const collection = await users();
+    if (!collection) return [];
+    const list = await collection.find({}, { projection: { username: 1, createdAt: 1, lastSeenAt: 1, ipKey: 1, block: 1 } }).toArray();
+    return list.map((user) => ({
+      id: String(user._id),
+      username: user.username,
+      ref: refFor(user),
+      mark: markFor(user),
+      createdAt: user.createdAt ?? null,
+      lastSeenAt: user.lastSeenAt ?? null,
+      ipKey: user.ipKey ?? null,
+      block: blockOf(user)
+    }));
+  }
+  async function findUser(id) {
+    const collection = await users();
+    if (!collection || !ObjectId.isValid(id)) return null;
+    return collection.findOne({ _id: new ObjectId(id) });
+  }
+  /* blocking an account also signs it out everywhere */
+  async function blockUser(id, { until = 0, permanent = false }) {
+    const collection = await users();
+    const user = await findUser(id);
+    if (!user) return null;
+    await collection.updateOne({ _id: user._id }, { $set: { block: { until: permanent ? 0 : until, permanent: !!permanent, at: Date.now() }, tokenVersion: (user.tokenVersion ?? 0) + 1 } });
+    return user;
+  }
+  async function unblockUser(id) {
+    const collection = await users();
+    const user = await findUser(id);
+    if (!user) return null;
+    await collection.updateOne({ _id: user._id }, { $set: { block: null } });
+    return user;
+  }
+
+  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser };
 }
 
 export const accountBodyParser = express.json({ limit: "100kb" });

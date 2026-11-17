@@ -1,0 +1,75 @@
+/* The owner's routes for accounts: the trace tool's mark seeds, the users list, and blocking.
+   requireAdmin: the admin-token middleware. getAccounts: () => what registerAccountRoutes returned.
+   guard: what registerGuardRoutes returned. */
+export function registerAdminRoutes(app, { requireAdmin, getAccounts, guard }) {
+  const accounts = getAccounts;
+  // Owner only: each account's mark seed, used by the trace tool (?trace on a lecture page).
+  app.get("/api/admin/marks", requireAdmin, async (_req, res) => {
+    try {
+      return res.json({ users: accounts() ? await accounts().allMarks() : [] });
+    } catch (error) {
+      console.error("Failed to list marks", error);
+      return res.status(500).json({ error: "Unable to list accounts" });
+    }
+  });
+
+  // Owner only: every account, with its reference, and the state of its account and network blocks.
+  app.get("/api/admin/users", requireAdmin, async (_req, res) => {
+    try {
+      const list = accounts() ? await accounts().listUsers() : [];
+      const out = await Promise.all(list.map(async (user) => {
+        const network = user.ipKey ? await guard.stateOf(user.ipKey) : null;
+        const { ipKey: stored, ...rest } = user;
+        return { ...rest, networkKnown: !!stored, network: network && network.banned ? { until: network.until, permanent: network.permanent, reason: network.reason } : null };
+      }));
+      return res.json({ users: out });
+    } catch (error) {
+      console.error("Failed to list users", error);
+      return res.status(500).json({ error: "Unable to list accounts" });
+    }
+  });
+
+  /* body: { account: true|false, network: true|false, minutes: number } or { ..., permanent: true } */
+  app.post("/api/admin/users/:id/block", requireAdmin, async (req, res) => {
+    try {
+      const { account = false, network = false, permanent = false, minutes } = req.body ?? {};
+      if (!account && !network) {
+        return res.status(400).json({ error: "Choose the account, the network, or both" });
+      }
+      if (!permanent && !(Number.isFinite(minutes) && minutes >= 1 && minutes <= 60 * 24 * 3650)) {
+        return res.status(400).json({ error: "Choose how long the block lasts" });
+      }
+      const user = accounts() ? await accounts().findUser(req.params.id) : null;
+      if (!user) {
+        return res.status(404).json({ error: "No such account" });
+      }
+      if (network && !user.ipKey) {
+        return res.status(409).json({ error: "This account's network is not known yet. It is recorded the next time they sign in or open a page." });
+      }
+      const until = permanent ? 0 : Date.now() + minutes * 60 * 1000;
+      if (account) await accounts().blockUser(req.params.id, { until, permanent });
+      if (network) await guard.block(user.ipKey, { until, permanent });
+      return res.json({ ok: true });
+    } catch (error) {
+      console.error("Failed to block", error);
+      return res.status(500).json({ error: "Unable to block" });
+    }
+  });
+
+  /* body: { account: true|false, network: true|false } */
+  app.post("/api/admin/users/:id/unblock", requireAdmin, async (req, res) => {
+    try {
+      const { account = false, network = false } = req.body ?? {};
+      const user = accounts() ? await accounts().findUser(req.params.id) : null;
+      if (!user) {
+        return res.status(404).json({ error: "No such account" });
+      }
+      if (account) await accounts().unblockUser(req.params.id);
+      if (network && user.ipKey) await guard.unblock(user.ipKey);
+      return res.json({ ok: true });
+    } catch (error) {
+      console.error("Failed to unblock", error);
+      return res.status(500).json({ error: "Unable to unblock" });
+    }
+  });
+}

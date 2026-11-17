@@ -5,7 +5,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { MongoClient, ObjectId } from "mongodb";
 import { accountBodyParser, registerAccountRoutes } from "./api/accounts.js";
-import { registerGuardRoutes } from "./api/guard.js";
+import { ipKey, registerGuardRoutes } from "./api/guard.js";
+import { registerAdminRoutes } from "./api/admin.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -289,17 +290,10 @@ app.delete("/api/admin/messages", requireAdmin, async (req, res) => {
 });
 
 
-// Owner only: each account's mark seed, used by the trace tool (?trace on a lecture page).
-app.get("/api/admin/marks", requireAdmin, async (_req, res) => {
-  try {
-    return res.json({ users: accounts ? await accounts.allMarks() : [] });
-  } catch (error) {
-    console.error("Failed to list marks", error);
-    return res.status(500).json({ error: "Unable to list accounts" });
-  }
-});
+registerAdminRoutes(app, { requireAdmin, getAccounts: () => accounts, guard });
 
 accounts = registerAccountRoutes(app, {
+  ipKeyOf: (req) => ipKey(process.env.SESSION_SECRET, req.ip),
   getSecret: () => process.env.SESSION_SECRET,
   getUsers: () => collection("users")
 });
