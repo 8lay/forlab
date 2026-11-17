@@ -72,6 +72,11 @@ early, delete the documents in that collection.
 Optional setting: `GUARD_EXEMPT_USERS`, a comma-separated list of usernames the guard never applies to
 (for example your own account, so you can use developer tools on the live site while signed in).
 
+Copying (Ctrl+C, Ctrl+X, the browser's copy) is turned off outside text fields and is not a strike; the
+page explains that text is copied by highlighting it and pressing Copy in the lecture toolbar (400 characters
+at most). Windows keeps Win+Shift+S for itself, so the page counts it when Win and Shift are held and the
+window then loses focus to the snipping tool (not on Macs, where Cmd+Shift starts many ordinary shortcuts).
+
 Limits: a web page cannot stop developer tools opened from the browser menu, screenshots taken by a phone or
 by screen-capture apps, or someone downloading the files directly. A block applies to everyone behind the
 same address (for example a university network).
@@ -100,9 +105,14 @@ not someone who downloads the files directly. Text that is retyped by hand loses
 
 ## Admin page
 
-`/admin/` signs in with `ADMIN_USERNAME` / `ADMIN_PASSWORD` and has two tabs:
+`/admin/` signs in with `ADMIN_USERNAME` / `ADMIN_PASSWORD`. It is never covered by a block, and its API
+routes are never refused, so the owner can always undo a block, including one on their own network. Tabs:
 
 - **Inbox**: the contact messages, as before.
+- **Blocks**: every network blocked right now (by you, or after three shortcut attempts), the accounts seen
+  on it, and an Unblock button. A banner appears on every tab while your own network is blocked, with
+  "Unblock my network".
+- **Trace**: find an account by the reference in a screenshot, or open a lecture's trace tool.
 - **Users**: every account with its reference, join date and last visit. Search by username or reference.
   "Block…" blocks the account (signs it out everywhere and refuses sign-in), the network it last used
   (nobody on that address can use Forlab or create accounts), or both, for 1 hour, 1 day, 7 days, 30 days or
@@ -111,7 +121,8 @@ not someone who downloads the files directly. Text that is retyped by hand loses
 
 API (admin token): `GET /api/admin/users`, `POST /api/admin/users/:id/block`
 (`{ account, network, minutes }` or `{ account, network, permanent: true }`), `POST /api/admin/users/:id/unblock`
-(`{ account, network }`), `GET /api/admin/marks`.
+(`{ account, network }`), `GET /api/admin/blocks`, `POST /api/admin/blocks/:id/unblock` (`:id` may be `mine`),
+`GET /api/admin/marks`.
 
 A network is known only after the account signs in or opens a page once after this update. Addresses are
 stored only as HMACs.
