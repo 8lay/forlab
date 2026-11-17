@@ -19,7 +19,7 @@ window.EXTRA = {
     },
     {
       type: "spot", name: "Spot the error", level: "Medium",
-      intro: "Each sentence has <b>one</b> error: one wrong or extra word. Tap it.",
+      intro: "Each sentence has <b>one</b> error. Tap the wrong word. If the error is a group of words, tap each word in it.",
       items: [
         { text: "A printer is a device that it prints documents.", wrong: "it", fix: "(delete it)",
           why: "Delete the pronoun <i>it</i>: <i>that</i> already refers to the printer." },

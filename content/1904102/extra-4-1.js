@@ -19,7 +19,7 @@ window.EXTRA = {
     },
     {
       type: "spot", name: "Spot the error", level: "Medium",
-      intro: "Each sentence has <b>one</b> wrong word or number. Tap it.",
+      intro: "Each sentence has <b>one</b> error. Tap the wrong word. If the error is a group of words, tap each word in it.",
       items: [
         { text: "Binary uses only two digits: 0 and 2.", wrong: "2", fix: "1",
           why: "Binary digits are 0 and 1." },
@@ -39,7 +39,7 @@ window.EXTRA = {
       words: [
         { word: "binary", clue: "Base 2" },
         { word: "octal", clue: "Base 8: used for Linux file permissions" },
-        { word: "hexadecimal", clue: "Base 16 (hexa- = six, deci- = ten)" },
+        { word: "hexadecimal", clue: "Base 16" },
         { word: "radix", clue: "Another word for the base of a number system" },
         { word: "exponent", clue: "In 2³, the 3: how many times a number is multiplied by itself" },
         { word: "transistor", clue: "A tiny switch inside a processor with two states: on or off" },
@@ -66,7 +66,7 @@ window.EXTRA = {
     },
     {
       type: "choice", name: "Final round", level: "Extreme",
-      intro: "Work it out. Some need place values.",
+      intro: "Precise questions. Read every option before you choose.",
       items: [
         { q: "What is binary <b>1011</b> in decimal?", options: ["3", "11", "13", "1011"], answer: 1,
           why: "1 × 8 + 0 × 4 + 1 × 2 + 1 × 1 = 11." },

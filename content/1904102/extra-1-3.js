@@ -19,13 +19,13 @@ window.EXTRA = {
     },
     {
       type: "spot", name: "Spot the error", level: "Medium",
-      intro: "Each sentence has <b>one</b> wrong word. Tap it.",
+      intro: "Each sentence has <b>one</b> error. Tap the wrong word. If the error is a group of words, tap each word in it.",
       items: [
         { text: "She develop mobile apps for a bank in Amman.", wrong: "develop", fix: "develops",
           why: "Present simple, third person: <i>She develops</i>." },
         { text: "I can to build simple web pages with HTML.", wrong: "to", fix: "(delete it)",
           why: "<i>can</i> + verb, with no <i>to</i>: <i>I can build</i>." },
-        { text: "A database administrator is responsible for back up data every night.", wrong: "back", fix: "backing",
+        { text: "A database administrator is responsible for back up data every night.", wrong: "back", accept: ["back up"], fix: "backing",
           why: "<i>is responsible for</i> + -ing: <i>responsible for backing up data</i>." },
         { text: "This semester I take five courses, including English for Computing.", wrong: "take", fix: "am taking",
           why: "For now / this semester we use the present continuous: <i>I'm taking five courses</i>." },
@@ -38,12 +38,12 @@ window.EXTRA = {
       intro: "Jobs, skills and study words from this lecture.",
       words: [
         { word: "clarification", clue: "“Sorry, what do you mean by …?” asks for ___" },
-        { word: "patient", clue: "A quality an IT support specialist needs (role card: patient, friendly)" },
+        { word: "patient", clue: "“A support specialist needs to be ___.”" },
         { word: "analytical", clue: "A personal quality in the list: patient, organized, creative, ___, reliable, detail-oriented" },
         { word: "tester", clue: "“A QA ___ tests new software and reports bugs before it is released.”" },
         { word: "semester", clue: "“This ___ I'm taking English for Computing.”" },
         { word: "teamwork", clue: "A soft skill: working well with others" },
-        { word: "reliable", clue: "A quality of a database administrator (role card: ___, organized)" },
+        { word: "reliable", clue: "A quality of a database administrator, from the role card" },
         { word: "degree", clue: "“I'm studying for a Bachelor's ___ in Information Technology.”" },
         { word: "penetration", clue: "___ testing: breaking into your own systems, safely and with permission" }
       ]

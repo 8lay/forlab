@@ -216,7 +216,7 @@ window.LECTURE = {
       ]
     },
     {
-      nav: "Summary", kicker: "Wrap-up", title: "Summary and exit question",
+      extra: true, nav: "Summary", kicker: "Wrap-up", title: "Summary and exit question",
       blocks: [
         { t: "list", items: [
           "The OS manages the CPU, memory, files and devices, provides the interface and runs apps.",

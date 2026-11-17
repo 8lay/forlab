@@ -19,7 +19,7 @@ window.EXTRA = {
     },
     {
       type: "spot", name: "Spot the error", level: "Medium",
-      intro: "Each sentence has <b>one</b> wrong word. Tap it.",
+      intro: "Each sentence has <b>one</b> error. Tap the wrong word. If the error is a group of words, tap each word in it.",
       items: [
         { text: "I installed two new softwares on the lab computers.", wrong: "softwares", fix: "programs",
           why: "<i>software</i> is uncountable: no -s. Say <i>two programs</i> or <i>two pieces of software</i>." },
@@ -38,11 +38,11 @@ window.EXTRA = {
       intro: "Every answer is a word from this lecture. Tap a clue, then type.",
       words: [
         { word: "malware", clue: "A blend of malicious + software" },
-        { word: "reboot", clue: "Start a computer again (prefix re-)" },
+        { word: "reboot", clue: "Start a computer again" },
         { word: "uninstall", clue: "Remove a program from a device" },
         { word: "network", clue: "Computers and devices connected to share data" },
-        { word: "programmer", clue: "A person who writes programs (note the double m)" },
-        { word: "wireless", clue: "“Many cafés offer free ___ Internet access.” (wire + -less)" },
+        { word: "programmer", clue: "A person who writes programs" },
+        { word: "wireless", clue: "“Many cafés offer free ___ Internet access.”" },
         { word: "compatible", clue: "Adjective: “This app is not ___ with older phones.”" },
         { word: "folder", clue: "A container for files" },
         { word: "pixel", clue: "A blend of picture + element" }

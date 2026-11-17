@@ -19,11 +19,11 @@ window.EXTRA = {
     },
     {
       type: "spot", name: "Spot the error", level: "Medium",
-      intro: "Each sentence has <b>one</b> wrong word or form. Tap it.",
+      intro: "Each sentence has <b>one</b> error. Tap the wrong word. If the error is a group of words, tap each word in it.",
       items: [
         { text: "My laptop has 8 GB of storage and a 512 GB SSD.", wrong: "storage", fix: "RAM",
           why: "8 GB is the RAM (memory); 512 GB is the storage. Do not call RAM storage, or storage memory." },
-        { text: "An HDD stores data on flash memory, so it has no moving parts.", wrong: "flash", fix: "magnetic platters",
+        { text: "An HDD stores data on flash memory, so it has no moving parts.", wrong: "flash memory", accept: ["flash"], fix: "magnetic platters",
           why: "An HDD is magnetic: spinning platters and a read/write head. SSDs and USB flash drives use flash memory." },
         { text: "RAM is non-volatile, so its contents stay when the power is off.", wrong: "non-volatile", fix: "volatile",
           why: "RAM is volatile: its contents are lost when the power is off. Storage is non-volatile." },
@@ -42,9 +42,9 @@ window.EXTRA = {
         { word: "volatile", clue: "Describes RAM: its contents are lost when the power is off" },
         { word: "platter", clue: "A flat round disk inside an HDD" },
         { word: "firmware", clue: "Start-up software stored on a chip, e.g. BIOS or UEFI" },
-        { word: "cache", clue: "Very fast, small memory inside the CPU; said like “cash”" },
+        { word: "cache", clue: "Very fast, small memory inside the CPU" },
         { word: "core", clue: "One processing unit inside the CPU" },
-        { word: "terabyte", clue: "About 1,000 GB (TB)" },
+        { word: "terabyte", clue: "About 1,000 GB" },
         { word: "upgrade", clue: "Make something better or newer, e.g. from 8 GB to 16 GB of RAM" }
       ]
     },

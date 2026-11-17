@@ -238,7 +238,7 @@ window.LECTURE = {
       ]
     },
     {
-      nav: "Summary", kicker: "Wrap-up", title: "Summary and exit question",
+      extra: true, nav: "Summary", kicker: "Wrap-up", title: "Summary and exit question",
       blocks: [
         { t: "list", items: [
           "Describe software: <i>is a … application that · lets users + verb · allows users to + verb · supports + noun</i>.",

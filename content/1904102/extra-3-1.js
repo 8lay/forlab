@@ -19,7 +19,7 @@ window.EXTRA = {
     },
     {
       type: "spot", name: "Spot the error", level: "Medium",
-      intro: "Each sentence has <b>one</b> wrong word. Tap it.",
+      intro: "Each sentence has <b>one</b> error. Tap the wrong word. If the error is a group of words, tap each word in it.",
       items: [
         { text: "I installed three new softwares on my laptop yesterday.", wrong: "softwares", fix: "programs",
           why: "<i>software</i> is uncountable: never <i>softwares</i>. Say three programs or three pieces of software." },
@@ -27,7 +27,7 @@ window.EXTRA = {
           why: "<i>consist of</i> is active: <i>System software consists of …</i>" },
         { text: "A device driver is one type of a system software.", wrong: "a", fix: "(delete it)",
           why: "<i>a type of</i> + noun, with no article: <i>a type of system software</i>." },
-        { text: "Make sure you always use up to date software.", wrong: "up", fix: "up-to-date",
+        { text: "Make sure you always use up to date software.", wrong: "up to date", fix: "up-to-date",
           why: "Before a noun, use hyphens: <i>up-to-date software</i>. (After a verb: <i>Keep your apps up to date</i>.)" },
         { text: "Upload the syllabus from Moodle to your laptop.", wrong: "Upload", fix: "Download",
           why: "Upload = send to a server. Moving a file from Moodle to your laptop is downloading." }
@@ -38,7 +38,7 @@ window.EXTRA = {
       intro: "Software terms from this lecture.",
       words: [
         { word: "compiler", clue: "Translates the whole source code into an executable before it runs" },
-        { word: "interpreter", clue: "Translates and runs code line by line (Python usually uses one)" },
+        { word: "interpreter", clue: "Translates and runs code line by line" },
         { word: "debugger", clue: "A tool that helps programmers find and fix bugs" },
         { word: "firmware", clue: "BIOS / UEFI: stored on a chip; starts the computer" },
         { word: "freemium", clue: "Licence: the basic version is free; extra features cost money" },

@@ -19,7 +19,7 @@ window.EXTRA = {
     },
     {
       type: "spot", name: "Spot the error", level: "Medium",
-      intro: "Each sentence has <b>one</b> wrong word. Tap it.",
+      intro: "Each sentence has <b>one</b> error. Tap the wrong word. If the error is a group of words, tap each word in it.",
       items: [
         { text: "Please download your assignment to Moodle as a PDF.", wrong: "download", fix: "upload",
           why: "Upload = copy a file to the Internet: <i>Upload your assignment as a PDF.</i> Download is the opposite direction." },
@@ -37,7 +37,7 @@ window.EXTRA = {
       type: "crossword", name: "Crossword", level: "Hard",
       intro: "Every answer is a word from this lecture. Tap a clue, then type.",
       words: [
-        { word: "documentation", clue: "Written information that explains how to use software (U)" },
+        { word: "documentation", clue: "Written information that explains how to use software" },
         { word: "download", clue: "To copy a file from the Internet" },
         { word: "upload", clue: "To copy a file to the Internet: “___ your assignment as a PDF.”" },
         { word: "install", clue: "To put new software on a device" },
