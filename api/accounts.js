@@ -373,6 +373,19 @@ export function registerAccountRoutes(app, { getUsers, getSecret, limits = {} })
     await collection.deleteOne({ _id: user._id });
     return res.json({ deleted: true });
   }));
+
+  /* the signed-in user behind a request, or null; used by other routes */
+  async function userFromRequest(req) {
+    if (!getSecret()) return null;
+    const authorization = req.headers.authorization ?? "";
+    const claims = readToken(authorization.startsWith("Bearer ") ? authorization.slice("Bearer ".length) : null);
+    if (!claims) return null;
+    const collection = await users();
+    const user = collection ? await collection.findOne({ _id: new ObjectId(claims.id) }) : null;
+    return user && (user.tokenVersion ?? 0) === claims.v ? user : null;
+  }
+
+  return { userFromRequest };
 }
 
 export const accountBodyParser = express.json({ limit: "100kb" });
