@@ -21,28 +21,28 @@ window.EXTRA = {
       type: "spot", name: "Spot the error", level: "Medium",
       intro: "Each sentence has <b>one</b> wrong word. Tap it.",
       items: [
-        { text: "Read all the documentations before you use the new library.", wrong: "documentations", fix: "documentation",
-          why: "<i>documentation</i> is uncountable (U): it has no plural form." },
+        { text: "Please download your assignment to Moodle as a PDF.", wrong: "download", fix: "upload",
+          why: "Upload = copy a file to the Internet: <i>Upload your assignment as a PDF.</i> Download is the opposite direction." },
         { text: "Please setup your account before the first lecture.", wrong: "setup", fix: "set up",
           why: "It is an instruction, so we need the verb, which is two words: <i>set up</i>. <i>setup</i> is the noun." },
-        { text: "Click here to install the app in your phone.", wrong: "in", fix: "on",
-          why: "We put or install software <b>on</b> a device." },
+        { text: "Install the latest update in your laptop.", wrong: "in", fix: "on",
+          why: "We put new software <b>on</b> a device." },
         { text: "Your changes has been saved.", wrong: "has", fix: "have",
           why: "The subject <i>changes</i> is plural, so the passive is <i>have been saved</i>." },
-        { text: "All of the documentation are in English.", wrong: "are", fix: "is",
-          why: "<i>documentation</i> is uncountable, so the verb is singular: <i>the documentation is</i>." }
+        { text: "Sorry, something went wrong. Please enters your password and try again.", wrong: "enters", fix: "enter",
+          why: "Imperatives give instructions with the base verb: <i>Please enter your password and try again.</i>" }
       ]
     },
     {
       type: "crossword", name: "Crossword", level: "Hard",
       intro: "Every answer is a word from this lecture. Tap a clue, then type.",
       words: [
-        { word: "documentation", clue: "Written information that explains how to use software and how it works (U)" },
+        { word: "documentation", clue: "Written information that explains how to use software (U)" },
         { word: "download", clue: "To copy a file from the Internet" },
         { word: "upload", clue: "To copy a file to the Internet: “___ your assignment as a PDF.”" },
         { word: "install", clue: "To put new software on a device" },
         { word: "keyword", clue: "A reserved word with a fixed meaning in a programming language, such as if or else" },
-        { word: "ticket", clue: "A task entry in a project-management system that describes a bug or a new feature" },
+        { word: "ticket", clue: "In the project-management system, each ___ describes a bug or a new feature" },
         { word: "comment", clue: "A short note in code that explains it to other people" },
         { word: "audience", clue: "Who reads your text: a technical or a non-technical ___" },
         { word: "bug", clue: "A problem or error in software" }
@@ -77,7 +77,7 @@ window.EXTRA = {
         { q: "“This file is read-only. Save a copy to make changes.” What is the problem, and what should the user do?", options: ["The file is too large; compress it.", "You can open the file but you cannot change it; save a copy, then edit the copy.", "The session ended; log in again.", "The device is almost full; delete files."], answer: 1,
           why: "Read-only: you can open it but not change it. The action: save a copy and edit the copy." },
         { q: "Which is a correct example of a <b>commit message</b>?", options: ["Fix crash when the user enters an empty password.", "Dear client, thank you for your email.", "Your changes have been saved.", "Ticket #482: new feature."], answer: 0,
-          why: "A commit message is a short English description of a change made to the code." }
+          why: "Lina's commit message describes a change she made to the code: “Fix crash when the user enters an empty password.”" }
       ]
     }
   ]

@@ -14,7 +14,7 @@ window.EXTRA = {
         { q: "Which word is built with a prefix meaning <b>“again”</b>?", options: ["uninstall", "reboot", "preview", "decode"], answer: 1,
           why: "re- = again: reboot = start a computer again. un- reverses, pre- means before, de- removes." },
         { q: "The physical parts of a computer system that you can touch are called ___.", options: ["software", "the cloud", "hardware", "a network"], answer: 2,
-          why: "Hardware is tangible: you can touch it. Software is the programs." }
+          why: "Hardware: the physical parts of a computer system that you can touch. Software: programs that tell a computer what to do." }
       ]
     },
     {
@@ -42,7 +42,7 @@ window.EXTRA = {
         { word: "uninstall", clue: "Remove a program from a device" },
         { word: "network", clue: "Computers and devices connected to share data" },
         { word: "programmer", clue: "A person who writes programs (note the double m)" },
-        { word: "wireless", clue: "Without wires; used for signals (-less)" },
+        { word: "wireless", clue: "“Many cafés offer free ___ Internet access.” (wire + -less)" },
         { word: "compatible", clue: "Adjective: “This app is not ___ with older phones.”" },
         { word: "folder", clue: "A container for files" },
         { word: "pixel", clue: "A blend of picture + element" }

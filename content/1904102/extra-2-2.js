@@ -37,7 +37,7 @@ window.EXTRA = {
       type: "crossword", name: "Crossword", level: "Hard",
       intro: "Function verbs and description words from this lecture.",
       words: [
-        { word: "dissipate", clue: "What a fan does to heat" },
+        { word: "dissipate", clue: "A verb from the writing task: ___ (heat)" },
         { word: "convert", clue: "The PSU does this to AC from the wall, turning it into DC" },
         { word: "permanently", clue: "Forever, not temporarily: an SSD stores data ___" },
         { word: "mounted", clue: "“The CPU is ___ on the motherboard.”" },

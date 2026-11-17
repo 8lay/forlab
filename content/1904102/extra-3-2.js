@@ -14,7 +14,7 @@ window.EXTRA = {
         { q: "Which interface element lets you choose <b>one option only</b>?", options: ["checkboxes", "radio buttons", "a text box", "a scroll bar"], answer: 1,
           why: "Radio buttons: one option only. Checkboxes: you can select several." },
         { q: "My phone runs ___ Android.", options: ["in", "on", "at", "with"], answer: 1,
-          why: "The OS runs on a device; the device runs (on) Android." }
+          why: "Useful language from the slide: <i>My phone runs (on) Android / iOS.</i>" }
       ]
     },
     {
@@ -23,8 +23,8 @@ window.EXTRA = {
       items: [
         { text: "The app is compatible to iOS 17 or later.", wrong: "to", fix: "with",
           why: "<i>compatible with</i>." },
-        { text: "The new version is available on Android and iOS.", wrong: "on", fix: "for",
-          why: "<i>available for</i> a platform (it runs <i>on</i> a platform)." },
+        { text: "The app is installed in the lab PCs.", wrong: "in", fix: "on",
+          why: "From the slide: <i>It is installed on the lab PCs.</i>" },
         { text: "Enter the Remember me checkbox to remove the tick.", wrong: "Enter", fix: "Clear",
           why: "We <i>clear</i> a checkbox to remove the tick; we <i>enter</i> a value in a box." },
         { text: "The app was downloaded in the app store.", wrong: "in", fix: "from",
