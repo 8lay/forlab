@@ -343,10 +343,13 @@
       const tags = el("div", "tags");
       tags.append(el("span", "tag " + (user.block ? "bad" : "ok"), user.block ? `Account blocked ${blockText(user.block)}` : "Account active"));
       tags.append(el("span", "tag" + (user.network ? " bad" : ""), !user.networkKnown ? "Network not recorded yet" : user.network ? `Network blocked ${blockText(user.network)}${user.network.reason === "strikes" ? " · shortcut attempts" : ""}` : "Network open"));
+      const h = user.history;
+      if (h && (h.bans || h.strikes)) tags.append(el("span", "tag", `${h.bans ? `${h.bans} earlier block${h.bans === 1 ? "" : "s"} · ` : ""}${h.strikes ? `${h.strikes} of 3 strikes · ` : ""}next block ${duration(h.next)}`));
       main.append(title, sub, tags);
       const actions = el("div", "row-actions");
       if (user.block) actions.append(button("Unblock account", "", () => unblockUser(user, { account: true })));
       if (user.network) actions.append(button("Unblock network", "", () => unblockUser(user, { network: true })));
+      if (user.network || (h && (h.bans || h.strikes))) actions.append(button("Reset ban history", "", () => resetUser(user)));
       actions.append(button("Block…", "danger", () => openBlock(user)));
       row.append(main, actions);
       return row;
@@ -361,6 +364,13 @@
       if (!shown.length) list.append(el("div", "empty", users.length ? "No account matches." : "No accounts yet."));
     }
     $("#user-search").addEventListener("input", renderUsers);
+    const duration = (ms) => { if (ms < 60000) return `${Math.round(ms / 1000)} seconds`; const m = Math.round(ms / 60000); return m >= 1440 ? `${m / 1440} day${m === 1440 ? "" : "s"}` : m >= 60 ? `${m / 60} hour${m === 60 ? "" : "s"}` : `${m} minutes`; };
+    async function resetUser(user) {
+      const sure = window.ForlabUI ? await window.ForlabUI.confirm({ title: `Reset ${user.username}'s ban history?`, message: "Lifts any block on the network they last used, clears its strikes, and starts the block ladder again: the next block lasts 15 minutes.", confirmLabel: "Reset" }) : true;
+      if (!sure) return;
+      try { await api(`/api/admin/users/${user.id}/reset`, { method: "POST", body: "{}" }); await Promise.all([loadUsers(), loadBlocks()]); }
+      catch (error) { $("#users-count").textContent = error.message; }
+    }
     async function unblockUser(user, which) {
       try { await api(`/api/admin/users/${user.id}/unblock`, { method: "POST", body: JSON.stringify(which) }); await Promise.all([loadUsers(), loadBlocks()]); }
       catch (error) { $("#users-count").textContent = error.message; }
@@ -420,9 +430,14 @@
         if (b.yours) tags.append(el("span", "tag you", "Your network"));
         tags.append(el("span", "tag bad", `Blocked ${blockText(b)}`));
         tags.append(el("span", "tag", b.reason === "admin" ? "Blocked by you" : `Shortcut attempts${b.lastKind ? " · last: " + b.lastKind : ""}`));
+        if (b.bans) tags.append(el("span", "tag", `Block ${b.bans} on the ladder · next ${duration(b.next)}`));
         main.append(title, el("div", "row-sub", b.accounts.length ? `Accounts seen here: ${b.accounts.join(", ")}` : "No account seen on this network"), tags);
         const actions = el("div", "row-actions");
         actions.append(button("Unblock", "", () => unblockNetwork(b.yours ? "mine" : b.id)));
+        actions.append(button("Reset history", "", async () => {
+          try { await api(`/api/admin/blocks/${encodeURIComponent(b.yours ? "mine" : b.id)}/reset`, { method: "POST", body: "{}" }); await loadBlocks(); if (tab === "users") await loadUsers(); }
+          catch (error) { report($("#blocks"), error); }
+        }));
         row.append(main, actions);
         list.append(row);
       }
