@@ -293,7 +293,7 @@ window.LECTURE = {
       ]
     },
     {
-      nav: "Summary", kicker: "Wrap-up", title: "Summary and exit question",
+      extra: true, nav: "Summary", kicker: "Wrap-up", title: "Summary and exit question",
       blocks: [
         { t: "list", items: [
           "Core terms: <i>hardware, software, data, information, file, network, cloud, user, device</i>.",

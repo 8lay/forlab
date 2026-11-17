@@ -229,7 +229,7 @@ window.LECTURE = {
       ]
     },
     {
-      nav: "Summary", kicker: "Wrap-up", title: "Summary and exit question",
+      extra: true, nav: "Summary", kicker: "Wrap-up", title: "Summary and exit question",
       blocks: [
         { t: "list", items: [
           "Inside the system unit: CPU + cooler, RAM, M.2 SSD, GPU, PSU, ports, motherboard.",

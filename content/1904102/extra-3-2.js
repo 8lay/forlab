@@ -19,7 +19,7 @@ window.EXTRA = {
     },
     {
       type: "spot", name: "Spot the error", level: "Medium",
-      intro: "Each sentence has <b>one</b> wrong word. Tap it.",
+      intro: "Each sentence has <b>one</b> error. Tap the wrong word. If the error is a group of words, tap each word in it.",
       items: [
         { text: "The app is compatible to iOS 17 or later.", wrong: "to", fix: "with",
           why: "<i>compatible with</i>." },
@@ -35,16 +35,16 @@ window.EXTRA = {
     },
     {
       type: "crossword", name: "Crossword", level: "Hard",
-      intro: "Interface and operating-system words from this lecture.",
+      intro: "Interface and operating-system words from this lecture. Write a two-word answer without the space.",
       words: [
         { word: "toolbar", clue: "A row of buttons for common commands" },
-        { word: "checkbox", clue: "Turns an option on or off; you can select several (Microsoft writes it as one word)" },
+        { word: "checkbox", clue: "Turns an option on or off; you can select several" },
         { word: "permission", clue: "The right to do something, e.g. an app's right to use the camera" },
         { word: "toggle", clue: "An on/off switch" },
         { word: "taskbar", clue: "The bar at the bottom of the screen with app icons" },
         { word: "dialog", clue: "A small window that asks the user for information: a ___ box" },
         { word: "native", clue: "An app built for one platform" },
-        { word: "statusbar", clue: "Shows the page, word count and language (two words, written here as one)" },
+        { word: "statusbar", clue: "Shows the page, word count and language" },
         { word: "priority", clue: "More important: calls from ___ contacts still appear in Focus mode" }
       ]
     },

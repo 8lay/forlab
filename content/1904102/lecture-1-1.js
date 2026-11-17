@@ -253,7 +253,7 @@ window.LECTURE = {
       ]
     },
     {
-      nav: "Summary", kicker: "Wrap-up", title: "Summary and exit question",
+      extra: true, nav: "Summary", kicker: "Wrap-up", title: "Summary and exit question",
       blocks: [
         { t: "list", items: [
           "English is the working language of much of computing: <b>code, interfaces, documentation, learning resources and global teamwork</b>.",

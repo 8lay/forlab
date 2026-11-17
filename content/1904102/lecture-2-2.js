@@ -208,7 +208,7 @@ window.LECTURE = {
       ]
     },
     {
-      nav: "Summary", kicker: "Wrap-up", title: "Summary and exit question",
+      extra: true, nav: "Summary", kicker: "Wrap-up", title: "Summary and exit question",
       blocks: [
         { t: "list", items: [
           "Function patterns: <i>X processes… · is used to… · is used for -ing · the function of X is to… · allows users to…</i>",

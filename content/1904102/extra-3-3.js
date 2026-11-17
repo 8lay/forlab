@@ -19,7 +19,7 @@ window.EXTRA = {
     },
     {
       type: "spot", name: "Spot the error", level: "Medium",
-      intro: "Each sentence has <b>one</b> wrong word. Tap it.",
+      intro: "Each sentence has <b>one</b> error. Tap the wrong word. If the error is a group of words, tap each word in it.",
       items: [
         { text: "WhatsApp lets you to send messages and make video calls.", wrong: "to", fix: "(delete it)",
           why: "<i>lets</i> + verb, no <i>to</i>: <i>lets you send</i>." },
@@ -35,13 +35,13 @@ window.EXTRA = {
     },
     {
       type: "crossword", name: "Crossword", level: "Hard",
-      intro: "Software description and installation words from this lecture.",
+      intro: "Software description and installation words from this lecture. Use British spelling.",
       words: [
         { word: "requirement", clue: "The hardware or software that a program needs" },
         { word: "feature", clue: "A part, tool or property of the software" },
         { word: "activate", clue: "Make a licence work, often with a key or by signing in" },
-        { word: "synchronised", clue: "British spelling: notes are ___ automatically between laptop and phone" },
-        { word: "launched", clue: "The app is ___ after installation (said /lɔːntʃt/)" },
+        { word: "synchronised", clue: "Notes are ___ automatically between laptop and phone" },
+        { word: "launched", clue: "The app is ___ after installation" },
         { word: "shortcut", clue: "Created on the desktop so the app can be opened quickly" },
         { word: "minimum", clue: "The lowest specification on which software can run" },
         { word: "offline", clue: "A mode for editing notes without an internet connection" }

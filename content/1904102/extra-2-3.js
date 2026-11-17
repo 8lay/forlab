@@ -19,11 +19,11 @@ window.EXTRA = {
     },
     {
       type: "spot", name: "Spot the error", level: "Medium",
-      intro: "Each sentence has <b>one</b> wrong word. Tap it.",
+      intro: "Each sentence has <b>one</b> error. Tap the wrong word. If the error is a group of words, tap each word in it.",
       items: [
-        { text: "The Orion 16 is more faster than the Atlas 13.", wrong: "more", fix: "(delete it)",
+        { text: "The Orion 16 is more faster than the Atlas 13.", wrong: "more", accept: ["more faster"], fix: "(delete it)",
           why: "<i>faster</i> is already comparative: never <i>more faster</i>." },
-        { text: "The Atlas 13 is the most cheap of the three laptops.", wrong: "most", fix: "cheapest",
+        { text: "The Atlas 13 is the most cheap of the three laptops.", wrong: "most cheap", accept: ["most"], fix: "cheapest",
           why: "One-syllable adjective: <i>the cheapest</i>, not <i>the most cheap</i>." },
         { text: "The Orion has four times as many RAM as the Atlas.", wrong: "many", fix: "much",
           why: "RAM is uncountable: <i>as much … as</i>. (<i>as many … as</i> is for countable nouns: ports, cores.)" },
@@ -45,7 +45,7 @@ window.EXTRA = {
         { word: "nits", clue: "Unit of screen brightness (cd/m²)" },
         { word: "heavier", clue: "The Orion 16 (2.10 kg) is ___ than the NovaBook 14 (1.35 kg)" },
         { word: "extended", clue: "What the E in Wi-Fi 6E stands for" },
-        { word: "cheapest", clue: "Superlative of cheap: the Atlas 13 at JD 390" }
+        { word: "cheapest", clue: "The Atlas 13 at JD 390 is the ___ of the three laptops" }
       ]
     },
     {
@@ -64,7 +64,7 @@ window.EXTRA = {
     },
     {
       type: "choice", name: "Final round", level: "Extreme",
-      intro: "Precise questions. Some need a little arithmetic.",
+      intro: "Precise questions. Read every option before you choose.",
       items: [
         { q: "The NovaBook 14 has 2 × USB-C, 1 × USB-A and 1 × HDMI. How many USB ports does it have in total?", options: ["two", "three", "four", "one"], answer: 1,
           why: "Three: 2 × USB-C + 1 × USB-A. Count both types of USB port; HDMI is not USB." },
