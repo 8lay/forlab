@@ -142,6 +142,12 @@ window.LECTURE = {
           "Wrong participle: <span class='bad'>is download</span> → <span class='good'>is downloaded</span>; <span class='bad'>are wrote</span> → <span class='good'>are written</span>.",
           "Irregular participles you need: <i>written, run (is run), sent, shown, built, chosen</i>.",
           "Agreement: singular subject → <i>is</i>; plural → <i>are</i> (<i>The program files are copied</i>)." ] },
+        { t: "morph", plus: true, labels: ["Active", "Passive"], pairs: [
+          { texts: ["The installer copies the files.", "The files are copied by the installer."], notes: ["The installer does the action.", "be + past participle: the files are the subject now."] },
+          { texts: ["The user accepts the licence.", "The licence is accepted."], notes: ["The user does the action.", "The doer (the user) is obvious, so it is left out."] },
+          { texts: ["The system creates a shortcut.", "A shortcut is created."], notes: ["The system does the action.", "Singular subject → is."] },
+          { texts: ["The developer writes the code.", "The code is written."], notes: ["The developer does the action.", "Irregular past participle: written."] }
+        ] },
         { t: "sub", html: "Try it: make it passive" },
         { t: "type", placeholder: "is / are + past participle", items: [
           { q: "The system displays a message. → A message ________ .", answers: ["is displayed"], why: "<b>is displayed</b>: singular subject." },
