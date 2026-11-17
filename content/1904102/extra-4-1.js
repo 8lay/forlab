@@ -25,11 +25,11 @@ window.EXTRA = {
           why: "Binary digits are 0 and 1." },
         { text: "Octal uses the digits 0 to 9.", wrong: "9", fix: "7",
           why: "Octal (base 8) uses only 0–7." },
-        { text: "One hex digit corresponds to eight bits.", wrong: "eight", fix: "four",
+        { text: "One hex digit corresponds to eight bits.", wrong: "eight", accept: ["eight bits"], fix: "four",
           why: "16 = 2⁴, so one hexadecimal digit represents exactly four bits." },
-        { text: "Each position in binary is worth twice as much as the position to its left.", wrong: "left", fix: "right",
+        { text: "Each position in binary is worth twice as much as the position to its left.", wrong: "left", accept: ["its left"], fix: "right",
           why: "Each place value is twice the one to its <b>right</b>: 1, 2, 4, 8, 16…" },
-        { text: "The leftmost bit is called the least significant bit.", wrong: "least", fix: "most",
+        { text: "The leftmost bit is called the least significant bit.", wrong: "least", accept: ["least significant"], fix: "most",
           why: "Leftmost = most significant bit (MSB); rightmost = least significant bit (LSB)." }
       ]
     },

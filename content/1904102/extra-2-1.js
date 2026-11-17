@@ -21,7 +21,7 @@ window.EXTRA = {
       type: "spot", name: "Spot the error", level: "Medium",
       intro: "Each sentence has <b>one</b> error. Tap the wrong word. If the error is a group of words, tap each word in it.",
       items: [
-        { text: "My laptop has 8 GB of storage and a 512 GB SSD.", wrong: "storage", fix: "RAM",
+        { text: "My laptop has 8 GB of storage and a 512 GB SSD.", wrong: "storage", accept: ["of storage"], fix: "RAM",
           why: "8 GB is the RAM (memory); 512 GB is the storage. Do not call RAM storage, or storage memory." },
         { text: "An HDD stores data on flash memory, so it has no moving parts.", wrong: "flash memory", accept: ["flash"], fix: "magnetic platters",
           why: "An HDD is magnetic: spinning platters and a read/write head. SSDs and USB flash drives use flash memory." },
@@ -29,7 +29,7 @@ window.EXTRA = {
           why: "RAM is volatile: its contents are lost when the power is off. Storage is non-volatile." },
         { text: "The new laptop has 16GB of DDR5 memory.", wrong: "16GB", fix: "16 GB",
           why: "Write a space between the number and the unit: 16 GB." },
-        { text: "Plug the monitor into an USB-C port to get video and charging.", wrong: "an", fix: "a",
+        { text: "Plug the monitor into an USB-C port to get video and charging.", wrong: "an", accept: ["an USB-C"], fix: "a",
           why: "USB starts with /juː/, a consonant sound: <i>a USB-C port</i>." }
       ]
     },

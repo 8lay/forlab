@@ -21,15 +21,15 @@ window.EXTRA = {
       type: "spot", name: "Spot the error", level: "Medium",
       intro: "Each sentence has <b>one</b> error. Tap the wrong word. If the error is a group of words, tap each word in it.",
       items: [
-        { text: "The app is compatible to iOS 17 or later.", wrong: "to", fix: "with",
+        { text: "The app is compatible to iOS 17 or later.", wrong: "to", accept: ["compatible to"], fix: "with",
           why: "<i>compatible with</i>." },
-        { text: "The app is installed in the lab PCs.", wrong: "in", fix: "on",
+        { text: "The app is installed in the lab PCs.", wrong: "in", accept: ["installed in"], fix: "on",
           why: "From the slide: <i>It is installed on the lab PCs.</i>" },
-        { text: "Enter the Remember me checkbox to remove the tick.", wrong: "Enter", fix: "Clear",
+        { text: "Enter the Remember me checkbox to remove the tick.", wrong: "Enter", accept: ["Enter the"], fix: "Clear",
           why: "We <i>clear</i> a checkbox to remove the tick; we <i>enter</i> a value in a box." },
-        { text: "The app was downloaded in the app store.", wrong: "in", fix: "from",
+        { text: "The app was downloaded in the app store.", wrong: "in", accept: ["downloaded in"], fix: "from",
           why: "<i>downloaded from</i> an app store." },
-        { text: "This action can't be undo, so select Cancel if you are not sure.", wrong: "undo", fix: "undone",
+        { text: "This action can't be undo, so select Cancel if you are not sure.", wrong: "undo", accept: ["be undo", "can't be undo"], fix: "undone",
           why: "Passive: <i>can't be undone</i> (be + past participle)." }
       ]
     },

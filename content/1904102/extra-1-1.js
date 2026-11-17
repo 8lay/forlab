@@ -21,15 +21,15 @@ window.EXTRA = {
       type: "spot", name: "Spot the error", level: "Medium",
       intro: "Each sentence has <b>one</b> error. Tap the wrong word. If the error is a group of words, tap each word in it.",
       items: [
-        { text: "Please download your assignment to Moodle as a PDF.", wrong: "download", fix: "upload",
+        { text: "Please download your assignment to Moodle as a PDF.", wrong: "download", accept: ["download your assignment to"], fix: "upload",
           why: "Upload = copy a file to the Internet: <i>Upload your assignment as a PDF.</i> Download is the opposite direction." },
         { text: "Please setup your account before the first lecture.", wrong: "setup", fix: "set up",
           why: "It is an instruction, so we need the verb, which is two words: <i>set up</i>. <i>setup</i> is the noun." },
-        { text: "Install the latest update in your laptop.", wrong: "in", fix: "on",
+        { text: "Install the latest update in your laptop.", wrong: "in", accept: ["in your laptop"], fix: "on",
           why: "We put new software <b>on</b> a device." },
-        { text: "Your changes has been saved.", wrong: "has", fix: "have",
+        { text: "Your changes has been saved.", wrong: "has", accept: ["has been", "changes has"], fix: "have",
           why: "The subject <i>changes</i> is plural, so the passive is <i>have been saved</i>." },
-        { text: "Sorry, something went wrong. Please enters your password and try again.", wrong: "enters", fix: "enter",
+        { text: "Sorry, something went wrong. Please enters your password and try again.", wrong: "enters", accept: ["Please enters", "enters your"], fix: "enter",
           why: "Imperatives give instructions with the base verb: <i>Please enter your password and try again.</i>" }
       ]
     },

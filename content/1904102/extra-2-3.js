@@ -25,11 +25,11 @@ window.EXTRA = {
           why: "<i>faster</i> is already comparative: never <i>more faster</i>." },
         { text: "The Atlas 13 is the most cheap of the three laptops.", wrong: "most cheap", accept: ["most"], fix: "cheapest",
           why: "One-syllable adjective: <i>the cheapest</i>, not <i>the most cheap</i>." },
-        { text: "The Orion has four times as many RAM as the Atlas.", wrong: "many", fix: "much",
+        { text: "The Orion has four times as many RAM as the Atlas.", wrong: "many", accept: ["many RAM", "as many", "as many RAM"], fix: "much",
           why: "RAM is uncountable: <i>as much … as</i>. (<i>as many … as</i> is for countable nouns: ports, cores.)" },
-        { text: "The NovaBook has more RAMs than the Atlas 13.", wrong: "RAMs", fix: "RAM",
+        { text: "The NovaBook has more RAMs than the Atlas 13.", wrong: "RAMs", accept: ["more RAMs"], fix: "RAM",
           why: "RAM is uncountable: <i>more RAM</i>." },
-        { text: "The Atlas 13 is not as powerful than the Orion 16.", wrong: "than", fix: "as",
+        { text: "The Atlas 13 is not as powerful than the Orion 16.", wrong: "than", accept: ["powerful than"], fix: "as",
           why: "<i>not as</i> + adjective + <i>as</i>." }
       ]
     },
