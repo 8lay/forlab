@@ -93,9 +93,45 @@
     .tag.you { border-color: transparent; background: var(--accent); color: var(--on-accent); }
     .ref { font: 500 .8rem var(--mono); color: var(--muted); letter-spacing: .03em; }
     .empty { padding: 28px 16px; color: var(--muted); text-align: center; }
-    .msg-body { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .row input[type=checkbox] { margin: 4px 10px 0 0; accent-color: var(--accent); }
-    .msg-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+    /* checkboxes: a small rounded box that fills with the accent colour and draws a tick */
+    input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 18px; height: 18px; margin: 0; display: inline-grid; place-items: center;
+      border: 1.5px solid color-mix(in srgb, var(--muted) 55%, var(--line)); border-radius: 5px; background: var(--surface); cursor: pointer;
+      transition: background .15s, border-color .15s, box-shadow .15s; }
+    input[type=checkbox]::after { content: ""; width: 10px; height: 10px; background: var(--on-accent); transform: scale(0); transition: transform .15s cubic-bezier(.3, 1.4, .5, 1);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.3l2.6 2.6L10 3.4' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+              mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.3l2.6 2.6L10 3.4' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+    input[type=checkbox]:hover { border-color: var(--accent); }
+    input[type=checkbox]:checked, input[type=checkbox]:indeterminate { background: var(--accent); border-color: var(--accent); }
+    input[type=checkbox]:checked::after { transform: scale(1); }
+    input[type=checkbox]:indeterminate::after { transform: scale(1); -webkit-mask: none; mask: none; height: 2px; border-radius: 2px; }
+    input[type=checkbox]:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); }
+    input[type=checkbox]:disabled { opacity: .45; cursor: default; }
+
+    /* ---- inbox */
+    .inbox-bar { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0 0 12px; padding: 6px 8px 6px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+    .inbox-bar label { display: flex; gap: 10px; align-items: center; font-size: .9rem; color: var(--muted); cursor: pointer; }
+    .inbox-bar .picked { color: var(--text); font-weight: 600; }
+    .inbox-bar .btn { margin-left: auto; }
+    .msg { position: relative; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 14px; padding: 18px 18px 16px 16px; border-top: 1px solid var(--line); transition: background .15s; }
+    .msg:first-child { border-top: 0; }
+    .msg:hover { background: color-mix(in srgb, var(--sunk) 55%, var(--surface)); }
+    .msg.picked { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+    .msg > input { margin-top: 11px; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .92rem; letter-spacing: .02em; color: #fff; }
+    .msg-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .msg-name { font-weight: 650; }
+    .msg-new { padding: 0 7px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: .7rem; font-weight: 700; letter-spacing: .02em; }
+    .msg-email { color: var(--muted); font-size: .86rem; text-decoration: none; }
+    .msg-email:hover { color: var(--accent); text-decoration: underline; }
+    .msg-time { margin-left: auto; color: var(--muted); font-size: .82rem; white-space: nowrap; }
+    .msg-body { margin: 8px 0 0; max-width: 68ch; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+    .msg-actions { display: flex; gap: 2px; margin: 8px 0 0 -9px; }
+    .msg-actions .btn { padding: 4px 9px; font-size: .82rem; border-color: transparent; background: transparent; color: var(--muted); text-decoration: none; }
+    .msg-actions .btn:hover { border-color: var(--line); background: var(--surface); color: var(--text); }
+    .msg-actions .btn.danger:hover { color: var(--bad); }
+    .inbox-empty { padding: 48px 16px; text-align: center; color: var(--muted); }
+    .inbox-empty svg { display: block; margin: 0 auto 12px; color: color-mix(in srgb, var(--muted) 60%, transparent); }
+    .inbox-empty b { display: block; color: var(--text); font-size: 1rem; margin-bottom: 2px; }
 
     /* ---- trace */
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
@@ -113,9 +149,12 @@
     dialog::backdrop { background: rgba(10, 14, 25, .45); }
     dialog h2 { margin: 0 0 4px; font-size: 1.1rem; }
     dialog .muted { margin: 0 0 14px; font-size: .9rem; }
-    .check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
-    .check input { margin-top: 4px; accent-color: var(--accent); }
-    .check small { display: block; color: var(--muted); font-size: .8rem; }
+    .check { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; margin-bottom: 8px; cursor: pointer; transition: border-color .15s, background .15s; }
+    .check:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+    .check:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+    .check input { margin-top: 2px; }
+    .check span { font-weight: 600; }
+    .check small { display: block; margin-top: 2px; color: var(--muted); font-size: .8rem; font-weight: 400; line-height: 1.45; }
     .check:has(input:disabled) { opacity: .55; cursor: default; }
     .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 
@@ -124,8 +163,9 @@
       .logo span { display: none; }
       .row { grid-template-columns: minmax(0, 1fr); }
       .row-actions { justify-content: flex-start; }
-      .msg-row { grid-template-columns: auto minmax(0, 1fr); }
-      .msg-row .row-actions { grid-column: 2; }
+      .msg { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+      .msg .avatar { display: none; }
+      .msg-time { margin-left: 0; width: 100%; }
       .bar .input { max-width: none; }
     }
   </style>
@@ -166,9 +206,9 @@
       <section id="inbox-view" role="tabpanel" aria-labelledby="tab-inbox">
         <h1>Inbox</h1>
         <p class="lead" id="count">Messages sent through the contact form.</p>
-        <div class="bar">
-          <label class="muted" style="display:flex;gap:8px;align-items:center;font-size:.9rem"><input id="select-all" type="checkbox"> Select all</label>
-          <button id="delete-button" class="btn danger" type="button" disabled>Delete selected</button>
+        <div class="inbox-bar">
+          <label><input id="select-all" type="checkbox"> <span id="picked">Select all</span></label>
+          <button id="delete-button" class="btn danger" type="button" disabled>Delete</button>
         </div>
         <div id="messages" class="list"></div>
       </section>
@@ -288,29 +328,77 @@
     }
 
     /* ---------------- inbox */
+    /* messages the owner has already seen in this browser, so new ones can be marked "New" */
+    const SEEN = "forlab_admin_seen";
+    let seen = null;
+    try { seen = new Set(JSON.parse(localStorage.getItem(SEEN) || "null") || []); } catch (e) { seen = null; }
+    function remember(ids) { try { localStorage.setItem(SEEN, JSON.stringify(ids.slice(-500))); } catch (e) { /* storage blocked */ } }
+    const PALETTE = ["#4f6bd8", "#2f9e8f", "#c46a2b", "#8a5cc7", "#c2477a", "#3d8a46", "#b8892b", "#4b86b4"];
+    function initials(name) { const parts = String(name || "?").trim().split(/\s+/); return ((parts[0] || "?")[0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase(); }
+    function colourOf(name) { let h = 0; for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
+    function ago(ms) {
+      const s = Math.round((Date.now() - new Date(ms).getTime()) / 1000);
+      if (s < 60) return "just now";
+      if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+      if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+      if (s < 7 * 86400) return `${Math.floor(s / 86400)} d ago`;
+      return new Date(ms).toLocaleDateString([], { dateStyle: "medium" });
+    }
     function renderMessages() {
       const list = $("#messages"), before = new Set(selectedIds());
+      const firstVisit = seen === null;
       $("#n-inbox").textContent = messages.length || "";
       $("#count").textContent = `${messages.length} message${messages.length === 1 ? "" : "s"} sent through the contact form.`;
       list.replaceChildren();
-      if (!messages.length) { list.append(el("div", "empty", "Your inbox is empty.")); updateSelection(); return; }
+      if (!messages.length) {
+        list.innerHTML = "<div class='inbox-empty'><svg width='34' height='34' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M3 13l2.5-7.5A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.5L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/><path d='M3 13h5l1.5 2.5h5L16 13h5'/></svg><b>All caught up</b>New messages from the contact form appear here.</div>";
+        updateSelection();
+        return;
+      }
       for (const m of messages) {
-        const row = el("article", "row msg-row");
-        const box = el("input"); box.type = "checkbox"; box.className = "message-select"; box.dataset.id = m._id; box.checked = before.has(String(m._id)); box.setAttribute("aria-label", "Select message");
+        const id = String(m._id);
+        const row = el("article", "msg");
+        const box = el("input"); box.type = "checkbox"; box.className = "message-select"; box.dataset.id = id; box.checked = before.has(id);
+        box.setAttribute("aria-label", `Select the message from ${m.name}`);
+        const avatar = el("div", "avatar", initials(m.name)); avatar.style.background = colourOf(m.name || ""); avatar.setAttribute("aria-hidden", "true");
         const main = el("div", "row-main");
-        const title = el("div", "row-title"); title.append(el("span", null, m.name));
-        if (m.email) title.append(el("span", "ref", m.email));
-        main.append(title, el("p", "msg-body", m.message));
-        const side = el("div", "row-actions"); side.append(el("span", "row-sub", when(m.createdAt)));
-        row.append(box, main, side);
+        const head = el("div", "msg-head");
+        head.append(el("span", "msg-name", m.name));
+        if (!firstVisit && !seen.has(id)) head.append(el("span", "msg-new", "New"));
+        if (m.email) { const a = el("a", "msg-email", m.email); a.href = `mailto:${m.email}`; head.append(a); }
+        const time = el("time", "msg-time", ago(m.createdAt)); time.dateTime = new Date(m.createdAt).toISOString(); time.title = when(m.createdAt);
+        head.append(time);
+        const actions = el("div", "msg-actions");
+        if (m.email) {
+          const reply = el("a", "btn", "Reply"); reply.href = `mailto:${m.email}?subject=${encodeURIComponent("Re: your message to Forlab")}`; actions.append(reply);
+          actions.append(button("Copy email", "", async (e) => { try { await navigator.clipboard.writeText(m.email); e.target.textContent = "Copied"; setTimeout(() => { e.target.textContent = "Copy email"; }, 1400); } catch (err) { /* not allowed */ } }));
+        }
+        actions.append(button("Delete", "danger", () => remove([id], m.name)));
+        main.append(head, el("p", "msg-body", m.message), actions);
+        row.append(box, avatar, main);
+        row.classList.toggle("picked", box.checked);
         list.append(row);
       }
+      /* everything shown now counts as seen next time */
+      seen = new Set(messages.map((m) => String(m._id)).concat(seen ? [...seen] : []));
+      remember([...seen]);
       updateSelection();
+    }
+    async function remove(ids, name) {
+      const what = ids.length === 1 && name ? `the message from ${name}` : `${ids.length} message${ids.length === 1 ? "" : "s"}`;
+      const sure = window.ForlabUI ? await window.ForlabUI.confirm({ title: ids.length === 1 ? "Delete this message?" : "Delete messages?", message: `This permanently deletes ${what}.`, confirmLabel: "Delete", danger: true }) : true;
+      if (!sure) return;
+      try { await api("/api/admin/messages", { method: "DELETE", body: JSON.stringify({ ids }) }); await loadMessages(); }
+      catch (error) { $("#count").textContent = error.message; }
     }
     const selectedIds = () => [...document.querySelectorAll(".message-select:checked")].map((i) => i.dataset.id);
     function updateSelection() {
       const all = [...document.querySelectorAll(".message-select")], picked = selectedIds();
       $("#delete-button").disabled = !picked.length;
+      $("#delete-button").textContent = picked.length ? `Delete ${picked.length}` : "Delete";
+      $("#picked").textContent = picked.length ? `${picked.length} selected` : "Select all";
+      $("#picked").classList.toggle("picked", picked.length > 0);
+      all.forEach((i) => i.closest(".msg").classList.toggle("picked", i.checked));
       $("#select-all").checked = all.length > 0 && picked.length === all.length;
       $("#select-all").indeterminate = picked.length > 0 && picked.length < all.length;
     }
@@ -320,14 +408,7 @@
     }
     $("#messages").addEventListener("change", (e) => { if (e.target.classList.contains("message-select")) updateSelection(); });
     $("#select-all").addEventListener("change", () => { document.querySelectorAll(".message-select").forEach((i) => { i.checked = $("#select-all").checked; }); updateSelection(); });
-    $("#delete-button").addEventListener("click", async () => {
-      const ids = selectedIds();
-      if (!ids.length) return;
-      const sure = window.ForlabUI ? await window.ForlabUI.confirm({ title: "Delete messages?", message: `This permanently deletes ${ids.length} message${ids.length === 1 ? "" : "s"}.`, confirmLabel: "Delete", danger: true }) : true;
-      if (!sure) return;
-      try { await api("/api/admin/messages", { method: "DELETE", body: JSON.stringify({ ids }) }); await loadMessages(); }
-      catch (error) { $("#count").textContent = error.message; }
-    });
+    $("#delete-button").addEventListener("click", () => { const ids = selectedIds(); if (ids.length) remove(ids); });
 
     /* ---------------- users */
     async function loadUsers() {
