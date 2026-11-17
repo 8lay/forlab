@@ -8,7 +8,7 @@ window.EXTRA = {
         { q: "The main circuit board that connects all the components is the ___.", options: ["motherboard", "power supply unit", "graphics card", "system unit"], answer: 0,
           why: "The motherboard is the main circuit board that connects everything." },
         { q: "Which part converts <b>AC</b> from the wall into <b>DC</b>?", options: ["the CPU cooler", "the power supply unit (PSU)", "the GPU", "the RAM"], answer: 1,
-          why: "The PSU converts alternating current (AC) from the wall socket into direct current (DC), which the components use." },
+          why: "The power supply unit converts AC from the wall into DC." },
         { q: "Which device is <b>both</b> input and output?", options: ["a scanner", "a printer", "a touchscreen", "a microphone"], answer: 2,
           why: "A touchscreen shows output and takes input." },
         { q: "One byte (B) is ___.", options: ["4 bits", "8 bits", "1,000 bits", "1,024 bits"], answer: 1,

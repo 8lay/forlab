@@ -12,7 +12,7 @@ window.EXTRA = {
         { q: "The Atlas 13 (1.20 kg) is ___ the Orion 16 (2.10 kg).", options: ["lighter from", "more lighter than", "lighter than", "the lightest than"], answer: 2,
           why: "Short adjective + -er + than: <i>lighter than</i>." },
         { q: "“Power through your day” on the NovaBook 14 product page is ___.", options: ["a fact", "a marketing claim", "small print", "a specification"], answer: 1,
-          why: "Persuasive language: nothing here can be measured. (1.35 kg, by contrast, is a fact.)" },
+          why: "From the answer key: Power through your day = claim; 1.35 kg = fact." },
         { q: "<b>60 Hz</b> in a display spec is the ___.", options: ["battery capacity", "refresh rate", "resolution", "clock speed"], answer: 1,
           why: "Refresh rate: how many times per second the image is updated. 120 Hz looks smoother." }
       ]
@@ -37,7 +37,7 @@ window.EXTRA = {
       type: "crossword", name: "Crossword", level: "Hard",
       intro: "Spec-sheet and comparison words from this lecture.",
       words: [
-        { word: "claim", clue: "A statement that promotes a product but is not always measured or proven" },
+        { word: "claim", clue: "Fact or marketing ___? “Power through your day” is one" },
         { word: "refresh", clue: "60 Hz is the ___ rate: how many times per second the image is updated" },
         { word: "dedicated", clue: "A separate GPU with its own memory is a ___ GPU" },
         { word: "integrated", clue: "Graphics that are part of the CPU chip" },
@@ -53,14 +53,13 @@ window.EXTRA = {
       intro: "Sort each phrase from the NovaBook 14 product page.",
       groups: ["Fact", "Claim", "Small print"],
       items: [
-        { t: "At just 1.35 kg", g: 0, why: "A weight can be measured and checked." },
-        { t: "16 GB of DDR5 memory", g: 0, why: "A measurable specification." },
-        { t: "8-core processor", g: 0, why: "A measurable specification." },
-        { t: "Power through your day", g: 1, why: "Persuasive language; nothing can be measured." },
-        { t: "without slowing down", g: 1, why: "Depends on the workload; not proven by the specs." },
-        { t: "the laptop starts in seconds", g: 1, why: "Sounds measurable, but no figure or test is given." },
-        { t: "*Tested at 150 nits, Wi-Fi off", g: 2, why: "A condition in tiny text that limits the battery claim." },
-        { t: "Formatted capacity is less", g: 2, why: "A limit on the 512 GB figure." }
+        { t: "At just 1.35 kg", g: 0, why: "Answer key: 1.35 kg = fact." },
+        { t: "16 GB of DDR5 memory", g: 0, why: "A figure from the spec sheet (Memory: 16 GB)." },
+        { t: "8-core processor", g: 0, why: "A figure from the spec sheet (Processor: 8-core)." },
+        { t: "Power through your day", g: 1, why: "Answer key: Power through your day = claim." },
+        { t: "without slowing down", g: 1, why: "Answer key: without slowing down = claim (not proven)." },
+        { t: "*Tested at 150 nits, Wi-Fi off", g: 2, why: "Small print: footnote 1, how the battery life was tested." },
+        { t: "Formatted capacity is less", g: 2, why: "Small print: footnote 2, about the 512 GB SSD." }
       ]
     },
     {
@@ -76,7 +75,7 @@ window.EXTRA = {
         { q: "How much more expensive is the Orion 16 (JD 1,150) than the NovaBook 14 (JD 520)?", options: ["JD 530", "JD 630", "JD 760", "JD 670"], answer: 1,
           why: "1,150 − 520 = JD 630." },
         { q: "The NovaBook's “up to 12 hours” was tested with local video at 150 nits, Wi-Fi off. Will a student get 12 hours on Teams over Wi-Fi?", options: ["Yes, exactly 12 hours.", "Probably not: Wi-Fi, video calls and a brighter screen use more power.", "Yes, more than 12 hours.", "It cannot be used on Wi-Fi."], answer: 1,
-          why: "“Up to” is a maximum under test conditions; real use is often shorter." },
+          why: "Up to = a maximum, measured under test conditions (see the small print). Wi-Fi, video calls and a brighter screen use more power." },
         { q: "How do you read <b>1920 × 1200</b> (a resolution)?", options: ["nineteen twenty times twelve hundred", "nineteen twenty by twelve hundred", "nineteen hundred twenty multiply twelve hundred", "one nine two zero by one two zero zero"], answer: 1,
           why: "× is <i>by</i> for sizes and <i>times</i> in maths." }
       ]

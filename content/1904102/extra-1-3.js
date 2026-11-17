@@ -40,7 +40,7 @@ window.EXTRA = {
         { word: "clarification", clue: "“Sorry, what do you mean by …?” asks for ___" },
         { word: "patient", clue: "A quality an IT support specialist needs (role card: patient, friendly)" },
         { word: "analytical", clue: "A personal quality in the list: patient, organized, creative, ___, reliable, detail-oriented" },
-        { word: "tester", clue: "A QA analyst or ___ finds problems in applications and reports defects" },
+        { word: "tester", clue: "“A QA ___ tests new software and reports bugs before it is released.”" },
         { word: "semester", clue: "“This ___ I'm taking English for Computing.”" },
         { word: "teamwork", clue: "A soft skill: working well with others" },
         { word: "reliable", clue: "A quality of a database administrator (role card: ___, organized)" },
