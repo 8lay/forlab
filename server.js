@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { MongoClient, ObjectId } from "mongodb";
 import { accountBodyParser, registerAccountRoutes } from "./api/accounts.js";
+import { registerGuardRoutes } from "./api/guard.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -114,6 +115,27 @@ function requireAdmin(req, res, next) {
 
   next();
 }
+
+async function collection(name) {
+  if (!client) {
+    return null;
+  }
+  clientPromise ??= client.connect();
+  const connectedClient = await clientPromise;
+  return connectedClient.db("forlab").collection(name);
+}
+
+/* Attempts to open developer tools or take screenshots: three strikes ban the network address for a while.
+   GUARD_EXEMPT_USERS (optional, comma-separated usernames) lists accounts the guard never applies to. */
+let accounts = null;
+const guard = registerGuardRoutes(app, {
+  getCollection: () => collection("guard"),
+  getSecret: () => process.env.SESSION_SECRET,
+  userFromRequest: (req) => (accounts ? accounts.userFromRequest(req) : null),
+  exemptUsers: () => (process.env.GUARD_EXEMPT_USERS || "").split(",").map((name) => name.trim().toLowerCase()).filter(Boolean)
+});
+// A banned address is refused by the public routes. The admin routes stay open so the owner is never locked out.
+app.use(guard.refuseBanned({ skip: (req) => req.path.startsWith("/api/admin") || req.path.startsWith("/api/guard") }));
 
 app.get("/api/messages", (_req, res) => {
   res.status(405).json({ error: "Method not allowed" });
@@ -258,16 +280,10 @@ app.delete("/api/admin/messages", requireAdmin, async (req, res) => {
   }
 });
 
-registerAccountRoutes(app, {
+
+accounts = registerAccountRoutes(app, {
   getSecret: () => process.env.SESSION_SECRET,
-  getUsers: async () => {
-    if (!client) {
-      return null;
-    }
-    clientPromise ??= client.connect();
-    const connectedClient = await clientPromise;
-    return connectedClient.db("forlab").collection("users");
-  }
+  getUsers: () => collection("users")
 });
 
 app.use((_req, res) => {

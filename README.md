@@ -55,3 +55,23 @@ site keeps working without accounts.
 
 Passwords are stored only as salted scrypt hashes. Accounts have no email address, so a forgotten password
 cannot be recovered; delete the user's document from the `users` collection and let them register again.
+
+## Guard: developer tools and screenshots
+
+`theme.js` blocks the keyboard shortcuts for developer tools (F12, Ctrl+Shift+I/J/C/K, Cmd+Option+I/J/C),
+view source (Ctrl+U), save (Ctrl+S), print (Ctrl+P and the print menu) and screenshots (Print Screen,
+Cmd+Shift+3/4/5/6), and replaces the browser's right-click menu. Each attempt is a strike reported to
+`POST /api/guard/strike`. Three strikes from one network address block it: 15 minutes, then 1 hour, 6 hours,
+1 day and 7 days. Strikes are forgotten after a day without one, and the ladder restarts after 30 days
+without a block. While blocked, every page is covered by a countdown and the API refuses the address (the
+`/api/admin` routes stay open). Signed-in users see a faint watermark with their username on the study pages.
+
+Addresses are stored only as HMACs (keyed from `SESSION_SECRET`) in the `guard` collection. To lift a block
+early, delete the documents in that collection.
+
+Optional setting: `GUARD_EXEMPT_USERS`, a comma-separated list of usernames the guard never applies to
+(for example your own account, so you can use developer tools on the live site while signed in).
+
+Limits: a web page cannot stop developer tools opened from the browser menu, screenshots taken by a phone or
+by screen-capture apps, or someone downloading the files directly. A block applies to everyone behind the
+same address (for example a university network).
