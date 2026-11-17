@@ -239,6 +239,13 @@ window.LECTURE = {
         ] },
         { t: "p", html: "<small><i>All three models are fictional, created for this lesson. Specifications are realistic but not from real adverts.</i></small>" },
         { t: "callout", tone: "teacher", title: "From the lecturer's notes", html: "<b>Integrated</b> graphics = the graphics processor is part of the CPU chip. <b>Dedicated</b> = a separate GPU with its own memory (better for games, 3D and video editing)." },
+        { t: "bars", plus: true, items: ["NovaBook 14", "Orion 16", "Atlas 13"], metrics: [
+          { name: "RAM", unit: "GB", values: [16, 32, 8], better: "more", say: "The Orion 16 has the most RAM: four times as much as the Atlas 13 (32 GB vs 8 GB)." },
+          { name: "Cores", values: [8, 12, 4], better: "more", say: "The Orion 16 has the most cores; the Atlas 13 is not as powerful as the Orion 16." },
+          { name: "Weight", unit: "kg", values: [1.35, 2.10, 1.20], better: "less", say: "The Atlas 13 is the lightest. The Orion 16 is 0.9 kg heavier than the Atlas 13." },
+          { name: "Battery", unit: "h", values: [12, 8, 9], better: "more", say: "The NovaBook 14 has the best battery life: up to 12 hours, 4 hours longer than the Orion 16." },
+          { name: "Price", pre: "JD ", values: [520, 1150, 390], better: "less", say: "The Atlas 13 is the cheapest; the Orion 16 is the most expensive, JD 630 more than the NovaBook 14." }
+        ] },
         { t: "sub", html: "The lecturer's quick questions", hint: "Answer in a full sentence, then tap to check." },
         { t: "reveal", items: [
           { q: "Which laptop is the lightest?", a: "The Atlas 13 is the lightest: 1.20 kg." },

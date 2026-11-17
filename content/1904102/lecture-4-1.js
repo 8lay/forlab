@@ -159,6 +159,8 @@ window.LECTURE = {
           "<span class='pn'>3</span>Binary numbers quickly become long and difficult for people to read. For example, the decimal number 200 is 11001000 in binary. For this reason, programmers often use hexadecimal, a base-16 system. Because 16 is 2 to the power of 4, one hexadecimal digit represents exactly four bits, so 11001000 can be written as C8.",
           "<span class='pn'>4</span>Octal, a base-8 system, was common in early computers. Today it is used mainly for file permissions in Linux and other Unix-like systems, where a code such as 755 shows who can read, write or run a file."
         ] },
+        { t: "p", plus: true, html: "Try it: paragraph 3 says that 200 is <b>11001000</b> in binary, which is <b>C8</b> in hex. Type 200, then any number up to 255." },
+        { t: "convert", start: 200 },
         { t: "sub", html: "A. True or false?" },
         { t: "pick", items: [
           { q: "A bit can have ten different values.", options: ["True", "False"], answer: 1, why: "<b>False:</b> a bit is a binary digit, so it has only two values: 0 or 1 (paragraph 1)." },

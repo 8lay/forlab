@@ -173,6 +173,9 @@ window.LECTURE = {
           "Storage matters too. A hard disk drive has spinning platters and a moving read/write head, so it takes longer to find data. A solid-state drive has no moving parts, and an NVMe SSD, which connects through PCIe, is usually several times faster than a SATA SSD.",
           "So before you buy a new laptop, check your RAM and your storage type. Adding RAM or replacing a hard disk with an SSD is often much cheaper, if your laptop allows upgrades."
         ] },
+        { t: "ramsim", plus: true, ram: 8, upgrade: 16, os: 2.5, hint: "See the article in action: open the programs one by one on an 8 GB laptop. (Sizes are typical, for illustration.)", apps: [
+          { name: "Teams", gb: 2 }, { name: "20 browser tabs", gb: 3 }, { name: "Code editor", gb: 1.5 }, { name: "Music app", gb: 0.5 }
+        ] },
         { t: "sub", html: "A. True or false?" },
         { t: "pick", items: [
           { q: "The CPU reads data faster from RAM than from storage.", options: ["True", "False"], answer: 0, why: "<b>True.</b> The CPU reads data from RAM much faster than from a drive." },

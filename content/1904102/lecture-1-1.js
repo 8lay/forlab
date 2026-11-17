@@ -193,6 +193,11 @@ window.LECTURE = {
             html: "<i>“Sorry, something went wrong. Please enter your password and try again.”</i>",
             foot: "<b>Language:</b> everyday words, polite tone, one clear action." }
         ] },
+        { t: "morph", plus: true, labels: ["To a developer", "To a user"], pairs: [
+          { texts: ["The login API returns an HTTP 500 error when the password field is empty. Steps to reproduce: see ticket #482.",
+                    "Sorry, something went wrong. Please enter your password and try again."],
+            notes: ["Precise technical terms, exact details, a reference number.", "Everyday words, a polite tone, one clear action."] }
+        ] },
         { t: "callout", tone: "tip", html: "See Myers &amp; Buchanan, Ch. 1 <i>Audience and Purpose in IT</i>; Markel &amp; Selber, Ch. 5 <i>Analyzing Your Audience and Purpose</i>." }
       ]
     },
