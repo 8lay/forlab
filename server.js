@@ -199,7 +199,15 @@ app.post("/api/messages", messageLimiter, async (req, res) => {
   }
 });
 
-app.post("/api/admin/login", (req, res) => {
+const adminLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { error: "Too many sign-in attempts. Please try again later." }
+});
+
+app.post("/api/admin/login", adminLoginLimiter, (req, res) => {
   const { username, password } = req.body ?? {};
 
   if (
@@ -280,6 +288,16 @@ app.delete("/api/admin/messages", requireAdmin, async (req, res) => {
   }
 });
 
+
+// Owner only: each account's mark seed, used by the trace tool (?trace on a lecture page).
+app.get("/api/admin/marks", requireAdmin, async (_req, res) => {
+  try {
+    return res.json({ users: accounts ? await accounts.allMarks() : [] });
+  } catch (error) {
+    console.error("Failed to list marks", error);
+    return res.status(500).json({ error: "Unable to list accounts" });
+  }
+});
 
 accounts = registerAccountRoutes(app, {
   getSecret: () => process.env.SESSION_SECRET,

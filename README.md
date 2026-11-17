@@ -75,3 +75,23 @@ Optional setting: `GUARD_EXEMPT_USERS`, a comma-separated list of usernames the 
 Limits: a web page cannot stop developer tools opened from the browser menu, screenshots taken by a phone or
 by screen-capture apps, or someone downloading the files directly. A block applies to everyone behind the
 same address (for example a university network).
+
+## Lectures need an account, and carry hidden marks
+
+Lecture pages on interactive.forlab.me show a sign-in card to visitors who are not signed in.
+
+Every signed-in reader also gets hidden marks: in each paragraph and list item with enough words, one
+ordinary space is replaced by a slightly wider one (U+2004). Which space depends on a per-account seed
+derived from `SESSION_SECRET`, so the marks cannot be guessed from a username or copied from someone else.
+The words never change. The marks survive screenshots, phone photos, AI cleanup of the visible watermark and
+copied text.
+
+To trace a leaked screenshot, open any lecture with `?trace` at the end of the address, for example
+`https://interactive.forlab.me/subjects/1904102/lecture-1-1/?trace`, and sign in with the admin account
+(`ADMIN_USERNAME` / `ADMIN_PASSWORD`). In the screenshot, look for gaps between words that are a little
+wider than the others; click the same gaps on the page. Each click narrows the list of matching accounts;
+two or three gaps usually leave one. "Show one account's marks" highlights where a given account's marks are,
+for a side-by-side check. The tool uses `GET /api/admin/marks` (admin token required).
+
+Limits: the lecture files themselves are public on GitHub Pages, so the sign-in card stops casual readers,
+not someone who downloads the files directly. Text that is retyped by hand loses the marks.
