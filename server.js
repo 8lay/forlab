@@ -8,6 +8,7 @@ import { ipKey, registerGuardRoutes } from "./api/guard.js";
 import { registerAdminRoutes } from "./api/admin.js";
 import { jsonErrors, limiter, securityHeaders } from "./api/security.js";
 import { registerVoiceRoutes } from "./api/voice.js";
+import { registerLectureRoutes } from "./api/lectures.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -300,6 +301,15 @@ accounts = registerAccountRoutes(app, {
   ipKeyOf: (req) => ipKey(process.env.SESSION_SECRET, req.ip),
   getSecret: () => process.env.SESSION_SECRET,
   getUsers: () => collection("users")
+});
+
+registerLectureRoutes(app, {
+  dir: path.join(currentDirectory, "content"),
+  userFromRequest: (req) => (accounts ? accounts.userFromRequest(req) : null),
+  isAdmin: (req) => {
+    const authorization = req.headers.authorization ?? "";
+    return authorization.startsWith("Bearer ") && isAdminTokenValid(authorization.slice("Bearer ".length));
+  }
 });
 
 registerVoiceRoutes(app, { userFromRequest: (req) => (accounts ? accounts.userFromRequest(req) : null) });

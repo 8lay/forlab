@@ -158,3 +158,14 @@ Only signed-in users can use it (`POST /api/voice`), each request is at most 700
 - While Win/Cmd and Shift are held, the page covers itself ("Screenshots are turned off on Forlab"), so a
   Win+Shift+S or Cmd+Shift+3/4/5 capture shows the cover. Plain Print Screen and phone screenshots happen before
   a page hears anything; no website can cover those.
+
+## Lecture content
+
+The lectures live in `content/<subject>/lecture-<n>-<m>.js` in this repository, not on the public website.
+`GET /api/lectures/<subject>/<code>` (for example `/api/lectures/1904102/2.1`) gives a lecture only to a
+signed-in, unblocked reader (or to the admin token, for the trace tool). The lecture pages on
+interactive.forlab.me carry only each lecture's code, week and title, fetch the rest after sign-in, and keep
+nothing on disk. To change a lecture, edit its file here and merge: the API is redeployed with it.
+
+Backups: the files are in this repository (keep a local clone); accounts, progress and messages are in MongoDB
+Atlas, which is separate from Azure (export them from Atlas now and then).
