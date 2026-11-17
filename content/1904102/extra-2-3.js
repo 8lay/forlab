@@ -11,8 +11,8 @@ window.EXTRA = {
           why: "Before a noun, no plural: <i>a 14-inch screen</i>." },
         { q: "The Atlas 13 (1.20 kg) is ___ the Orion 16 (2.10 kg).", options: ["lighter from", "more lighter than", "lighter than", "the lightest than"], answer: 2,
           why: "Short adjective + -er + than: <i>lighter than</i>." },
-        { q: "“Blazing fast!” on a product page is ___.", options: ["a fact", "a marketing claim", "small print", "a specification"], answer: 1,
-          why: "It promotes the product and cannot be measured: a claim." },
+        { q: "“Power through your day” on the NovaBook 14 product page is ___.", options: ["a fact", "a marketing claim", "small print", "a specification"], answer: 1,
+          why: "Persuasive language: nothing here can be measured. (1.35 kg, by contrast, is a fact.)" },
         { q: "<b>60 Hz</b> in a display spec is the ___.", options: ["battery capacity", "refresh rate", "resolution", "clock speed"], answer: 1,
           why: "Refresh rate: how many times per second the image is updated. 120 Hz looks smoother." }
       ]
@@ -38,7 +38,7 @@ window.EXTRA = {
       intro: "Spec-sheet and comparison words from this lecture.",
       words: [
         { word: "claim", clue: "A statement that promotes a product but is not always measured or proven" },
-        { word: "resolution", clue: "1920 × 1200: the number of pixels, width × height" },
+        { word: "refresh", clue: "60 Hz is the ___ rate: how many times per second the image is updated" },
         { word: "dedicated", clue: "A separate GPU with its own memory is a ___ GPU" },
         { word: "integrated", clue: "Graphics that are part of the CPU chip" },
         { word: "whereas", clue: "Contrasts two facts in one sentence: “The Orion is powerful, ___ the Atlas is light.”" },
@@ -67,10 +67,10 @@ window.EXTRA = {
       type: "choice", name: "Final round", level: "Extreme",
       intro: "Precise questions. Some need a little arithmetic.",
       items: [
-        { q: "In theory, a <b>2.3 GHz, 64-bit</b> processor doing one 64-bit operation per cycle handles how many bytes per second?", options: ["2.3 billion bytes", "18.4 billion bytes", "147.2 billion bytes", "64 billion bytes"], answer: 1,
-          why: "64 × 2.3 × 10⁹ = 147.2 billion bits/s = 147.2 ÷ 8 = 18.4 billion bytes/s (theoretical)." },
-        { q: "Why does a drive sold as 1000 GB show as about 931 GB in Windows?", options: ["The drive is faulty.", "Manufacturers count 1 GB = 10⁹ bytes; Windows counts in binary units (2³⁰ bytes) but labels them “GB”.", "Windows hides half the drive.", "The SSD is slower than an HDD."], answer: 1,
-          why: "The binary unit (GiB) is about 7.4% larger than the decimal GB, so the same bytes give a smaller number." },
+        { q: "The NovaBook 14 has 2 × USB-C, 1 × USB-A and 1 × HDMI. How many USB ports does it have in total?", options: ["two", "three", "four", "one"], answer: 1,
+          why: "Three: 2 × USB-C + 1 × USB-A. Count both types of USB port; HDMI is not USB." },
+        { q: "The small print says “Formatted capacity is less”. Why is the usable storage less than 512 GB?", options: ["The SSD is broken.", "The operating system and preinstalled software use part of the drive.", "Storage is volatile.", "The battery test used it."], answer: 1,
+          why: "Part of the drive is used by the operating system and preinstalled software (and 1 GB is counted as 1 billion bytes)." },
         { q: "Sara: daily campus use, long battery life, budget up to JD 550. Which laptop and why?", options: ["Orion 16: the most powerful.", "NovaBook 14: within budget (JD 520), the longest battery life (up to 12 h), light (1.35 kg).", "Atlas 13: the cheapest.", "Orion 16: dedicated graphics."], answer: 1,
           why: "The Orion is over budget and heavy; the NovaBook has the best battery life within her budget." },
         { q: "How much more expensive is the Orion 16 (JD 1,150) than the NovaBook 14 (JD 520)?", options: ["JD 530", "JD 630", "JD 760", "JD 670"], answer: 1,
