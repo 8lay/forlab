@@ -454,6 +454,8 @@ export function registerAccountRoutes(app, { getUsers, getSecret, ipKeyOf = () =
     const collection = await users();
     if (!collection) return [];
     const list = await collection.find({}, { projection: { username: 1, createdAt: 1, lastSeenAt: 1, ipKey: 1, block: 1 } }).toArray();
+    /* newest activity first */
+    list.sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0));
     return list.map((user) => ({
       id: String(user._id),
       username: user.username,

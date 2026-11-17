@@ -195,5 +195,14 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
     }
   });
 
-  return { refuseBanned, banOf, keyOf: key, stateOf, block, unblock };
+  /* every address that is blocked right now */
+  async function listBlocked() {
+    const collection = await getCollection();
+    if (!collection) return [];
+    const now = Date.now();
+    const docs = await collection.find({}).toArray();
+    return docs.filter((doc) => isBanned(doc, now)).map((doc) => ({ id: doc._id, ...view(doc, now), lastKind: doc.lastKind || null }));
+  }
+
+  return { refuseBanned, banOf, keyOf: key, stateOf, block, unblock, listBlocked };
 }

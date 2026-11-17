@@ -72,4 +72,38 @@ export function registerAdminRoutes(app, { requireAdmin, getAccounts, guard }) {
       return res.status(500).json({ error: "Unable to unblock" });
     }
   });
+
+  /* Blocked networks, including blocks from shortcut attempts that belong to no account, and whether the
+     admin's own network is one of them. The admin routes are never blocked, so the owner can always undo a block. */
+  app.get("/api/admin/blocks", requireAdmin, async (req, res) => {
+    try {
+      const mine = guard.keyOf(req);
+      const [blocked, list] = await Promise.all([guard.listBlocked(), accounts() ? accounts().listUsers() : []]);
+      const out = blocked.map((block) => ({
+        id: block.id,
+        label: block.id.slice(0, 6).toUpperCase(),
+        until: block.until,
+        permanent: block.permanent,
+        reason: block.reason,
+        lastKind: block.lastKind,
+        yours: block.id === mine,
+        accounts: list.filter((user) => user.ipKey === block.id).map((user) => user.username)
+      }));
+      return res.json({ blocks: out, yoursBlocked: out.some((block) => block.yours) });
+    } catch (error) {
+      console.error("Failed to list blocks", error);
+      return res.status(500).json({ error: "Unable to list blocks" });
+    }
+  });
+
+  /* :id is a blocked network's id, or "mine" for the admin's own network */
+  app.post("/api/admin/blocks/:id/unblock", requireAdmin, async (req, res) => {
+    try {
+      await guard.unblock(req.params.id === "mine" ? guard.keyOf(req) : req.params.id);
+      return res.json({ ok: true });
+    } catch (error) {
+      console.error("Failed to unblock", error);
+      return res.status(500).json({ error: "Unable to unblock" });
+    }
+  });
 }
