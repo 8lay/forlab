@@ -222,9 +222,17 @@ export function registerAccountRoutes(app, { getUsers, getSecret, limits = {} })
     });
   }
 
+  /* A per-user seed for the hidden marks in lecture text. Derived from the session secret, so it cannot be guessed
+     from a username and nobody can copy another user's marks. */
+  function markFor(user) {
+    const key = crypto.createHmac("sha256", getSecret()).update("forlab/mark/v1").digest();
+    return crypto.createHmac("sha256", key).update(String(user._id)).digest("base64url").slice(0, 16);
+  }
+
   function session(user) {
     return {
       token: createToken(user),
+      mark: markFor(user),
       expiresIn: Math.floor(TOKEN_LIFETIME_MS / 1000),
       username: user.username,
       data: parseData(user.data),
@@ -307,7 +315,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, limits = {} })
   }));
 
   app.get("/api/account", dataLimiter, authed(async (_req, res, _collection, user) => {
-    return res.json({ username: user.username, data: parseData(user.data), updatedAt: user.updatedAt ?? null });
+    return res.json({ username: user.username, mark: markFor(user), data: parseData(user.data), updatedAt: user.updatedAt ?? null });
   }));
 
   app.put("/api/account/data", dataLimiter, authed(async (req, res, collection, user) => {
@@ -385,7 +393,16 @@ export function registerAccountRoutes(app, { getUsers, getSecret, limits = {} })
     return user && (user.tokenVersion ?? 0) === claims.v ? user : null;
   }
 
-  return { userFromRequest };
+  /* every account's mark seed, for tracing a leaked screenshot (owner only) */
+  async function allMarks() {
+    if (!getSecret()) return [];
+    const collection = await users();
+    if (!collection) return [];
+    const list = await collection.find({}, { projection: { username: 1 } }).toArray();
+    return list.map((user) => ({ username: user.username, mark: markFor(user) }));
+  }
+
+  return { userFromRequest, allMarks };
 }
 
 export const accountBodyParser = express.json({ limit: "100kb" });
