@@ -21,15 +21,15 @@ window.EXTRA = {
       type: "spot", name: "Spot the error", level: "Medium",
       intro: "Each sentence has <b>one</b> error. Tap the wrong word. If the error is a group of words, tap each word in it.",
       items: [
-        { text: "WhatsApp lets you to send messages and make video calls.", wrong: "to", fix: "(delete it)",
+        { text: "WhatsApp lets you to send messages and make video calls.", wrong: "to", accept: ["you to", "to send"], fix: "(delete it)",
           why: "<i>lets</i> + verb, no <i>to</i>: <i>lets you send</i>." },
-        { text: "The installer is download from the developer's website.", wrong: "download", fix: "downloaded",
+        { text: "The installer is download from the developer's website.", wrong: "download", accept: ["is download"], fix: "downloaded",
           why: "Passive = be + past participle: <i>is downloaded</i>." },
-        { text: "The program files is copied to the drive.", wrong: "is", fix: "are",
+        { text: "The program files is copied to the drive.", wrong: "is", accept: ["is copied", "files is"], fix: "are",
           why: "Plural subject (<i>files</i>) → <i>are copied</i>." },
-        { text: "The code is wrote by a team of developers.", wrong: "wrote", fix: "written",
+        { text: "The code is wrote by a team of developers.", wrong: "wrote", accept: ["is wrote"], fix: "written",
           why: "Irregular past participle: <i>is written</i>." },
-        { text: "PageNest supports to PDF and Word files.", wrong: "to", fix: "(delete it)",
+        { text: "PageNest supports to PDF and Word files.", wrong: "to", accept: ["supports to"], fix: "(delete it)",
           why: "<i>supports</i> + noun: <i>supports PDF and Word files</i>." }
       ]
     },

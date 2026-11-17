@@ -21,15 +21,15 @@ window.EXTRA = {
       type: "spot", name: "Spot the error", level: "Medium",
       intro: "Each sentence has <b>one</b> error. Tap the wrong word. If the error is a group of words, tap each word in it.",
       items: [
-        { text: "A printer is a device that it prints documents.", wrong: "it", fix: "(delete it)",
+        { text: "A printer is a device that it prints documents.", wrong: "it", accept: ["that it", "it prints"], fix: "(delete it)",
           why: "Delete the pronoun <i>it</i>: <i>that</i> already refers to the printer." },
-        { text: "The keyboard allow users to enter text.", wrong: "allow", fix: "allows",
+        { text: "The keyboard allow users to enter text.", wrong: "allow", accept: ["keyboard allow"], fix: "allows",
           why: "Agreement: singular subject → verb + -s." },
-        { text: "A webcam is used for make video calls.", wrong: "make", fix: "making",
+        { text: "A webcam is used for make video calls.", wrong: "make", accept: ["for make"], fix: "making",
           why: "<i>used for</i> + -ing (or <i>used to make</i>)." },
-        { text: "The SSD connected to the motherboard.", wrong: "connected", fix: "is connected",
+        { text: "The SSD connected to the motherboard.", wrong: "connected", accept: ["SSD connected", "connected to"], fix: "is connected",
           why: "Passive = be + past participle: <i>is connected</i>." },
-        { text: "The RAM modules are inserted at slots next to the CPU.", wrong: "at", fix: "into",
+        { text: "The RAM modules are inserted at slots next to the CPU.", wrong: "at", accept: ["inserted at", "at slots"], fix: "into",
           why: "<i>inserted into</i>: movement inside a slot." }
       ]
     },

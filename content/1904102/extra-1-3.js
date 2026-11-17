@@ -21,15 +21,15 @@ window.EXTRA = {
       type: "spot", name: "Spot the error", level: "Medium",
       intro: "Each sentence has <b>one</b> error. Tap the wrong word. If the error is a group of words, tap each word in it.",
       items: [
-        { text: "She develop mobile apps for a bank in Amman.", wrong: "develop", fix: "develops",
+        { text: "She develop mobile apps for a bank in Amman.", wrong: "develop", accept: ["She develop"], fix: "develops",
           why: "Present simple, third person: <i>She develops</i>." },
-        { text: "I can to build simple web pages with HTML.", wrong: "to", fix: "(delete it)",
+        { text: "I can to build simple web pages with HTML.", wrong: "to", accept: ["can to", "to build"], fix: "(delete it)",
           why: "<i>can</i> + verb, with no <i>to</i>: <i>I can build</i>." },
-        { text: "A database administrator is responsible for back up data every night.", wrong: "back", accept: ["back up"], fix: "backing",
+        { text: "A database administrator is responsible for back up data every night.", wrong: "back", accept: ["back up", "for back", "for back up"], fix: "backing",
           why: "<i>is responsible for</i> + -ing: <i>responsible for backing up data</i>." },
-        { text: "This semester I take five courses, including English for Computing.", wrong: "take", fix: "am taking",
+        { text: "This semester I take five courses, including English for Computing.", wrong: "take", accept: ["I take"], fix: "am taking",
           why: "For now / this semester we use the present continuous: <i>I'm taking five courses</i>." },
-        { text: "I'm able working in a team and explain technical ideas clearly.", wrong: "working", fix: "to work",
+        { text: "I'm able working in a team and explain technical ideas clearly.", wrong: "working", accept: ["able working"], fix: "to work",
           why: "<i>be able to</i> + verb: <i>I'm able to work</i>." }
       ]
     },
