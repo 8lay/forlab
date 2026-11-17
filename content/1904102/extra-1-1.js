@@ -7,8 +7,8 @@ window.EXTRA = {
       items: [
         { q: "Which on-screen message uses the <b>passive</b>?", options: ["Try again.", "Your changes have been saved.", "Restart now?", "File not found."], answer: 1,
           why: "<i>have been saved</i> says what happened to the changes: that is the passive. <i>Try again</i> is an imperative, <i>Restart now?</i> a short question and <i>File not found</i> a short form." },
-        { q: "Copying a file from a server on the Internet to your own computer is called ___.", options: ["uploading", "downloading", "installing", "updating"], answer: 1,
-          why: "Download: server → your PC. Upload is the opposite direction; install puts software on the device; update gets the newest version." },
+        { q: "Copying a file from the Internet to your computer is called ___.", options: ["uploading", "downloading", "installing", "updating"], answer: 1,
+          why: "download = copy a file from the Internet; upload = copy a file to the Internet; install = put new software on a device; update = get the newest version." },
         { q: "Please ___ before you submit the assignment.", options: ["log in", "login", "logins", "log-in page"], answer: 0,
           why: "After <i>please</i> we need a verb, and the verb is two words: <i>log in</i>. One word, <i>login</i>, is the noun or adjective." },
         { q: "In <code>if user.is_logged_in:</code>, which word is a <b>keyword</b>?", options: ["if", "user", "is_logged_in", "the colon (:)"], answer: 0,
@@ -38,9 +38,9 @@ window.EXTRA = {
       intro: "Every answer is a word from this lecture. Tap a clue, then type.",
       words: [
         { word: "documentation", clue: "Written information that explains how to use software and how it works (U)" },
-        { word: "download", clue: "To copy a file from a server to your own PC" },
-        { word: "upload", clue: "To copy a file from your PC to a server" },
-        { word: "install", clue: "To put new software on a device and integrate it into the OS" },
+        { word: "download", clue: "To copy a file from the Internet" },
+        { word: "upload", clue: "To copy a file to the Internet: “___ your assignment as a PDF.”" },
+        { word: "install", clue: "To put new software on a device" },
         { word: "keyword", clue: "A reserved word with a fixed meaning in a programming language, such as if or else" },
         { word: "ticket", clue: "A task entry in a project-management system that describes a bug or a new feature" },
         { word: "comment", clue: "A short note in code that explains it to other people" },
@@ -57,10 +57,9 @@ window.EXTRA = {
         { t: "Check your network settings.", g: 0, why: "It gives the user an instruction." },
         { t: "File not found.", g: 1, why: "Small words are left out: <i>The file was not found</i>." },
         { t: "No Internet connection.", g: 1, why: "Small words are left out: <i>There is no Internet connection</i>." },
+        { t: "Update available.", g: 1, why: "Small words are left out: <i>An update is available</i>." },
         { t: "Your changes have been saved.", g: 2, why: "It says what happened to something: <i>have been saved</i>." },
-        { t: "The file was deleted.", g: 2, why: "It says what happened to the file: <i>was deleted</i>." },
-        { t: "Restart now?", g: 3, why: "It asks the user to decide." },
-        { t: "Save changes?", g: 3, why: "It asks the user to decide." }
+        { t: "Restart now?", g: 3, why: "It asks the user to decide." }
       ]
     },
     {
@@ -69,14 +68,14 @@ window.EXTRA = {
       items: [
         { q: "Which statement about <code>print</code> in Python is accurate?", options: ["It is a reserved keyword, like <i>if</i>.", "It is a built-in function, not a keyword, but it is still an English word.", "It is a name chosen by the developer.", "It is a comment that explains the code."], answer: 1,
           why: "<i>print</i> is technically a built-in function. Keywords are reserved words such as <i>if</i> and <i>else</i>." },
-        { q: "“Access denied.” is best described as ___", options: ["an imperative", "a short form of a passive sentence (Access is denied)", "a short question", "an active sentence with no subject"], answer: 1,
-          why: "Small words are left out of a passive sentence: <i>Access <b>is</b> denied</i>." },
+        { q: "What do <b>short forms</b> do in on-screen messages?", options: ["They give instructions: <i>Try again.</i>", "They leave out small words: <i>The file was not found</i> → <i>File not found</i>.", "They say what happened to something: <i>Your changes have been saved.</i>", "They ask the user to decide: <i>Restart now?</i>"], answer: 1,
+          why: "Short forms leave out small words. The other options describe imperatives, the passive and short questions." },
         { q: "Which pair is correct in <b>both</b> sentences?", options: ["Set up your account. / The setup is easy.", "Setup your account. / The set up is easy.", "Set up your account. / The set up is easy.", "Setup your account. / The setup is easy."], answer: 0,
           why: "Two words = verb (<i>Set up</i> your account); one word = noun (<i>The setup</i> is easy)." },
         { q: "A developer wrote: “The login API returns an HTTP 500 error when the password field is empty.” Which version is right for a <b>non-technical user</b>?", options: ["Sorry, something went wrong. Please enter your password and try again.", "HTTP 500: password field null.", "Steps to reproduce: see ticket #482.", "Input validation failed on an empty field."], answer: 0,
           why: "A non-technical audience needs everyday words, a polite tone and one clear action." },
-        { q: "What is the difference between <b>downloading</b> a file and <b>installing</b> an application?", options: ["Downloading copies the (often compressed) file from a server; installing unpacks it and integrates it into the operating system.", "They mean the same thing.", "Installing copies the file from a server; downloading integrates it into the operating system.", "Downloading is for documents; installing is for pictures."], answer: 0,
-          why: "Downloading only copies the file. Installing starts a chain of operations that unpacks it and integrates it into the OS, so it is ready to run." },
+        { q: "“This file is read-only. Save a copy to make changes.” What is the problem, and what should the user do?", options: ["The file is too large; compress it.", "You can open the file but you cannot change it; save a copy, then edit the copy.", "The session ended; log in again.", "The device is almost full; delete files."], answer: 1,
+          why: "Read-only: you can open it but not change it. The action: save a copy and edit the copy." },
         { q: "Which is a correct example of a <b>commit message</b>?", options: ["Fix crash when the user enters an empty password.", "Dear client, thank you for your email.", "Your changes have been saved.", "Ticket #482: new feature."], answer: 0,
           why: "A commit message is a short English description of a change made to the code." }
       ]

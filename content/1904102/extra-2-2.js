@@ -22,7 +22,7 @@ window.EXTRA = {
       intro: "Each sentence has <b>one</b> error: one wrong or extra word. Tap it.",
       items: [
         { text: "A printer is a device that it prints documents.", wrong: "it", fix: "(delete it)",
-          why: "The pronoun <i>it</i> is redundant: <i>that</i> already refers to the printer." },
+          why: "Delete the pronoun <i>it</i>: <i>that</i> already refers to the printer." },
         { text: "The keyboard allow users to enter text.", wrong: "allow", fix: "allows",
           why: "Agreement: singular subject → verb + -s." },
         { text: "A webcam is used for make video calls.", wrong: "make", fix: "making",
@@ -43,8 +43,8 @@ window.EXTRA = {
         { word: "mounted", clue: "“The CPU is ___ on the motherboard.”" },
         { word: "inserted", clue: "“The RAM modules are ___ into slots.”" },
         { word: "transfer", clue: "A USB cable does this to data between devices" },
-        { word: "redundant", clue: "Not needed: the extra “it” in “a device that it prints” is ___" },
-        { word: "heatsink", clue: "Absorbs heat from the processor (two words, written here as one)" }
+        { word: "supply", clue: "Verb: the PSU ___ power to the components" },
+        { word: "capture", clue: "A verb from the writing task: a webcam can ___ video" }
       ]
     },
     {
@@ -68,8 +68,8 @@ window.EXTRA = {
       items: [
         { q: "Which sentence is a complete, correct <b>definition</b>?", options: ["The motherboard which connects all the parts.", "The motherboard is a circuit board which connects all the parts.", "The motherboard is connect all the parts.", "The motherboard, it connects all the parts."], answer: 1,
           why: "A/An + term + is a/an + class + that/which + function." },
-        { q: "What is the difference between a <b>heat sink</b> and a <b>fan</b>?", options: ["A heat sink absorbs heat from the processor; a fan dissipates heat.", "A heat sink supplies power; a fan converts AC to DC.", "They are the same component.", "A fan absorbs heat; a heat sink blows air out of the case."], answer: 0,
-          why: "The heat sink absorbs heat from the processor; the fan dissipates it, so its intensity gradually diminishes." },
+        { q: "In what order should a 90–120-word component description be written?", options: ["definition → features → location → function", "function → definition → location → features", "features → function → definition → location", "location → definition → function → features"], answer: 0,
+          why: "Structure a description: definition → features → location → function." },
         { q: "Which sentence uses <b>used to</b> with a <i>different</i> meaning from the others?", options: ["A scanner is used to copy documents.", "A projector is used to display images.", "I used to play football.", "A webcam is used to make video calls."], answer: 2,
           why: "<i>I used to play</i> is a past habit. <i>be used to</i> + verb describes a function." },
         { q: "In the model description, which two verbs are <b>passive</b>?", options: ["uses … connects", "is inserted … (is) held", "has … keep", "starts … open"], answer: 1,

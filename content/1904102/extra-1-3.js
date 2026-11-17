@@ -5,8 +5,8 @@ window.EXTRA = {
       type: "choice", name: "Warm-up", level: "Easy",
       intro: "Choose the best answer.",
       items: [
-        { q: "A first-year university student is also called a ___.", options: ["freshman", "senior", "graduate", "instructor"], answer: 0,
-          why: "A first-year student is also called a freshman." },
+        { q: "A support specialist needs to ___ patient.", options: ["be", "to be", "being", "is"], answer: 0,
+          why: "<i>needs to</i> + verb: <i>needs to be patient</i>." },
         { q: "Who <b>creates and maintains websites</b>?", options: ["a database administrator", "a web developer", "a QA tester", "a systems analyst"], answer: 1,
           why: "A web developer creates and maintains websites." },
         { q: "I'm good at ___ problems.", options: ["solve", "solving", "to solve", "solved"], answer: 1,
@@ -37,13 +37,13 @@ window.EXTRA = {
       type: "crossword", name: "Crossword", level: "Hard",
       intro: "Jobs, skills and study words from this lecture.",
       words: [
-        { word: "freshman", clue: "Another name for a first-year student" },
-        { word: "patient", clue: "The P in the memory trick PO CARD; a quality an IT support specialist needs" },
-        { word: "analytical", clue: "The A in PO CARD" },
+        { word: "clarification", clue: "“Sorry, what do you mean by …?” asks for ___" },
+        { word: "patient", clue: "A quality an IT support specialist needs (role card: patient, friendly)" },
+        { word: "analytical", clue: "A personal quality in the list: patient, organized, creative, ___, reliable, detail-oriented" },
         { word: "tester", clue: "A QA analyst or ___ finds problems in applications and reports defects" },
         { word: "semester", clue: "“This ___ I'm taking English for Computing.”" },
         { word: "teamwork", clue: "A soft skill: working well with others" },
-        { word: "reliable", clue: "The R in PO CARD" },
+        { word: "reliable", clue: "A quality of a database administrator (role card: ___, organized)" },
         { word: "degree", clue: "“I'm studying for a Bachelor's ___ in Information Technology.”" },
         { word: "penetration", clue: "___ testing: breaking into your own systems, safely and with permission" }
       ]
