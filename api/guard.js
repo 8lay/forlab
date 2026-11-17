@@ -23,6 +23,12 @@ const STRIKE_MEMORY = DAY;
 const BAN_MEMORY = 30 * DAY;
 const KINDS = new Set(["devtools", "source", "save", "print", "screenshot"]);
 
+/* the stored form of an address: an HMAC, so addresses are never kept as they are */
+export function ipKey(secret, raw) {
+  const k = crypto.createHmac("sha256", secret || "forlab").update("forlab/guard/v1").digest();
+  return crypto.createHmac("sha256", k).update(normaliseIp(raw)).digest("base64url");
+}
+
 /* Azure's front end can report "1.2.3.4:5678"; IPv4 addresses can also arrive as "::ffff:1.2.3.4". */
 export function normaliseIp(raw) {
   let ip = String(raw || "").trim();
@@ -43,9 +49,11 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
   });
 
   function key(req) {
-    const secret = getSecret() || "forlab";
-    const k = crypto.createHmac("sha256", secret).update("forlab/guard/v1").digest();
-    return crypto.createHmac("sha256", k).update(normaliseIp(req.ip)).digest("base64url");
+    return ipKey(getSecret(), req.ip);
+  }
+  /* a block by the owner can be permanent; a block from strikes always ends */
+  function isBanned(doc, now) {
+    return !!doc && (!!doc.permanent || doc.bannedUntil > now);
   }
 
   async function exempt(req) {
@@ -60,11 +68,13 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
   }
 
   function view(doc, now) {
-    const until = doc && doc.bannedUntil > now ? doc.bannedUntil : null;
+    const on = isBanned(doc, now);
     return {
-      banned: !!until,
-      until,
-      strikes: until ? 0 : currentStrikes(doc, now),
+      banned: on,
+      until: on && !doc.permanent ? doc.bannedUntil : null,
+      permanent: on && !!doc.permanent,
+      reason: on ? doc.reason || "strikes" : null,
+      strikes: on ? 0 : currentStrikes(doc, now),
       bans: doc ? doc.bans || 0 : 0,
       limit: STRIKE_LIMIT,
       next: nextDuration(doc, now)
@@ -81,13 +91,14 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
     return durations[Math.min(pastBans(doc, now), durations.length - 1)];
   }
 
-  /* Is this request's address banned? Used by the other routes. Fails open if the database is unreachable. */
-  async function bannedUntil(req) {
+  /* This request's block, or null. Used by the other routes. Fails open if the database is unreachable. */
+  async function banOf(req) {
     try {
       const collection = await getCollection();
       if (!collection) return null;
+      const now = Date.now();
       const doc = await collection.findOne({ _id: key(req) });
-      return doc && doc.bannedUntil > Date.now() ? doc.bannedUntil : null;
+      return isBanned(doc, now) ? view(doc, now) : null;
     } catch (error) {
       console.error("Guard lookup failed", error);
       return null;
@@ -97,10 +108,35 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
   function refuseBanned({ skip = () => false } = {}) {
     return async (req, res, next) => {
       if (req.method === "OPTIONS" || skip(req)) return next();
-      const until = await bannedUntil(req);
-      if (!until || (await exempt(req))) return next();
-      return res.status(403).json({ error: "Access from your network is paused.", banned: true, until });
+      const ban = await banOf(req);
+      if (!ban || (await exempt(req))) return next();
+      return res.status(403).json({
+        error: ban.permanent ? "Your network has been blocked from Forlab." : "Access from your network is paused.",
+        banned: true, until: ban.until, permanent: ban.permanent, reason: ban.reason
+      });
     };
+  }
+
+  /* ---- for the owner's admin page; `id` is a stored address (ipKey) */
+  async function stateOf(id) {
+    const collection = await getCollection();
+    if (!collection || !id) return null;
+    return view(await collection.findOne({ _id: id }), Date.now());
+  }
+  async function block(id, { until = 0, permanent = false }) {
+    const collection = await getCollection();
+    if (!collection) throw new Error("No database");
+    const now = Date.now();
+    const doc = await collection.findOne({ _id: id });
+    const set = { bannedUntil: permanent ? 0 : until, permanent: !!permanent, reason: "admin", strikes: 0, lastBanAt: now, rev: (doc ? doc.rev || 0 : 0) + 1 };
+    if (doc) await collection.updateOne({ _id: id }, { $set: set });
+    else await collection.insertOne({ _id: id, bans: 0, lastStrikeAt: 0, ...set });
+  }
+  async function unblock(id) {
+    const collection = await getCollection();
+    if (!collection) throw new Error("No database");
+    const doc = await collection.findOne({ _id: id });
+    if (doc) await collection.updateOne({ _id: id }, { $set: { bannedUntil: 0, permanent: false, reason: null, strikes: 0, rev: (doc.rev || 0) + 1 } });
   }
 
   app.get("/api/guard/status", async (req, res) => {
@@ -127,11 +163,12 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
       for (let attempt = 0; attempt < 5; attempt++) {
         const now = Date.now();
         const doc = await collection.findOne({ _id: id });
-        if (doc && doc.bannedUntil > now) return res.json(view(doc, now));
+        if (isBanned(doc, now)) return res.json(view(doc, now));
         const strikes = currentStrikes(doc, now) + 1;
-        const next = { strikes, lastStrikeAt: now, lastKind: kind, bans: pastBans(doc, now), bannedUntil: 0, lastBanAt: doc ? doc.lastBanAt || 0 : 0, rev: (doc ? doc.rev || 0 : 0) + 1 };
+        const next = { strikes, lastStrikeAt: now, lastKind: kind, bans: pastBans(doc, now), bannedUntil: 0, permanent: false, reason: null, lastBanAt: doc ? doc.lastBanAt || 0 : 0, rev: (doc ? doc.rev || 0 : 0) + 1 };
         if (strikes >= STRIKE_LIMIT) {
           next.bannedUntil = now + nextDuration(doc, now);
+          next.reason = "strikes";
           next.bans += 1;
           next.lastBanAt = now;
           next.strikes = 0;
@@ -158,5 +195,5 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
     }
   });
 
-  return { refuseBanned, bannedUntil };
+  return { refuseBanned, banOf, keyOf: key, stateOf, block, unblock };
 }

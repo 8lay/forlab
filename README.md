@@ -4,7 +4,7 @@ The portfolio is hosted on GitHub Pages. Contact messages are stored in MongoDB 
 
 ## Private messages dashboard
 
-The dashboard is available at `/messages/` on the website. Configure these App Service environment variables before using it:
+The admin page is at `/admin/` on the website (the old `/messages/` address forwards there). Configure these App Service environment variables before using it:
 
 - `MONGODB_URI`: MongoDB Atlas connection string
 - `ADMIN_USERNAME`: private dashboard username
@@ -86,12 +86,32 @@ derived from `SESSION_SECRET`, so the marks cannot be guessed from a username or
 The words never change. The marks survive screenshots, phone photos, AI cleanup of the visible watermark and
 copied text.
 
-To trace a leaked screenshot, open any lecture with `?trace` at the end of the address, for example
-`https://interactive.forlab.me/subjects/1904102/lecture-1-1/?trace`, and sign in with the admin account
-(`ADMIN_USERNAME` / `ADMIN_PASSWORD`). In the screenshot, look for gaps between words that are a little
+Each account also has a short reference such as `Ref. 7JW7-S40Q`, shown quietly in the lecture facts and at
+the end of every section. If it is in a screenshot, search for it in the Users tab of the admin page.
+
+To trace a leaked screenshot by its marks, open the admin page, choose the lecture in the Users tab and press
+Open (or open any lecture with `?trace` at the end of the address and sign in with the admin account). In the screenshot, look for gaps between words that are a little
 wider than the others; click the same gaps on the page. Each click narrows the list of matching accounts;
 two or three gaps usually leave one. "Show one account's marks" highlights where a given account's marks are,
 for a side-by-side check. The tool uses `GET /api/admin/marks` (admin token required).
 
 Limits: the lecture files themselves are public on GitHub Pages, so the sign-in card stops casual readers,
 not someone who downloads the files directly. Text that is retyped by hand loses the marks.
+
+## Admin page
+
+`/admin/` signs in with `ADMIN_USERNAME` / `ADMIN_PASSWORD` and has two tabs:
+
+- **Inbox**: the contact messages, as before.
+- **Users**: every account with its reference, join date and last visit. Search by username or reference.
+  "Block…" blocks the account (signs it out everywhere and refuses sign-in), the network it last used
+  (nobody on that address can use Forlab or create accounts), or both, for 1 hour, 1 day, 7 days, 30 days or
+  permanently. Unblock buttons appear while a block lasts. Someone blocked sees a clear message when they try
+  to sign in or sign up, and a blocked network sees a "blocked by the site owner" screen.
+
+API (admin token): `GET /api/admin/users`, `POST /api/admin/users/:id/block`
+(`{ account, network, minutes }` or `{ account, network, permanent: true }`), `POST /api/admin/users/:id/unblock`
+(`{ account, network }`), `GET /api/admin/marks`.
+
+A network is known only after the account signs in or opens a page once after this update. Addresses are
+stored only as HMACs.
