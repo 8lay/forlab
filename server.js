@@ -1,5 +1,4 @@
 import express from "express";
-import rateLimit from "express-rate-limit";
 import crypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,17 +6,13 @@ import { MongoClient, ObjectId } from "mongodb";
 import { accountBodyParser, registerAccountRoutes } from "./api/accounts.js";
 import { ipKey, registerGuardRoutes } from "./api/guard.js";
 import { registerAdminRoutes } from "./api/admin.js";
+import { jsonErrors, limiter, securityHeaders } from "./api/security.js";
+import { registerVoiceRoutes } from "./api/voice.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
-const messageLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 5,
-  standardHeaders: "draft-8",
-  legacyHeaders: false,
-  message: { error: "Too many messages. Please try again later." }
-});
+const messageLimiter = limiter({ windowMs: 15 * 60 * 1000, limit: 5, message: "Too many messages. Please try again later." });
 
 const allowedOrigins = new Set([
   "https://forlab.me",
@@ -32,10 +27,15 @@ const client = process.env.MONGODB_URI
     : null;
 let clientPromise;
 
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
+app.use(securityHeaders);
+// A ceiling for any one address, whatever it calls.
+app.use("/api", limiter({ windowMs: 60 * 1000, limit: 600, skip: (req) => req.method === "OPTIONS" }));
+
 // Account requests can carry a user's saved progress, so they get a larger body limit.
 app.use("/api/account", accountBodyParser);
 app.use(express.json({ limit: "20kb" }));
-app.set("trust proxy", 1);
 
 app.use((req, res, next) => {
   const origin = req.headers.origin;
@@ -54,14 +54,19 @@ app.use((req, res, next) => {
   next();
 });
 
+/* Compares fixed-length digests, so the time taken reveals neither the content nor the length of a secret. */
 function safeEqual(left, right) {
-  const leftBuffer = Buffer.from(left);
-  const rightBuffer = Buffer.from(right);
+  const digest = (value) => crypto.createHash("sha256").update(String(value)).digest();
+  return crypto.timingSafeEqual(digest(left), digest(right));
+}
 
-  return (
-      leftBuffer.length === rightBuffer.length &&
-      crypto.timingSafeEqual(leftBuffer, rightBuffer)
-  );
+/* Admin tokens that were signed out before they expired. Kept in memory: a restart forgets them, which only
+   matters for the few hours a token would have lived anyway. */
+const revokedAdminTokens = new Map();
+function revokeAdminToken(token) {
+  const now = Date.now();
+  for (const [key, until] of revokedAdminTokens) if (until < now) revokedAdminTokens.delete(key);
+  revokedAdminTokens.set(token, now + 8 * 60 * 60 * 1000);
 }
 
 function createAdminToken() {
@@ -78,7 +83,7 @@ function createAdminToken() {
 }
 
 function isAdminTokenValid(token) {
-  if (!token || !process.env.SESSION_SECRET) {
+  if (!token || !process.env.SESSION_SECRET || revokedAdminTokens.has(token)) {
     return false;
   }
 
@@ -200,12 +205,11 @@ app.post("/api/messages", messageLimiter, async (req, res) => {
   }
 });
 
-const adminLoginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
-  standardHeaders: "draft-8",
-  legacyHeaders: false,
-  message: { error: "Too many sign-in attempts. Please try again later." }
+const adminLoginLimiter = limiter({ windowMs: 15 * 60 * 1000, limit: 10, message: "Too many sign-in attempts. Please try again later." });
+
+app.post("/api/admin/logout", requireAdmin, (req, res) => {
+  revokeAdminToken(req.headers.authorization.slice("Bearer ".length));
+  return res.json({ ok: true });
 });
 
 app.post("/api/admin/login", adminLoginLimiter, (req, res) => {
@@ -298,9 +302,13 @@ accounts = registerAccountRoutes(app, {
   getUsers: () => collection("users")
 });
 
+registerVoiceRoutes(app, { userFromRequest: (req) => (accounts ? accounts.userFromRequest(req) : null) });
+
 app.use((_req, res) => {
   res.status(404).json({ error: "Not found" });
 });
+
+app.use(jsonErrors);
 
 app.listen(port, () => {
   console.log(`Contact API listening on port ${port}`);

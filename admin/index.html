@@ -458,7 +458,12 @@
 
     /* ---------------- sign-in and start-up */
     $("#tabs").addEventListener("click", (e) => { const t = e.target.closest("[data-tab]"); if (t) selectTab(t.dataset.tab); });
-    $("#logout-button").addEventListener("click", () => signOut());
+    $("#logout-button").addEventListener("click", () => {
+      /* revoke the token on the server too, so a copy of it stops working */
+      const t = token();
+      if (t) fetch(`${API_URL}/api/admin/logout`, { method: "POST", headers: { Authorization: `Bearer ${t}` } }).catch(() => {});
+      signOut();
+    });
     async function start() {
       showApp(true);
       selectTab(tab);

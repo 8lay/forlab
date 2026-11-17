@@ -11,7 +11,8 @@
    userFromRequest: async (req) => the signed-in user, or null.
    exemptUsers:   () => usernames (lower case) the guard never applies to, e.g. the site owner. */
 import crypto from "node:crypto";
-import rateLimit from "express-rate-limit";
+
+import { limiter } from "./security.js";
 
 export const STRIKE_LIMIT = 3;
 const MINUTE = 60 * 1000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
@@ -21,7 +22,9 @@ export const BAN_DURATIONS = [15 * MINUTE, HOUR, 6 * HOUR, DAY, 7 * DAY];
 const STRIKE_MEMORY = DAY;
 /* the ban ladder starts again after 30 days without a ban */
 const BAN_MEMORY = 30 * DAY;
-const KINDS = new Set(["devtools", "source", "save", "print", "screenshot"]);
+const KINDS = new Set(["devtools", "source", "save", "print", "screenshot", "printscreen"]);
+/* the Print Screen key is never pressed by accident on a lecture page: it is all three strikes at once */
+const INSTANT = new Set(["printscreen"]);
 
 /* the stored form of an address: an HMAC, so addresses are never kept as they are */
 export function ipKey(secret, raw) {
@@ -40,13 +43,7 @@ export function normaliseIp(raw) {
 }
 
 export function registerGuardRoutes(app, { getCollection, getSecret, userFromRequest, exemptUsers = () => [], durations = BAN_DURATIONS, limits = {} }) {
-  const strikeLimiter = rateLimit({
-    windowMs: MINUTE,
-    limit: limits.strike ?? 20,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    message: { error: "Too many requests." }
-  });
+  const strikeLimiter = limiter({ windowMs: MINUTE, limit: limits.strike ?? 20 });
 
   function key(req) {
     return ipKey(getSecret(), req.ip);
@@ -164,7 +161,7 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
         const now = Date.now();
         const doc = await collection.findOne({ _id: id });
         if (isBanned(doc, now)) return res.json(view(doc, now));
-        const strikes = currentStrikes(doc, now) + 1;
+        const strikes = INSTANT.has(kind) ? STRIKE_LIMIT : currentStrikes(doc, now) + 1;
         const next = { strikes, lastStrikeAt: now, lastKind: kind, bans: pastBans(doc, now), bannedUntil: 0, permanent: false, reason: null, lastBanAt: doc ? doc.lastBanAt || 0 : 0, rev: (doc ? doc.rev || 0 : 0) + 1 };
         if (strikes >= STRIKE_LIMIT) {
           next.bannedUntil = now + nextDuration(doc, now);

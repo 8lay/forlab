@@ -126,3 +126,30 @@ API (admin token): `GET /api/admin/users`, `POST /api/admin/users/:id/block`
 
 A network is known only after the account signs in or opens a page once after this update. Addresses are
 stored only as HMACs.
+
+## Natural voice (Azure AI Speech)
+
+The lecture reader speaks with an Azure neural voice when the API has a Speech key, and with the device's own
+voice otherwise. To turn the natural voice on:
+
+1. In the Azure portal, create an **Azure AI services → Speech service** resource. The free tier (F0) covers
+   0.5 million characters a month; after that, Standard (S0) costs about 15 US dollars per million characters.
+2. Open the resource → **Keys and Endpoint**; copy **Key 1** and the **Location/Region** (for example `westeurope`).
+3. In the App Service `forlab-api-8lay` → **Settings → Environment variables**, add `SPEECH_KEY` (the key) and
+   `SPEECH_REGION` (the region). Optional: `SPEECH_VOICE` (default `en-US-AvaMultilingualNeural`; for example
+   `en-GB-SoniaNeural` for a British voice). Save; the app restarts.
+
+Only signed-in users can use it (`POST /api/voice`), each request is at most 700 characters, each account gets
+120,000 characters a day, and finished audio is cached in memory so a paragraph many students hear is paid for once.
+
+## Security notes
+
+- Every API response carries `nosniff`, `DENY` framing, `no-referrer`, HSTS, a `default-src 'none'` CSP and
+  `no-store`; Express's `X-Powered-By` header is off. Malformed or oversized requests get a short JSON error, never a stack trace.
+- Rate limits are keyed on the client address without its port (Azure can add a changing port, which would let
+  every connection count as a new client). Failed sign-ins are also limited per username (10 per 15 minutes).
+- Every address is limited to 600 API calls a minute.
+- Admin sign-out revokes the token on the server (`POST /api/admin/logout`). Admin secrets are compared through fixed-length digests.
+- Pages refuse to be shown inside another site's frame.
+- `sw.js` (served by both sites) shows one "you're offline" screen when there is no connection, instead of an old saved copy of the site. It caches nothing.
+- Print Screen is three strikes at once (an immediate block); other shortcuts count one strike each.
