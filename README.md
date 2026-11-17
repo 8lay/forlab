@@ -169,3 +169,12 @@ nothing on disk. To change a lecture, edit its file here and merge: the API is r
 
 Backups: the files are in this repository (keep a local clone); accounts, progress and messages are in MongoDB
 Atlas, which is separate from Azure (export them from Atlas now and then).
+
+## Extra quizzes
+
+Each lecture has a game at `…/lecture-x-y/extra-quiz/`, opened from the button at the end of the lecture. Its
+questions live next to the lecture in `content/1904102/extra-x-y.js` and are served, like the lectures, only to
+signed-in readers: `GET /api/lectures/1904102/<code>/extra`. A quiz file sets `window.EXTRA = { code, rounds }`;
+round types are `choice` (multiple choice), `spot` (tap the one wrong word; `wrong` must appear once in `text`),
+`crossword` (the grid is built from `words` in the browser) and `sort` (items into `groups`). Nothing is marked
+until the reader hands in; then the mark, a breakdown per round and every answer with its explanation appear.

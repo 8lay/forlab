@@ -12,8 +12,9 @@ export function loadLectures(dir) {
     const sub = path.join(dir, subject);
     if (!/^\d{4,10}$/.test(subject) || !fs.statSync(sub).isDirectory()) continue;
     for (const file of fs.readdirSync(sub)) {
-      const m = file.match(/^lecture-(\d+)-(\d+)\.js$/);
-      if (m) out.set(`${subject}/${m[1]}.${m[2]}`, fs.readFileSync(path.join(sub, file), "utf8"));
+      /* lecture-1-2.js is the lecture, extra-1-2.js its extra quiz */
+      const m = file.match(/^(lecture|extra)-(\d+)-(\d+)\.js$/);
+      if (m) out.set(`${subject}/${m[2]}.${m[3]}` + (m[1] === "extra" ? "/extra" : ""), fs.readFileSync(path.join(sub, file), "utf8"));
     }
   }
   return out;
@@ -23,9 +24,10 @@ export function registerLectureRoutes(app, { dir, userFromRequest, isAdmin, limi
   const lectures = loadLectures(dir);
   const perAddress = limiter({ windowMs: 60 * 1000, limit: limits.perMinute ?? 120, message: "Too many requests. Please wait a moment." });
 
-  app.get("/api/lectures/:subject/:code", perAddress, async (req, res) => {
+  app.get(["/api/lectures/:subject/:code", "/api/lectures/:subject/:code/:part"], perAddress, async (req, res) => {
     try {
-      const source = lectures.get(`${req.params.subject}/${req.params.code}`);
+      if (req.params.part && req.params.part !== "extra") return res.status(404).json({ error: "No such lecture." });
+      const source = lectures.get(`${req.params.subject}/${req.params.code}` + (req.params.part ? "/extra" : ""));
       if (!source) return res.status(404).json({ error: "No such lecture." });
       if (!isAdmin(req) && !(await userFromRequest(req))) return res.status(401).json({ error: "Please sign in to read this lecture." });
       return res.json({ source });
