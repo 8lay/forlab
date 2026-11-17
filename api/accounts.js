@@ -12,7 +12,7 @@
 import crypto from "node:crypto";
 import { promisify } from "node:util";
 import express from "express";
-import rateLimit from "express-rate-limit";
+import { limiter as makeLimiter } from "./security.js";
 import { ObjectId } from "mongodb";
 
 const scrypt = promisify(crypto.scrypt);
@@ -127,12 +127,15 @@ export function mergeData(current, patch, base) {
 /* getUsers: async () => the MongoDB `users` collection, or null when no database is configured.
    getSecret: () => the session secret, or a falsy value when it is not configured. */
 export function registerAccountRoutes(app, { getUsers, getSecret, ipKeyOf = () => null, limits = {} }) {
-  const limiter = (windowMs, limit, message) => rateLimit({
-    windowMs,
-    limit,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    message: { error: message }
+  const limiter = (windowMs, limit, message) => makeLimiter({ windowMs, limit, message });
+  /* Password guessing spread over many addresses still hits one account: failed sign-ins are also limited per
+     username. Successful sign-ins do not count. */
+  const accountLimiter = makeLimiter({
+    windowMs: 15 * 60 * 1000,
+    limit: limits.perAccount ?? 10,
+    message: "Too many failed sign-ins for this account. Please wait 15 minutes and try again.",
+    skipSuccessfulRequests: true,
+    keyGenerator: (req) => "user:" + String((req.body && req.body.username) || "").trim().toLowerCase().slice(0, 40)
   });
   const registerLimiter = limiter(60 * 60 * 1000, limits.register ?? 10, "Too many new accounts from this network. Please try again later.");
   const loginLimiter = limiter(15 * 60 * 1000, limits.login ?? 30, "Too many sign-in attempts. Please try again later.");
@@ -336,7 +339,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, ipKeyOf = () =
     return res.status(201).json(session(user));
   }));
 
-  app.post("/api/account/login", loginLimiter, route(async (req, res, collection) => {
+  app.post("/api/account/login", loginLimiter, accountLimiter, route(async (req, res, collection) => {
     const credentials = readCredentials(req.body);
     if (credentials.error) {
       return res.status(400).json({ error: credentials.error });
