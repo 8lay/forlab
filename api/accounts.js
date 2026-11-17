@@ -140,6 +140,8 @@ export function registerAccountRoutes(app, { getUsers, getSecret, ipKeyOf = () =
   const registerLimiter = limiter(60 * 60 * 1000, limits.register ?? 10, "Too many new accounts from this network. Please try again later.");
   const loginLimiter = limiter(15 * 60 * 1000, limits.login ?? 30, "Too many sign-in attempts. Please try again later.");
   const dataLimiter = limiter(60 * 1000, limits.data ?? 120, "Too many requests. Please slow down.");
+  /* "still here" signals: about three a minute per open page, so a whole class on one network fits easily */
+  const pingLimiter = limiter(60 * 1000, limits.ping ?? 1200, "Too many requests. Please slow down.");
 
   /* User tokens are signed with a key derived from the session secret, never with the secret itself,
      so a user token can never be accepted where an admin token is expected. */
@@ -258,6 +260,34 @@ export function registerAccountRoutes(app, { getUsers, getSecret, ipKeyOf = () =
     });
   }
 
+  /* ---- who is online: each open page of a signed-in user says "still here" every 25 seconds (POST
+     /api/account/ping, theme.js) and "leaving" when it closes. Kept in memory only, per open tab; a user is online
+     while any of their tabs has been heard from in the last 90 seconds. */
+  const ONLINE_MS = limits.onlineMs ?? 90 * 1000;
+  const presence = new Map(); /* user id -> Map(tab id -> last heard) */
+  function heard(user, tab, away) {
+    const id = String(user._id), now = Date.now();
+    const tabs = presence.get(id) || new Map();
+    if (away) tabs.delete(tab); else tabs.set(tab, now);
+    for (const [t, at] of tabs) if (now - at > ONLINE_MS) tabs.delete(t);
+    if (tabs.size) presence.set(id, tabs); else presence.delete(id);
+  }
+  function onlineInfo(id) {
+    const tabs = presence.get(String(id)), now = Date.now();
+    let last = 0;
+    if (tabs) for (const at of tabs.values()) if (now - at <= ONLINE_MS && at > last) last = at;
+    return { online: last > 0, heardAt: last || null };
+  }
+  /* forget closed tabs that never said goodbye */
+  const sweep = setInterval(() => {
+    const now = Date.now();
+    for (const [id, tabs] of presence) {
+      for (const [t, at] of tabs) if (now - at > ONLINE_MS) tabs.delete(t);
+      if (!tabs.size) presence.delete(id);
+    }
+  }, 60 * 1000);
+  if (sweep.unref) sweep.unref();
+
   /* remember the (hashed) network address an account was last used from, so the owner can block it */
   async function touch(collection, user, req) {
     const ipKey = ipKeyOf(req), now = Date.now();
@@ -362,6 +392,15 @@ export function registerAccountRoutes(app, { getUsers, getSecret, ipKeyOf = () =
     return res.json(session(user));
   }));
 
+  /* body: { tab: "<random id of the open page>", away: true when the page is closing } */
+  app.post("/api/account/ping", pingLimiter, authed(async (req, res, collection, user) => {
+    const tab = req.body && typeof req.body.tab === "string" && /^[A-Za-z0-9_-]{6,40}$/.test(req.body.tab) ? req.body.tab : null;
+    if (!tab) return res.status(400).json({ error: "Missing tab" });
+    heard(user, tab, req.body.away === true);
+    await touch(collection, user, req);
+    return res.status(204).end();
+  }));
+
   app.get("/api/account", dataLimiter, authed(async (req, res, collection, user) => {
     await touch(collection, user, req);
     return res.json({ username: user.username, mark: markFor(user), ref: refFor(user), data: parseData(user.data), updatedAt: user.updatedAt ?? null });
@@ -457,15 +496,17 @@ export function registerAccountRoutes(app, { getUsers, getSecret, ipKeyOf = () =
     const collection = await users();
     if (!collection) return [];
     const list = await collection.find({}, { projection: { username: 1, createdAt: 1, lastSeenAt: 1, ipKey: 1, block: 1 } }).toArray();
-    /* newest activity first */
-    list.sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0));
+    /* online first, then newest activity first */
+    const lastOf = (u) => Math.max(u.lastSeenAt || 0, onlineInfo(u._id).heardAt || 0);
+    list.sort((a, b) => (onlineInfo(b._id).online - onlineInfo(a._id).online) || (lastOf(b) - lastOf(a)));
     return list.map((user) => ({
       id: String(user._id),
       username: user.username,
       ref: refFor(user),
       mark: markFor(user),
       createdAt: user.createdAt ?? null,
-      lastSeenAt: user.lastSeenAt ?? null,
+      lastSeenAt: Math.max(user.lastSeenAt || 0, onlineInfo(user._id).heardAt || 0) || null,
+      online: onlineInfo(user._id).online,
       ipKey: user.ipKey ?? null,
       block: blockOf(user)
     }));
