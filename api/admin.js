@@ -20,7 +20,13 @@ export function registerAdminRoutes(app, { requireAdmin, getAccounts, guard }) {
       const out = await Promise.all(list.map(async (user) => {
         const network = user.ipKey ? await guard.stateOf(user.ipKey) : null;
         const { ipKey: stored, ...rest } = user;
-        return { ...rest, networkKnown: !!stored, network: network && network.banned ? { until: network.until, permanent: network.permanent, reason: network.reason } : null };
+        return {
+        ...rest,
+        networkKnown: !!stored,
+        network: network && network.banned ? { until: network.until, permanent: network.permanent, reason: network.reason } : null,
+        /* how many times the network has been blocked lately, its strikes, and how long the next block would last */
+        history: network ? { bans: network.bans, strikes: network.strikes, next: network.next } : null
+      };
       }));
       return res.json({ users: out });
     } catch (error) {
@@ -82,6 +88,8 @@ export function registerAdminRoutes(app, { requireAdmin, getAccounts, guard }) {
       const out = blocked.map((block) => ({
         id: block.id,
         label: block.id.slice(0, 6).toUpperCase(),
+        bans: block.bans,
+        next: block.next,
         until: block.until,
         permanent: block.permanent,
         reason: block.reason,
@@ -93,6 +101,29 @@ export function registerAdminRoutes(app, { requireAdmin, getAccounts, guard }) {
     } catch (error) {
       console.error("Failed to list blocks", error);
       return res.status(500).json({ error: "Unable to list blocks" });
+    }
+  });
+
+  /* reset an account's network: lift its block and start its block ladder again from the first step */
+  app.post("/api/admin/users/:id/reset", requireAdmin, async (req, res) => {
+    try {
+      const user = accounts() ? await accounts().findUser(req.params.id) : null;
+      if (!user) return res.status(404).json({ error: "No such account" });
+      if (!user.ipKey) return res.status(409).json({ error: "This account's network is not known yet." });
+      await guard.resetHistory(user.ipKey);
+      return res.json({ ok: true });
+    } catch (error) {
+      console.error("Failed to reset", error);
+      return res.status(500).json({ error: "Unable to reset" });
+    }
+  });
+  app.post("/api/admin/blocks/:id/reset", requireAdmin, async (req, res) => {
+    try {
+      await guard.resetHistory(req.params.id === "mine" ? guard.keyOf(req) : req.params.id);
+      return res.json({ ok: true });
+    } catch (error) {
+      console.error("Failed to reset", error);
+      return res.status(500).json({ error: "Unable to reset" });
     }
   });
 

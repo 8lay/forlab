@@ -109,6 +109,8 @@ not someone who downloads the files directly. Text that is retyped by hand loses
 routes are never refused, so the owner can always undo a block, including one on their own network. Tabs:
 
 - **Inbox**: the contact messages, as before.
+- **Reset ban history** (Users and Blocks): lifts any block on that network, clears its strikes and starts the
+  block ladder again, so the next block lasts 15 minutes.
 - **Blocks**: every network blocked right now (by you, or after three shortcut attempts), the accounts seen
   on it, and an Unblock button. A banner appears on every tab while your own network is blocked, with
   "Unblock my network".
@@ -153,3 +155,6 @@ Only signed-in users can use it (`POST /api/voice`), each request is at most 700
 - Pages refuse to be shown inside another site's frame.
 - `sw.js` (served by both sites) shows one "you're offline" screen when there is no connection, instead of an old saved copy of the site. It caches nothing.
 - Print Screen is three strikes at once (an immediate block); other shortcuts count one strike each.
+- While Win/Cmd and Shift are held, the page covers itself ("Screenshots are turned off on Forlab"), so a
+  Win+Shift+S or Cmd+Shift+3/4/5 capture shows the cover. Plain Print Screen and phone screenshots happen before
+  a page hears anything; no website can cover those.

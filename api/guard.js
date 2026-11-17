@@ -192,6 +192,14 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
     }
   });
 
+  /* forget an address's past: no block, no strikes, and the next block starts again at the first step */
+  async function resetHistory(id) {
+    const collection = await getCollection();
+    if (!collection) throw new Error("No database");
+    const doc = await collection.findOne({ _id: id });
+    if (doc) await collection.updateOne({ _id: id }, { $set: { bannedUntil: 0, permanent: false, reason: null, strikes: 0, bans: 0, lastBanAt: 0, lastStrikeAt: 0, rev: (doc.rev || 0) + 1 } });
+  }
+
   /* every address that is blocked right now */
   async function listBlocked() {
     const collection = await getCollection();
@@ -201,5 +209,5 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
     return docs.filter((doc) => isBanned(doc, now)).map((doc) => ({ id: doc._id, ...view(doc, now), lastKind: doc.lastKind || null }));
   }
 
-  return { refuseBanned, banOf, keyOf: key, stateOf, block, unblock, listBlocked };
+  return { refuseBanned, banOf, keyOf: key, stateOf, block, unblock, listBlocked, resetHistory };
 }
