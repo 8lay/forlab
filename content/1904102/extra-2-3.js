@@ -195,49 +195,59 @@ window.EXTRA = {
     },
     {
       "type": "sort",
-      "name": "Fact, claim or small print?",
+      "name": "Comparing laptops",
       "level": "Hard",
-      "intro": "Sort each phrase from the NovaBook 14 product page.",
+      "intro": "Sort each phrase by the kind of comparison it makes.",
       "groups": [
-        "Fact",
-        "Claim",
-        "Small print"
+        "Comparative",
+        "Superlative",
+        "as … as"
       ],
       "items": [
         {
-          "t": "At just 1.35 kg",
+          "t": "lighter than",
           "g": 0,
-          "why": "Answer key: 1.35 kg = fact."
+          "why": "Short adjective + <i>-er than</i>."
         },
         {
-          "t": "16 GB of DDR5 memory",
+          "t": "more expensive than",
           "g": 0,
-          "why": "A figure from the spec sheet (Memory: 16 GB)."
+          "why": "Long adjective: <i>more … than</i>."
         },
         {
-          "t": "8-core processor",
+          "t": "smoother than",
           "g": 0,
-          "why": "A figure from the spec sheet (Processor: 8-core)."
+          "why": "<i>smooth → smoother than</i>."
         },
         {
-          "t": "Power through your day",
+          "t": "the heaviest",
           "g": 1,
-          "why": "Answer key: Power through your day = claim."
+          "why": "<i>the</i> + <i>-iest</i>: one of three or more."
         },
         {
-          "t": "without slowing down",
+          "t": "the most powerful",
           "g": 1,
-          "why": "Answer key: without slowing down = claim (not proven)."
+          "why": "Long adjective: <i>the most</i> + adjective."
         },
         {
-          "t": "*Tested at 150 nits, Wi-Fi off",
-          "g": 2,
-          "why": "Small print: footnote 1, how the battery life was tested."
+          "t": "the fastest",
+          "g": 1,
+          "why": "<i>the</i> + <i>-est</i>."
         },
         {
-          "t": "Formatted capacity is less",
+          "t": "as light as",
           "g": 2,
-          "why": "Small print: footnote 2, about the 512 GB SSD."
+          "why": "Equal: <i>as</i> + adjective + <i>as</i>."
+        },
+        {
+          "t": "not as powerful as",
+          "g": 2,
+          "why": "<i>not as … as</i> = less."
+        },
+        {
+          "t": "twice as many cores as",
+          "g": 2,
+          "why": "A multiple: <i>twice as many</i> (countable) <i>as</i>."
         }
       ]
     },

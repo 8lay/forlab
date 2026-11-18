@@ -47,7 +47,7 @@ window.LECTURE = {
           "Not the same as <i>I used to play football</i> (a past habit)." ] },
         { t: "sub", html: "Try it" },
         { t: "pick", items: [
-          { q: "A projector is used ___ images on a wall or screen.", options: ["to display", "to displays", "to displaying"], answer: 0, why: "<i>is used to</i> + verb (or <i>is used for displaying</i>)." },
+          { q: "A projector is used ___ images on a wall or screen.", options: ["to display", "to displays", "to displaying", "display"], answer: 0, why: "<i>is used to</i> + verb (or <i>is used for displaying</i>)." },
           { q: "A microphone is used for ___ sound.", options: ["record", "to record", "recording"], answer: 2, why: "<i>is used for</i> + <b>-ing</b>." },
           { q: "The function of the fan is ___ the CPU.", options: ["cools", "to cool", "cooling for"], answer: 1, why: "<i>The function of X is to</i> + verb." }
         ] }
@@ -66,6 +66,18 @@ window.LECTURE = {
           ["convert", "power supply unit", "The PSU converts AC from the wall socket into DC."],
           ["cool", "[[fan, heat sink::<b>Heat sink:</b> absorbs heat from the processor. <b>Fan:</b> dissipates heat (<span lang='ar' dir='rtl'>تبديد</span>), causing its intensity to gradually diminish.]]", "The fan cools the CPU."],
           ["transfer", "USB cable, port", "A USB cable transfers data between devices."]
+        ] },
+        { t: "sub", html: "Choose a component: build its sentence" },
+        { t: "describe", key: "present simple: a singular subject takes verb + <i>-s</i>", items: [
+          { icon: "🧠", name: "CPU", say: "The CPU [processes:v] data and instructions." },
+          { icon: "💾", name: "SSD", say: "An SSD [stores:v] files permanently." },
+          { icon: "🧮", name: "RAM", say: "RAM [holds:v] data while programs are running." },
+          { icon: "🖥️", name: "Monitor", say: "The monitor [displays:v] text and images." },
+          { icon: "🔌", name: "Motherboard", say: "The motherboard [connects:v] all the components." },
+          { icon: "⚡", name: "PSU: power", say: "The PSU [supplies:v] power [to:p] the components." },
+          { icon: "🔁", name: "PSU: AC → DC", say: "The PSU [converts:v] AC [from:p] the wall socket [into:p] DC." },
+          { icon: "🌀", name: "Fan", say: "The fan [cools:v] the CPU." },
+          { icon: "🔗", name: "USB cable", say: "A USB cable [transfers:v] data [between:p] devices." }
         ] }
       ]
     },
@@ -99,7 +111,14 @@ window.LECTURE = {
           { q: "<span class='bad' style='text-decoration:none'>RAM is store data while programs are running.</span>", a: "<b>RAM stores data while programs are running.</b> (Also correct: <i>RAM is used to store data…</i>) Rule: verb form — present simple, no <i>is</i> before the verb." },
           { q: "<span class='bad' style='text-decoration:none'>The SSD connected to the motherboard.</span>", a: "<b>The SSD is connected to the motherboard.</b> Rule: passive = <i>be</i> + past participle." }
         ] },
-        { t: "p", html: "<small><i>These corrections match the ones given in the Quiz 1 study guide.</i></small>" }
+        { t: "p", html: "<small><i>These corrections match the ones given in the Quiz 1 study guide.</i></small>" },
+        { t: "sub", html: "Your turn: four new sentences" },
+        { t: "surgery", items: [
+          { text: "The fan cool the CPU.", wrong: "cool", fix: "cools", why: "Agreement: a singular subject takes verb + <i>-s</i>." },
+          { text: "A projector is used for show images on a screen.", wrong: "show", fix: "showing", why: "<i>used for</i> + <i>-ing</i> (or <i>is used to show</i>)." },
+          { text: "The monitor is display text and images.", wrong: "is display", fix: "displays", why: "Present simple: no <i>is</i> before the verb." },
+          { text: "The RAM modules inserted into slots on the motherboard.", wrong: "inserted", fix: "are inserted", why: "Passive: <i>are</i> + past participle. The modules do not insert themselves." }
+        ] }
       ]
     },
     {
@@ -156,7 +175,7 @@ window.LECTURE = {
         { t: "pick", items: [
           { n: 5, q: "RAM is a type of memory ________ holds data temporarily.", options: ["that", "who", "where"], answer: 0, why: "<b>that</b> (or <i>which</i>); <i>who</i> is for people." },
           { n: 6, q: "The RAM modules are inserted ________ slots on the motherboard.", options: ["into", "at", "from"], answer: 0, why: "<b>into</b>: movement inside a slot." },
-          { n: 7, q: "The SSD ________ to the motherboard. <i>(connect, passive)</i>", options: ["connects", "is connected", "connecting"], answer: 1, why: "<b>is connected</b>: passive = <i>be</i> + past participle." }
+          { n: 7, q: "The SSD ________ to the motherboard. <i>(connect, passive)</i>", options: ["connects", "is connected", "connecting", "is connecting"], answer: 1, why: "<b>is connected</b>: passive = <i>be</i> + past participle." }
         ] }
       ]
     },

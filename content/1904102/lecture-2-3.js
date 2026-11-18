@@ -154,6 +154,18 @@ window.LECTURE = {
           { q: "“Power through your day”", options: ["Fact", "Marketing claim"], answer: 1, why: "Persuasive language; nothing here can be measured." },
           { q: "“without slowing down”", options: ["Fact", "Marketing claim"], answer: 1, why: "A claim: it depends on the workload and is not proven by the specs." }
         ] },
+        { t: "sub", html: "Sort the product page" },
+        { t: "sort", groups: ["Fact", "Marketing claim", "Small print"], items: [
+          { t: "an 8-core processor", g: 0, why: "A number in the specs: it can be checked." },
+          { t: "16 GB of DDR5 memory", g: 0, why: "Size and type of memory: measurable." },
+          { t: "a 512 GB SSD", g: 0, why: "A capacity: it can be checked." },
+          { t: "All-day battery", g: 1, why: "Persuasive: how long a “day” lasts depends on the user." },
+          { t: "Plenty of space", g: 1, why: "“Plenty” is an opinion, not a measurement." },
+          { t: "the laptop starts in seconds", g: 1, why: "Not measured anywhere on the page." },
+          { t: "Tested with local video playback at 150 nits", g: 2, why: "A footnote that limits the 12-hour claim." },
+          { t: "Battery life varies with use and settings", g: 2, why: "A footnote: real use is usually shorter." },
+          { t: "Formatted capacity is less", g: 2, why: "A footnote: part of the drive is not available to you." }
+        ] },
         { t: "sub", html: "B. Read the small print" },
         { t: "reveal", items: [
           { q: "How was the 12-hour battery life measured?", a: "Local video playback, 150 nits brightness, Wi-Fi off." },
@@ -270,7 +282,7 @@ window.LECTURE = {
         ] },
         { t: "pick", items: [
           { n: 7, q: "The Orion 16 has four times ________ RAM ________ the Atlas 13.", options: ["as much … as", "as many … as", "more … than"], answer: 0, why: "<b>as much … as</b> (32 GB vs 8 GB); RAM is uncountable." },
-          { n: 8, q: "The Atlas 13 is not ________ powerful ________ the Orion 16.", options: ["more … than", "as … as", "so … than"], answer: 1, why: "<b>not as … as</b>." }
+          { n: 8, q: "The Atlas 13 is not ________ powerful ________ the Orion 16.", options: ["more … than", "as … as", "so … than", "as … to"], answer: 1, why: "<b>not as … as</b>." }
         ] }
       ]
     },

@@ -191,51 +191,48 @@ window.EXTRA = {
     },
     {
       "type": "sort",
-      "name": "Label the facts",
+      "name": "Active or passive?",
       "level": "Hard",
-      "intro": "Facts about Lumen Photo, a fictional photo editor. Label each one.",
+      "intro": "Sort each sentence about CodeCanvas and PageNest.",
       "groups": [
-        "Function",
-        "Feature",
-        "Platform",
-        "Requirement",
-        "Licence / price"
+        "Active",
+        "Passive"
       ],
       "items": [
         {
-          "t": "It removes red-eye from photos automatically.",
+          "t": "PageNest stores notes in the cloud.",
           "g": 0,
-          "why": "An action the software performs."
+          "why": "The app does the action: active."
         },
         {
-          "t": "It lets users resize hundreds of photos at once.",
+          "t": "The user chooses the install location.",
           "g": 0,
-          "why": "What it does."
+          "why": "The user does the action: active."
         },
         {
-          "t": "It has a dark interface with customizable toolbars.",
+          "t": "CodeCanvas needs 4 GB of RAM.",
+          "g": 0,
+          "why": "Present simple, active."
+        },
+        {
+          "t": "Notes are synchronised later.",
           "g": 1,
-          "why": "A property of the software."
+          "why": "<i>are</i> + past participle."
         },
         {
-          "t": "It runs on Windows and macOS.",
-          "g": 2,
-          "why": "The operating systems it runs on."
+          "t": "The licence is activated online.",
+          "g": 1,
+          "why": "<i>is</i> + past participle."
         },
         {
-          "t": "It requires 8 GB of RAM.",
-          "g": 3,
-          "why": "Hardware it needs."
+          "t": "The app is launched after the restart.",
+          "g": 1,
+          "why": "<i>is</i> + past participle."
         },
         {
-          "t": "It needs a graphics card with 4 GB of VRAM for 3D effects.",
-          "g": 3,
-          "why": "Hardware it needs."
-        },
-        {
-          "t": "It is free for students; a business licence costs JD 60 a year.",
-          "g": 4,
-          "why": "Licence and price."
+          "t": "Shortcuts are created on the desktop.",
+          "g": 1,
+          "why": "<i>are</i> + past participle."
         }
       ]
     },

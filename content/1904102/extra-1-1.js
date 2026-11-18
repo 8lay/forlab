@@ -110,10 +110,10 @@ window.EXTRA = {
           "why": "Upload = copy a file to the Internet: <i>Upload your assignment as a PDF.</i> Download is the opposite direction."
         },
         {
-          "text": "Please setup your account before the first lecture.",
-          "wrong": "setup",
-          "fix": "set up",
-          "why": "It is an instruction, so we need the verb, which is two words: <i>set up</i>. <i>setup</i> is the noun."
+          "text": "You need to login before you can see your grades.",
+          "wrong": "login",
+          "fix": "log in",
+          "why": "The verb is two words: <i>log in</i>. <i>login</i> (one word) is the noun."
         },
         {
           "text": "Install the latest update in your laptop.",
@@ -208,7 +208,7 @@ window.EXTRA = {
           "why": "It gives the user an instruction."
         },
         {
-          "t": "Check your network settings.",
+          "t": "Enter your password.",
           "g": 0,
           "why": "It gives the user an instruction."
         },
@@ -228,12 +228,12 @@ window.EXTRA = {
           "why": "Small words are left out: <i>An update is available</i>."
         },
         {
-          "t": "Your changes have been saved.",
+          "t": "The file has been deleted.",
           "g": 2,
-          "why": "It says what happened to something: <i>have been saved</i>."
+          "why": "It says what happened to something: <i>has been deleted</i>."
         },
         {
-          "t": "Restart now?",
+          "t": "Save changes?",
           "g": 3,
           "why": "It asks the user to decide."
         }

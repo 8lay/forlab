@@ -101,32 +101,22 @@ window.EXTRA = {
       "intro": "Each sentence has <b>one</b> error. Tap the wrong word. If the error is a group of words, tap each word in it.",
       "items": [
         {
-          "text": "I installed two new softwares on the lab computers.",
-          "wrong": "softwares",
-          "accept": [
-            "new softwares",
-            "two new softwares"
-          ],
-          "fix": "programs",
-          "why": "<i>software</i> is uncountable: no -s. Say <i>two programs</i> or <i>two pieces of software</i>."
+          "text": "Please save all the datas in the cloud.",
+          "wrong": "datas",
+          "fix": "data",
+          "why": "<i>data</i> is usually uncountable: no <i>-s</i>."
         },
         {
-          "text": "Can you give me an information about the new lab?",
-          "wrong": "an",
-          "accept": [
-            "an information"
-          ],
-          "fix": "some",
-          "why": "<i>information</i> is uncountable: no a/an. Use <i>some information</i> or <i>a piece of information</i>."
+          "text": "Reinstall the app if you want to remove it completely.",
+          "wrong": "Reinstall",
+          "fix": "Uninstall",
+          "why": "<i>un-</i> reverses an action (remove); <i>re-</i> means again."
         },
         {
-          "text": "Enter to the website and download the form.",
-          "wrong": "Enter",
-          "accept": [
-            "Enter to"
-          ],
-          "fix": "Go",
-          "why": "We <i>go to</i> (or <i>visit</i>) a website; we enter data or a password."
+          "text": "First, connect with the university network.",
+          "wrong": "with",
+          "fix": "to",
+          "why": "Collocation: <i>connect to</i> a network."
         },
         {
           "text": "She always carries an USB drive to the lab.",

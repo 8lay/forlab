@@ -66,7 +66,7 @@ window.LECTURE = {
         { t: "sub", html: "Concept check" },
         { t: "pick", items: [
           { q: "Is Moodle system software or application software?", options: ["System software", "Application software"], answer: 1, why: "Moodle helps users do a task, so it is application software." },
-          { q: "What starts first when you switch on a PC?", options: ["The operating system", "The firmware", "A device driver"], answer: 1, why: "The firmware (BIOS / UEFI) starts first and loads the OS." }
+          { q: "What starts first when you switch on a PC?", options: ["The operating system", "The firmware (UEFI)", "A device driver", "The antivirus"], answer: 1, why: "The firmware (BIOS / UEFI) starts first and loads the OS." }
         ] }
       ]
     },
@@ -107,8 +107,8 @@ window.LECTURE = {
           "<i>e.g.</i> only in notes and tables." ] },
         { t: "sub", html: "Concept check (from the lecturer's notes)" },
         { t: "pick", items: [
-          { q: "Which is more general?", options: ["software", "a printer driver"], answer: 0, why: "A printer driver is a type of (system) software." },
-          { q: "Software ___ three main types.", options: ["is divide into", "is divided into", "divided into"], answer: 1, why: "Passive: <i>is divided into</i>." }
+          { q: "Which goes from <b>general to specific</b>?", options: ["software → system software → a printer driver", "a printer driver → system software → software", "system software → software → a printer driver"], answer: 0, why: "A printer driver is a type of (system) software." },
+          { q: "Software ___ three main types.", options: ["is divide into", "is divided into", "divided into", "are divided into"], answer: 1, why: "Passive: <i>is divided into</i>." }
         ] }
       ]
     },
@@ -122,6 +122,15 @@ window.LECTURE = {
           ["Freemium", "The basic version is free; extra features cost money.", "many mobile apps"],
           ["Subscription", "Users pay every month or year; often runs in the cloud (SaaS).", "Microsoft 365"],
           ["Free trial / shareware", "Free for a limited time or with limited features; then users pay.", "a 30-day trial"]
+        ] },
+        { t: "sub", html: "Slide from closed to open" },
+        { t: "licence", from: "paid · closed code", to: "free · open code", stops: [
+          { name: "Proprietary", cost: "Users buy a licence to use it.", source: "Usually not public", means: "Owned by a company.", examples: "Windows, Microsoft Office" },
+          { name: "Subscription", cost: "Users pay every month or year.", source: "Usually not public", means: "Often runs in the cloud (SaaS: software as a service).", examples: "Microsoft 365" },
+          { name: "Free trial / shareware", cost: "Free for a limited time or with limited features; then users pay.", source: "Usually not public", means: "A way to try the software before paying.", examples: "a 30-day trial" },
+          { name: "Freemium", cost: "The basic version is free; extra features cost money.", source: "Usually not public", means: "Free to start; pay for more features.", examples: "many mobile apps" },
+          { name: "Freeware", cost: "Free to use.", source: "Not public", means: "Free of charge, but closed.", examples: "Adobe Acrobat Reader", free: "<b>Free as in free coffee:</b> you pay nothing, but you cannot see or change the code." },
+          { name: "Open source", cost: "Often free, but open-source software can also be sold.", source: "Public", means: "The licence allows anyone to study, change and share it.", examples: "Linux, LibreOffice, Python", free: "<b>Free as in freedom:</b> anyone may study, change and share the code." }
         ] },
         { t: "p", html: "<small><i>Open source = more than free access: see the Open Source Initiative, The Open Source Definition (supplementary).</i></small>" },
         { t: "sub", html: "Licence or license?" },
@@ -162,7 +171,7 @@ window.LECTURE = {
           "<i>download from Moodle to my laptop</i> is correct, but <span class='bad'>upload from Moodle</span> is not: upload = send <b>to</b> a server." ] },
         { t: "sub", html: "Try it" },
         { t: "pick", items: [
-          { q: "This app is compatible ___ Android 12 or later.", options: ["to", "with", "for"], answer: 1, why: "<i>compatible with</i>." },
+          { q: "This app is compatible ___ Android 12 or later.", options: ["to", "with", "for", "into"], answer: 1, why: "<i>compatible with</i>." },
           { q: "Make sure you use ___ software.", options: ["up to date", "up-to-date"], answer: 1, why: "Before a noun, use hyphens: <i>up-to-date software</i>." },
           { q: "I moved from the free edition to the Pro version. That is an…", options: ["update", "upgrade"], answer: 1, why: "An <b>upgrade</b> is a move to a newer version or a better edition." }
         ] }
@@ -176,19 +185,19 @@ window.LECTURE = {
           "Write a sentence for four items with <i>is a type of</i> or <i>includes</i>.",
           "Mark one item you are not sure about. Prepare a reason." ],
           foot: "<b>Model (from the lecturer's notes):</b> <i>Windows 11 is an operating system. An operating system is a type of system software.</i>" },
-        { t: "pick", items: [
-          { q: "Windows 11", options: ["System", "Application", "Programming"], answer: 0, why: "System: an operating system." },
-          { q: "a printer driver", options: ["System", "Application", "Programming"], answer: 0, why: "System: a device driver." },
-          { q: "a disk cleanup tool", options: ["System", "Application", "Programming"], answer: 0, why: "System: a utility." },
-          { q: "an antivirus program", options: ["System", "Application", "Programming"], answer: 0, why: "System: a utility (sometimes called security software)." },
-          { q: "a compiler", options: ["System", "Application", "Programming"], answer: 2, why: "Programming software." },
-          { q: "a web browser", options: ["System", "Application", "Programming"], answer: 1, why: "Application software (communication)." },
-          { q: "a spreadsheet program", options: ["System", "Application", "Programming"], answer: 1, why: "Application software (productivity)." },
-          { q: "a video editor", options: ["System", "Application", "Programming"], answer: 1, why: "Application software (creative)." },
-          { q: "a code editor (e.g. VS Code)", options: ["System", "Application", "Programming"], answer: 2, why: "Programming software." },
-          { q: "UEFI firmware", options: ["System", "Application", "Programming"], answer: 0, why: "System: firmware (some classifications treat firmware as a separate category)." },
-          { q: "an email client", options: ["System", "Application", "Programming"], answer: 1, why: "Application software (communication)." },
-          { q: "a Python interpreter", options: ["System", "Application", "Programming"], answer: 2, why: "Programming software." }
+        { t: "sort", hint: "Drag each program to its type, or tap it and then the type.", groups: ["System", "Application", "Programming"], items: [
+          { t: "Windows 11", g: 0, why: "System: an operating system." },
+          { t: "a printer driver", g: 0, why: "System: a device driver." },
+          { t: "a disk cleanup tool", g: 0, why: "System: a utility." },
+          { t: "an antivirus program", g: 0, why: "System: a utility (sometimes called security software)." },
+          { t: "a compiler", g: 2, why: "Programming software." },
+          { t: "a web browser", g: 1, why: "Application software (communication)." },
+          { t: "a spreadsheet program", g: 1, why: "Application software (productivity)." },
+          { t: "a video editor", g: 1, why: "Application software (creative)." },
+          { t: "a code editor (e.g. VS Code)", g: 2, why: "Programming software." },
+          { t: "UEFI firmware", g: 0, why: "System: firmware (some classifications treat firmware as a separate category)." },
+          { t: "an email client", g: 1, why: "Application software (communication)." },
+          { t: "a Python interpreter", g: 2, why: "Programming software." }
         ] },
         { t: "callout", tone: "info", title: "Model sentences", html: "<i>A printer driver <b>is a type of</b> system software.</i> · <i>Programming software <b>includes</b> compilers, interpreters and code editors.</i>" }
       ]

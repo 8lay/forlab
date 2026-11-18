@@ -105,9 +105,16 @@ window.LECTURE = {
         { t: "chips", items: ["<b>run</b> a program", "<b>install</b> an app", "<b>save</b> a file", "<b>enter</b> data", "<b>connect to</b> a network", "<b>store</b> data in the cloud"] },
         { t: "sub", html: "Try it" },
         { t: "pick", items: [
-          { q: "We need ___ about the new lab.", options: ["an information", "some information", "informations"], answer: 1, why: "<i>information</i> is uncountable: no <i>a/an</i> and no <i>-s</i>." },
+          { q: "We need ___ about the new lab.", options: ["an information", "some information", "informations", "a few information"], answer: 1, why: "<i>information</i> is uncountable: no <i>a/an</i> and no <i>-s</i>." },
           { q: "Double-click the icon to ___ the program.", options: ["do", "run", "enter"], answer: 1, why: "The collocation is <i>run</i> (or <i>launch</i>) a program." },
           { q: "___ the website and download the form.", options: ["Enter to", "Go to"], answer: 1, why: "We <i>go to</i> (or <i>visit</i>) a website; we <i>enter</i> data or a password." }
+        ] },
+        { t: "sub", html: "Find the mistake" },
+        { t: "surgery", items: [
+          { text: "The website gives useful informations about the course.", wrong: "informations", fix: "information", why: "<i>information</i> is uncountable: no <i>-s</i>." },
+          { text: "I made a download of the file last night.", wrong: "made a download of", fix: "downloaded", why: "Use the verb, not <i>make a</i> + noun: <i>I downloaded the file.</i>" },
+          { text: "Let's do the program and check the result.", wrong: "do", fix: "run", why: "Collocation: we <i>run</i> (or <i>launch</i>) a program and <i>write</i> code." },
+          { text: "The new hardwares are very fast.", wrong: "hardwares are", fix: "hardware is", why: "<i>hardware</i> is uncountable: no <i>-s</i>, and the verb is singular." }
         ] }
       ]
     },
@@ -182,7 +189,14 @@ window.LECTURE = {
         { t: "callout", tone: "tip", title: "Notes", list: [
           "A prefix changes the <b>meaning</b>, not the word class: <i>install</i> (verb) → <i>uninstall</i> (verb).",
           "Hyphen or not? <i>email</i> (usual), <i>e-commerce</i>, <i>e-learning</i>. Check a dictionary.",
-          "PEU ICT Unit 33 (p. 76): common prefixes, verb prefixes, <i>e-</i> and <i>cyber-</i>." ] }
+          "PEU ICT Unit 33 (p. 76): common prefixes, verb prefixes, <i>e-</i> and <i>cyber-</i>." ] },
+        { t: "sub", html: "Split the word" },
+        { t: "explode", items: [
+          { word: "reinstall", parts: [["re", "prefix", "again"], ["install", "root", "put a program on a device"]], meaning: "install a program again" },
+          { word: "multitasking", parts: [["multi", "prefix", "many"], ["task", "root", "a job"], ["ing", "suffix", "makes a noun"]], meaning: "running many tasks at the same time" },
+          { word: "microchip", parts: [["micro", "prefix", "very small"], ["chip", "root", "an electronic part"]], meaning: "a very small electronic chip" },
+          { word: "cybersecurity", parts: [["cyber", "prefix", "computers and the Internet"], ["security", "root", "protection"]], meaning: "protecting computers, networks and data" }
+        ] }
       ]
     },
     {

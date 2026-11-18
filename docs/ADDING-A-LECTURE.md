@@ -113,7 +113,7 @@ Each block is `{ t: "<type>", … }`. Copy a real one from the lecture named in 
 
 ### Practice
 
-`pick`, `type` and `reveal` count toward the practice score on the lecture page; `builder` is for exploring.
+`pick`, `type`, `reveal`, `surgery` and `sort` count toward the practice score on the lecture page; `builder` is for exploring.
 
 | `t` | Fields | Example in |
 |---|---|---|
@@ -121,6 +121,8 @@ Each block is `{ t: "<type>", … }`. Copy a real one from the lecture named in 
 | `type` | `placeholder`, `items: [{ q, answers: [..], why }]`: type the answer | 1.1 |
 | `reveal` | `cta`, `style?: "msg"`, `items: [{ q, a }]`: think, then tap to see | 1.1 |
 | `builder` | `items: [{ parts: [["un","prefix"],["install","root"]], result, meaning }]`: build a word | 1.2 |
+| `surgery` | `hint?`, `items: [{ text, wrong, fix, why }]`: tap the mistake, then watch it cut out and the correction slide in. `wrong` must appear once in `text`; it can be several words | 1.2, 2.2, 3.3 |
+| `sort` | `hint?`, `groups: [..]`, `items: [{ t, g, why }]`: drag (mouse) or tap and tap (touch) into groups; `g` is the group's index | 2.3, 3.1, 3.3 |
 
 ### Animations and graphics
 
@@ -141,6 +143,14 @@ Each block is `{ t: "<type>", … }`. Copy a real one from the lecture named in 
 | `gui` | a window with its parts labelled | `items: [{ k, title, html }]`; k is one of `title menu tool text drop check radio btn scroll status dialog` | 3.2 |
 | `bits` | binary place values to switch on and off | `start: "00001011"` | 4.1 |
 | `convert` | decimal → binary → hex, step by step | `start: 200` | 4.1 |
+| `explode` | a word splits into labelled parts, then its meaning appears | `items: [{ word, parts: [["re","prefix","again"],["install","root","…"]], meaning }]`; the parts must spell the word; kinds: `prefix root suffix` | 1.2, 4.1 |
+| `steps` | a process, one step at a time, with Back / Play / Next | `title?`, `steps: [{ icon?, title, html }]`, `ms?` (time per step when playing) | 3.3 |
+| `roles` | job cards that flip over, in a swipeable row | `items: [{ icon, role, does, skills: [..], says }]` | 1.3 |
+| `describe` | choose a part and its sentence builds itself | `key?`, `items: [{ icon, name, say }]`; mark the verb `[converts:v]` and prepositions `[into:p]` in `say` | 2.2 |
+| `licence` | a slider from closed and paid to free and open | `from?, to?`, `stops: [{ name, cost, source, means, examples, free? }]` (or set your own `rows: [[key, label], …]`) | 3.1 |
+| `desktop` | a small Settings window that carries out the instructions, with a moving cursor; the reader can use it too | `app, start, menu: [..], panes: { Menu: [{ k, type: toggle \| check \| text \| button, label, on? }] }, tasks: [{ say, steps: [{ to: "menu:Privacy" \| key, set?, type? }] }], darkKey?` | 3.2 |
+| `installer` | an installer window, step by step, with the passive sentence for each step | `app`, `steps: [{ ui, title, say }]`; ui: `check download run licence options copy launch activate` (`check` takes `checks: [..]`) | 3.3 |
+| `morph` with `skin: "screens"` | the same message on the screen each audience sees | add `skin: "screens", frames: [title A, title B]` to a `morph` | 1.1 |
 
 ## A new kind of animation
 
