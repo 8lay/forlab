@@ -23,11 +23,23 @@ jobs:
         with:
           node-version: '22.x'
 
+      # the lecture engine, so the content check knows every block type (if this fails, the check uses its own list)
+      - name: Check out the lecture site for the content check
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: 8lay/forlab-interactive
+          path: _site
+
+      # the test step checks every lecture and extra quiz (tools/check-content.mjs); a mistake stops the deploy
       - name: npm install, build, and test
+        env:
+          FORLAB_SITE: _site
         run: |
           npm install
           npm run build --if-present
           npm run test --if-present
+          rm -rf _site
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
@@ -52,4 +64,4 @@ jobs:
           app-name: 'forlab-api-8lay'
           slot-name: 'Production'
           package: .
-          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_ED3E205938244F999D890ACF6E5B16EC }}
+          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_ED3E205938244F999D890ACF6E5B16EC }}

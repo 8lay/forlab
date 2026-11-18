@@ -3,7 +3,9 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node tools/check-content.mjs",
+    "new-lecture": "node tools/new-lecture.mjs"
   },
   "dependencies": {
     "express": "^5.1.0",

@@ -1,0 +1,211 @@
+/* Checks the lecture content in content/<subject>/ before it goes live, and gives the numbers the lecture list
+   needs.
+
+     node tools/check-content.mjs                 check every lecture of 1904102
+     node tools/check-content.mjs 4.2             check one lecture (and its extra quiz)
+     node tools/check-content.mjs --subject 1904102
+
+   It looks for mistakes the pages would only show to a student: an unknown block type, a quiz answer out of range,
+   a duplicated option, a spot-the-error phrase that is not in its sentence (or is in it twice), a crossword word with
+   spaces, a sort item without a group, a prev / next link to the wrong lecture, a missing extra quiz.
+
+   The block types are read from the lecture engine, so a new animation block is known as soon as it is added
+   there. Keep the forlab-interactive repository next to this one (../forlab-interactive, or set FORLAB_SITE to
+   its folder); without it the checker uses the list below and only notes unknown types.
+
+   With ../forlab-interactive present it also compares subjects/<subject>/course.json there (the lecture list)
+   with the content, and the lecture list in admin/index.html. Exit code 1 if anything is wrong. */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const subject = args.includes("--subject") ? args[args.indexOf("--subject") + 1] : "1904102";
+const only = args.filter((a, i) => /^\d+\.\d+$/.test(a) && args[i - 1] !== "--subject");
+const dir = path.join(root, "content", subject);
+const site = path.resolve(root, process.env.FORLAB_SITE || "../forlab-interactive");
+
+const FALLBACK_BLOCKS = "p sub list chips cards stats table callout toasts code reveal pick type flow pipe builder chat reading layers unit gui bits clock gib ramsim bars convert morph glossary".split(" ");
+const ROUNDS = ["choice", "spot", "crossword", "sort"];
+
+let blockTypes = FALLBACK_BLOCKS, blockSource = "the built-in list (../forlab-interactive not found)";
+const parts = path.join(site, "subjects", subject, "assets", "lecture");
+if (fs.existsSync(parts)) {
+  const found = new Set();
+  for (const f of fs.readdirSync(parts)) for (const m of fs.readFileSync(path.join(parts, f), "utf8").matchAll(/^\s*B\.(\w+)\s*=\s*function/gm)) found.add(m[1]);
+  if (found.size) { blockTypes = [...found]; blockSource = "the lecture engine"; }
+}
+
+const problems = [], notes = [];
+const bad = (where, msg) => problems.push(`${where}: ${msg}`);
+const strip = (s) => String(s).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+const load = (file, name) => { const w = {}; new Function("window", fs.readFileSync(file, "utf8"))(w); return w[name]; };
+const codeOf = (f) => f.match(/-(\d+)-(\d+)\.js$/).slice(1).join(".");
+const cmp = (a, b) => { const [a1, a2] = a.split(".").map(Number), [b1, b2] = b.split(".").map(Number); return a1 - b1 || a2 - b2; };
+
+if (!fs.existsSync(dir)) { console.error(`No content folder: content/${subject}`); process.exit(1); }
+const files = fs.readdirSync(dir);
+const lectures = files.filter((f) => /^lecture-\d+-\d+\.js$/.test(f)).map(codeOf).sort(cmp);
+const extras = files.filter((f) => /^extra-\d+-\d+\.js$/.test(f)).map(codeOf).sort(cmp);
+const file = (kind, code) => path.join(dir, `${kind}-${code.replace(".", "-")}.js`);
+
+/* ---------------------------------------------------------------- one multiple-choice question */
+function question(where, it, needTopic) {
+  if (!it || typeof it.q !== "string" || !strip(it.q)) return bad(where, "the question text (q) is missing");
+  if (!Array.isArray(it.options) || it.options.length < 2 || it.options.length > 4) return bad(where, "needs 2 to 4 options");
+  if (!Number.isInteger(it.answer) || it.answer < 0 || it.answer >= it.options.length) bad(where, `answer ${it.answer} is not one of the options (0–${it.options.length - 1})`);
+  if (new Set(it.options.map(strip)).size !== it.options.length) bad(where, "two options are the same");
+  if (typeof it.why !== "string" || strip(it.why).length < 8) bad(where, "needs an explanation (why)");
+  if (needTopic && !it.topic) bad(where, "needs a topic, so each attempt can spread its questions over the topics");
+  if (it.options.some((o) => /^(all|none) of the above$/i.test(strip(o)))) bad(where, "“all / none of the above” does not work: the options are shuffled");
+}
+
+/* ---------------------------------------------------------------- a lecture */
+const numbers = {};
+function lecture(code, i) {
+  const at = `lecture ${code}`;
+  let L;
+  try { L = load(file("lecture", code), "LECTURE"); } catch (err) { return bad(at, "the file does not run: " + err.message); }
+  if (!L) return bad(at, "the file must set window.LECTURE = { … }");
+  if (L.code !== code) bad(at, `code is "${L.code}"; the file name says ${code}`);
+  if (L.week !== +code.split(".")[0]) bad(at, `week is ${L.week}; the code says ${code.split(".")[0]}`);
+  for (const k of ["short", "title", "intro"]) if (typeof L[k] !== "string" || !L[k].trim()) bad(at, `"${k}" is missing`);
+  if (!Array.isArray(L.outcomes) || !L.outcomes.length) bad(at, "add the learning outcomes (outcomes: [ … ])");
+
+  const before = lectures[i - 1], after = lectures[i + 1];
+  const link = (c) => ({ href: `../lecture-${c.replace(".", "-")}/`, label: `Lecture ${c}` });
+  for (const [k, c] of [["prev", before], ["next", after]]) {
+    const want = c ? link(c) : null, have = L[k] || null;
+    if (JSON.stringify(have) !== JSON.stringify(want)) bad(at, `${k} should be ${want ? `{ href: "${want.href}", label: "${want.label}" }` : "null"}`);
+  }
+
+  if (!Array.isArray(L.scenes) || !L.scenes.length) return bad(at, "has no sections (scenes)");
+  L.scenes.forEach((s, si) => {
+    const sw = `${at}, section ${si + 1}${s && s.nav ? ` (${s.nav})` : ""}`;
+    if (!s.title) bad(sw, "needs a title");
+    if (!s.nav) bad(sw, "needs a short name for the contents (nav)");
+    if (!Array.isArray(s.blocks) || !s.blocks.length) return bad(sw, "has no blocks");
+    s.blocks.forEach((b, bi) => {
+      if (!b || !b.t) bad(`${sw}, block ${bi + 1}`, "has no type (t)");
+      else if (!blockTypes.includes(b.t)) {
+        const msg = `unknown block type "${b.t}" (known: ${blockTypes.join(", ")})`;
+        /* the built-in list can be older than the engine: then it is only a note */
+        if (blockSource === "the lecture engine") bad(`${sw}, block ${bi + 1}`, msg); else notes.push(`${sw}, block ${bi + 1}: ${msg}`);
+      }
+    });
+  });
+  const summary = L.scenes.findIndex((s) => /^summary$/i.test(s.nav || ""));
+  if (summary === -1) bad(at, 'needs a last section with nav: "Summary"');
+  else if (!L.scenes[summary].extra) bad(at, "the Summary section should be marked extra: true (it is optional)");
+
+  if (!Array.isArray(L.quiz) || !L.quiz.length) bad(at, "has no final quiz");
+  else {
+    L.quiz.forEach((q, qi) => question(`${at}, quiz question ${qi + 1}`, q, true));
+    if (!Number.isInteger(L.quizSize) || L.quizSize < 1) bad(at, "set quizSize: the number of questions per attempt");
+    else if (L.quizSize > L.quiz.length) bad(at, `quizSize ${L.quizSize} is more than the ${L.quiz.length} questions in the bank`);
+    else if (L.quiz.length < L.quizSize + 4) notes.push(`${at}: a bank of ${L.quiz.length} for ${L.quizSize} per attempt leaves little to vary; aim for quizSize + 6`);
+    const seen = new Set();
+    L.quiz.forEach((q, qi) => { const k = strip(q.q) + "|" + q.options.map(strip).sort().join("|"); if (seen.has(k)) bad(`${at}, quiz question ${qi + 1}`, "is a copy of an earlier question"); seen.add(k); });
+  }
+  numbers[code] = {
+    requiredSections: L.scenes.filter((s) => !s.extra).length,
+    summarySection: summary,
+    quizQuestions: Number.isInteger(L.quizSize) ? Math.min(L.quizSize, (L.quiz || []).length) : (L.quiz || []).length,
+    short: L.short, title: L.title, week: L.week
+  };
+  return L;
+}
+
+/* ---------------------------------------------------------------- an extra quiz */
+function extra(code, L) {
+  const at = `extra quiz ${code}`;
+  let X;
+  try { X = load(file("extra", code), "EXTRA"); } catch (err) { return bad(at, "the file does not run: " + err.message); }
+  if (!X) return bad(at, "the file must set window.EXTRA = { … }");
+  if (X.code !== code) bad(at, `code is "${X.code}"; the file name says ${code}`);
+  if (!Array.isArray(X.rounds) || !X.rounds.length) return bad(at, "has no rounds");
+  const quizAnswers = new Set((L && L.quiz || []).map((q) => strip(q.options[q.answer]).toLowerCase()));
+  X.rounds.forEach((r, ri) => {
+    const rw = `${at}, round ${ri + 1}${r.name ? ` (${r.name})` : ""}`;
+    if (!ROUNDS.includes(r.type)) return bad(rw, `unknown round type "${r.type}" (known: ${ROUNDS.join(", ")})`);
+    if (!r.name || !r.intro) bad(rw, "needs a name and an intro");
+    const items = r.type === "crossword" ? r.words : r.items;
+    if (!Array.isArray(items) || !items.length) return bad(rw, r.type === "crossword" ? "has no words" : "has no items");
+    if (r.draw !== undefined && !(Number.isInteger(r.draw) && r.draw > 0 && r.draw <= items.length)) bad(rw, `draw ${r.draw} must be between 1 and ${items.length}`);
+    items.forEach((it, n) => {
+      const w = `${rw}, item ${n + 1}`;
+      if (r.type === "choice") {
+        question(w, it, false);
+        if (it.options && !/TODO/.test(it.options[it.answer] || "") && quizAnswers.has(strip(it.options[it.answer] || "").toLowerCase()) && strip(it.options[it.answer]).length > 3) notes.push(`${w}: the right answer is also a right answer in the lecture quiz`);
+      }
+      if (r.type === "spot") {
+        if (!it.text || !it.wrong) return bad(w, "needs text and wrong");
+        const toks = it.text.split(/\s+/).map((x) => x.replace(/^[^\w']+|[^\w']+$/g, ""));
+        [it.wrong].concat(it.accept || []).forEach((ph) => {
+          const want = ph.split(/\s+/); let found = 0;
+          for (let k = 0; k + want.length <= toks.length; k++) if (want.every((x, j) => toks[k + j] === x)) found++;
+          if (found !== 1) bad(w, `“${ph}” must appear exactly once in the sentence (found ${found})`);
+          if (want.length > 5) bad(w, `“${ph}” is more than five words`);
+        });
+        if (!it.fix || !it.why) bad(w, "needs the correction (fix) and why");
+      }
+      if (r.type === "crossword") {
+        if (!/^[a-z]+$/i.test(it.word || "")) bad(w, `“${it.word}”: one word, letters only`);
+        if (!it.clue) bad(w, "needs a clue");
+      }
+      if (r.type === "sort") {
+        if (!Array.isArray(r.groups) || r.groups.length < 2) return bad(rw, "needs at least two groups");
+        if (!(Number.isInteger(it.g) && it.g >= 0 && it.g < r.groups.length)) bad(w, `group ${it.g} does not exist (0–${r.groups.length - 1})`);
+        if (!it.t) bad(w, "needs its text (t)");
+      }
+    });
+  });
+}
+
+/* the starter files from new-lecture.mjs mark every place to fill in with TODO */
+function todos(kind, code) {
+  const n = (fs.readFileSync(file(kind, code), "utf8").match(/TODO/g) || []).length;
+  if (n) bad(`${kind === "lecture" ? "lecture" : "extra quiz"} ${code}`, `${n} TODO${n === 1 ? "" : "s"} still to fill in`);
+}
+
+/* ---------------------------------------------------------------- run */
+const todo = only.length ? only : lectures;
+for (const c of only) if (!lectures.includes(c)) bad(`lecture ${c}`, `content/${subject}/lecture-${c.replace(".", "-")}.js does not exist`);
+for (const c of todo) {
+  if (!lectures.includes(c)) continue;
+  const L = lecture(c, lectures.indexOf(c));
+  todos("lecture", c);
+  if (extras.includes(c)) todos("extra", c);
+  if (!extras.includes(c)) bad(`lecture ${c}`, `has no extra quiz (content/${subject}/extra-${c.replace(".", "-")}.js)`);
+  else extra(c, L);
+}
+for (const c of extras) if (!lectures.includes(c)) bad(`extra quiz ${c}`, "has no lecture");
+
+/* the lecture list on the site, and the admin board */
+const coursePath = path.join(site, "subjects", subject, "course.json");
+if (fs.existsSync(coursePath)) {
+  const course = JSON.parse(fs.readFileSync(coursePath, "utf8"));
+  const listed = course.lectures.map((x) => x.code);
+  for (const c of lectures) {
+    const x = course.lectures.find((y) => y.code === c), n = numbers[c];
+    if (!n) continue;
+    if (!x) { bad("course.json", `lecture ${c} is not in the list. Add:\n${JSON.stringify({ code: c, week: n.week, short: n.short, title: n.title, blurb: "One or two sentences for the lecture list.", requiredSections: n.requiredSections, summarySection: n.summarySection, quizQuestions: n.quizQuestions }, null, 2)}`); continue; }
+    for (const k of ["week", "short", "title", "requiredSections", "summarySection", "quizQuestions"]) if (x[k] !== n[k]) bad("course.json", `lecture ${c}: ${k} is ${JSON.stringify(x[k])}, the content says ${JSON.stringify(n[k])}`);
+  }
+  if (!only.length) for (const c of listed) if (!lectures.includes(c)) bad("course.json", `lists lecture ${c}, which has no content`);
+} else notes.push("../forlab-interactive not found: the lecture list (course.json) was not compared");
+
+const admin = path.join(root, "admin", "index.html");
+if (fs.existsSync(admin) && !only.length) {
+  const pairs = [...fs.readFileSync(admin, "utf8").matchAll(/\["(\d+\.\d+)","([^"]+)"\]/g)].map((m) => [m[1], m[2]]);
+  const want = lectures.filter((c) => numbers[c]).map((c) => [c, numbers[c].short]);
+  if (pairs.length && JSON.stringify(pairs) !== JSON.stringify(want)) bad("admin/index.html", `the lecture list should be: ${want.map((p) => JSON.stringify(p)).join(", ")}`);
+}
+
+console.log(`Checked ${todo.length} lecture${todo.length === 1 ? "" : "s"} of ${subject} (block types from ${blockSource}).`);
+console.log("\n  lecture  sections to read  summary section  quiz questions");
+for (const c of todo) if (numbers[c]) console.log(`  ${c.padEnd(8)} ${String(numbers[c].requiredSections).padEnd(16)} ${String(numbers[c].summarySection).padEnd(16)} ${numbers[c].quizQuestions}`);
+if (notes.length) console.log("\nNotes:\n  " + notes.join("\n  "));
+if (problems.length) { console.log(`\n${problems.length} problem${problems.length === 1 ? "" : "s"}:\n  ` + problems.join("\n  ")); process.exit(1); }
+console.log("\nAll good.");
