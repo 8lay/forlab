@@ -50,9 +50,9 @@ window.LECTURE = {
           "Present simple: software always does this." ] },
         { t: "sub", html: "Try it" },
         { t: "pick", items: [
-          { q: "The app lets users ___ files with classmates.", options: ["share", "to share", "sharing"], answer: 0, why: "<i>lets</i> + object + verb, no <i>to</i>." },
-          { q: "It allows ___ offline.", options: ["to work", "users to work", "users work"], answer: 1, why: "<i>allows</i> + object + <i>to</i> + verb." },
-          { q: "It ___ PDF and Word files.", options: ["supports", "supports to", "is support"], answer: 0, why: "<i>supports</i> + noun." }
+          { q: "The app lets ___ files with classmates.", options: ["users share", "users to share", "users sharing", "user share"], answer: 0, why: "<i>lets</i> + object + base verb, no <i>to</i>: <i>lets users share</i>." },
+          { q: "It allows ___ offline.", options: ["to work", "users to work", "users work", "to users work"], answer: 1, why: "<i>allows</i> + object + <i>to</i> + verb." },
+          { q: "It ___ PDF and Word files.", options: ["supports", "supports to", "is support", "support"], answer: 0, why: "Singular subject (<i>it</i>) → <i>supports</i> + noun, with no <i>to</i>." }
         ] }
       ]
     },
@@ -65,15 +65,15 @@ window.LECTURE = {
           "<b>feature</b> = a part, tool or property of the software",
           "<b>platform</b> = the OS it runs on",
           "<b>requirement</b> = the hardware or software it needs" ] },
-        { t: "pick", items: [
-          { q: "It removes red-eye from photos automatically.", options: ["Function", "Feature", "Platform", "Requirement", "Licence / price"], answer: 0, why: "Function: an action the software performs." },
-          { q: "It comes with more than 40 filters.", options: ["Function", "Feature", "Platform", "Requirement", "Licence / price"], answer: 1, why: "Feature: tools that are part of the software. (<i>Function</i> is accepted if you explain: “it applies filters”.)" },
-          { q: "It runs on Windows and macOS.", options: ["Function", "Feature", "Platform", "Requirement", "Licence / price"], answer: 2, why: "Platform: the operating systems it runs on." },
-          { q: "It requires 8 GB of RAM.", options: ["Function", "Feature", "Platform", "Requirement", "Licence / price"], answer: 3, why: "Requirement: hardware it needs." },
-          { q: "It is free for students; a business licence costs JD 60 a year.", options: ["Function", "Feature", "Platform", "Requirement", "Licence / price"], answer: 4, why: "Licence / price." },
-          { q: "It lets users resize hundreds of photos at once.", options: ["Function", "Feature", "Platform", "Requirement", "Licence / price"], answer: 0, why: "Function: what it does." },
-          { q: "It has a dark interface with customizable toolbars.", options: ["Function", "Feature", "Platform", "Requirement", "Licence / price"], answer: 1, why: "Feature: a property of the software." },
-          { q: "It needs a graphics card with 4 GB of VRAM for 3D effects.", options: ["Function", "Feature", "Platform", "Requirement", "Licence / price"], answer: 3, why: "Requirement: hardware it needs." }
+        { t: "sort", hint: "Drag each sentence to what it describes, or tap it and then the group.", groups: ["Function", "Feature", "Platform", "Requirement", "Licence / price"], items: [
+          { t: "It removes red-eye from photos automatically.", g: 0, why: "Function: an action the software performs." },
+          { t: "It comes with more than 40 filters.", g: 1, why: "Feature: tools that are part of the software. (<i>Function</i> is accepted if you explain: “it applies filters”.)" },
+          { t: "It runs on Windows and macOS.", g: 2, why: "Platform: the operating systems it runs on." },
+          { t: "It requires 8 GB of RAM.", g: 3, why: "Requirement: hardware it needs." },
+          { t: "It is free for students; a business licence costs JD 60 a year.", g: 4, why: "Licence / price." },
+          { t: "It lets users resize hundreds of photos at once.", g: 0, why: "Function: what it does." },
+          { t: "It has a dark interface with customizable toolbars.", g: 1, why: "Feature: a property of the software." },
+          { t: "It needs a graphics card with 4 GB of VRAM for 3D effects.", g: 3, why: "Requirement: hardware it needs." }
         ] }
       ]
     },
@@ -111,6 +111,17 @@ window.LECTURE = {
           { icon: "6", title: "Copy files", html: "The program files <b>are copied</b> to the drive, and shortcuts <b>are created</b>." },
           { icon: "7", title: "Restart or launch", html: "The computer <b>is restarted</b> if necessary, and the app <b>is launched</b>." },
           { icon: "8", title: "Activate and update", html: "The licence <b>is activated</b>, and the latest updates <b>are installed</b>." }
+        ] },
+        { t: "sub", html: "Watch it happen" },
+        { t: "installer", app: "CodeCanvas", steps: [
+          { ui: "check", title: "Check requirements", checks: ["Windows 10 (64-bit)", "4 GB of RAM", "2 GB of free storage"], say: "The system requirements <b>are checked</b>: OS, RAM, free space." },
+          { ui: "download", title: "Download", file: "CodeCanvas-Setup.exe", say: "The installer <b>is downloaded</b> from the developer's website or an app store." },
+          { ui: "run", title: "Run the installer", say: "The installer <b>is opened</b>, and the user <b>is asked</b> for permission to make changes." },
+          { ui: "licence", title: "Accept the licence", say: "The licence agreement <b>is displayed</b> and <b>must be accepted</b>." },
+          { ui: "options", title: "Choose options", say: "The install location and options, such as a desktop shortcut, <b>are selected</b>." },
+          { ui: "copy", title: "Copy files", say: "The program files <b>are copied</b> to the drive, and shortcuts <b>are created</b>." },
+          { ui: "launch", title: "Restart or launch", say: "The computer <b>is restarted</b> if necessary, and the app <b>is launched</b>." },
+          { ui: "activate", title: "Activate and update", say: "The licence <b>is activated</b>, and the latest updates <b>are installed</b>." }
         ] },
         { t: "sub", html: "Sequence words" },
         { t: "chips", items: ["First, …", "Next, …", "Then, …", "After that, …", "Once the files are copied, …", "Finally, …"] },
@@ -153,6 +164,14 @@ window.LECTURE = {
           { q: "The system displays a message. → A message ________ .", answers: ["is displayed"], why: "<b>is displayed</b>: singular subject." },
           { q: "The installer creates shortcuts. → Shortcuts ________ .", answers: ["are created"], why: "<b>are created</b>: plural subject." },
           { q: "The developer writes the code. → The code ________ .", answers: ["is written"], why: "<b>is written</b>: irregular participle." }
+        ] },
+        { t: "sub", html: "Find the mistake" },
+        { t: "surgery", items: [
+          { text: "The new version is install automatically.", wrong: "is install", fix: "is installed", why: "Passive: <i>is</i> + past participle (<i>installed</i>)." },
+          { text: "A desktop shortcut created during the installation.", wrong: "created", fix: "is created", why: "Without <i>be</i>, the shortcut does the creating. Passive: <i>is created</i>." },
+          { text: "The updates is installed automatically.", wrong: "is", fix: "are", why: "Agreement: plural subject (<i>updates</i>) → <i>are</i>." },
+          { text: "The licence must accepted before the files are copied.", wrong: "must accepted", fix: "must be accepted", why: "Modal passive: <i>must be</i> + past participle." },
+          { text: "The program files are wrote to the drive.", wrong: "are wrote", fix: "are written", why: "Irregular participle: <i>write → wrote → written</i>." }
         ] }
       ]
     },
@@ -170,6 +189,14 @@ window.LECTURE = {
         ] },
         { t: "reveal", cta: "Show the order", items: [
           { n: "↕", q: "What is the correct order of sentences a–f?", a: "<b>b → c → e → d → f → a</b><br><i>First, a notification is displayed. Then the update is downloaded and checked. After that, the old files are replaced. Finally, the user is asked to restart the computer.</i>" }
+        ] },
+        { t: "steps", plus: true, title: "The automatic update, in order", steps: [
+          { icon: "🔔", title: "A notification", html: "A notification <b>is displayed</b> to tell the user that an update is available." },
+          { icon: "⬇️", title: "The download", html: "The update <b>is downloaded</b> in the background." },
+          { icon: "🔍", title: "The check", html: "The update file <b>is checked</b> for errors." },
+          { icon: "🔁", title: "The new files", html: "The old files <b>are replaced</b> with new ones." },
+          { icon: "💬", title: "The question", html: "The user <b>is asked</b> to restart the computer." },
+          { icon: "🔄", title: "The restart", html: "The computer <b>is restarted</b>, and the new version starts." }
         ] }
       ]
     },

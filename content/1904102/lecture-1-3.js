@@ -51,15 +51,15 @@ window.LECTURE = {
     {
       nav: "Who does what?", kicker: "IT roles", title: "Who does what in IT?",
       blocks: [
-        { t: "cards", cols: 4, items: [
-          { icon: "💻", title: "Software developer", html: "designs and builds computer applications or programs" },
-          { icon: "🌐", title: "Web developer", html: "creates and maintains websites" },
-          { icon: "🖧", title: "Network &amp; systems administrator", html: "[[installs, configures and maintains::Study guide: installs, <b>sets up</b>, configures and maintains computer systems and networks.]] networks and computer systems" },
-          { icon: "🗄️", title: "Database administrator", html: "creates or organizes systems to [[store and secure data::Study guide: to store, <b>back up</b> and secure data <b>against breaches</b>.]]" },
-          { icon: "🛡️", title: "Information security analyst", html: "plans and carries out measures to [[protect networks and systems::Study guide: also <b>monitors them for attacks</b> and <b>performs penetration tests</b> to fix security weaknesses.]]" },
-          { icon: "🎧", title: "IT support specialist", html: "helps computer users and solves technical problems" },
-          { icon: "📊", title: "Systems analyst", html: "studies an organization's systems and designs ways to improve them" },
-          { icon: "🐞", title: "QA analyst / tester", html: "finds problems in applications and [[reports defects::Study guide: tests applications and programs and reports defects / <b>bugs</b>.]]" }
+        { t: "roles", items: [
+          { icon: "💻", role: "Software developer", does: "Designs and builds computer applications or programs.", skills: ["programming (Python, Java)", "problem-solving", "teamwork"], says: "A software developer <b>designs</b> and <b>builds</b> programs." },
+          { icon: "🌐", role: "Web developer", does: "Creates and maintains websites, fixes bugs and works with designers.", skills: ["HTML, CSS, JavaScript", "teamwork", "creative", "detail-oriented"], says: "A web developer <b>creates</b> and <b>maintains</b> websites." },
+          { icon: "🖧", role: "Network &amp; systems administrator", does: "Installs, sets up, configures and maintains computer systems and networks.", skills: ["networking", "problem-solving", "reliable"], says: "A network administrator <b>maintains</b> networks." },
+          { icon: "🗄️", role: "Database administrator", does: "Creates or organizes systems to store, back up and secure data against breaches.", skills: ["SQL", "attention to detail", "reliable", "organized"], says: "A database administrator <b>is responsible for backing up</b> data." },
+          { icon: "🛡️", role: "Information security analyst", does: "Plans and carries out measures to protect networks and systems, monitors them for attacks and performs penetration tests.", skills: ["networking", "some programming", "communication"], says: "A security analyst <b>protects</b> networks and systems." },
+          { icon: "🎧", role: "IT support specialist", does: "Helps computer users, solves technical problems and sets up accounts.", skills: ["problem-solving", "clear communication", "patient", "friendly"], says: "A support specialist <b>needs to be</b> patient." },
+          { icon: "📊", role: "Systems analyst", does: "Studies an organization's systems and designs ways to improve them.", skills: ["data analysis", "analytical", "communication"], says: "A systems analyst <b>studies</b> systems and <b>designs</b> improvements." },
+          { icon: "🐞", role: "QA analyst / tester", does: "Tests applications and programs and reports defects (bugs).", skills: ["detail-oriented", "analytical", "clear written reports"], says: "A QA tester <b>tests</b> new software and <b>reports</b> bugs." }
         ] },
         { t: "p", html: "<small><i>Duties paraphrased from the U.S. BLS Occupational Outlook Handbook (supplementary). Compare Infotech Unit 26 “Jobs in ICT” (p. 129); PEU ICT Unit 18A “Jobs in computing” (p. 46).</i></small>" }
       ]
@@ -96,12 +96,12 @@ window.LECTURE = {
           "Write a full sentence in the third person: <i>An IT support specialist helps staff when…</i>" ],
           foot: "<b>Expected output:</b> six sentences with correct <i>-s</i> endings." },
         { t: "pick", items: [
-          { n: "a", q: "“I help staff when their computers or printers don't work.”", options: ["IT support specialist", "Systems analyst", "Web developer"], answer: 0, why: "An IT support specialist helps computer users and solves technical problems." },
-          { n: "b", q: "“I write code and build mobile apps.”", options: ["QA analyst / tester", "Software developer", "Database administrator"], answer: 1, why: "A software developer (here, a mobile app developer) designs and builds applications." },
-          { n: "c", q: "“I test new software and report bugs before it is released.”", options: ["Information security analyst", "Software developer", "QA analyst / tester"], answer: 2, why: "A QA analyst / tester finds problems in applications and reports defects." },
-          { n: "d", q: "“I make sure our data is stored safely and can be found quickly.”", options: ["Database administrator", "Network administrator", "IT support specialist"], answer: 0, why: "A database administrator organizes systems to store and secure data." },
-          { n: "e", q: "“I watch our systems for attacks and fix security weaknesses.”", options: ["Systems analyst", "Information security analyst", "Web developer"], answer: 1, why: "An information security analyst protects networks and systems." },
-          { n: "f", q: "“I set up and maintain the company's network.”", options: ["Database administrator", "QA analyst / tester", "Network (and systems) administrator"], answer: 2, why: "A network and systems administrator installs, configures and maintains networks." }
+          { n: "a", q: "“I help staff when their computers or printers don't work.”", options: ["Network administrator", "IT support specialist", "Database administrator", "Systems analyst"], answer: 1, why: "An IT support specialist helps computer users and solves technical problems." },
+          { n: "b", q: "“I write code and build mobile apps.”", options: ["Web developer", "Systems analyst", "Software developer", "QA analyst / tester"], answer: 2, why: "A software developer (here, a mobile app developer) designs and builds applications." },
+          { n: "c", q: "“I test new software and report bugs before it is released.”", options: ["QA analyst / tester", "Software developer", "IT support specialist", "Systems analyst"], answer: 0, why: "A QA analyst / tester finds problems in applications and reports defects." },
+          { n: "d", q: "“I make sure our data is stored safely and can be found quickly.”", options: ["Network administrator", "Systems analyst", "Database administrator", "Information security analyst"], answer: 2, why: "A database administrator organizes systems to store and secure data." },
+          { n: "e", q: "“I watch our systems for attacks and fix security weaknesses.”", options: ["Network administrator", "Security analyst", "Systems analyst", "Database administrator"], answer: 1, why: "An information security analyst protects networks and systems." },
+          { n: "f", q: "“I set up and maintain the company's network.”", options: ["Information security analyst", "IT support specialist", "Network administrator", "Database administrator"], answer: 2, why: "A network and systems administrator installs, configures and maintains networks." }
         ] },
         { t: "callout", tone: "info", title: "Third-person model", html: "<i>A QA tester <b>tests</b> new software and <b>reports</b> bugs before it is released.</i>" }
       ]
@@ -128,7 +128,7 @@ window.LECTURE = {
         { t: "sub", html: "Try it" },
         { t: "pick", items: [
           { q: "I'm good at ___ problems.", options: ["solve", "solving", "to solve"], answer: 1, why: "<i>good at</i> + noun / <b>-ing</b>." },
-          { q: "I can ___ simple web pages.", options: ["build", "building", "to build"], answer: 0, why: "<i>can</i> + verb (no <i>to</i>, no <i>-ing</i>)." },
+          { q: "I ___ simple web pages.", options: ["can build", "can built", "can to build", "can building"], answer: 0, why: "<i>can</i> + the base verb: no <i>to</i>, no <i>-ing</i>, no past participle." },
           { q: "I'm able ___ in a team.", options: ["work", "working", "to work"], answer: 2, why: "<i>be able to</i> + verb." }
         ] }
       ]

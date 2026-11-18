@@ -187,53 +187,59 @@ window.EXTRA = {
     },
     {
       "type": "sort",
-      "name": "Memory or storage?",
+      "name": "Input, output or storage?",
       "level": "Hard",
-      "intro": "Sort each description.",
+      "intro": "Sort each device by what it does.",
       "groups": [
-        "Memory (RAM)",
+        "Input",
+        "Output",
         "Storage"
       ],
       "items": [
         {
-          "t": "Its contents are lost when the power is off.",
+          "t": "keyboard",
           "g": 0,
-          "why": "RAM is volatile."
+          "why": "You type data into the computer."
         },
         {
-          "t": "Holds the programs and data the CPU is using now.",
+          "t": "microphone",
           "g": 0,
-          "why": "That is the job of RAM, the main memory."
+          "why": "It takes sound into the computer."
         },
         {
-          "t": "Typically 8–32 GB in a laptop.",
+          "t": "scanner",
           "g": 0,
-          "why": "RAM sizes; storage is typically 256 GB – 2 TB."
+          "why": "It copies a paper document into the computer."
         },
         {
-          "t": "Current type: DDR5",
+          "t": "webcam",
           "g": 0,
-          "why": "DDR5 is the current generation of RAM."
+          "why": "It takes video into the computer."
         },
         {
-          "t": "Keeps the operating system, programs and files.",
+          "t": "monitor",
           "g": 1,
-          "why": "Storage is permanent."
+          "why": "It shows information to the user."
         },
         {
-          "t": "Non-volatile: data stays when the power is off.",
+          "t": "printer",
           "g": 1,
-          "why": "Storage keeps data without power."
+          "why": "It puts information on paper."
         },
         {
-          "t": "NVMe SSD, SATA SSD or HDD",
+          "t": "speakers",
           "g": 1,
-          "why": "These are storage drives."
+          "why": "They play sound."
         },
         {
-          "t": "Much larger than RAM, but slower.",
-          "g": 1,
-          "why": "Storage: 256 GB – 2 TB, slower than RAM."
+          "t": "flash drive",
+          "g": 2,
+          "why": "It keeps files when the power is off."
+        },
+        {
+          "t": "HDD",
+          "g": 2,
+          "why": "A hard disk drive keeps files permanently."
         }
       ]
     },

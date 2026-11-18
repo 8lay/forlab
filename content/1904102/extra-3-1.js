@@ -191,64 +191,49 @@ window.EXTRA = {
     },
     {
       "type": "sort",
-      "name": "Classify the software",
+      "name": "Free, open or neither?",
       "level": "Hard",
-      "intro": "System, application or programming software?",
+      "intro": "Sort the software by its licence: is it free of charge, and is the source code public?",
       "groups": [
-        "System",
-        "Application",
-        "Programming"
+        "Free and open",
+        "Free but closed",
+        "Paid and closed"
       ],
       "items": [
         {
-          "t": "Windows 11",
+          "t": "Linux",
           "g": 0,
-          "why": "An operating system."
+          "why": "Open source: anyone may study, change and share it."
         },
         {
-          "t": "a printer driver",
+          "t": "LibreOffice",
           "g": 0,
-          "why": "A device driver."
+          "why": "Open source."
         },
         {
-          "t": "a disk cleanup tool",
+          "t": "Python",
           "g": 0,
-          "why": "A utility."
+          "why": "Open source."
         },
         {
-          "t": "UEFI firmware",
+          "t": "Moodle",
           "g": 0,
-          "why": "Firmware (some classifications treat it as a separate category)."
+          "why": "Open source: a university can change it and run it on its own servers."
         },
         {
-          "t": "a spreadsheet program",
+          "t": "Adobe Acrobat Reader",
           "g": 1,
-          "why": "Productivity software."
+          "why": "Freeware: free to use, but the code is not public."
         },
         {
-          "t": "an email client",
-          "g": 1,
-          "why": "Communication software."
-        },
-        {
-          "t": "a video editor",
-          "g": 1,
-          "why": "Creative software."
-        },
-        {
-          "t": "a Python interpreter",
+          "t": "Windows",
           "g": 2,
-          "why": "Programming software."
+          "why": "Proprietary: users buy a licence; the code is not public."
         },
         {
-          "t": "Git",
+          "t": "Microsoft Office",
           "g": 2,
-          "why": "A version control tool: programming software."
-        },
-        {
-          "t": "a code editor",
-          "g": 2,
-          "why": "Programming software."
+          "why": "Proprietary."
         }
       ]
     },

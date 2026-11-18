@@ -116,6 +116,11 @@ window.LECTURE = {
           { parts: [["deci-", "prefix"]], result: "ten", meaning: "→ decimal" },
           { parts: [["hexa-", "prefix"], ["deci-", "prefix"]], result: "6 + 10 = 16", meaning: "→ hexadecimal (hexa- = six)" }
         ] },
+        { t: "explode", items: [
+          { word: "binary", parts: [["bin", "prefix", "two (bi-)"], ["ary", "suffix", "makes an adjective"]], meaning: "base 2: two digits, 0 and 1" },
+          { word: "octal", parts: [["oct", "prefix", "eight"], ["al", "suffix", "makes an adjective"]], meaning: "base 8: the digits 0–7" },
+          { word: "hexadecimal", parts: [["hexa", "prefix", "six"], ["decimal", "root", "base 10"]], meaning: "6 + 10: base 16, digits 0–9 and A–F" }
+        ] },
         { t: "p", html: "<b>-ary / -al</b> → adjectives: <i>binary, octal</i>." },
         { t: "sub", html: "Useful sentences" },
         { t: "list", items: [

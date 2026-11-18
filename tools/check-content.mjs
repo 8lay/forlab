@@ -26,7 +26,7 @@ const only = args.filter((a, i) => /^\d+\.\d+$/.test(a) && args[i - 1] !== "--su
 const dir = path.join(root, "content", subject);
 const site = path.resolve(root, process.env.FORLAB_SITE || "../forlab-interactive");
 
-const FALLBACK_BLOCKS = "p sub list chips cards stats table callout toasts code reveal pick type flow pipe builder chat reading layers unit gui bits clock gib ramsim bars convert morph glossary".split(" ");
+const FALLBACK_BLOCKS = "p sub list chips cards stats table callout toasts code reveal pick type flow pipe builder chat reading layers unit gui bits clock gib ramsim bars convert morph glossary surgery explode sort steps roles describe licence desktop installer".split(" ");
 const ROUNDS = ["choice", "spot", "crossword", "sort"];
 
 let blockTypes = FALLBACK_BLOCKS, blockSource = "the built-in list (../forlab-interactive not found)";
@@ -61,6 +61,52 @@ function question(where, it, needTopic) {
   if (it.options.some((o) => /^(all|none) of the above$/i.test(strip(o)))) bad(where, "“all / none of the above” does not work: the options are shuffled");
 }
 
+/* ---------------------------------------------------------------- inside the blocks that are easy to get wrong */
+const list = (where, v, name) => { if (!Array.isArray(v) || !v.length) { bad(where, `needs ${name}: [ … ]`); return false; } return true; };
+const inside = {
+  pick: (b, w) => { if (list(w, b.items, "items")) b.items.forEach((it, i) => question(`${w}, item ${i + 1}`, it, false)); },
+  surgery: (b, w) => { if (list(w, b.items, "items")) b.items.forEach((it, i) => {
+    const at = `${w}, item ${i + 1}`;
+    if (!it.text || !it.wrong) return bad(at, "needs text and wrong");
+    const n = it.text.split(it.wrong).length - 1;
+    if (n !== 1) bad(at, `“${it.wrong}” must appear exactly once in “${it.text}” (found ${n})`);
+    if (!it.why) bad(at, "needs why");
+  }); },
+  sort: (b, w) => {
+    if (!list(w, b.groups, "groups")) return;
+    if (list(w, b.items, "items")) b.items.forEach((it, i) => { if (!it.t) bad(`${w}, item ${i + 1}`, "needs its text (t)"); if (!(Number.isInteger(it.g) && it.g >= 0 && it.g < b.groups.length)) bad(`${w}, item ${i + 1}`, `group ${it.g} does not exist (0–${b.groups.length - 1})`); });
+    b.groups.forEach((g, gi) => { if (!b.items.some((it) => it.g === gi)) notes.push(`${w}: no item goes into “${g}”`); });
+  },
+  explode: (b, w) => { if (list(w, b.items, "items")) b.items.forEach((it, i) => {
+    const at = `${w}, item ${i + 1}`;
+    if (!list(at, it.parts, "parts")) return;
+    const joined = it.parts.map((p) => p[0]).join("");
+    if (it.word && joined !== it.word) bad(at, `the parts make “${joined}”, not “${it.word}”`);
+    it.parts.forEach((p) => { if (!["prefix", "root", "suffix"].includes(p[1])) bad(at, `“${p[0]}”: the kind must be prefix, root or suffix`); });
+    if (!it.meaning) bad(at, "needs the meaning");
+  }); },
+  steps: (b, w) => { if (list(w, b.steps, "steps")) b.steps.forEach((st, i) => { if (!st.title) bad(`${w}, step ${i + 1}`, "needs a title"); }); },
+  installer: (b, w) => { if (list(w, b.steps, "steps")) b.steps.forEach((st, i) => {
+    if (!["check", "download", "run", "licence", "options", "copy", "launch", "activate"].includes(st.ui)) bad(`${w}, step ${i + 1}`, `ui “${st.ui}” is not a screen the installer has`);
+    if (!st.title || !st.say) bad(`${w}, step ${i + 1}`, "needs a title and say");
+  }); },
+  roles: (b, w) => { if (list(w, b.items, "items")) b.items.forEach((it, i) => { if (!it.role || !it.does) bad(`${w}, item ${i + 1}`, "needs role and does"); }); },
+  describe: (b, w) => { if (list(w, b.items, "items")) b.items.forEach((it, i) => {
+    if (!it.name || !it.say) return bad(`${w}, item ${i + 1}`, "needs name and say");
+    if (!/\[[^\]:]+:v\]/.test(it.say)) bad(`${w}, item ${i + 1}`, "mark the verb in say like [converts:v]");
+  }); },
+  licence: (b, w) => { if (list(w, b.stops, "stops")) b.stops.forEach((st, i) => { if (!st.name) bad(`${w}, stop ${i + 1}`, "needs a name"); }); },
+  desktop: (b, w) => {
+    if (!list(w, b.menu, "menu") || !b.panes) return bad(w, "needs menu and panes");
+    const keys = new Set();
+    b.menu.forEach((m) => { if (!Array.isArray(b.panes[m])) bad(w, `menu “${m}” has no pane`); else b.panes[m].forEach((c) => keys.add(c.k)); });
+    if (list(w, b.tasks, "tasks")) b.tasks.forEach((t, i) => (t.steps || []).forEach((st) => {
+      const ok = /^menu:/.test(st.to) ? b.menu.includes(st.to.slice(5)) : keys.has(st.to);
+      if (!ok) bad(`${w}, task ${i + 1}`, `“${st.to}” is not in the window`);
+    }));
+  }
+};
+
 /* ---------------------------------------------------------------- a lecture */
 const numbers = {};
 function lecture(code, i) {
@@ -87,6 +133,7 @@ function lecture(code, i) {
     if (!s.nav) bad(sw, "needs a short name for the contents (nav)");
     if (!Array.isArray(s.blocks) || !s.blocks.length) return bad(sw, "has no blocks");
     s.blocks.forEach((b, bi) => {
+      if (b && b.t && inside[b.t]) inside[b.t](b, `${sw}, block ${bi + 1} (${b.t})`);
       if (!b || !b.t) bad(`${sw}, block ${bi + 1}`, "has no type (t)");
       else if (!blockTypes.includes(b.t)) {
         const msg = `unknown block type "${b.t}" (known: ${blockTypes.join(", ")})`;

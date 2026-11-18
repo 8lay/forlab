@@ -193,7 +193,7 @@ window.LECTURE = {
             html: "<i>“Sorry, something went wrong. Please enter your password and try again.”</i>",
             foot: "<b>Language:</b> everyday words, polite tone, one clear action." }
         ] },
-        { t: "morph", plus: true, labels: ["To a developer", "To a user"], pairs: [
+        { t: "morph", plus: true, skin: "screens", frames: ["Bug tracker · ticket #482", "App message"], labels: ["To a developer", "To a user"], pairs: [
           { texts: ["The login API returns an HTTP 500 error when the password field is empty. Steps to reproduce: see ticket #482.",
                     "Sorry, something went wrong. Please enter your password and try again."],
             notes: ["Precise technical terms, exact details, a reference number.", "Everyday words, a polite tone, one clear action."] }

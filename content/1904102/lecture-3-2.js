@@ -68,7 +68,7 @@ window.LECTURE = {
           "<b>permission</b> = the right to do something (e.g. an app's permission to use the camera).",
           "<b>Command line:</b> Terminal (macOS, Linux) and PowerShell or Command Prompt (Windows) are command-line interfaces (CLI)." ] },
         { t: "pick", items: [
-          { n: "?", q: "When you print a document from Word, which part of the system talks to the printer?", options: ["Word itself", "The OS, through the printer driver", "The firmware"], answer: 1, why: "The OS controls devices: it uses the printer driver to communicate with the printer." }
+          { n: "?", q: "When you print a document from Word, which part of the system talks to the printer?", options: ["Word, directly", "The OS, via the driver", "The printer's firmware", "The CPU, via the BIOS"], answer: 1, why: "The OS controls devices: it uses the printer driver to communicate with the printer." }
         ] }
       ]
     },
@@ -95,7 +95,7 @@ window.LECTURE = {
           "Prepositions: runs <b>on</b> (a platform) · compatible <b>with</b> · installed <b>on</b> · available <b>for</b> (<i>available for Android and iOS</i>) · downloaded <b>from</b>.",
           "Pronunciation: GUI is often said /ˈɡuːi/ (“gooey”); CLI is spelled out: C-L-I." ] },
         { t: "pick", items: [
-          { q: "Is Microsoft Teams a cross-platform app?", options: ["Yes", "No"], answer: 0, why: "Yes: it works on Windows, macOS, Android, iOS and the web." },
+          { q: "Microsoft Teams runs on Windows, macOS, Android, iOS and the web. It is…", options: ["a native app for Windows", "a cross-platform app", "a web-only app", "a mobile-only app"], answer: 1, why: "Yes: it works on Windows, macOS, Android, iOS and the web." },
           { q: "Is Moodle a web app or a native app?", options: ["A web app", "A native app"], answer: 0, why: "A web app: it runs in a browser. (There is also a Moodle mobile app.)" }
         ] }
       ]
@@ -132,6 +132,41 @@ window.LECTURE = {
           ["choose", "an option the user prefers", "Choose the theme that you want."],
           ["turn on / off", "a toggle switch", "Turn on <b>Dark mode</b>."],
           ["drag", "move an item with a mouse or finger", "Drag the file to the <b>Documents</b> folder."]
+        ] },
+        { t: "sub", html: "Watch the instructions, then try them" },
+        { t: "desktop", app: "Settings", start: "Accounts", darkKey: "dark", menu: ["Accounts", "Personalisation", "Privacy"], panes: { Accounts: [
+          { k: "user", type: "text", label: "Username", value: "" },
+          { k: "remember", type: "check", label: "Remember me", on: true },
+          { k: "save", type: "button", label: "Save" }
+        ], Personalisation: [
+          { k: "dark", type: "toggle", label: "Dark mode", on: false }
+        ], Privacy: [
+          { k: "camera", type: "toggle", label: "Let apps use the camera", on: true },
+          { k: "location", type: "toggle", label: "Location", on: true }
+        ] }, tasks: [
+          { say: "<b>Go to</b> Settings &gt; Privacy.", steps: [
+            { to: "menu:Privacy" }
+          ] },
+          { say: "<b>Turn off</b> camera access for apps.", steps: [
+            { to: "menu:Privacy" },
+            { to: "camera", set: false }
+          ] },
+          { say: "<b>Turn on</b> Dark mode.", steps: [
+            { to: "menu:Personalisation" },
+            { to: "dark", set: true }
+          ] },
+          { say: "<b>Enter</b> your student ID in the Username box.", steps: [
+            { to: "menu:Accounts" },
+            { to: "user", type: "20241234" }
+          ] },
+          { say: "<b>Clear</b> the Remember me checkbox.", steps: [
+            { to: "menu:Accounts" },
+            { to: "remember", set: false }
+          ] },
+          { say: "<b>Select</b> Save.", steps: [
+            { to: "menu:Accounts" },
+            { to: "save" }
+          ] }
         ] },
         { t: "callout", tone: "tip", title: "How to read them", list: [
           "<b>Imperative:</b> base verb, no subject: <i>Select Save.</i>",
