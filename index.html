@@ -38,6 +38,11 @@
     .logo i { color: var(--blue); font-style: normal; }
     .nav-links { display: flex; gap: 28px; color: var(--muted); font-size: .94rem; }
     .nav-links a:hover { color: var(--ink); }
+    /* a link never breaks over two lines (the ↗ stays with GitHub); where the row has no room for all of them
+       next to the account and Admin buttons, the section links go, as on phones */
+    .nav-links a { white-space: nowrap; }
+    .nav .logo, .nav .pill { flex: none; }
+    @media (max-width: 1040px) { .nav-links { display: none; } }
     .pill {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       padding: 12px 19px; border-radius: 999px; border: 1px solid var(--line);
