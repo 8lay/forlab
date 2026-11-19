@@ -250,6 +250,22 @@
     .confirm .opt { display: flex; gap: 10px; align-items: center; margin: 0 0 8px; font-size: .86rem; }
     .confirm .row-end { display: flex; justify-content: flex-end; gap: 8px; }
     .restore { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .srec { margin-top: 14px; }
+    .srec:empty { display: none; }
+    .srec h4 { margin: 0 0 8px; font-size: .74rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .srec-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .srec-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--line); background: var(--surface); }
+    .srec-item:first-child { border-top: 0; }
+    .srec-item.gone .srec-main { opacity: .6; }
+    .srec-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; font-size: .84rem; }
+    .srec-main b { font-weight: 600; }
+    .srec-main span { color: var(--text); overflow-wrap: anywhere; }
+    .srec-main time { width: 100%; color: var(--muted); font-size: .76rem; }
+    .srec-side { display: flex; align-items: center; gap: 8px; flex: none; }
+    .srec-st { padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); font-size: .72rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+    .srec-st.bad { color: var(--bad); background: var(--bad-soft); border-color: transparent; }
+    .srec-st.ok { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+    .srec-side .btn { padding: 4px 9px; font-size: .78rem; }
     .restore .btn { padding: 5px 10px; font-size: .82rem; }
     .um-err { margin: 10px 0 0; min-height: 0; }
 
@@ -413,6 +429,7 @@
           <button class="btn danger" type="button" data-act="ban">Ban</button>
         </div>
         <div id="um-confirm"></div>
+        <div class="srec" id="um-record"></div>
         <div class="restore" id="um-restore"></div>
         <p class="hint" id="um-mod-hint"></p>
         <p class="error um-err" id="um-err" role="alert"></p>
@@ -816,6 +833,8 @@
       if (u.you) sub.append(el("span", null, "· This is you"));
       const [acc, accCls] = accountStatus(u), [net, netCls] = networkStatus(u);
       const inf = u.infractions || { count: 0 };
+      /* shortcut attempts: the strikes they gave (signed in on a page), and attempts on this admin page */
+      const shortcuts = (u.strikeRecord || []).filter((x) => x.source === "shortcut").length + (inf.count || 0);
       $("#um-meta").replaceChildren(
         metaItem("First sign-in", u.createdAt ? when(u.createdAt) : "—"),
         metaItem("Last seen", u.online ? "Now" : u.lastSeenAt ? when(u.lastSeenAt) : "—"),
@@ -823,8 +842,8 @@
         metaItem("Account ID", u.id),
         metaItem("Account status", acc, accCls),
         metaItem("Network", net, netCls),
-        metaItem("Strikes", `${u.strikes || 0} of ${u.strikeLimit || 3}${u.strikeLog && u.strikeLog[0] && u.strikeLog[0].reason ? ` · last: ${u.strikeLog[0].reason}` : ""}`, u.strikes ? "bad" : ""),
-        metaItem("Shortcut attempts", inf.count ? `${inf.count}${inf.lastKind ? ` · last: ${inf.lastKind}` : ""}` : "None", inf.count ? "bad" : "")
+        metaItem("Strikes", `${u.strikes || 0} of ${u.strikeLimit || 3}`, u.strikes ? "bad" : ""),
+        metaItem("Shortcut attempts", shortcuts ? String(shortcuts) : "None", shortcuts ? "bad" : "")
       );
       $("#um-meta").querySelectorAll("dd")[3].classList.add("mono");
       /* role */
@@ -844,7 +863,9 @@
       /* moderation */
       const self = !!u.you;
       $("#um-mod").querySelectorAll("button").forEach((b) => {
-        b.disabled = busy || self || (b.dataset.act !== "strike" && !!(u.block && u.block.permanent));
+        /* no strikes while blocked (the block used them up); no block on top of a ban */
+        b.disabled = busy || self || (b.dataset.act === "strike" ? !!u.block : !!(u.block && u.block.permanent));
+        b.title = b.dataset.act === "strike" && u.block ? "The account is blocked: strikes start again when the block ends" : "";
         b.setAttribute("aria-expanded", String(pending === b.dataset.act));
       });
       $("#um-mod-hint").textContent = self ? "This is your account: you can't strike, block or ban yourself." : "";
@@ -854,12 +875,42 @@
       if (!self) {
         if (u.block) restore.append(button(u.block.permanent ? "Lift ban" : "Unblock account", "", () => act(() => api(`/api/admin/users/${u.id}/unblock`, { method: "POST", body: JSON.stringify({ account: true }) }), "Account unblocked")));
         if (u.network) restore.append(button("Unblock network", "", () => act(() => api(`/api/admin/users/${u.id}/unblock`, { method: "POST", body: JSON.stringify({ network: true }) }), "Network unblocked")));
-        if (u.strikes || (u.strikeLog && u.strikeLog.length)) restore.append(button("Clear strikes", "", () => act(() => api(`/api/admin/users/${u.id}/strikes/clear`, { method: "POST", body: "{}" }), "Strikes cleared")));
+        /* only while not blocked: a block has already used the strikes up */
+        if (u.strikes && !u.block) restore.append(button("Clear strikes", "", () => act(() => api(`/api/admin/users/${u.id}/strikes/clear`, { method: "POST", body: "{}" }), "Strikes cleared")));
         const h = u.history;
         if (u.network || (h && (h.bans || h.strikes))) restore.append(button("Reset network history", "", () => act(() => api(`/api/admin/users/${u.id}/reset`, { method: "POST", body: "{}" }), "Network history reset")));
       }
       restore.hidden = !restore.children.length;
+      drawRecord(u);
     }
+    /* every strike: when, from whom, why, and what became of it; an active strike, or one used up by a block, can be
+       revoked (one that caused a block lifts it, and the strikes that block used count again) */
+    const STATUS = { active: ["Active", "bad"], spent: ["Used by a block", ""], cleared: ["Cleared", ""], revoked: ["Revoked", "ok"] };
+    const SHORTCUT = { devtools: "developer tools", source: "view source", save: "save", print: "print", screenshot: "screenshot keys", printscreen: "Print Screen (3 strikes)" };
+    function drawRecord(u) {
+      const box = $("#um-record");
+      box.replaceChildren();
+      const rec = u.strikeRecord || [];
+      if (!rec.length) return;
+      box.append(el("h4", null, "Strike record"));
+      const list = el("ul", "srec-list");
+      for (const x of rec) {
+        const li = el("li", "srec-item" + (x.status === "revoked" || x.status === "cleared" ? " gone" : ""));
+        const main = el("div", "srec-main");
+        const who = x.source === "shortcut" ? `Shortcut: ${SHORTCUT[x.kind] || "blocked shortcut"}` : "Admin";
+        main.append(el("b", null, who), el("span", null, x.reason ? `“${x.reason}”` : ""), el("time", null, x.at ? when(x.at) : "Earlier"));
+        const [label, cls] = STATUS[x.status] || [x.status, ""];
+        const side = el("div", "srec-side");
+        side.append(el("span", "srec-st " + cls, label));
+        if (!u.you && (x.status === "active" || x.status === "spent")) {
+          side.append(button("Revoke", "", () => act(() => api(`/api/admin/users/${u.id}/strikes/${encodeURIComponent(x.id)}/revoke`, { method: "POST", body: "{}" }).then((r) => { if (r.lifted) toast("Block lifted", `${u.username} is back to ${r.strikes} of ${u.strikeLimit || 3}.`); return r; }), "Strike revoked")));
+        }
+        li.append(main, side);
+        list.append(li);
+      }
+      box.append(list);
+    }
+
     /* the poll brings new data: redraw the dialog, unless a confirmation is open */
     function refreshModal() { if (modal.open && current && !pending && !busy) drawModal(); }
     $("#um-mod").addEventListener("click", (e) => {
@@ -881,7 +932,8 @@
       const cancel = button("Cancel", "", () => { pending = null; drawModal(); });
       if (pending === "strike") {
         const next = (u.strikes || 0) + 1, limit = u.strikeLimit || 3;
-        panel.append(el("p", null, next >= limit ? `This is strike ${limit} of ${limit}: it blocks the account (a day the first time, then a week, then 30 days) and the count starts again.` : `Strike ${next} of ${limit}. The third strike blocks the account.`));
+        const length = u.strikeNext ? duration(u.strikeNext) : "a while";
+        panel.append(el("p", null, next >= limit ? `This is strike ${limit} of ${limit}: it blocks the account for ${length} and uses its strikes up (back to 0 of ${limit}). The reader is told.` : `Strike ${next} of ${limit}. The third strike blocks the account for ${length}. The reader is told at once.`));
         const f = el("label", "field", "Reason (optional, shown here only)");
         const input = el("input", "input"); input.maxLength = 200; input.placeholder = "e.g. Shared quiz answers";
         f.append(input);

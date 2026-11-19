@@ -86,8 +86,8 @@ const guard = registerGuardRoutes(app, {
   getCollection: () => collection("guard"),
   getSecret: () => process.env.SESSION_SECRET,
   userFromRequest: (req) => (accounts ? accounts.userFromRequest(req) : null),
-  /* a caught attempt by a signed-in reader is also shown on their account in the admin page */
-  onStrike: async (req, kind) => { const user = accounts ? await accounts.userFromRequest(req) : null; if (user) await accounts.noteInfraction(user, kind); },
+  /* a signed-in reader's attempt is a strike on their account (the count the admin page shows) */
+  accountStrike: async (req, kind) => { const user = accounts ? await accounts.userFromRequest(req) : null; return user ? accounts.shortcutStrike(user, kind) : null; },
   exemptUsers: () => (process.env.GUARD_EXEMPT_USERS || "").split(",").map((name) => name.trim().toLowerCase()).filter(Boolean)
 });
 // A banned address is refused by the public routes. The admin routes stay open so the owner is never locked out.
