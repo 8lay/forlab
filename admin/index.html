@@ -75,7 +75,10 @@
     /* ---- banner when the owner's own network is blocked */
     .banner { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 0 0 22px; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--bad) 35%, var(--line)); border-radius: var(--r); background: var(--bad-soft); color: var(--bad); font-size: .92rem; }
     .banner b { color: var(--bad); }
-    .signups { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 0 0 18px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+    .switches { display: grid; gap: 10px; margin: 0 0 18px; }
+    .voice-status { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); font-size: .9rem; color: var(--muted); }
+    .voice-status.warn { border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); background: var(--bad-soft); color: var(--bad); }
+    .signups { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
     .signups-text { display: grid; gap: 2px; font-size: .92rem; }
     .signups-text span { color: var(--muted); }
     .signups.off { border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); background: var(--bad-soft); }
@@ -236,9 +239,16 @@
       <section id="users-view" role="tabpanel" aria-labelledby="tab-users" hidden>
         <h1>Users</h1>
         <p class="lead" id="users-count">Every account, online first, then newest activity.</p>
-        <div class="signups" id="signups" hidden>
-          <div class="signups-text"><b>New accounts</b><span id="signups-state"></span></div>
-          <button id="signups-toggle" class="btn" type="button" role="switch" aria-checked="true" aria-label="New accounts"><span class="switch" aria-hidden="true"><i></i></span><span id="signups-label">New accounts</span></button>
+        <p class="voice-status" id="voice-status" hidden></p>
+        <div class="switches">
+          <div class="signups" id="sw-signups" data-switch="signups" hidden>
+            <div class="signups-text"><b>New accounts</b><span class="sw-state"></span></div>
+            <button class="btn sw-toggle" type="button" role="switch" aria-checked="true" aria-label="New accounts"><span class="switch" aria-hidden="true"><i></i></span><span class="sw-label"></span></button>
+          </div>
+          <div class="signups" id="sw-signin" data-switch="signin" hidden>
+            <div class="signups-text"><b>Signing in</b><span class="sw-state"></span></div>
+            <button class="btn sw-toggle" type="button" role="switch" aria-checked="true" aria-label="Signing in"><span class="switch" aria-hidden="true"><i></i></span><span class="sw-label"></span></button>
+          </div>
         </div>
         <div class="bar">
           <input id="user-search" class="input" type="search" placeholder="Search by username or Ref. code" aria-label="Search accounts">
@@ -445,29 +455,47 @@
       try { users = (await api("/api/admin/users")).users || []; renderUsers(); }
       catch (error) { report($("#users"), error); }
     }
-    /* new accounts on or off: when off, creating an account fails with a general error; existing accounts still sign in */
-    function drawSignups(open) {
-      const box = $("#signups"), button = $("#signups-toggle");
+    /* the two switches. New accounts off: creating an account fails with a general error. Signing in off: only Admin
+       accounts can sign in; everyone else is signed out for now with the same general error, and keeps their progress. */
+    const SWITCH_TEXT = {
+      signups: ["On: anyone can create an account.", "Off: creating an account fails with a general error."],
+      signin: ["On: every account can sign in.", "Off: only Admin accounts can sign in. Everyone else is signed out for now with a general error; their progress and notes are kept."]
+    };
+    function drawSwitch(name, open) {
+      const box = $(`#sw-${name}`), button = box.querySelector(".sw-toggle");
       box.hidden = false;
       box.classList.toggle("off", !open);
-      $("#signups-state").textContent = open
-        ? "On: anyone can create an account and sign in."
-        : "Off: creating an account and signing in fail with a general error. Only Admin accounts can sign in.";
-      $("#signups-label").textContent = open ? "Turn off" : "Turn on";
+      box.querySelector(".sw-state").textContent = SWITCH_TEXT[name][open ? 0 : 1];
+      box.querySelector(".sw-label").textContent = open ? "Turn off" : "Turn on";
       button.setAttribute("aria-checked", String(open));
       button.dataset.open = String(open);
     }
-    async function loadSignups() {
-      try { drawSignups((await api("/api/admin/signups")).open); }
-      catch (error) { $("#signups").hidden = true; }
+    /* the voice reader: the natural Azure voice, or (not set up) the device's own voice */
+    async function loadVoice() {
+      const line = $("#voice-status");
+      try {
+        const v = await api("/api/admin/voice");
+        line.hidden = false;
+        line.classList.toggle("warn", !v.configured);
+        line.textContent = v.configured
+          ? `Voice reader: natural voice (${v.voice}, ${v.region}).`
+          : "Voice reader: the natural voice is not set up, so readers hear their device's own voice. Add SPEECH_KEY and SPEECH_REGION in Azure (App Service → Configuration) to use it.";
+      } catch (error) { line.hidden = true; }
     }
-    $("#signups-toggle").addEventListener("click", async () => {
-      const button = $("#signups-toggle");
+    async function loadSignups() {
+      loadVoice();
+      for (const name of ["signups", "signin"]) {
+        try { drawSwitch(name, (await api(`/api/admin/${name}`)).open); }
+        catch (error) { $(`#sw-${name}`).hidden = true; }
+      }
+    }
+    document.querySelectorAll(".sw-toggle").forEach((button) => button.addEventListener("click", async () => {
+      const name = button.closest("[data-switch]").dataset.switch;
       button.disabled = true;
-      try { drawSignups((await api("/api/admin/signups", { method: "POST", body: JSON.stringify({ open: button.dataset.open !== "true" }) })).open); }
-      catch (error) { $("#signups-state").textContent = error.message; }
+      try { drawSwitch(name, (await api(`/api/admin/${name}`, { method: "POST", body: JSON.stringify({ open: button.dataset.open !== "true" }) })).open); }
+      catch (error) { $(`#sw-${name} .sw-state`).textContent = error.message; }
       finally { button.disabled = false; }
-    });
+    }));
     const refKey = (s) => s.toUpperCase().replace(/^REF\.?\s*/, "").replace(/[^0-9A-Z]/g, "");
     function userRow(user) {
       const row = el("article", "row user");

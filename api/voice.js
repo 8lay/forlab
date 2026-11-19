@@ -3,7 +3,9 @@
    Settings (Azure App Service → Configuration):
      SPEECH_KEY     the key of an Azure AI Speech resource
      SPEECH_REGION  its region, for example "westeurope"
-     SPEECH_VOICE   optional, default "en-US-AvaMultilingualNeural"
+     SPEECH_VOICE   optional, default "en-US-AriaNeural" (a voice with speaking styles: friendly questions,
+                    cheerful praise, gentle corrections). en-US-JennyNeural also has styles; any other voice reads in
+                    its default tone.
    Without SPEECH_KEY the route answers 501 and the pages fall back to the browser's own voice.
 
    Only signed-in users can use it; each request is limited in size, each address and each account in rate,
@@ -13,28 +15,42 @@ import { limiter } from "./security.js";
 
 const MAX_CHARS = 700;
 const DAILY_CHARS = 120000; /* per account: about eight full lectures a day */
-/* how each kind of text is spoken: speed and pitch relative to the reader's chosen speed */
+export const DEFAULT_VOICE = "en-US-AriaNeural";
+/* How each kind of text is said. Only the pace changes a little (a neural voice shifted in pitch sounds artificial);
+   the tone comes from the voice's own speaking styles, where the voice has them. */
 const STYLES = {
-  title: { rate: -8, pitch: -2, after: 650 },
-  heading: { rate: -6, pitch: -1, after: 500 },
-  body: { rate: 0, pitch: 0, after: 280 },
-  question: { rate: -4, pitch: 3, after: 450 },
-  options: { rate: -6, pitch: 2, after: 700 },
-  aside: { rate: -3, pitch: -3, after: 300 },
-  feedback: { rate: -2, pitch: 1, after: 350 }
+  title: { rate: -6, after: 650 },
+  heading: { rate: -4, after: 500 },
+  body: { rate: 0, after: 280 },
+  question: { rate: -3, after: 450 },
+  options: { rate: -5, after: 700 },
+  aside: { rate: 0, after: 300 },
+  feedback: { rate: -2, after: 350 }
 };
+/* Azure voices with speaking styles, and the style for each kind of text. Feedback is cheerful after a right answer
+   and gentle after a wrong one. Other voices read every kind in their natural default tone. */
+const TONES = {
+  "en-US-AriaNeural": { title: "narration-professional", heading: "narration-professional", body: "chat", question: "friendly", options: "friendly", aside: "chat", right: "cheerful", wrong: "empathetic" },
+  "en-US-JennyNeural": { title: "assistant", heading: "assistant", body: "chat", question: "friendly", options: "friendly", aside: "chat", right: "cheerful", wrong: "friendly" }
+};
+const RIGHT = /^(correct|well done|full marks|right|yes)\b/i, WRONG = /^(not quite|wrong|no\b|incorrect)/i;
 
 export function escapeXml(text) {
   return String(text).replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;", "'": "&apos;" })[c]);
 }
 
-/* text: plain text in which " … " marks a short pause (a gap in a sentence) */
+/* text: plain text in which " … " marks a short pause (a gap in a sentence), and ⟦ipa:…⟧ a phonetic spelling, said
+   as that sound (the pages turn "/ˈbaɪnəri/" into it). */
 export function buildSsml(text, kind, speed, voice) {
   const style = STYLES[kind] || STYLES.body;
   const rate = Math.round((speed - 1) * 100 + style.rate);
-  const body = escapeXml(text).split(/\s*…\s*/).join(" <break time=\"380ms\"/> ");
-  return "<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xml:lang=\"en-US\">" +
-    `<voice name="${escapeXml(voice)}"><prosody rate="${rate >= 0 ? "+" : ""}${rate}%" pitch="${style.pitch >= 0 ? "+" : ""}${style.pitch}%">${body}</prosody>` +
+  const tones = TONES[voice];
+  const tone = tones && (kind === "feedback" ? (RIGHT.test(text.trim()) ? tones.right : WRONG.test(text.trim()) ? tones.wrong : tones.body) : tones[kind]);
+  let body = escapeXml(text).split(/\s*…\s*/).join(" <break time=\"380ms\"/> ");
+  body = body.replace(/⟦ipa:([^⟧]{1,40})⟧/g, (m, ph) => (/^[\p{L}\p{M}ˈˌːˑ.\s-]+$/u.test(ph) ? `<phoneme alphabet="ipa" ph="${ph.trim()}">sound</phoneme>` : ""));
+  const said = `<prosody rate="${rate >= 0 ? "+" : ""}${rate}%">${body}</prosody>`;
+  return "<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xmlns:mstts=\"https://www.w3.org/2001/mstts\" xml:lang=\"en-US\">" +
+    `<voice name="${escapeXml(voice)}">${tone ? `<mstts:express-as style="${tone}">${said}</mstts:express-as>` : said}` +
     `<break time="${style.after}ms"/></voice></speak>`;
 }
 
@@ -57,7 +73,7 @@ async function azureSynthesize(ssml) {
 export function registerVoiceRoutes(app, {
   userFromRequest,
   configured = () => !!(process.env.SPEECH_KEY && process.env.SPEECH_REGION),
-  voice = () => process.env.SPEECH_VOICE || "en-US-AvaMultilingualNeural",
+  voice = () => process.env.SPEECH_VOICE || DEFAULT_VOICE,
   synthesize = azureSynthesize,
   limits = {}
 }) {
