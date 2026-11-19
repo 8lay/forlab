@@ -118,10 +118,19 @@ on their own network. Tabs:
   and network status, strikes and shortcut attempts, and:
   - **Role**: Admin, QA or Student. Every new account is a Student. Only admins can change roles (the API
     checks it).
-  - **Issue strike** (optional reason): the third strike blocks the account for a day, then a week, then 30
-    days, and the count starts again. **Block…**: the account (and optionally the network it last used) for 1
-    hour to 30 days. **Ban**: the account and its network, permanently. Lift ban, Unblock, Clear strikes and
-    Reset network history appear when they apply.
+  - **Strikes**: one count per account, 0 to 3. An admin's **Issue strike** (optional reason) and the reader's own
+    blocked shortcuts on a page while signed in both add to it, so the admin page and the reader's warning always
+    show the same number (Print Screen is all three at once). The third strike blocks the account (15 minutes,
+    then 1 hour, 6 hours, 1 day, 7 days) and uses its strikes up: 0 of 3 while blocked and after.
+    **Strike record** lists every strike with its date, source, reason and state (Active, Used by a block,
+    Cleared, Revoked). **Revoke** takes one back; if it caused a block, the block is lifted, no longer counts on
+    the ladder, and the strikes it used up count again (2 of 3). **Clear strikes** appears only while the account is
+    not blocked.
+  - **Block…**: the account (and optionally the network it last used) for 1 hour to 30 days. **Ban**: the account
+    and its network, permanently. Both use up the account's strikes. Lift ban, Unblock and Reset network history
+    appear when they apply.
+  - The reader is told: every strike, revoke, clear, block and unblock goes to their inbox (Settings > Notices,
+    with the strike count), and appears live at the top of the page when they are online.
   - You can't strike, block, ban or demote your own account, or block the network you are on.
   The Users tab and the dialog can't be selected, copied, saved, printed or inspected: those shortcuts and the
   right-click menu are stopped with a warning, and each attempt is logged (on the admin's account when they
@@ -135,11 +144,13 @@ Shortcut attempts caught on the study pages while signed in are also shown on th
 
 API (admin token): `GET /api/admin/me`, `GET /api/admin/users`, `POST /api/admin/users/:id/role` (`{ role }`:
 `admin`, `qa` or `student`), `POST /api/admin/users/:id/strike` (`{ reason }`),
-`POST /api/admin/users/:id/strikes/clear`, `POST /api/admin/users/:id/block`
+`POST /api/admin/users/:id/strikes/:strike/revoke`, `POST /api/admin/users/:id/strikes/clear`, `POST /api/admin/users/:id/block`
 (`{ account, network, minutes }` or `{ account, network, permanent: true }`), `POST /api/admin/users/:id/unblock`
 (`{ account, network }`), `POST /api/admin/users/:id/reset`, `GET /api/admin/blocks`,
 `POST /api/admin/blocks/:id/unblock` (`:id` may be `mine`), `POST /api/admin/attempt`, `GET /api/admin/marks`.
 `POST /api/admin/account-login` (with an account's own token) gives an Admin account its admin token.
+Readers: `GET /api/account/notices`, `POST /api/account/notices/read`; `POST /api/account/ping` returns new notices,
+which the page confirms with `POST /api/account/notices/shown` once they have been on screen.
 
 A network is known only after the account signs in or opens a page once after this update. Addresses are
 stored only as HMACs.

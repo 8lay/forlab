@@ -157,24 +157,43 @@ export function registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts,
     }
   });
 
-  /* a strike on the account, with an optional reason; the third blocks it (a day, then a week, then 30 days) */
+  /* a strike on the account, with an optional reason; the third blocks it (15 minutes, then longer each time,
+     the same ladder as shortcut attempts) and uses up its strikes */
   app.post("/api/admin/users/:id/strike", requireAdmin, async (req, res) => {
     if (isSelf(req, req.params.id)) return res.status(409).json({ error: SELF });
     const reason = req.body && typeof req.body.reason === "string" ? req.body.reason : "";
     try {
       const result = accounts() ? await accounts().addStrike(req.params.id, reason) : null;
       if (!result) return res.status(404).json({ error: "No such account" });
+      if (result.error) return res.status(result.status || 409).json({ error: result.error });
       return res.json({ ok: true, ...result });
     } catch (error) {
       console.error("Failed to add a strike", error);
       return res.status(500).json({ error: "Unable to add the strike" });
     }
   });
-  app.post("/api/admin/users/:id/strikes/clear", requireAdmin, async (req, res) => {
+  /* take one strike back (from the strike record); a strike that caused a block lifts it, and the strikes that
+     block used up count again */
+  app.post("/api/admin/users/:id/strikes/:strike/revoke", requireAdmin, async (req, res) => {
+    if (isSelf(req, req.params.id)) return res.status(409).json({ error: SELF });
     try {
-      const user = accounts() ? await accounts().clearStrikes(req.params.id) : null;
-      if (!user) return res.status(404).json({ error: "No such account" });
-      return res.json({ ok: true });
+      const result = accounts() ? await accounts().revokeStrike(req.params.id, String(req.params.strike)) : null;
+      if (!result) return res.status(404).json({ error: "No such account" });
+      if (result.error) return res.status(result.status || 409).json({ error: result.error });
+      return res.json({ ok: true, ...result });
+    } catch (error) {
+      console.error("Failed to revoke a strike", error);
+      return res.status(500).json({ error: "Unable to revoke the strike" });
+    }
+  });
+  /* clear the active strikes (not while the account is blocked: the block already used them up) */
+  app.post("/api/admin/users/:id/strikes/clear", requireAdmin, async (req, res) => {
+    if (isSelf(req, req.params.id)) return res.status(409).json({ error: SELF });
+    try {
+      const result = accounts() ? await accounts().clearStrikes(req.params.id) : null;
+      if (!result) return res.status(404).json({ error: "No such account" });
+      if (result.error) return res.status(result.status || 409).json({ error: result.error });
+      return res.json({ ok: true, ...result });
     } catch (error) {
       console.error("Failed to clear strikes", error);
       return res.status(500).json({ error: "Unable to clear the strikes" });

@@ -14,6 +14,8 @@ import { promisify } from "node:util";
 import express from "express";
 import { limiter as makeLimiter } from "./security.js";
 import { ObjectId } from "mongodb";
+import * as Strikes from "./strikes.js";
+import { BAN_DURATIONS } from "./guard.js";
 
 const scrypt = promisify(crypto.scrypt);
 
@@ -25,9 +27,7 @@ const PASSWORD_MAX = 128;
 const KEY_PATTERN = /^[A-Za-z0-9_.:-]{1,40}$/;
 /* the roles an account can have; a new account is a Student */
 export const ROLES = ["admin", "qa", "student"];
-/* strikes from the owner: the third blocks the account, for longer each time */
-const ACCOUNT_STRIKES = 3;
-const STRIKE_BLOCKS = [24 * 60 * 60 * 1000, 7 * 24 * 60 * 60 * 1000, 30 * 24 * 60 * 60 * 1000];
+
 
 function safeEqual(left, right) {
   const a = Buffer.from(left);
@@ -131,7 +131,9 @@ export function mergeData(current, patch, base) {
 
 /* getUsers: async () => the MongoDB `users` collection, or null when no database is configured.
    getSecret: () => the session secret, or a falsy value when it is not configured. */
-export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = async () => null, ipKeyOf = () => null, limits = {} }) {
+/* strikeDurations: how long a strike block lasts, first, second, ... (the last repeats); the same ladder as a
+   network's blocks for shortcut attempts (api/guard.js) */
+export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = async () => null, ipKeyOf = () => null, limits = {}, strikeDurations = BAN_DURATIONS }) {
   /* Two switches on the admin board, each a settings document: "signups" (new accounts) and "signin" (signing in
      and staying signed in). Both are on unless the owner turned them off; each is read at most every 30 seconds,
      and at once on this server when the owner changes it. */
@@ -320,12 +322,12 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
   /* a block placed on the account by the owner, or null */
   function blockOf(user, now = Date.now()) {
     const b = user && user.block;
-    return b && (b.permanent || b.until > now) ? { until: b.permanent ? null : b.until, permanent: !!b.permanent } : null;
+    return b && (b.permanent || b.until > now) ? { until: b.permanent ? null : b.until, permanent: !!b.permanent, reason: b.reason || "admin" } : null;
   }
   function refuseBlocked(res, block) {
     return res.status(403).json({
       error: block.permanent ? "This account has been blocked." : "This account is blocked for now.",
-      accountBlocked: true, until: block.until, permanent: block.permanent
+      accountBlocked: true, until: block.until, permanent: block.permanent, reason: block.reason
     });
   }
 
@@ -490,7 +492,29 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     if (!tab) return res.status(400).json({ error: "Missing tab" });
     heard(user, tab, req.body.away === true);
     await touch(collection, user, req);
+    if (req.body.away === true) return res.status(204).end();
+    /* notices the reader has not been shown yet (a strike from an admin, a lifted block, ...): the page shows them
+       live and then confirms (POST /api/account/notices/shown), so a page that closes or reloads first, such as the
+       sign-in screen, does not lose them */
+    const fresh = (user.notices || []).filter((n) => !n.delivered);
+    const view = Strikes.noticesView(Strikes.stateOf(user));
+    return res.json({ unread: view.filter((n) => !n.read).length, notices: Strikes.noticesView({ notices: fresh }).slice(0, 5) });
+  }));
+
+  /* the reader's inbox: every notice, newest first; reading it marks them all read */
+  app.get("/api/account/notices", dataLimiter, authed(async (req, res, collection, user) => {
+    const view = Strikes.noticesView(Strikes.stateOf(user));
+    return res.json({ notices: view, unread: view.filter((n) => !n.read).length, strikes: Strikes.activeCount(Strikes.stateOf(user).record), limit: Strikes.STRIKE_LIMIT });
+  }));
+  app.post("/api/account/notices/shown", dataLimiter, authed(async (req, res, collection, user) => {
+    const ids = Array.isArray(req.body && req.body.ids) ? req.body.ids.filter((id) => typeof id === "string").slice(0, 50) : [];
+    if (!ids.length) return res.status(400).json({ error: "Send the ids that were shown" });
+    await change(user._id, (state) => { for (const n of state.notices) if (ids.includes(n.id)) n.delivered = true; });
     return res.status(204).end();
+  }));
+  app.post("/api/account/notices/read", dataLimiter, authed(async (req, res, collection, user) => {
+    await change(user._id, (state) => { for (const n of state.notices) { n.read = true; n.delivered = true; } });
+    return res.json({ unread: 0 });
   }));
 
   app.get("/api/account", dataLimiter, authed(async (req, res, collection, user) => {
@@ -588,7 +612,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     if (!getSecret()) return [];
     const collection = await users();
     if (!collection) return [];
-    const list = await collection.find({}, { projection: { username: 1, createdAt: 1, lastSeenAt: 1, ipKey: 1, block: 1, role: 1, strikes: 1, strikeLog: 1, infractions: 1 } }).toArray();
+    const list = await collection.find({}, { projection: { username: 1, createdAt: 1, lastSeenAt: 1, ipKey: 1, block: 1, role: 1, strikes: 1, strikeLog: 1, strikeRecord: 1, strikeBlocks: 1, infractions: 1 } }).toArray();
     /* online first, then newest activity first */
     const lastOf = (u) => Math.max(u.lastSeenAt || 0, onlineInfo(u._id).heardAt || 0);
     list.sort((a, b) => (onlineInfo(b._id).online - onlineInfo(a._id).online) || (lastOf(b) - lastOf(a)));
@@ -604,9 +628,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
       block: blockOf(user),
       role: roleOf(user),
       admin: roleOf(user) === "admin",
-      strikes: user.strikes || 0,
-      strikeLimit: ACCOUNT_STRIKES,
-      strikeLog: (user.strikeLog || []).slice(-5).reverse(),
+      ...strikeSummary(user),
       infractions: user.infractions ? { count: user.infractions.count || 0, lastKind: user.infractions.lastKind || null, lastAt: user.infractions.lastAt || null } : { count: 0, lastKind: null, lastAt: null }
     }));
   }
@@ -625,34 +647,66 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
   }
   async function setAdmin(id, admin) { return setRole(id, admin ? "admin" : "student"); }
 
-  /* A strike from the owner. The third one blocks the account (one day, then a week, then 30 days) and the count
-     starts again. Returns { strikes, block } or null when there is no such account. */
-  async function addStrike(id, reason) {
+  /* ---- strikes, blocks and notices (api/strikes.js). Each change reads the account, changes its strike state and
+     writes it back only if nothing else changed it meanwhile (modRev); otherwise it reads it again. */
+  async function change(id, fn) {
     const collection = await users();
-    const user = await findUser(id);
-    if (!user) return null;
-    const now = Date.now();
-    const log = [...(user.strikeLog || []), { at: now, reason: String(reason || "").trim().slice(0, 200) || null }].slice(-20);
-    let strikes = (user.strikes || 0) + 1, block = null;
-    const set = { strikeLog: log };
-    if (strikes >= ACCOUNT_STRIKES) {
-      const step = Math.min(user.strikeBlocks || 0, STRIKE_BLOCKS.length - 1);
-      block = { until: now + STRIKE_BLOCKS[step], permanent: false, at: now, reason: "strikes" };
-      Object.assign(set, { strikes: 0, strikeBlocks: (user.strikeBlocks || 0) + 1, block, tokenVersion: (user.tokenVersion ?? 0) + 1 });
-    } else set.strikes = strikes;
-    await collection.updateOne({ _id: user._id }, { $set: set });
-    if (block) presence.delete(String(user._id));
-    return { strikes: block ? ACCOUNT_STRIKES : strikes, block: block ? { until: block.until, permanent: false } : null };
+    const _id = typeof id === "string" ? (ObjectId.isValid(id) ? new ObjectId(id) : null) : id;
+    if (!collection || !_id) return null;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const user = await collection.findOne({ _id });
+      if (!user) return null;
+      const state = Strikes.stateOf(user);
+      const out = fn(state, user) || {};
+      if (out.error) return { out, user, state };
+      const fields = Strikes.fieldsOf(state);
+      /* the session version only when this change ends the sessions, so a password change meanwhile is kept */
+      if (fields.tokenVersion === (user.tokenVersion ?? 0)) delete fields.tokenVersion;
+      const result = await collection.updateOne({ _id, modRev: user.modRev ?? null }, { $set: { ...fields, modRev: (user.modRev || 0) + 1 } });
+      if (result.matchedCount) {
+        if (fields.tokenVersion !== undefined) presence.delete(String(_id)); /* signed out everywhere: not online */
+        return { out, user, state };
+      }
+    }
+    throw new Error("The account is busy. Please try again.");
+  }
+  function strikeSummary(user) {
+    const state = Strikes.stateOf(user);
+    return {
+      strikes: Strikes.activeCount(state.record),
+      strikeLimit: Strikes.STRIKE_LIMIT,
+      strikeNext: Strikes.nextLength(state, strikeDurations),
+      strikeRecord: Strikes.recordView(state)
+    };
+  }
+  /* a strike from an admin, with an optional reason */
+  async function addStrike(id, reason) {
+    const r = await change(id, (state) => Strikes.addStrike(state, { source: "admin", reason }, { durations: strikeDurations }));
+    return r && r.out;
+  }
+  /* a blocked shortcut on a page while signed in: the account's strike (the same count the admin page shows).
+     Returns what the page shows: the count, and whether the account is now blocked. */
+  async function shortcutStrike(user, kind) {
+    const r = await change(user._id, (state) => Strikes.addStrike(state, { source: "shortcut", kind, weight: kind === "printscreen" ? Strikes.STRIKE_LIMIT : 1 }, { durations: strikeDurations }));
+    if (!r) return null;
+    if (r.out.error) {
+      const b = blockOf(r.user);
+      return b ? { scope: "account", banned: false, accountBlocked: true, until: b.until, permanent: b.permanent, reason: b.reason, strikes: Strikes.STRIKE_LIMIT, limit: Strikes.STRIKE_LIMIT } : null;
+    }
+    const o = r.out;
+    return o.block
+      ? { scope: "account", banned: false, accountBlocked: true, until: o.block.until, permanent: false, reason: "strikes", strikes: o.strikes, limit: o.limit, next: o.next }
+      : { scope: "account", banned: false, strikes: o.strikes, limit: o.limit, next: o.next };
+  }
+  async function revokeStrike(id, strikeId) {
+    const r = await change(id, (state) => Strikes.revokeStrike(state, strikeId));
+    return r && r.out;
   }
   async function clearStrikes(id) {
-    const collection = await users();
-    const user = await findUser(id);
-    if (!user) return null;
-    await collection.updateOne({ _id: user._id }, { $set: { strikes: 0, strikeLog: [], strikeBlocks: 0 } });
-    return user;
+    const r = await change(id, (state) => Strikes.clearStrikes(state));
+    return r && r.out;
   }
-  /* a shortcut attempt (developer tools, saving, printing, a screenshot) caught on a page while signed in; the
-     network's own strikes and blocks are counted by the guard, this only shows it on the account */
+  /* an attempt on the admin page by an admin account: logged on the account, never a strike */
   async function noteInfraction(user, kind) {
     try {
       const collection = await users();
@@ -664,24 +718,17 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
       console.error("Could not record the attempt on the account", error);
     }
   }
-  /* blocking an account also signs it out everywhere */
+  /* an admin's block or ban: signs the account out everywhere and uses up its strikes */
   async function blockUser(id, { until = 0, permanent = false }) {
-    const collection = await users();
-    const user = await findUser(id);
-    if (!user) return null;
-    await collection.updateOne({ _id: user._id }, { $set: { block: { until: permanent ? 0 : until, permanent: !!permanent, at: Date.now() }, tokenVersion: (user.tokenVersion ?? 0) + 1 } });
-    presence.delete(String(user._id)); /* signed out everywhere: no longer online */
-    return user;
+    const r = await change(id, (state) => { Strikes.adminBlock(state, { until, permanent }); });
+    return r && r.user;
   }
   async function unblockUser(id) {
-    const collection = await users();
-    const user = await findUser(id);
-    if (!user) return null;
-    await collection.updateOne({ _id: user._id }, { $set: { block: null } });
-    return user;
+    const r = await change(id, (state) => { Strikes.adminUnblock(state); });
+    return r && r.user;
   }
 
-  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, setAdmin, setRole, roleOf, addStrike, clearStrikes, noteInfraction };
+  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, setAdmin, setRole, roleOf, addStrike, shortcutStrike, revokeStrike, clearStrikes, noteInfraction };
 }
 
 export const accountBodyParser = express.json({ limit: "100kb" });

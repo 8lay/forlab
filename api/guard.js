@@ -10,7 +10,10 @@
    getSecret:     () => the session secret.
    userFromRequest: async (req) => the signed-in user, or null.
    exemptUsers:   () => usernames (lower case) the guard never applies to, e.g. the site owner.
-   onStrike:      optional async (req, kind) => called after each counted attempt (shown on the reader's account). */
+   accountStrike: optional async (req, kind) => the signed-in reader's account strike ({ scope: "account", strikes,
+                  limit, next, accountBlocked, until }), or null when nobody is signed in. A signed-in reader's
+                  attempts count on their account (the same count as the admin page and its strikes); a visitor's on
+                  their network. */
 import crypto from "node:crypto";
 
 import { limiter } from "./security.js";
@@ -43,7 +46,7 @@ export function normaliseIp(raw) {
   return ip.toLowerCase();
 }
 
-export function registerGuardRoutes(app, { getCollection, getSecret, userFromRequest, exemptUsers = () => [], onStrike = null, durations = BAN_DURATIONS, limits = {} }) {
+export function registerGuardRoutes(app, { getCollection, getSecret, userFromRequest, exemptUsers = () => [], accountStrike = null, durations = BAN_DURATIONS, limits = {} }) {
   const strikeLimiter = limiter({ windowMs: MINUTE, limit: limits.strike ?? 20 });
 
   function key(req) {
@@ -156,6 +159,10 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
       const collection = await getCollection();
       if (!collection) return res.json({ banned: false, until: null, strikes: 0, limit: STRIKE_LIMIT, available: false });
       const kind = KINDS.has(req.body && req.body.kind) ? req.body.kind : "devtools";
+      if (accountStrike) {
+        const out = await accountStrike(req, kind);
+        if (out) return res.json(out);
+      }
       const id = key(req);
       /* a read, then a conditional write; a lost race is retried so two strikes never count as one */
       for (let attempt = 0; attempt < 5; attempt++) {
@@ -184,7 +191,6 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
         }
         const out = view({ _id: id, ...next }, now);
         if (next.bannedUntil) out.strikes = STRIKE_LIMIT;
-        if (onStrike) Promise.resolve().then(() => onStrike(req, kind)).catch((error) => console.error("Could not record the attempt", error));
         return res.json(out);
       }
       return res.status(409).json({ error: "Please try again." });
