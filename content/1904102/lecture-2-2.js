@@ -245,6 +245,96 @@ window.LECTURE = {
     }
   ],
 
+  /* an animated summary page (subjects/1904102/lecture-2-2/summary/): linked last in the contents and after the
+     extra quiz; what it shows, from this lecture */
+  summaryPage: "summary/",
+  summaryDeck: [
+    {
+      t: "pairs",
+      kicker: "Five function patterns",
+      title: "Say what a part <em>does</em>",
+      items: [
+        [
+          "X + verb",
+          "The CPU <b>processes</b> instructions."
+        ],
+        [
+          "is used to + verb",
+          "A scanner <b>is used to copy</b> documents."
+        ],
+        [
+          "is used for + -ing",
+          "A scanner <b>is used for copying</b> documents."
+        ],
+        [
+          "The function of X is to…",
+          "The function of RAM <b>is to hold</b> data temporarily."
+        ],
+        [
+          "allows users to…",
+          "A webcam <b>allows users to make</b> video calls."
+        ]
+      ]
+    },
+    {
+      t: "pairs",
+      kicker: "Where is it?",
+      title: "Location in the <em>passive</em>",
+      items: [
+        [
+          "is mounted on",
+          "The CPU is mounted on the motherboard."
+        ],
+        [
+          "are inserted into",
+          "The RAM modules are inserted into slots next to the CPU."
+        ],
+        [
+          "is connected to",
+          "The graphics card is connected to the motherboard."
+        ]
+      ]
+    },
+    {
+      t: "steps",
+      kicker: "A description",
+      title: "Four parts, <em>in order</em>",
+      items: [
+        "Definition: <i>A/An term is a/an class that function.</i>",
+        "Features",
+        "Location",
+        "Function"
+      ],
+      note: "90–120 words, in the present simple."
+    },
+    {
+      t: "exit",
+      kicker: "Exit question",
+      title: "Fix the <em>pattern</em>",
+      q: "Which sentence is correct?",
+      options: [
+        {
+          text: "A projector is used to display images on a screen.",
+          right: true,
+          why: "<i>is used to</i> + verb."
+        },
+        {
+          text: "A projector is used to displaying images on a screen.",
+          why: "After <i>used to</i>, the base verb: <i>to display</i>."
+        },
+        {
+          text: "A projector is used for display images on a screen.",
+          why: "After <i>used for</i>, -ing: <i>for displaying</i>."
+        },
+        {
+          text: "A projector is used display images on a screen.",
+          why: "<i>to</i> is missing: <i>used to display</i>."
+        }
+      ],
+      answer: "<b>used to</b> + verb, <b>used for</b> + -ing. (Not the same as <i>I used to play football</i>, a past habit.)"
+    }
+  ],
+
   /* the final quiz: 12 questions per attempt, drawn from this bank across its topics */
   /* the final quiz: 12 questions per attempt, drawn from this bank across its topics */
   quizSize: 12,

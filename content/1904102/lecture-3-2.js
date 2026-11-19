@@ -273,6 +273,104 @@ window.LECTURE = {
     }
   ],
 
+  /* an animated summary page (subjects/1904102/lecture-3-2/summary/): linked last in the contents and after the
+     extra quiz; what it shows, from this lecture */
+  summaryPage: "summary/",
+  summaryDeck: [
+    {
+      t: "pairs",
+      kicker: "What an OS does",
+      title: "The OS <em>runs</em> the computer",
+      items: [
+        [
+          "Manages the CPU and memory",
+          "decides which program uses them, and when: multitasking"
+        ],
+        [
+          "Manages files and storage",
+          "creates, saves, finds, copies and deletes files"
+        ],
+        [
+          "Controls devices",
+          "talks to printers and cameras through drivers"
+        ],
+        [
+          "Provides the interface",
+          "a GUI, or a command line"
+        ],
+        [
+          "Runs applications",
+          "loads them into memory and starts them"
+        ]
+      ]
+    },
+    {
+      t: "flip",
+      kicker: "Parts of a GUI",
+      title: "Which <em>control</em>?",
+      items: [
+        [
+          "Choose one option; all stay visible",
+          "radio buttons",
+          ""
+        ],
+        [
+          "Choose several options",
+          "checkboxes",
+          ""
+        ],
+        [
+          "Type a value",
+          "a text box",
+          ""
+        ],
+        [
+          "A small window that asks you something",
+          "a dialog box",
+          ""
+        ]
+      ]
+    },
+    {
+      t: "steps",
+      kicker: "A help page",
+      title: "How help is <em>written</em>",
+      items: [
+        "Heading",
+        "One-sentence explanation",
+        "Numbered steps",
+        "A note"
+      ],
+      note: "UI verbs: <b>select, clear, enter, go to, turn on/off, drag</b>. In a path, <b>&gt;</b> means the next step: Settings &gt; Privacy &gt; Camera."
+    },
+    {
+      t: "exit",
+      kicker: "Exit question",
+      title: "Follow the <em>instruction</em>",
+      q: "“Go to Settings &gt; Apps, select StudyPlanner, and then <b>clear</b> the Run at startup checkbox.” What will happen?",
+      options: [
+        {
+          text: "StudyPlanner will no longer start by itself when the computer starts.",
+          right: true,
+          why: "<i>clear</i> removes the tick from a checkbox, so the option is turned off."
+        },
+        {
+          text: "StudyPlanner will be deleted from the computer.",
+          why: "Nothing is removed: only one option changes."
+        },
+        {
+          text: "StudyPlanner will start every time the computer starts.",
+          why: "That is what a ticked box does; <i>clear</i> removes the tick."
+        },
+        {
+          text: "No app will start by itself any more.",
+          why: "Only StudyPlanner's checkbox is cleared."
+        }
+      ],
+      answer: "<b>clear</b> = remove the tick from a checkbox; <b>&gt;</b> = then select the next item."
+    }
+  ],
+
   /* the final quiz: 10 questions per attempt, drawn from this bank across its topics */
   /* the final quiz: 10 questions per attempt, drawn from this bank across its topics */
   quizSize: 10,

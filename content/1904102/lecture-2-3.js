@@ -328,6 +328,108 @@ window.LECTURE = {
     }
   ],
 
+  /* an animated summary page (subjects/1904102/lecture-2-3/summary/): linked last in the contents and after the
+     extra quiz; what it shows, from this lecture */
+  summaryPage: "summary/",
+  summaryDeck: [
+    {
+      t: "flip",
+      kicker: "Numbers aloud",
+      title: "Say the <em>specs</em>",
+      items: [
+        [
+          "4.4 GHz",
+          "four point four gigahertz",
+          "after point, each digit"
+        ],
+        [
+          "a 14-inch screen",
+          "a fourteen-inch screen",
+          "no plural before a noun"
+        ],
+        [
+          "2560 × 1600",
+          "twenty-five sixty by sixteen hundred",
+          "× is “by” for sizes"
+        ],
+        [
+          "JD 1,150",
+          "one thousand one hundred and fifty dinars",
+          "the number, then the currency"
+        ]
+      ]
+    },
+    {
+      t: "pairs",
+      kicker: "Facts, claims, small print",
+      title: "Read it <em>critically</em>",
+      items: [
+        [
+          "weighs 1.35 kg",
+          "a <b>fact</b>: you can measure and check it"
+        ],
+        [
+          "blazing fast",
+          "a <b>claim</b>: persuasive, not measurable"
+        ],
+        [
+          "up to 4.4 GHz",
+          "<b>up to</b> = the maximum, not the normal speed"
+        ]
+      ]
+    },
+    {
+      t: "pairs",
+      kicker: "Comparing",
+      title: "Compare <em>with evidence</em>",
+      items: [
+        [
+          "-er than",
+          "The Atlas 13 is <b>lighter than</b> the Orion 16."
+        ],
+        [
+          "the most …",
+          "The Orion 16 is <b>the most expensive</b>."
+        ],
+        [
+          "not as … as",
+          "The Atlas 13 is <b>not as fast as</b> the Orion 16."
+        ],
+        [
+          "twice as much … as",
+          "The Orion 16 has <b>twice as much</b> RAM <b>as</b> the NovaBook 14 (32 GB and 16 GB)."
+        ]
+      ],
+      note: "Recommend with reasons and numbers from the specs: <i>I recommend the … for … because …</i>"
+    },
+    {
+      t: "exit",
+      kicker: "Exit question",
+      title: "What does <em>up to</em> mean?",
+      q: "A spec sheet says “<b>up to 4.4 GHz</b>”. What is 4.4 GHz?",
+      options: [
+        {
+          text: "The maximum (boost) speed",
+          right: true,
+          why: "<i>up to</i> gives the maximum."
+        },
+        {
+          text: "The normal, everyday speed",
+          why: "The normal (base) speed is lower."
+        },
+        {
+          text: "The lowest speed",
+          why: "<i>up to</i> is a ceiling, not a floor."
+        },
+        {
+          text: "The average speed",
+          why: "No average is given by <i>up to</i>."
+        }
+      ],
+      answer: "Read the small print: <i>up to</i> values are maximums."
+    }
+  ],
+
   /* the final quiz: 12 questions per attempt, drawn from this bank across its topics */
   /* the final quiz: 12 questions per attempt, drawn from this bank across its topics */
   quizSize: 12,

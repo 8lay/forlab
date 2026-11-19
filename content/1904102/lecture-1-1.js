@@ -273,6 +273,102 @@ window.LECTURE = {
   ],
 
   /* the final quiz: 12 questions per attempt, drawn from this bank across its topics */
+  /* an animated summary page (subjects/1904102/lecture-1-1/summary/): linked last in the contents and after the
+     extra quiz; what it shows, from this lecture */
+  summaryPage: "summary/",
+  summaryDeck: [
+    {
+      t: "flip",
+      kicker: "On-screen messages",
+      title: "Short, <em>clear</em>, often passive",
+      lead: "On-screen English uses imperatives, short forms, the passive and short questions. Tap a message to see which.",
+      items: [
+        [
+          "Check your network settings.",
+          "Imperative",
+          "gives an instruction to the user"
+        ],
+        [
+          "File not found.",
+          "Short form",
+          "small words left out: The file was not found"
+        ],
+        [
+          "Your changes have been saved.",
+          "Passive",
+          "says what happened to something"
+        ],
+        [
+          "Restart now?",
+          "Short question",
+          "asks the user to decide"
+        ]
+      ]
+    },
+    {
+      t: "pairs",
+      kicker: "Verb or noun?",
+      title: "Two words <em>or</em> one",
+      lead: "Two words = verb; one word = noun or adjective.",
+      items: [
+        [
+          "Please <b>log in</b>.",
+          "Enter your <b>login</b> details."
+        ],
+        [
+          "<b>Set up</b> your account.",
+          "The <b>setup</b> is easy."
+        ],
+        [
+          "<b>Back up</b> your files.",
+          "Make a <b>backup</b>."
+        ]
+      ]
+    },
+    {
+      t: "pairs",
+      kicker: "Audience",
+      title: "Same problem, <em>two readers</em>",
+      lead: "The audience (who reads) and the purpose (why) change the words you choose.",
+      items: [
+        [
+          "To a developer",
+          "“The login API returns an HTTP 500 error when the password field is empty. Steps to reproduce: see ticket #482.” Precise terms, exact details, a reference number."
+        ],
+        [
+          "To a user",
+          "“Sorry, something went wrong. Please enter your password and try again.” Everyday words, a polite tone, one clear action."
+        ]
+      ]
+    },
+    {
+      t: "exit",
+      kicker: "Exit question",
+      title: "Verb <em>or</em> noun?",
+      q: "Which sentence needs the <b>one-word</b> form?",
+      options: [
+        {
+          text: "Go to the ___ page.",
+          right: true,
+          why: "The word describes <i>page</i>, so it is one word: <b>login</b> page."
+        },
+        {
+          text: "Please ___ to your account.",
+          why: "After <i>please</i> we need a verb: two words, <b>log in</b>."
+        },
+        {
+          text: "___ your files every week.",
+          why: "An instruction is a verb: two words, <b>Back up</b>."
+        },
+        {
+          text: "___ your account before the first lecture.",
+          why: "An instruction is a verb: two words, <b>Set up</b>."
+        }
+      ],
+      answer: "Two words = verb (<i>log in, set up, back up</i>); one word = noun or adjective (<i>login, setup, backup</i>)."
+    }
+  ],
+
   /* the final quiz: 12 questions per attempt, drawn from this bank across its topics */
   /* the final quiz: 12 questions per attempt, drawn from this bank across its topics */
   quizSize: 12,

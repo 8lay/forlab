@@ -63,10 +63,19 @@ window.LECTURE = {
 - `nav` is its name in the contents; the last one must be `"Summary"`.
 - Add `extra: true` to an optional section (the warm-up, the summary, challenges). Students do not need it to complete the lecture.
 
-**Summary page (optional):** `summaryPage: "summary/"` links a lecture to its own animated summary page, last in the
-contents and as a card after the extra quiz. The page lives in the site repo at
-`subjects/1904102/lecture-x-y/summary/index.html` (Lecture 4.1 has one to copy: its opening scene is drawn in the page
-itself, and its points come from the lecture's Summary section, for signed-in readers only).
+**Summary page:** every lecture has an animated summary page (`lecture-x-y/summary/` on the site).
+- In this file: `summaryPage: "summary/"` (links it last in the contents and as a card after the extra quiz) and
+  `summaryDeck: [ … ]`, its stops in order. Keep it short: three stops and an exit question.
+  - `{ t: "pairs", kicker, title, lead?, items: [[term, meaning], …], note? }`: each term draws a line to its meaning
+  - `{ t: "flip", …, items: [[front, back, small note], …] }`: cards to think about, then turn
+  - `{ t: "steps", …, items: ["first", "second", …] }`: an order that lights up step by step
+  - `{ t: "parts", …, items: [{ part, value, words }] }`: word parts and what they mean
+  - `{ t: "exit", kicker, title, q, options: [{ text, right?, why }], answer }`: one right answer; every option says
+    why; the order is mixed on the page
+  - 4.1 also uses `systems`, `place`, `groups`, `switches` and `say` (see its file).
+  The page adds the lecture's own Summary list and its after-class card at the end.
+- In the site repo's `course.json`: `"summary": { "word": "SOFTWARE", "screen": ["OS", "driver", "app.exe"] }`, the
+  title word (4–9 capitals) and the three lines on the computer's screen; then run `node tools/build-course.mjs`.
 
 **Study notes:** in any text, `[[visible words::the note]]` underlines the words and shows the note on tap.
 

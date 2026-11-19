@@ -285,6 +285,104 @@ window.LECTURE = {
     }
   ],
 
+  /* an animated summary page (subjects/1904102/lecture-3-3/summary/): linked last in the contents and after the
+     extra quiz; what it shows, from this lecture */
+  summaryPage: "summary/",
+  summaryDeck: [
+    {
+      t: "pairs",
+      kicker: "Describing software",
+      title: "Four <em>patterns</em>",
+      items: [
+        [
+          "is a … application that",
+          "CodeCanvas is a code editor that highlights errors."
+        ],
+        [
+          "lets users + verb",
+          "It lets users record audio."
+        ],
+        [
+          "allows users to + verb",
+          "It allows teams to share notes."
+        ],
+        [
+          "supports + noun",
+          "It supports PDF files."
+        ]
+      ]
+    },
+    {
+      t: "flip",
+      kicker: "Function, feature, requirement?",
+      title: "Label <em>each</em> line",
+      items: [
+        [
+          "It converts handwriting into text.",
+          "a function",
+          "what it does"
+        ],
+        [
+          "It has a built-in PDF viewer.",
+          "a feature",
+          "a part or tool"
+        ],
+        [
+          "It runs on Windows and macOS.",
+          "a platform",
+          "where it runs"
+        ],
+        [
+          "It needs Windows 10 (64-bit) or later.",
+          "a requirement",
+          "what it needs"
+        ]
+      ],
+      note: "Requirements: <b>minimum</b> = the lowest to run; <b>recommended</b> = for good performance."
+    },
+    {
+      t: "steps",
+      kicker: "Installation",
+      title: "How it is <em>installed</em>",
+      items: [
+        "The system requirements <b>are checked</b>.",
+        "The installer <b>is downloaded</b>.",
+        "The licence agreement <b>is accepted</b>.",
+        "The location and options <b>are selected</b>.",
+        "The program files <b>are copied</b>.",
+        "The app <b>is launched</b>.",
+        "The licence <b>is activated</b>, and updates <b>are installed</b>."
+      ],
+      note: "A process in the passive: <b>is/are + past participle</b>, with sequence words: First, Next, Then, After that…"
+    },
+    {
+      t: "exit",
+      kicker: "Exit question",
+      title: "Minimum <em>or</em> recommended?",
+      q: "A laptop meets the <b>minimum</b> requirements but not the recommended ones. What should the user expect?",
+      options: [
+        {
+          text: "It runs, but it may be slow with big projects.",
+          right: true,
+          why: "Minimum = the lowest it can run on; recommended = good performance."
+        },
+        {
+          text: "It cannot be installed at all.",
+          why: "Meeting the minimum means it can run."
+        },
+        {
+          text: "It runs faster than at the recommended level.",
+          why: "Below the recommended level it is slower, not faster."
+        },
+        {
+          text: "It works only when the laptop is offline.",
+          why: "Requirements are about the hardware and OS, not the connection."
+        }
+      ],
+      answer: "<b>minimum</b> = it runs; <b>recommended</b> = it runs well."
+    }
+  ],
+
   /* the final quiz: 10 questions per attempt, drawn from this bank across its topics */
   /* the final quiz: 10 questions per attempt, drawn from this bank across its topics */
   quizSize: 10,
