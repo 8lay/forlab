@@ -8,75 +8,51 @@ window.EXTRA = {
       "intro": "Choose the best answer.",
       "items": [
         {
-          "q": "bug =",
+          "q": "A file ending in .exe is…",
           "options": [
-            "a newer version",
-            "an error in a program",
-            "a security patch",
-            "a user task"
+            "a source code file",
+            "an executable file",
+            "a text document",
+            "an image file"
           ],
           "answer": 1,
-          "why": "bug = an error in a program.",
+          "why": "An executable is a file the computer can run.",
           "topic": "key terms"
         },
         {
-          "q": "Stored on a chip; loads the OS:",
+          "q": "Windows, macOS and Android are…",
           "options": [
-            "a device driver",
-            "the firmware",
-            "an application",
-            "the operating system"
+            "firmware",
+            "applications",
+            "device drivers",
+            "operating systems"
           ],
-          "answer": 1,
-          "why": "The firmware (BIOS / UEFI) starts first and loads the OS.",
+          "answer": 3,
+          "why": "They manage the hardware and run applications.",
           "topic": "layers"
         },
         {
-          "q": "Git is a…",
+          "q": "Microsoft 365, paid every month, is…",
           "options": [
-            "spreadsheet program",
-            "printer driver",
-            "version control tool",
-            "web browser"
-          ],
-          "answer": 2,
-          "why": "Git is the most widely used version control tool: programming software.",
-          "topic": "types"
-        },
-        {
-          "q": "Windows and Microsoft Office are…",
-          "options": [
-            "free trials",
+            "a free trial",
+            "open source",
             "freeware",
-            "proprietary",
-            "open source"
+            "a subscription"
           ],
-          "answer": 2,
-          "why": "Proprietary: owned by a company; users buy a licence; the source code is usually not public.",
+          "answer": 3,
+          "why": "Subscription: users pay every month or year, often for software in the cloud (SaaS).",
           "topic": "licences"
         },
         {
-          "q": "app is short for…",
+          "q": "The computing spelling, even in British English:",
           "options": [
-            "approval form",
-            "appliance",
-            "appendix page",
-            "application"
+            "progam",
+            "programm",
+            "program",
+            "programme"
           ],
-          "answer": 3,
-          "why": "application and app mean the same; app is informal.",
-          "topic": "key terms"
-        },
-        {
-          "q": "“Keep your apps up ___ date.”",
-          "options": [
-            "to",
-            "of",
-            "in",
-            "at"
-          ],
-          "answer": 0,
-          "why": "up to date (after a verb, no hyphens).",
+          "answer": 2,
+          "why": "program for software; programme is a TV programme.",
           "topic": "word families"
         },
         {
@@ -88,8 +64,32 @@ window.EXTRA = {
             "system"
           ],
           "answer": 1,
-          "why": "A browser is communication application software.",
+          "why": "It helps users do a task (communication): application software.",
           "topic": "types"
+        },
+        {
+          "q": "“A driver is a type ___ system software.”",
+          "options": [
+            "of a",
+            "of",
+            "from",
+            "of the"
+          ],
+          "answer": 1,
+          "why": "a type of + noun, with no article.",
+          "topic": "classifying"
+        },
+        {
+          "q": "“We installed two ___ in the lab.”",
+          "options": [
+            "software's",
+            "softwares",
+            "softs",
+            "programs"
+          ],
+          "answer": 3,
+          "why": "software is uncountable: two programs, or two pieces of software.",
+          "topic": "word families"
         }
       ],
       "draw": 5
@@ -244,100 +244,100 @@ window.EXTRA = {
       "intro": "Precise questions. Read every option before you choose.",
       "items": [
         {
-          "q": "Adobe Acrobat Reader is free to use but its code is not public. Which type?",
+          "q": "A small clinic has a tight budget, must not lose its patient files, and types reports every day. Which combination fits?",
           "options": [
-            "freemium",
-            "open source",
-            "freeware",
-            "subscription"
-          ],
-          "answer": 2,
-          "why": "Freeware: free to use, but the source code is not public.",
-          "topic": "licences"
-        },
-        {
-          "q": "The basic version is free and extra features cost money:",
-          "options": [
-            "freemium",
-            "freeware",
-            "proprietary",
-            "open source"
-          ],
-          "answer": 0,
-          "why": "Freemium: the basic version is free; extra features cost money (many mobile apps).",
-          "topic": "licences"
-        },
-        {
-          "q": "Which sentence goes from <b>general to specific</b>?",
-          "options": [
-            "Git is a tool used by many developers.",
-            "A printer driver is a type of system software.",
-            "Antivirus is a kind of utility program.",
-            "Software can be divided into three types."
-          ],
-          "answer": 3,
-          "why": "X can be divided into … goes from general to specific; X is a type of Y goes the other way.",
-          "topic": "classifying language"
-        },
-        {
-          "q": "Which is the correct form before a noun?",
-          "options": [
-            "uptodate software",
-            "up to date software",
-            "up to-date software",
-            "up-to-date software"
-          ],
-          "answer": 3,
-          "why": "Before a noun, use hyphens: up-to-date software.",
-          "topic": "word families"
-        },
-        {
-          "q": "According to the reading, why should users install updates quickly?",
-          "options": [
-            "They clean old files.",
-            "They close security holes.",
-            "They make the screen brighter.",
-            "They add more RAM."
+            "a free trial of an office suite, and nothing else",
+            "an open-source office suite and a backup utility",
+            "an IDE, a debugger and version control",
+            "a paid 3D editor and a gaming GPU driver"
           ],
           "answer": 1,
-          "why": "Installing updates quickly keeps a computer safe because updates close security holes.",
-          "topic": "reading"
+          "why": "Application software for the reports (open source suits the budget) plus system software (a backup utility) to protect the files. A free trial ends.",
+          "topic": "recommend"
         },
         {
-          "q": "What is an <b>IDE</b>?",
+          "q": "After 30 days, a program opens only in read-only mode until you pay. Which licence type explains this?",
           "options": [
-            "an editor with a debugger and tools",
-            "an operating system for coders",
-            "a licence for paid developers",
-            "a type of firmware on a chip"
+            "a free trial (shareware)",
+            "a freemium model",
+            "an open-source licence",
+            "a freeware licence"
           ],
           "answer": 0,
-          "why": "IDE (integrated development environment) combines a code editor, a debugger and tools to run code.",
+          "why": "A free trial is free for a limited time or with limited features; then users pay.",
+          "topic": "licences"
+        },
+        {
+          "q": "Why can't a user easily change a closed program, even though they have its .exe file?",
+          "options": [
+            "Only the firmware is allowed to open .exe files.",
+            "The .exe is for the computer; its source code isn't public.",
+            "The .exe file is only a shortcut to the cloud.",
+            "Every .exe file is locked by the antivirus program on the PC."
+          ],
+          "answer": 1,
+          "why": "An executable is the version the computer runs; people change programs by editing the human-readable source code, which a closed licence keeps private.",
+          "topic": "key terms"
+        },
+        {
+          "q": "A program crashes at line 240, and Lina must go through it step by step to find out why. Which tool?",
+          "options": [
+            "an installer",
+            "a debugger",
+            "version control",
+            "a compiler"
+          ],
+          "answer": 1,
+          "why": "A debugger helps programmers find and fix bugs. A compiler translates code; version control records changes.",
           "topic": "types"
         },
         {
-          "q": "“upload from Moodle” is wrong. Why?",
+          "q": "Which sentence is correct?",
           "options": [
-            "Upload means send to a server.",
-            "It should be the -ing form here.",
-            "Upload must be followed by to.",
-            "Moodle cannot store any files."
+            "System software consist of the OS, drivers and utilities.",
+            "System software is consisted of the OS, drivers and utilities.",
+            "System software consists of the OS, drivers and utilities.",
+            "System software is consist of the OS, drivers and utilities."
           ],
-          "answer": 0,
-          "why": "upload = send to a server; we download from Moodle to a laptop.",
-          "topic": "word families"
+          "answer": 2,
+          "why": "consist of is active and never passive; a singular subject takes -s: consists of.",
+          "topic": "classifying"
         },
         {
-          "q": "Sami's bakery has a small budget and needs invoices. A sensible free option is…",
+          "q": "Software that runs in the cloud and is paid monthly is called SaaS. What does it stand for?",
           "options": [
-            "a new and faster operating system",
-            "a laptop with a dedicated GPU",
-            "a professional programming IDE",
-            "an open-source office suite"
+            "software as a service",
+            "security as a service",
+            "system as a server",
+            "software and storage"
+          ],
+          "answer": 0,
+          "why": "SaaS = software as a service (said “sass”).",
+          "topic": "licences"
+        },
+        {
+          "q": "After a clean reinstall of Windows, the touchpad does nothing, but it works in the UEFI setup screen. What is missing?",
+          "options": [
+            "the touchpad's device driver",
+            "a faster CPU and more RAM",
+            "a newer version of Moodle",
+            "the touchpad's firmware chip"
+          ],
+          "answer": 0,
+          "why": "The hardware works (UEFI can use it), so the OS is missing the driver it needs to talk to the device.",
+          "topic": "layers"
+        },
+        {
+          "q": "A licence is installed for one person only. Which sentence is correct?",
+          "options": [
+            "The software is license to one user.",
+            "The software is licenced to one user.",
+            "The software is licensing one user.",
+            "The software is licensed to one user."
           ],
           "answer": 3,
-          "why": "An open-source office suite (e.g. LibreOffice) fits a small budget; a backup utility protects his files.",
-          "topic": "recommend"
+          "why": "The verb is license in both British and American English: licensed to one user. licence is the British noun.",
+          "topic": "word families"
         }
       ],
       "draw": 6

@@ -8,88 +8,88 @@ window.EXTRA = {
       "intro": "Choose the best answer.",
       "items": [
         {
-          "q": "In second place worldwide:",
+          "q": "Worldwide, Windows is in ___ place.",
           "options": [
-            "Windows",
-            "iOS",
-            "Ubuntu Linux",
-            "macOS"
+            "first",
+            "second",
+            "fourth",
+            "third"
           ],
-          "answer": 0,
-          "why": "Android 42.5%, Windows 29.0%, iOS 19.5%, macOS 6.4%.",
+          "answer": 1,
+          "why": "Android is first, Windows second, iOS third.",
           "topic": "OS share"
         },
         {
-          "q": "Moodle runs in a browser: a ___ app.",
+          "q": "WIMP stands for windows, icons, menus and…",
           "options": [
-            "desktop",
-            "native",
-            "mobile",
-            "web"
+            "ports",
+            "panels",
+            "programs",
+            "pointer"
           ],
           "answer": 3,
-          "why": "A web app runs in a browser.",
-          "topic": "apps and platforms"
-        },
-        {
-          "q": "A row of buttons for common commands:",
-          "options": [
-            "title bar",
-            "status bar",
-            "toolbar",
-            "taskbar"
-          ],
-          "answer": 2,
-          "why": "toolbar: a row of buttons for common commands.",
+          "why": "WIMP = windows, icons, menus, pointer: the parts of a GUI.",
           "topic": "GUI"
         },
         {
-          "q": "“___ on Dark mode.”",
+          "q": "“___ the dialog box.” (make it go away)",
           "options": [
-            "Enter",
-            "Clear",
-            "Turn",
-            "Drag"
+            "Drag",
+            "Turn off",
+            "Close",
+            "Clear"
           ],
           "answer": 2,
-          "why": "turn on / off: a toggle switch.",
+          "why": "open / close apps, files, windows and dialog boxes.",
           "topic": "UI verbs"
         },
         {
-          "q": "toggle =",
+          "q": "A toggle is…",
           "options": [
-            "a search box",
             "a pop-up message",
             "a drop-down list",
-            "an on/off switch"
+            "an on/off switch",
+            "a search box"
+          ],
+          "answer": 2,
+          "why": "toggle = an on/off switch.",
+          "topic": "GUI"
+        },
+        {
+          "q": "The OS creates, saves, finds and deletes…",
+          "options": [
+            "web pages online",
+            "user accounts' passwords",
+            "printer drivers",
+            "files and folders"
           ],
           "answer": 3,
-          "why": "toggle = an on/off switch.",
-          "topic": "help page"
+          "why": "Managing files and storage is one of the OS's jobs.",
+          "topic": "OS functions"
         },
         {
-          "q": "“It is installed ___ the lab PCs.”",
+          "q": "“Low battery: 5% left.” is…",
           "options": [
-            "at",
-            "to",
-            "on",
-            "in"
+            "a confirmation",
+            "a permission request",
+            "an error message",
+            "a warning message"
           ],
-          "answer": 2,
-          "why": "installed on the lab PCs.",
-          "topic": "apps and platforms"
-        },
-        {
-          "q": "“This file can't be opened. The format is not supported.”",
-          "options": [
-            "confirmation",
-            "information",
-            "error",
-            "permission"
-          ],
-          "answer": 2,
-          "why": "Something failed: an error message.",
+          "answer": 3,
+          "why": "A warning: something may go wrong soon.",
           "topic": "system messages"
+        },
+        {
+          "q": "“The app is installed ___ the lab PCs.”",
+          "options": [
+            "in",
+            "at",
+            "on",
+            "to"
+          ],
+          "answer": 2,
+          "why": "Software is installed on a device or on the lab PCs (not in or at).",
+          "topic": "apps and platforms"
         }
       ],
       "draw": 5
@@ -244,100 +244,100 @@ window.EXTRA = {
       "intro": "Precise questions. Read every option before you choose.",
       "items": [
         {
-          "q": "Which notifications still appear in Focus mode?",
+          "q": "What order does a typical help page follow?",
           "options": [
-            "alarms and priority calls",
-            "system updates only",
-            "new chat messages",
-            "every app's alerts"
-          ],
-          "answer": 0,
-          "why": "Alarms, calls from priority contacts and critical alerts from security software still appear.",
-          "topic": "help page"
-        },
-        {
-          "q": "How do you stop Focus mode before it ends?",
-          "options": [
-            "Select End session.",
-            "Clear the Focus checkbox.",
-            "Restart the computer.",
-            "Drag it to the taskbar."
-          ],
-          "answer": 0,
-          "why": "To stop Focus mode early, select End session.",
-          "topic": "help page"
-        },
-        {
-          "q": "“Go to Settings > Apps, select StudyPlanner, and clear the Run at startup checkbox.” Result?",
-          "options": [
-            "The app is uninstalled.",
-            "It runs every hour.",
-            "The computer restarts.",
-            "It won't start at startup."
+            "numbered steps → heading → a note → one-sentence explanation",
+            "a note → numbered steps → heading → one-sentence explanation",
+            "one-sentence explanation → a note → heading → numbered steps",
+            "heading → one-sentence explanation → numbered steps → a note"
           ],
           "answer": 3,
-          "why": "Clearing the checkbox stops the app running when the computer starts.",
+          "why": "Skim the heading, read the one-line explanation, follow the numbered steps, then read the note.",
+          "topic": "help pages"
+        },
+        {
+          "q": "Rewrite as a precise instruction: “go into settings then privacy and switch off the camera thing”.",
+          "options": [
+            "Enter Settings > Privacy, and close Camera.",
+            "Open into Settings, Privacy, and clear Camera off.",
+            "Go to Settings > Privacy, and turn off Camera.",
+            "Go to Settings and Privacy, then drag Camera."
+          ],
+          "answer": 2,
+          "why": "go to + path with >; turn off a toggle; labels as they appear on screen. enter is for values in a box; clear is for checkboxes.",
           "topic": "UI verbs"
         },
         {
-          "q": "“Low disk space. Delete files you don't need.” What should the user do?",
+          "q": "An app asks for camera access and the user selects “Don't allow”. Which idea from the lecture is at work?",
           "options": [
-            "install an update",
-            "restart the device",
-            "free up some space",
-            "enter a password"
+            "the OS managing app permissions",
+            "the OS loading programs into RAM",
+            "the OS providing a command line",
+            "the OS managing files and storage"
           ],
-          "answer": 2,
-          "why": "Warning: delete or move files, e.g. to cloud storage or an external drive.",
-          "topic": "system messages"
-        },
-        {
-          "q": "Microsoft Teams works on Windows, macOS, Android, iOS and the web. It is…",
-          "options": [
-            "native",
-            "a command line",
-            "cross-platform",
-            "firmware"
-          ],
-          "answer": 2,
-          "why": "A cross-platform app works on several platforms.",
-          "topic": "apps and platforms"
-        },
-        {
-          "q": "How do apps get resources such as memory?",
-          "options": [
-            "They take them from the firmware.",
-            "They buy them from the store.",
-            "They request them from the OS.",
-            "They copy them from other apps."
-          ],
-          "answer": 2,
-          "why": "The OS loads programs into memory and starts them; apps request resources from the OS.",
+          "answer": 0,
+          "why": "A permission is the right to do something, such as an app's permission to use the camera; the OS gives or refuses it.",
           "topic": "OS functions"
         },
         {
-          "q": "A small window that asks for information or a decision:",
+          "q": "A team needs one app for Android, iOS, Windows and the web. Which kind, and why?",
           "options": [
-            "a dialog box",
-            "a status bar",
-            "a text box",
-            "a menu bar"
+            "web-only: it can never be installed anywhere",
+            "cross-platform: it works on several platforms",
+            "native: it is built for one single platform",
+            "desktop: it is meant for computers only"
+          ],
+          "answer": 1,
+          "why": "A cross-platform app works on several platforms; a native app is built for one.",
+          "topic": "apps and platforms"
+        },
+        {
+          "q": "Which sentence reports the data correctly?",
+          "options": [
+            "Android accounts for 42.5% of page views worldwide.",
+            "Android has 42.5% share of all phones sold.",
+            "Android accounts 42.5% of all the devices worldwide.",
+            "Android is accounting for 42.5% of computers."
           ],
           "answer": 0,
-          "why": "dialog box: a small window that asks the user for information or a decision.",
+          "why": "accounts for + figure, and the data is page views, not devices or sales.",
+          "topic": "OS share"
+        },
+        {
+          "q": "In a Print dialog box, where do you type the pages to print, e.g. 3–7?",
+          "options": [
+            "a drop-down list",
+            "radio buttons",
+            "a text box",
+            "a status bar"
+          ],
+          "answer": 2,
+          "why": "A text box is where you enter text or a value.",
           "topic": "GUI"
         },
         {
-          "q": "macOS's 6.4% combines two StatCounter entries. Which?",
+          "q": "Which pair is matched correctly?",
           "options": [
-            "Linux and macOS",
-            "iPadOS and macOS",
-            "macOS and iOS",
-            "OS X and macOS"
+            "“Allow Maps to use your location?” → permission request",
+            "“Your disk is almost full.” → information",
+            "“Delete these 3 items?” → error message",
+            "“Your file has been saved.” → warning message"
           ],
-          "answer": 3,
-          "why": "StatCounter lists “OS X” (4.05%) and “macOS” (2.32%) separately; together they make 6.4%.",
-          "topic": "OS share"
+          "answer": 0,
+          "why": "A permission request asks for the right to use something. A saved file is information; Delete these items? is a confirmation; an almost full disk is a warning.",
+          "topic": "system messages"
+        },
+        {
+          "q": "Which instruction uses <b>turn on / off</b> correctly?",
+          "options": [
+            "Close off Bluetooth when you don't need it.",
+            "Turn out Bluetooth when you don't need it.",
+            "Turn off Bluetooth when you don't need it.",
+            "Clear Bluetooth when you don't need it."
+          ],
+          "answer": 2,
+          "why": "turn on / off is for a toggle switch such as Bluetooth or Dark mode.",
+          "topic": "UI verbs"
         }
       ],
       "draw": 6

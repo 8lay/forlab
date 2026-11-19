@@ -8,88 +8,88 @@ window.EXTRA = {
       "intro": "Choose the best answer.",
       "items": [
         {
-          "q": "A three-credit-hour ___",
+          "q": "A café wants a new website with an online menu. Who builds it?",
           "options": [
-            "degree",
-            "course",
-            "portal",
-            "major"
+            "a web developer",
+            "a network administrator",
+            "a database administrator",
+            "a QA tester"
           ],
-          "answer": 1,
-          "why": "English for Computing is a three-credit-hour course.",
-          "topic": "studies"
+          "answer": 0,
+          "why": "A web developer creates and maintains websites.",
+          "topic": "roles"
         },
         {
-          "q": "Who helps users and solves technical problems?",
+          "q": "“I'm a ___ student.”",
           "options": [
-            "database administrator",
-            "systems analyst",
-            "security analyst",
-            "IT support specialist"
+            "first-years",
+            "first year's",
+            "first year",
+            "first-year"
           ],
           "answer": 3,
-          "why": "An IT support specialist helps computer users and solves technical problems.",
-          "topic": "job duties"
+          "why": "Before a noun, a compound adjective has a hyphen and no -s: a first-year student.",
+          "topic": "your studies"
         },
         {
-          "q": "designs ends in…",
+          "q": "“He works ___ designers.”",
           "options": [
-            "no sound",
-            "/ɪz/",
-            "/s/",
-            "/z/"
+            "at",
+            "for to",
+            "with",
+            "in"
           ],
-          "answer": 3,
-          "why": "/z/ after voiced sounds: designs, solves, configures.",
-          "topic": "-s endings"
-        },
-        {
-          "q": "teamwork is a ___ skill",
-          "options": [
-            "coding",
-            "soft",
-            "hard",
-            "technical"
-          ],
-          "answer": 1,
-          "why": "teamwork is a soft (professional) skill.",
-          "topic": "skills"
-        },
-        {
-          "q": "“She ___ apps for a bank.”",
-          "options": [
-            "developing",
-            "develop",
-            "to develop",
-            "develops"
-          ],
-          "answer": 3,
-          "why": "Job descriptions use the present simple + -s: she develops.",
+          "answer": 2,
+          "why": "works with people; works in a team or a place.",
           "topic": "describing jobs"
         },
         {
-          "q": "Where does Rana work?",
+          "q": "“I'm interested ___ cybersecurity because I like solving puzzles.”",
           "options": [
-            "at school",
-            "at a bank",
-            "at TechNova",
-            "at home"
+            "for",
+            "on",
+            "in",
+            "at"
           ],
           "answer": 2,
-          "why": "Omar asks: “Are you from the security team at TechNova?”",
-          "topic": "dialogue"
+          "why": "interested in + noun or -ing.",
+          "topic": "skills"
         },
         {
-          "q": "A polite way to close the conversation:",
+          "q": "How do you close a careers-day conversation politely?",
           "options": [
-            "I'm a first-year student.",
-            "Thank you for your time.",
-            "So you mean that…?",
-            "What skills do I need?"
+            "I have no more time for this.",
+            "That's really helpful, thank you.",
+            "Good, now tell me something else.",
+            "Okay, that is enough for today."
           ],
           "answer": 1,
-          "why": "Closing politely: Thank you for your time. / That's really helpful, thank you.",
-          "topic": "career phrases"
+          "why": "Show thanks and interest when you close: That's really helpful, thank you.",
+          "topic": "conversation"
+        },
+        {
+          "q": "Which is a personal <b>quality</b>, not a skill?",
+          "options": [
+            "data analysis",
+            "programming",
+            "SQL",
+            "reliable"
+          ],
+          "answer": 3,
+          "why": "Qualities describe a person (PO CARD: patient, organized, creative, analytical, reliable, detail-oriented). The others are technical skills.",
+          "topic": "skills"
+        },
+        {
+          "q": "“Every Monday we have a ___ in the computer room.”",
+          "options": [
+            "degree",
+            "lecture hall",
+            "credit hour",
+            "lab session"
+          ],
+          "answer": 3,
+          "why": "A lab session is a practical class, often in a computer room.",
+          "topic": "your studies"
         }
       ],
       "draw": 5
@@ -259,100 +259,100 @@ window.EXTRA = {
       "intro": "Precise questions. Read every option before you choose.",
       "items": [
         {
-          "q": "A database administrator creates or organizes systems to…",
+          "q": "A startup's only IT person backs up the database, fixes staff laptops and tests the app before release. Which task is a QA tester's core duty?",
           "options": [
-            "repair printers",
-            "design websites",
-            "store and secure data",
-            "teach users to code"
+            "fixing the staff laptops",
+            "testing the app before release",
+            "backing up the company database",
+            "setting up new accounts"
           ],
-          "answer": 2,
-          "why": "A database administrator creates or organizes systems to store and secure data.",
-          "topic": "job duties"
+          "answer": 1,
+          "why": "A QA analyst / tester tests applications and reports defects before release. Backups are database work; laptops and accounts are support.",
+          "topic": "roles"
         },
         {
-          "q": "Find the error in these job descriptions.",
+          "q": "Which sentence describes a job correctly in every part?",
           "options": [
-            "A support specialist needs to be patient.",
-            "She works in a small team.",
-            "He works with designers.",
-            "A tester need to report bugs."
+            "She works in a small team, and her main job is to design websites.",
+            "She works with a small team, and her main job is designing to websites.",
+            "She work in a small team, and her main job is design websites.",
+            "She is working in a small team, and her main job to design websites."
           ],
-          "answer": 3,
-          "why": "A tester needs (third-person -s) to report bugs.",
+          "answer": 0,
+          "why": "works (+ -s), works in a team, and main job is to + verb. Each wrong option breaks one of these patterns.",
           "topic": "describing jobs"
         },
         {
-          "q": "Which group ends in the <b>same</b> sound?",
+          "q": "Which pair ends in the <b>same</b> sound?",
           "options": [
-            "checks, manages, solves",
-            "fixes, manages, analyses",
-            "tests, solves, checks",
-            "designs, supports, fixes"
+            "manages · configures",
+            "supports · checks",
+            "designs · fixes",
+            "tests · solves"
           ],
           "answer": 1,
-          "why": "fixes, manages, analyses all end in /ɪz/.",
-          "topic": "-s endings"
+          "why": "supports and checks both end in /s/ (after t and k). designs /z/ vs fixes /ɪz/; tests /s/ vs solves /z/; manages /ɪz/ vs configures /z/.",
+          "topic": "pronouncing -s"
         },
         {
-          "q": "Rana says an information security analyst needs these technical skills:",
+          "q": "Omar didn't hear a number clearly. Which request is the most polite?",
           "options": [
-            "networking and programming",
-            "SQL and basic accounting",
-            "public speaking and teaching",
-            "graphic design and marketing"
+            "Could you say that again, please?",
+            "Please stop and repeat yourself.",
+            "Can you speak louder than that?",
+            "What was that? What did you just say?"
           ],
           "answer": 0,
-          "why": "Hard skills: good networking knowledge and some programming.",
+          "why": "Could you … please? is the polite way to ask for repetition.",
+          "topic": "conversation"
+        },
+        {
+          "q": "Rana advises future security analysts to read English every day and keep a glossary. Why does this matter most in her field?",
+          "options": [
+            "Most security documentation is in English.",
+            "Managers only read reports in English.",
+            "Attackers always write in English.",
+            "Security exams are only ever held in English."
+          ],
+          "answer": 0,
+          "why": "Most security documentation (U) is in English, so reading it fluently is part of the job.",
           "topic": "skills"
         },
         {
-          "q": "On the role card, which qualities does the <b>IT support specialist</b> need?",
+          "q": "When do you use “So you mean that …?”",
           "options": [
-            "creative, detail-oriented",
-            "analytical, quick",
-            "reliable, organized",
-            "patient, friendly"
+            "to introduce yourself to someone",
+            "to check you understood correctly",
+            "to close the conversation politely",
+            "to ask about the daily routine"
           ],
-          "answer": 3,
-          "why": "Role card 2 · IT support specialist: patient, friendly.",
-          "topic": "role cards"
+          "answer": 1,
+          "why": "So you mean that …? repeats the idea in your words to check understanding.",
+          "topic": "conversation"
         },
         {
-          "q": "Which advice is on the <b>database administrator</b> role card?",
+          "q": "Which introduction is correct?",
           "options": [
-            "join a gaming club",
-            "build a website",
-            "practise explaining",
-            "start learning SQL early"
+            "I'm first-year student, and I study for Bachelor degree of IT.",
+            "I'm a first-year student, and I'm studying for a Bachelor's degree in IT.",
+            "I'm a first-years student, and I'm study for a Bachelor's degree of the IT.",
+            "I'm a first year student, and I studying for a Bachelor's degree on IT."
           ],
-          "answer": 3,
-          "why": "Role card 3 · Database administrator: start learning SQL early.",
-          "topic": "role cards"
+          "answer": 1,
+          "why": "a first-year student (article, hyphen), I'm studying for a Bachelor's degree in IT.",
+          "topic": "your studies"
         },
         {
-          "q": "Which sentence describes a <b>routine</b>?",
+          "q": "A job advert: “organized and detail-oriented, able to write SQL”. Which candidate fits best?",
           "options": [
-            "We have labs on Mondays.",
-            "I'm taking five courses now.",
-            "She's studying for an exam.",
-            "I'm learning HTML this term."
+            "Hala: loves teamwork and will start learning SQL next year",
+            "Lina: careful with details, plans her work, knows SQL",
+            "Omar: creative and fast, but finds SQL boring",
+            "Sami: patient and friendly, strong in HTML"
           ],
-          "answer": 0,
-          "why": "Present simple for routines: We have labs on Mondays.",
-          "topic": "grammar"
-        },
-        {
-          "q": "What does Rana recommend to become an information security analyst?",
-          "options": [
-            "Apply for security jobs abroad early.",
-            "Buy a much faster laptop for practice.",
-            "Read a little English every day.",
-            "Learn three programming languages first."
-          ],
-          "answer": 2,
-          "why": "Read a little in English every day and keep a glossary: most security documentation is in English.",
-          "topic": "dialogue"
+          "answer": 1,
+          "why": "Only Lina has both qualities (organized, detail-oriented) and the hard skill (SQL) the advert asks for.",
+          "topic": "skills"
         }
       ],
       "draw": 6

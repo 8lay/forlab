@@ -8,88 +8,88 @@ window.EXTRA = {
       "intro": "Choose the best answer. The laptops are the fictional ones from the lecture.",
       "items": [
         {
-          "q": "14-inch is the screen's…",
+          "q": "bad → ___ → worst",
           "options": [
-            "diagonal size",
-            "resolution",
-            "height in inches",
-            "width in inches"
-          ],
-          "answer": 0,
-          "why": "14-inch = the diagonal size of the screen.",
-          "topic": "spec sheet"
-        },
-        {
-          "q": "4.4 GHz is…",
-          "options": [
-            "four dot four",
-            "four comma four",
-            "forty-four",
-            "four point four"
+            "badder",
+            "worser",
+            "more bad",
+            "worse"
           ],
           "answer": 3,
-          "why": "Decimal point: four point four gigahertz.",
+          "why": "Irregular: bad – worse – worst.",
+          "topic": "comparison"
+        },
+        {
+          "q": "“Up to 4.4 GHz” is…",
+          "options": [
+            "the average speed",
+            "the maximum (boost) speed",
+            "the lowest speed",
+            "the normal, everyday speed"
+          ],
+          "answer": 1,
+          "why": "up to = the maximum, not the normal speed.",
+          "topic": "reading specs"
+        },
+        {
+          "q": "How do you say 1.35 kg?",
+          "options": [
+            "one point three five kilograms",
+            "one point thirty-five kilograms",
+            "one and thirty-five kilograms",
+            "one comma three five kilograms"
+          ],
+          "answer": 0,
+          "why": "After point, say each digit.",
           "topic": "numbers aloud"
         },
         {
-          "q": "the most cheap → ?",
+          "q": "A comparative compares ___; a superlative compares one with ___.",
           "options": [
-            "the cheapest",
-            "the more cheap",
-            "the cheaper",
-            "most cheapest"
+            "a group · two things",
+            "three things · one thing",
+            "two things · two things",
+            "two things · a group of 3+"
           ],
-          "answer": 0,
-          "why": "One-syllable adjectives → the + -est: the cheapest.",
+          "answer": 3,
+          "why": "cheaper than (two); the cheapest of all three (a group).",
           "topic": "comparison"
         },
         {
-          "q": "The lightest laptop:",
+          "q": "Integrated graphics are…",
           "options": [
-            "Orion 16",
-            "none",
-            "Atlas 13",
-            "NovaBook 14"
+            "a type of touchscreen",
+            "a cloud service for games",
+            "part of the main CPU chip",
+            "a separate graphics card"
           ],
           "answer": 2,
-          "why": "Atlas 13: 1.20 kg (NovaBook 1.35 kg, Orion 2.10 kg).",
-          "topic": "comparing laptops"
+          "why": "Integrated = part of the CPU chip; dedicated = a separate GPU with its own memory.",
+          "topic": "reading specs"
         },
         {
-          "q": "“Light enough to take anywhere” is…",
+          "q": "“Blazing fast” is…",
           "options": [
-            "a spec",
-            "small print",
+            "a claim",
             "a fact",
-            "a claim"
+            "small print",
+            "a spec"
           ],
-          "answer": 3,
-          "why": "It promotes the product; the measurable fact is 1.35 kg.",
+          "answer": 0,
+          "why": "Persuasive language that cannot be measured.",
           "topic": "facts and claims"
         },
         {
-          "q": "Up to 4.4 GHz is the ___ speed.",
+          "q": "Which is correct?",
           "options": [
-            "base",
-            "boost",
-            "average",
-            "minimum"
+            "a fourteen-inches screen",
+            "a fourteen-inch screen",
+            "a fourteen inch's screen",
+            "a fourteens-inch screen"
           ],
           "answer": 1,
-          "why": "Up to = the maximum (boost) speed, not the normal speed.",
-          "topic": "spec sheet"
-        },
-        {
-          "q": "good → ? → best",
-          "options": [
-            "better",
-            "gooder",
-            "more good",
-            "well"
-          ],
-          "answer": 0,
-          "why": "Irregular: good – better – best.",
-          "topic": "comparison"
+          "why": "Before a noun, no plural: a 14-inch screen.",
+          "topic": "numbers aloud"
         }
       ],
       "draw": 5
@@ -258,100 +258,100 @@ window.EXTRA = {
       "intro": "Precise questions. Read every option before you choose.",
       "items": [
         {
-          "q": "Theoretically, how many bits per second can a 4.4 GHz, 64-bit processor handle (one operation per cycle)?",
+          "q": "Huda has JD 1,200, plays 3D games, and would like a long battery life. Which recommendation is accurate and honest?",
           "options": [
-            "4.4 billion",
-            "281.6 billion",
-            "35.2 billion",
-            "68.75 billion"
+            "Orion 16: it has the best battery life of all three laptops.",
+            "NovaBook 14: the best battery, so it is the best choice for games too.",
+            "Atlas 13: the cheapest model, and price matters most to gamers.",
+            "Orion 16: a dedicated GPU for games, though its battery is shorter (8 h)."
           ],
-          "answer": 1,
-          "why": "4.4 billion × 64 bits = 281.6 billion bits per second (theoretical).",
-          "topic": "processor speed"
-        },
-        {
-          "q": "Under what conditions was the NovaBook's 12-hour battery life measured?",
-          "options": [
-            "local video, 150 nits, Wi-Fi off",
-            "Teams video calls over Wi-Fi",
-            "web browsing at 300 nits on Wi-Fi",
-            "3D gaming at full screen brightness"
-          ],
-          "answer": 0,
-          "why": "Footnote 1: tested with local video playback at 150 nits, Wi-Fi off.",
-          "topic": "reading"
-        },
-        {
-          "q": "How many USB ports does the NovaBook 14 have in total?",
-          "options": [
-            "five",
-            "four",
-            "three",
-            "two"
-          ],
-          "answer": 2,
-          "why": "2 × USB-C + 1 × USB-A = three (HDMI is not USB).",
-          "topic": "comparing laptops"
-        },
-        {
-          "q": "How much more expensive is the Orion 16 (JD 1,150) than the NovaBook 14 (JD 520)?",
-          "options": [
-            "JD 760",
-            "JD 630",
-            "JD 530",
-            "JD 670"
-          ],
-          "answer": 1,
-          "why": "1,150 − 520 = JD 630.",
-          "topic": "comparing laptops"
-        },
-        {
-          "q": "“The Orion 16 has three times as ___ cores as the Atlas 13.”",
-          "options": [
-            "more",
-            "most",
-            "many",
-            "much"
-          ],
-          "answer": 2,
-          "why": "cores are countable: as many … as (12 vs 4). as much … as is for uncountable nouns like RAM.",
-          "topic": "comparison"
-        },
-        {
-          "q": "How do you read <b>2 × 3 = 6</b> in maths?",
-          "options": [
-            "two times three equals six",
-            "two by three is six",
-            "two and three makes six",
-            "two multiply three gives six"
-          ],
-          "answer": 0,
-          "why": "× is times in maths and by for sizes (1920 by 1200).",
-          "topic": "numbers aloud"
-        },
-        {
-          "q": "Sara wants a long battery life and a budget of JD 550. Why is the Orion 16 <b>not</b> right for her?",
-          "options": [
-            "Its battery is the best.",
-            "It has no HDMI port.",
-            "It is over budget and heavy.",
-            "It has too little RAM."
-          ],
-          "answer": 2,
-          "why": "JD 1,150 is over her budget, and at 2.10 kg it is the heaviest; the NovaBook 14 fits her needs.",
+          "answer": 3,
+          "why": "Games need a dedicated GPU (only the Orion), and it fits her budget. A strong recommendation names the limitation: the battery is not as long as the NovaBook's.",
           "topic": "recommendation"
         },
         {
-          "q": "Integrated graphics means the graphics processor is…",
+          "q": "The spec page says a 4.4 GHz, 64-bit CPU handles 281.6 billion bits per second, “theoretical”. Why only theoretical?",
           "options": [
-            "inside the screen panel",
-            "a separate graphics card",
-            "part of the CPU chip",
-            "on a remote cloud server"
+            "It was measured on a processor that was kept very cold.",
+            "It assumes one 64-bit operation in every cycle.",
+            "It is the boost speed, which is never reached.",
+            "It counts bytes where it should count bits."
+          ],
+          "answer": 1,
+          "why": "4.4 billion × 64 assumes exactly one 64-bit operation per cycle. Real speed depends on the architecture and the operations per cycle; boost speed is reached when needed.",
+          "topic": "processor speed"
+        },
+        {
+          "q": "Which rewrite turns the claim “lightning-fast storage” into a checkable fact?",
+          "options": [
+            "storage that never slows you down",
+            "the fastest storage on the market",
+            "storage that is much faster than ever",
+            "1 TB NVMe SSD, read speed 7,000 MB/s"
+          ],
+          "answer": 3,
+          "why": "Facts are measurable: type, size and speed. The others are still persuasive claims.",
+          "topic": "facts and claims"
+        },
+        {
+          "q": "Using the weights 2.10 kg (Orion) and 1.20 kg (Atlas), complete a true comparison.",
+          "options": [
+            "The Orion 16 is 0.9 kg heavier from the Atlas 13.",
+            "The Orion 16 is 0.9 kg more heavy than the Atlas 13.",
+            "The Orion 16 is 0.9 kg heavier than the Atlas 13.",
+            "The Atlas 13 is 0.9 kg heavier than the Orion 16."
           ],
           "answer": 2,
-          "why": "Integrated = part of the CPU chip; dedicated = a separate GPU with its own memory.",
-          "topic": "spec sheet"
+          "why": "heavy → heavier than; and use numbers to compare. The third reverses the facts.",
+          "topic": "comparison"
+        },
+        {
+          "q": "How do you read “JD 1,150”?",
+          "options": [
+            "one one five zero dinars",
+            "one thousand and one hundred fifty JDs",
+            "eleven hundred and fifty JD dinars",
+            "one thousand one hundred and fifty dinars"
+          ],
+          "answer": 3,
+          "why": "Say the number, then the currency: one thousand one hundred and fifty dinars (American English may drop and).",
+          "topic": "numbers aloud"
+        },
+        {
+          "q": "Which sentence uses <b>whereas</b> correctly?",
+          "options": [
+            "The NovaBook lasts 12 hours whereas, the Orion lasts 8.",
+            "The NovaBook lasts 12 hours, whereas the Orion lasts 8.",
+            "The NovaBook lasts 12 hours, whereas than the Orion lasts 8.",
+            "Whereas the NovaBook lasts 12 hours, whereas the Orion lasts 8."
+          ],
+          "answer": 1,
+          "why": "whereas contrasts two facts in one sentence: a comma before it, used once, with no than.",
+          "topic": "comparison"
+        },
+        {
+          "q": "Which laptop's screen will look smoothest when scrolling, and why?",
+          "options": [
+            "Orion 16: its 120 Hz screen refreshes twice as often.",
+            "Orion 16: its 2560 × 1600 resolution makes motion smooth.",
+            "NovaBook 14: its 1920 × 1200 screen has the most pixels.",
+            "Atlas 13: its small 13.3-inch screen redraws faster."
+          ],
+          "answer": 0,
+          "why": "Smoothness = refresh rate (Hz). The trap: a higher resolution makes a screen sharper, not smoother.",
+          "topic": "reading specs"
+        },
+        {
+          "q": "The NovaBook lasts up to 12 hours, the Orion up to 8. Which statement is accurate?",
+          "options": [
+            "The NovaBook's battery lasts 4 times longer than the Orion's.",
+            "The NovaBook's battery lasts 50% longer than the Orion's.",
+            "The NovaBook's battery lasts twice as long as the Orion's.",
+            "The Orion's battery lasts 4 hours longer than the NovaBook's."
+          ],
+          "answer": 1,
+          "why": "12 is 4 hours, or 50%, more than 8. Twice as long would be 16 hours.",
+          "topic": "comparison"
         }
       ],
       "draw": 6

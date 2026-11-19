@@ -8,88 +8,88 @@ window.EXTRA = {
       "intro": "Choose the best answer.",
       "items": [
         {
-          "q": "The main circuit board is the…",
+          "q": "Which part removes heat from the CPU?",
           "options": [
-            "system unit",
-            "cooler",
-            "graphics card",
-            "motherboard"
+            "the PSU",
+            "the cache",
+            "the motherboard",
+            "the cooler"
           ],
           "answer": 3,
-          "why": "The motherboard is the main circuit board that connects everything.",
+          "why": "The cooler sits on the CPU and removes heat from it.",
           "topic": "components"
         },
         {
-          "q": "Which is both input and output?",
+          "q": "A barcode reader at a shop till is…",
           "options": [
-            "a document scanner",
-            "a microphone",
-            "a laser printer",
-            "a touchscreen"
+            "a network card",
+            "a storage device",
+            "an input device",
+            "an output device"
           ],
-          "answer": 3,
-          "why": "A touchscreen shows output and takes input.",
+          "answer": 2,
+          "why": "It sends data into the computer: input.",
           "topic": "input and output"
         },
         {
-          "q": "Cache is pronounced like…",
+          "q": "Which is the largest?",
           "options": [
-            "cast",
-            "cake",
-            "cash",
-            "catch"
+            "8,000 KB",
+            "1,000 MB",
+            "900 GB",
+            "1 TB"
           ],
-          "answer": 2,
-          "why": "cache = cash: very fast, small memory inside the CPU.",
-          "topic": "CPU"
-        },
-        {
-          "q": "100 Mbps measures…",
-          "options": [
-            "megabits",
-            "memory size",
-            "megabytes",
-            "screen size"
-          ],
-          "answer": 0,
-          "why": "b = bit, B = byte: Mbps = megabits per second (network speed).",
+          "answer": 3,
+          "why": "1 TB ≈ 1,000 GB, more than 900 GB. 1,000 MB is only about 1 GB.",
           "topic": "units"
         },
         {
-          "q": "Current RAM generation:",
+          "q": "DDR5 is the current type of…",
           "options": [
-            "UEFI",
-            "SATA",
-            "DDR5",
-            "NVMe"
+            "SSD",
+            "GPU",
+            "RAM",
+            "CPU cache"
           ],
           "answer": 2,
           "why": "DDR5 (double data rate, 5th generation) is the current mainstream RAM.",
-          "topic": "memory and storage"
+          "topic": "memory or storage"
         },
         {
-          "q": "Which storage reads data with a laser?",
+          "q": "Which port sends video and audio to a TV?",
           "options": [
-            "memory card",
-            "NVMe SSD",
-            "USB flash drive",
-            "optical disc"
-          ],
-          "answer": 3,
-          "why": "Optical discs (CD, DVD, Blu-ray): a laser reads and writes data.",
-          "topic": "storage devices"
-        },
-        {
-          "q": "Any device connected to the system unit is a…",
-          "options": [
-            "processing unit",
-            "storage platter",
-            "peripheral",
-            "connector cable"
+            "3.5 mm jack",
+            "USB-A",
+            "HDMI",
+            "SD card reader"
           ],
           "answer": 2,
-          "why": "Any device connected to the system unit is a peripheral.",
-          "topic": "input and output"
+          "why": "HDMI: video + audio to a screen.",
+          "topic": "ports"
+        },
+        {
+          "q": "“12-core” tells you…",
+          "options": [
+            "how much RAM is fitted in the laptop",
+            "how fast the processor's clock runs",
+            "how big the CPU's cache memory is",
+            "how many processing units the CPU has"
+          ],
+          "answer": 3,
+          "why": "A core is one processing unit inside the CPU.",
+          "topic": "CPU"
+        },
+        {
+          "q": "How do you say 16 GB?",
+          "options": [
+            "sixteen jigabytes",
+            "sixteen G B's",
+            "sixteen gigabytes (hard g)",
+            "sixteen gibs"
+          ],
+          "answer": 2,
+          "why": "Gigabyte has a hard g, like go.",
+          "topic": "units"
         }
       ],
       "draw": 5
@@ -250,100 +250,100 @@ window.EXTRA = {
       "intro": "Precise questions. Read every option before you choose.",
       "items": [
         {
-          "q": "Sara's 256 GB SSD is 98% full, and she edits videos. What does she need?",
+          "q": "Ali: 32 GB RAM, 512 GB NVMe SSD (40% used), integrated graphics. His 3D modelling app is slow and jerky. Best upgrade?",
           "options": [
-            "a new power supply",
-            "more storage space",
-            "a faster 12-core CPU",
-            "more RAM for editing"
-          ],
-          "answer": 1,
-          "why": "Storage nearly full → a larger SSD, an external SSD or cloud storage.",
-          "topic": "advice"
-        },
-        {
-          "q": "Khaled's 3D games are slow and jerky with integrated graphics. Best advice?",
-          "options": [
-            "more cache in the CPU",
-            "a dedicated GPU",
-            "a higher refresh rate screen",
-            "a larger and faster SSD"
-          ],
-          "answer": 1,
-          "why": "Integrated graphics are too weak → a computer with a dedicated (discrete) GPU.",
-          "topic": "advice"
-        },
-        {
-          "q": "Why does the operating system copy a program from storage into RAM?",
-          "options": [
-            "Storage loses data when the power is off.",
-            "The CPU reads RAM much faster.",
-            "The drive needs space to cool down.",
-            "RAM is much larger than the storage drive."
-          ],
-          "answer": 1,
-          "why": "The CPU can read data from RAM much faster than from a drive.",
-          "topic": "reading"
-        },
-        {
-          "q": "Which part does <b>calculations and comparisons</b>?",
-          "options": [
-            "the arithmetic logic unit",
-            "the power supply unit",
-            "the control unit",
-            "the CPU cooler and fan"
-          ],
-          "answer": 0,
-          "why": "The arithmetic logic unit (ALU) does calculations and comparisons.",
-          "topic": "CPU"
-        },
-        {
-          "q": "NVMe stands for…",
-          "options": [
-            "New Volume Memory Engine",
-            "Network Video Media Exchange",
-            "Native Virtual Memory Edition",
-            "Non-Volatile Memory Express"
+            "an extra external HDD",
+            "more RAM, from 32 GB up to 64 GB",
+            "a faster NVMe SSD",
+            "a computer with a dedicated GPU"
           ],
           "answer": 3,
-          "why": "NVMe = Non-Volatile Memory Express, a protocol for fast SSDs that connect through PCIe.",
-          "topic": "abbreviations"
+          "why": "3D work is graphics work. Integrated graphics are too weak; Ali already has plenty of RAM and a fast, half-empty SSD.",
+          "topic": "diagnosis"
         },
         {
-          "q": "Order from smallest to largest:",
+          "q": "Mona has 8 GB of RAM and a 1 TB NVMe SSD. With Teams, 25 tabs and a photo editor open, it freezes. The RAM is soldered. Honest advice?",
           "options": [
-            "KB < MB < GB < TB",
-            "GB < MB < KB < TB",
-            "KB < GB < MB < TB",
-            "MB < KB < GB < TB"
+            "Add an external HDD to give her more space.",
+            "Replace the NVMe SSD with a larger, newer SATA SSD.",
+            "Buy a CPU with a higher boost clock speed.",
+            "More RAM; as it is soldered, that means a new laptop."
+          ],
+          "answer": 3,
+          "why": "The RAM fills up, so data spills to the much slower drive. Soldered RAM is fixed to the motherboard and cannot be upgraded.",
+          "topic": "diagnosis"
+        },
+        {
+          "q": "Tarek's PC starts quickly from its SSD, but his big project drive is slow and makes a clicking noise. What is the likely cause?",
+          "options": [
+            "The project drive is an HDD with moving parts.",
+            "The PC does not have enough RAM for projects.",
+            "The GPU is too weak to open big project files.",
+            "The CPU cache is too small for large files."
           ],
           "answer": 0,
-          "why": "Each unit is about 1,000 times the one before: KB < MB < GB < TB.",
-          "topic": "units"
+          "why": "Clicking comes from a mechanical drive: an HDD has spinning platters and a moving head, and it is slow. An SSD would fix both.",
+          "topic": "diagnosis"
         },
         {
-          "q": "Typical RAM in a laptop today:",
+          "q": "A laptop has 16 GB of RAM and 512 GB of storage. A video project is 600 GB. What is the problem?",
           "options": [
-            "about 1 MB",
-            "1–2 GB",
-            "8–32 GB",
-            "256 GB – 2 TB"
+            "It does not fit in RAM, so it can never be saved.",
+            "It needs a 600 GB cache inside the CPU.",
+            "It does not fit in storage; RAM is not the issue.",
+            "The GPU must have 600 GB of its own memory."
           ],
           "answer": 2,
-          "why": "Typical laptop RAM is 8–32 GB; storage is typically 256 GB – 2 TB.",
-          "topic": "memory and storage"
+          "why": "Files are kept in storage. The project is larger than the 512 GB drive, so it needs a larger or an external drive (or the cloud).",
+          "topic": "memory or storage"
         },
         {
-          "q": "Which drive has <b>moving parts</b>?",
+          "q": "A projector has only HDMI; the laptop has only USB-C. Which statement is right?",
           "options": [
-            "a hard disk drive",
-            "a SATA SSD",
-            "a USB flash drive",
-            "an NVMe SSD"
+            "USB-C carries display, so a USB-C to HDMI adapter works.",
+            "HDMI carries only audio, so no picture will show.",
+            "She must use the 3.5 mm jack to send the video.",
+            "USB-C carries only power and charging, so this cannot work."
           ],
           "answer": 0,
-          "why": "An HDD has spinning platters and a moving read/write head; SSDs have no moving parts.",
+          "why": "USB-C carries data, charging and display, and HDMI carries video and audio, so an adapter connects them.",
+          "topic": "ports"
+        },
+        {
+          "q": "A team must open the same files from home, from the lab and on their phones. Which storage fits?",
+          "options": [
+            "cloud storage",
+            "an optical disc",
+            "an HDD in the lab PC",
+            "a USB flash drive"
+          ],
+          "answer": 0,
+          "why": "Cloud storage is on remote servers: access from any device, with a connection. The others stay in one place.",
           "topic": "storage devices"
+        },
+        {
+          "q": "Which of these is a <b>peripheral</b>?",
+          "options": [
+            "the RAM modules inside",
+            "a printer connected by USB",
+            "the CPU and the CPU cooler",
+            "the motherboard itself"
+          ],
+          "answer": 1,
+          "why": "A peripheral is a device connected to the system unit from outside. The others are inside it.",
+          "topic": "components"
+        },
+        {
+          "q": "Where is an M.2 SSD mounted?",
+          "options": [
+            "inside the power supply unit",
+            "on top of the CPU cooler",
+            "in a drive bay, with a cable",
+            "directly on the motherboard"
+          ],
+          "answer": 3,
+          "why": "An M.2 SSD is small and is mounted on the motherboard (usually an NVMe drive).",
+          "topic": "components"
         }
       ],
       "draw": 6

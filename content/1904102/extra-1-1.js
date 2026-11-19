@@ -8,88 +8,88 @@ window.EXTRA = {
       "intro": "Choose the best answer.",
       "items": [
         {
-          "q": "Error messages and notifications are English in…",
+          "q": "A student fixes a mistake in a project's README file. Which area of computing English is this?",
           "options": [
-            "interfaces",
-            "documentation",
-            "career",
-            "learning"
+            "Documentation",
+            "Interfaces",
+            "Communication",
+            "Learning"
           ],
           "answer": 0,
-          "why": "Interfaces: menus, buttons, settings, notifications and error messages.",
+          "why": "README files, user manuals and API references are documentation.",
           "topic": "where English"
         },
         {
-          "q": "“___ your language from the list.”",
+          "q": "Which of these belongs to <b>communication</b> in computing?",
           "options": [
-            "Upload",
-            "Type",
-            "Select",
-            "Log"
+            "an error message",
+            "a commit message",
+            "a support ticket",
+            "an API reference"
           ],
           "answer": 2,
-          "why": "select: choose an item from a list or menu.",
-          "topic": "computer verbs"
+          "why": "Tickets, emails, chats and meetings are communication. Commit messages are code; error messages are interfaces; API references are documentation.",
+          "topic": "where English"
         },
         {
-          "q": "In Python, a comment starts with…",
+          "q": "Which message is a <b>short form</b> (small words left out)?",
           "options": [
-            "*",
-            "--",
-            "#",
-            "//"
+            "Updates were installed.",
+            "Update your apps.",
+            "Update now?",
+            "Update available."
           ],
-          "answer": 2,
-          "why": "Comments start with # in Python; they explain the code to other people.",
-          "topic": "reading code"
-        },
-        {
-          "q": "“Try again.” is…",
-          "options": [
-            "an imperative",
-            "a short question",
-            "a passive",
-            "a short form"
-          ],
-          "answer": 0,
-          "why": "An imperative gives the user an instruction.",
+          "answer": 3,
+          "why": "Update available = An update is available. Update now? is a short question; Update your apps is an imperative.",
           "topic": "on-screen language"
         },
         {
-          "q": "“The IT team keeps a daily ___ of the server.”",
+          "q": "“Did you ___ the photos before the reset?”",
           "options": [
-            "backs up",
             "backup",
             "back up",
-            "backed up"
+            "backed up",
+            "back-up"
           ],
           "answer": 1,
-          "why": "After a daily we need a noun: backup (one word). The verb is two words: back up the server.",
+          "why": "After did you we need the base verb, two words: back up.",
           "topic": "verb or noun"
         },
         {
-          "q": "How many countries took part in the 2025 Stack Overflow Developer Survey?",
+          "q": "The opposite of <b>log in</b>:",
           "options": [
-            "177",
-            "490",
-            "77",
-            "49"
+            "log away",
+            "log down",
+            "log out",
+            "sign up"
           ],
-          "answer": 0,
-          "why": "177 countries, with 49,000+ responses: developers work in global communities.",
-          "topic": "why English"
+          "answer": 2,
+          "why": "log in starts a session; log out ends it. sign up means create an account.",
+          "topic": "computer verbs"
         },
         {
-          "q": "What does Lina's team build?",
+          "q": "In <code># Check if the user is logged in</code>, the line is…",
           "options": [
-            "an online shop",
-            "a mobile banking app",
-            "a hospital website",
-            "a game for schools"
+            "a keyword of Python",
+            "a function's name",
+            "a message for users",
+            "a comment for people"
           ],
-          "answer": 1,
-          "why": "Her team builds a mobile banking app for customers in Jordan and the Gulf.",
-          "topic": "reading"
+          "answer": 3,
+          "why": "In Python a comment starts with #. It explains the code to other people and is never shown to users.",
+          "topic": "code"
+        },
+        {
+          "q": "“Your password must contain at least 8 characters, including one number.” Which password is accepted?",
+          "options": [
+            "PASSWORD",
+            "longpassword",
+            "pass12",
+            "lab2026room"
+          ],
+          "answer": 3,
+          "why": "lab2026room has 11 characters and numbers. longpassword has no number; pass12 is too short; PASSWORD has neither.",
+          "topic": "messages"
         }
       ],
       "draw": 5
@@ -246,100 +246,100 @@ window.EXTRA = {
       "intro": "Precise questions. Read every option before you choose.",
       "items": [
         {
-          "q": "Which version is written for a <b>non-technical</b> user?",
+          "q": "A user says “the app crashes”. Which line belongs in the <b>developer's</b> ticket?",
           "options": [
-            "The API returns HTTP 500 when the field is empty.",
-            "Sorry, something went wrong. Please try again.",
-            "Null password value causes a server error.",
-            "See ticket #482 for the steps to reproduce."
+            "Crash on Save when the title field is empty; see #91.",
+            "The app crashes sometimes, which annoys the users.",
+            "URGENT!!! App broken, please fix it today if you can.",
+            "Sorry, something went wrong. Please try again later."
           ],
-          "answer": 1,
-          "why": "Everyday words, a polite tone and one clear action suit a non-technical audience.",
+          "answer": 0,
+          "why": "A developer needs the exact action, the condition and a reference to reproduce it. The others are vague, written for users, or only emotional.",
           "topic": "audience"
         },
         {
-          "q": "“Session expired. Please log in again.” Why did this happen?",
+          "q": "Which message reports a finished action in the passive, correctly?",
           "options": [
-            "Your device lost its Wi-Fi network.",
-            "You typed the wrong password twice.",
-            "The session ended automatically.",
-            "The server deleted your account."
-          ],
-          "answer": 2,
-          "why": "You were logged out automatically because the session ended; the action is to log in again.",
-          "topic": "messages"
-        },
-        {
-          "q": "“The file you uploaded is too large. Maximum size: 10 MB.” What should the user do?",
-          "options": [
-            "restart the device",
-            "compress the file",
-            "log in again",
-            "delete the account"
+            "You have uploaded your file.",
+            "Your file has been uploaded.",
+            "Your file has uploaded now.",
+            "Your file is upload."
           ],
           "answer": 1,
-          "why": "Compress the file or upload a smaller version under 10 MB.",
-          "topic": "messages"
-        },
-        {
-          "q": "“Low battery. Connect your charger.” Which two features does it combine?",
-          "options": [
-            "passive + short form",
-            "short form + imperative",
-            "short question + passive",
-            "imperative + short question"
-          ],
-          "answer": 1,
-          "why": "Low battery = short form (The battery is low); Connect… = imperative (an instruction).",
+          "why": "Passive = be + past participle: has been uploaded. is upload is missing the participle; You have uploaded is active.",
           "topic": "on-screen language"
         },
         {
-          "q": "Installing an app is more than downloading it. What does installing add?",
+          "q": "You open a link; a file appears in Downloads, but the app is not in your Start menu. Why?",
           "options": [
-            "renaming the file so the system can find it",
-            "copying the same file again from a remote server",
-            "sending the downloaded file to another device",
-            "unpacking and integrating it into the OS"
+            "It is uploaded but not yet downloaded.",
+            "It is installed but not yet updated.",
+            "It is downloaded but not yet installed.",
+            "It is updated but not yet downloaded."
           ],
-          "answer": 3,
-          "why": "Installing unpacks the downloaded file and integrates it into the operating system, ready to run.",
+          "answer": 2,
+          "why": "Downloading only copies the file from a server. Installing unpacks it and integrates it into the operating system, so it is ready to run.",
           "topic": "computer verbs"
         },
         {
-          "q": "<code>print</code> is an English word in the code. Technically, what is it in Python?",
+          "q": "“This file is read-only. Save a copy to make changes.” You must fix one typo for a classmate. What do you do?",
           "options": [
-            "a variable chosen by the user",
-            "a reserved English keyword",
-            "a comment for other people",
-            "a built-in function"
-          ],
-          "answer": 3,
-          "why": "print is a built-in function, not a keyword, but it is still an English word.",
-          "topic": "reading code"
-        },
-        {
-          "q": "Why do Lina and the designer from Germany speak English?",
-          "options": [
-            "The banking app is sold in Germany.",
-            "It is their common language.",
-            "Their manager wants them to practise.",
-            "They are both in Amman."
-          ],
-          "answer": 1,
-          "why": "They speak English because it is their common language.",
-          "topic": "reading"
-        },
-        {
-          "q": "Which assessment carries the most weight in this course?",
-          "options": [
-            "the first quiz",
-            "the oral presentation",
-            "the final exam",
-            "the midterm exam"
+            "Log out and in again for permission.",
+            "Type the fix now; it will save later.",
+            "Save a copy, then fix the typo in it.",
+            "Close and reopen it to unlock editing."
           ],
           "answer": 2,
-          "why": "Final exam 40%; midterm 30%; presentation 10%; each quiz 5%.",
-          "topic": "course"
+          "why": "read-only = you can open the file but not change it. The message gives the action: save a copy, then edit the copy.",
+          "topic": "messages"
+        },
+        {
+          "q": "Which part of the code must be spelled exactly, or the program itself breaks?",
+          "options": [
+            "the word user in the comment",
+            "the keyword else",
+            "the text in quotation marks",
+            "the comment after #"
+          ],
+          "answer": 1,
+          "why": "Keywords have a fixed meaning in the language; a misspelled keyword is an error. A typo in a comment or a string still runs (users would only see the string's typo).",
+          "topic": "code"
+        },
+        {
+          "q": "Your teacher, who is not technical, asks why your work is late. The site returned HTTP 500. Which sentence fits?",
+          "options": [
+            "The server's 500 response came from null input.",
+            "The site showed an error, so my upload failed.",
+            "Error!!! the site was broken, so I could not do it.",
+            "The API returned HTTP 500 on POST; see ticket #482."
+          ],
+          "answer": 1,
+          "why": "For a non-technical reader: everyday words and the effect on you. The error code and API detail are for a technical audience.",
+          "topic": "audience"
+        },
+        {
+          "q": "A job advert asks for “strong written English for documentation”. Which task is it most likely about?",
+          "options": [
+            "replying to friends in a group chat",
+            "choosing names for variables in code",
+            "translating the app menus into Arabic",
+            "writing a user manual for a new app"
+          ],
+          "answer": 3,
+          "why": "Documentation = manuals, help pages, API references and README files. Variable names are code; chats are communication.",
+          "topic": "where English"
+        },
+        {
+          "q": "Which turns “You do not have permission to open this file.” into a <b>short form</b>?",
+          "options": [
+            "Is permission given to open it?",
+            "Open this file with permission.",
+            "Do not try to open this file.",
+            "No permission to open the file."
+          ],
+          "answer": 3,
+          "why": "A short form keeps the content words and leaves out small ones (You, do, have). The others change the meaning: an order, a question, an instruction.",
+          "topic": "on-screen language"
         }
       ],
       "draw": 6

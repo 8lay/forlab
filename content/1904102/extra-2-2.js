@@ -8,88 +8,88 @@ window.EXTRA = {
       "intro": "Choose the best answer.",
       "items": [
         {
-          "q": "The monitor ___ text and images.",
+          "q": "“Speakers ___ sound.”",
           "options": [
-            "supplies",
-            "stores",
-            "holds",
-            "displays"
+            "store",
+            "output",
+            "process",
+            "input"
           ],
-          "answer": 3,
-          "why": "The monitor displays text and images.",
-          "topic": "function verbs"
+          "answer": 1,
+          "why": "Speakers are output devices: sound comes out.",
+          "topic": "verbs for functions"
         },
         {
-          "q": "Singular subject: “The fan ___ the CPU.”",
+          "q": "“A barcode reader is used ___ product codes.”",
           "options": [
-            "cool",
-            "to cool",
-            "cooling",
-            "cools"
+            "to read",
+            "reading",
+            "for read",
+            "to reads"
           ],
-          "answer": 3,
-          "why": "Present simple, singular subject → verb + -s: The fan cools the CPU.",
+          "answer": 0,
+          "why": "is used to + verb.",
           "topic": "function patterns"
         },
         {
-          "q": "Speakers are ___ devices.",
+          "q": "“A projector is an ___ device.”",
           "options": [
-            "input",
-            "internal",
+            "output",
+            "processing",
             "storage",
-            "output"
+            "input"
           ],
-          "answer": 3,
-          "why": "Speakers give out sound: output devices.",
+          "answer": 0,
+          "why": "A projector shows images: output.",
           "topic": "definitions"
         },
         {
-          "q": "The PSU is…",
+          "q": "“The cooler is attached ___ the CPU.”",
           "options": [
-            "in a RAM slot",
-            "inside the CPU",
-            "at the top",
-            "below the CPU"
+            "into",
+            "at",
+            "in",
+            "to"
           ],
-          "answer": 2,
-          "why": "The power supply unit is at the top of the case.",
+          "answer": 3,
+          "why": "is attached to.",
           "topic": "location"
         },
         {
-          "q": "“The webcam ___ video.” (capture)",
+          "q": "“A USB cable ___ two devices.”",
           "options": [
-            "captures",
-            "capture",
-            "capturing",
-            "to capture"
-          ],
-          "answer": 0,
-          "why": "Singular subject, present simple → captures.",
-          "topic": "error correction"
-        },
-        {
-          "q": "About how long is a typical M.2 NVMe SSD?",
-          "options": [
-            "120 mm",
-            "22 mm",
-            "80 mm",
-            "8 cm wide"
-          ],
-          "answer": 2,
-          "why": "About 22 mm wide and 80 mm long.",
-          "topic": "reading"
-        },
-        {
-          "q": "A passive verb:",
-          "options": [
-            "is connected",
+            "converts",
             "connects",
-            "was connecting",
-            "has connected"
+            "dissipates",
+            "renders"
           ],
-          "answer": 0,
-          "why": "Passive = be + past participle: is connected.",
-          "topic": "description"
+          "answer": 1,
+          "why": "Cables and the motherboard connect components.",
+          "topic": "verbs for functions"
+        },
+        {
+          "q": "Which word describes a <b>feature</b> (what it looks like)?",
+          "options": [
+            "is mounted",
+            "rectangular",
+            "processes",
+            "supplies"
+          ],
+          "answer": 1,
+          "why": "Features: compact, rectangular, lightweight, external, removable.",
+          "topic": "describing a component"
+        },
+        {
+          "q": "Which sentence describes what a part <b>always</b> does?",
+          "options": [
+            "The fan cooled the CPU.",
+            "The fan cools the CPU.",
+            "The fan is cooling the CPU now.",
+            "The fan used to cool the CPU."
+          ],
+          "answer": 1,
+          "why": "Use the present simple: it describes what a part always does.",
+          "topic": "function patterns"
         }
       ],
       "draw": 5
@@ -251,100 +251,100 @@ window.EXTRA = {
       "intro": "Precise questions. Read every option before you choose.",
       "items": [
         {
-          "q": "Which verb belongs to a <b>graphics card</b> in the writing task's word list?",
+          "q": "Which is the best one-sentence definition of a heat sink?",
           "options": [
-            "dissipate",
-            "render",
-            "insert",
-            "supply"
-          ],
-          "answer": 1,
-          "why": "A GPU renders images and video; render is one of the function verbs.",
-          "topic": "function verbs"
-        },
-        {
-          "q": "Which two sentences mean the same?",
-          "options": [
-            "is used to copy / used to copy once",
-            "allows copying / is copied by users",
-            "copies files / copied files before",
-            "is used to copy / is used for copying"
+            "A heat sink absorbs heat, which it is a part of the computer.",
+            "A heat sink is used for absorbing, and it is a component.",
+            "Heat sink is a component who absorbs the heat from the processor.",
+            "A heat sink is a component that absorbs heat from the processor."
           ],
           "answer": 3,
-          "why": "is used to + verb = is used for + -ing.",
-          "topic": "function patterns"
-        },
-        {
-          "q": "“RAM is store data while programs are running.” Correct it.",
-          "options": [
-            "RAM stores data…",
-            "RAM is to store data…",
-            "RAM storing data…",
-            "RAM is stores data…"
-          ],
-          "answer": 0,
-          "why": "Present simple with no is before the verb: RAM stores data (or RAM is used to store data).",
-          "topic": "error correction"
-        },
-        {
-          "q": "Which class word fits a <b>keyboard</b>?",
-          "options": [
-            "an input device",
-            "a circuit board",
-            "an output device",
-            "a storage device"
-          ],
-          "answer": 0,
-          "why": "A keyboard is an input device: it sends data into the computer.",
+          "why": "A/An + term + is a/an + class + that + function. who is for people, and the article cannot be dropped.",
           "topic": "definitions"
         },
         {
-          "q": "Which location phrase is <b>not</b> passive?",
+          "q": "Rewrite “A projector displays images” with <i>The function of…</i>",
           "options": [
-            "is inserted into",
-            "is built into",
-            "connects",
-            "is attached to"
+            "The function of a projector is display images.",
+            "The function of a projector displays images.",
+            "The function of a projector is to displays images.",
+            "The function of a projector is to display images."
+          ],
+          "answer": 3,
+          "why": "The function of X is to + base verb (no -s after to).",
+          "topic": "function patterns"
+        },
+        {
+          "q": "Your grandmother asks what an SSD is. Which answer fits her best?",
+          "options": [
+            "It's an NVMe flash device that sits on the computer's PCIe bus.",
+            "It's the fast memory the computer uses while it works.",
+            "It's a component that is mounted below the CPU.",
+            "It's where your photos and files are kept, even when it's off."
+          ],
+          "answer": 3,
+          "why": "Everyday words and what it does for her. The last describes RAM (volatile), and the others are jargon or location only.",
+          "topic": "explaining"
+        },
+        {
+          "q": "A student's description gives the features, then the function, and the definition at the end. What is the main problem?",
+          "options": [
+            "It must be shorter than 50 words.",
+            "It must not mention any features.",
+            "It should start with the definition.",
+            "It needs at least five passive verbs."
           ],
           "answer": 2,
-          "why": "connects is active; the others are be + past participle.",
+          "why": "A description starts by saying what the thing is: definition → features → location → function.",
+          "topic": "describing a component"
+        },
+        {
+          "q": "“The card connects to the board, and two fans cool it.” Which version puts both parts in the passive correctly?",
+          "options": [
+            "The graphics card connects to the motherboard and cools by two fans.",
+            "The graphics card is connected to the motherboard and is cooled by two fans.",
+            "The graphics card is connect to the motherboard and it is cool by its two fans.",
+            "The graphics card connected to the motherboard and cooled by two fans."
+          ],
+          "answer": 1,
+          "why": "be + past participle each time: is connected, is cooled. Without be, the card would do the connecting and cooling itself.",
           "topic": "location"
         },
         {
-          "q": "What does paragraph 4 of the model description give?",
+          "q": "Only one of these is <b>not</b> about what a device does. Which?",
           "options": [
-            "the location",
-            "the main function",
-            "a definition",
-            "the size and shape"
-          ],
-          "answer": 1,
-          "why": "Paragraph 4: Its main function is to store the operating system, programs and user files.",
-          "topic": "reading"
-        },
-        {
-          "q": "Which word in the model text means “forever, not temporarily”?",
-          "options": [
-            "silently",
-            "temporarily",
-            "permanently",
-            "usually"
+            "A printer is used for printing photos.",
+            "Printers are used to print labels.",
+            "I used to repair old printers.",
+            "A printer is used to print documents."
           ],
           "answer": 2,
-          "why": "to store data permanently (paragraph 1).",
-          "topic": "reading"
+          "why": "used to + verb without be = a past habit. be used to / for describes a function.",
+          "topic": "function patterns"
         },
         {
-          "q": "The peer checklist says every description starts with…",
+          "q": "A card takes video from a camera into the PC. Which verb from the lecture fits best?",
           "options": [
-            "the price of the part",
-            "a definition",
-            "a question to the reader",
-            "the location"
+            "captures",
+            "dissipates",
+            "renders",
+            "supplies"
           ],
-          "answer": 1,
-          "why": "It starts with a definition: A/An … is a/an … that …",
-          "topic": "description"
+          "answer": 0,
+          "why": "To capture = to take sound, images or video into the computer. render produces images; dissipate spreads heat.",
+          "topic": "verbs for functions"
+        },
+        {
+          "q": "Why does the model text say an NVMe SSD is faster than older SATA drives?",
+          "options": [
+            "It is held in place by a small screw.",
+            "It has no moving parts that can break.",
+            "It connects through the PCIe interface.",
+            "It is smaller than a hard disk drive."
+          ],
+          "answer": 2,
+          "why": "Speed comes from the PCIe connection. No moving parts explains why it is silent and shock-resistant, not why it is faster than a SATA SSD.",
+          "topic": "describing a component"
         }
       ],
       "draw": 6
