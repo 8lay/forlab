@@ -223,7 +223,10 @@ window.LECTURE = {
     }
   ],
 
-  /* the final quiz: 10 questions per attempt, drawn from this bank across its topics */
+  /* this lecture has its own animated summary page (subjects/1904102/lecture-4-1/summary/): linked last in the
+     contents and after the extra quiz */
+  summaryPage: "summary/",
+
   /* the final quiz: 10 questions per attempt, drawn from this bank across its topics */
   quizSize: 10,
   quiz: [

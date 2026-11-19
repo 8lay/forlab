@@ -63,6 +63,11 @@ window.LECTURE = {
 - `nav` is its name in the contents; the last one must be `"Summary"`.
 - Add `extra: true` to an optional section (the warm-up, the summary, challenges). Students do not need it to complete the lecture.
 
+**Summary page (optional):** `summaryPage: "summary/"` links a lecture to its own animated summary page, last in the
+contents and as a card after the extra quiz. The page lives in the site repo at
+`subjects/1904102/lecture-x-y/summary/index.html` (Lecture 4.1 has one to copy: its opening scene is drawn in the page
+itself, and its points come from the lecture's Summary section, for signed-in readers only).
+
 **Study notes:** in any text, `[[visible words::the note]]` underlines the words and shows the note on tap.
 
 **Marking:** `plus: true` on a block marks it *Extra · not in the slides*.
