@@ -78,7 +78,8 @@
     .switches { display: grid; gap: 10px; margin: 0 0 18px; }
     .voice-status { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); font-size: .9rem; color: var(--muted); }
     .voice-status.warn { border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); background: var(--bad-soft); color: var(--bad); }
-    .signups { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+    /* text on the left, the switch always on the right, however long the text is */
+    .signups { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; margin: 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
     .signups-text { display: grid; gap: 2px; font-size: .92rem; }
     .signups-text span { color: var(--muted); }
     .signups.off { border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); background: var(--bad-soft); }
