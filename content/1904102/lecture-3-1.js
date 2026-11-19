@@ -268,6 +268,108 @@ window.LECTURE = {
     }
   ],
 
+  /* an animated summary page (subjects/1904102/lecture-3-1/summary/): linked last in the contents and after the
+     extra quiz; what it shows, from this lecture */
+  summaryPage: "summary/",
+  summaryDeck: [
+    {
+      t: "steps",
+      kicker: "Layers of software",
+      title: "From the <em>hardware</em> up",
+      items: [
+        "Hardware",
+        "Firmware",
+        "Drivers and utilities",
+        "Operating system",
+        "Applications",
+        "User"
+      ]
+    },
+    {
+      t: "pairs",
+      kicker: "Three main types",
+      title: "System, application, <em>programming</em>",
+      items: [
+        [
+          "System software",
+          "the OS, drivers, utilities"
+        ],
+        [
+          "Application software",
+          "helps users do a task: a browser, a word processor"
+        ],
+        [
+          "Programming software",
+          "a compiler, an IDE, version control"
+        ]
+      ],
+      note: "Classify with <b>is a type of · includes · can be divided into · such as</b>. <i>software</i> is uncountable; an <b>update</b> is a small fix, an <b>upgrade</b> a newer version."
+    },
+    {
+      t: "flip",
+      kicker: "Licences",
+      title: "Free is not <em>open</em>",
+      items: [
+        [
+          "Proprietary",
+          "you buy a licence; the code is not public",
+          "Windows, Microsoft Office"
+        ],
+        [
+          "Open source",
+          "anyone can study, change and share the code",
+          "Linux, LibreOffice, Python"
+        ],
+        [
+          "Freeware",
+          "free to use, but the code is not public",
+          "Adobe Acrobat Reader"
+        ],
+        [
+          "Freemium",
+          "basic version free; extra features cost money",
+          "many mobile apps"
+        ],
+        [
+          "Subscription",
+          "pay every month or year",
+          "Microsoft 365"
+        ],
+        [
+          "Free trial",
+          "free for a limited time, then pay",
+          "a 30-day trial"
+        ]
+      ]
+    },
+    {
+      t: "exit",
+      kicker: "Exit question",
+      title: "Which <em>licence</em>?",
+      q: "A program is free to use, but its source code is not public. Which licence is it?",
+      options: [
+        {
+          text: "Freeware",
+          right: true,
+          why: "Free to use, closed code."
+        },
+        {
+          text: "Open source",
+          why: "Open source means the code is public, to study, change and share."
+        },
+        {
+          text: "Freemium",
+          why: "Freemium: the basic version is free and extra features cost money."
+        },
+        {
+          text: "Subscription",
+          why: "A subscription is paid every month or year."
+        }
+      ],
+      answer: "Free of charge is not the same as open: freeware costs nothing, but its code stays closed."
+    }
+  ],
+
   /* the final quiz: 10 questions per attempt, drawn from this bank across its topics */
   /* the final quiz: 10 questions per attempt, drawn from this bank across its topics */
   quizSize: 10,

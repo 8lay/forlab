@@ -325,6 +325,117 @@ window.LECTURE = {
     }
   ],
 
+  /* an animated summary page (subjects/1904102/lecture-1-2/summary/): linked last in the contents and after the
+     extra quiz; what it shows, from this lecture */
+  summaryPage: "summary/",
+  summaryDeck: [
+    {
+      t: "pairs",
+      kicker: "Abbreviations",
+      title: "Four kinds, <em>four ways</em> to say them",
+      items: [
+        [
+          "Initialism",
+          "letter by letter: <b>USB</b>, CPU, URL, PDF"
+        ],
+        [
+          "Acronym",
+          "as one word: <b>GUI</b> (“gooey”), RAM, PIN"
+        ],
+        [
+          "Clipping",
+          "a short part of a word: <b>app</b> (application), info"
+        ],
+        [
+          "Blend",
+          "parts of two words joined: <b>malware</b> (malicious + software)"
+        ]
+      ]
+    },
+    {
+      t: "flip",
+      kicker: "a or an?",
+      title: "The first <em>sound</em>, not the letter",
+      lead: "Choose a or an by the first sound. Say it, then tap.",
+      items: [
+        [
+          "___ HTML file",
+          "an HTML file",
+          "H is said /eɪtʃ/: a vowel sound"
+        ],
+        [
+          "___ USB cable",
+          "a USB cable",
+          "U is said /juː/: a consonant sound"
+        ],
+        [
+          "___ FAQ page",
+          "an FAQ page",
+          "F is said /ef/: a vowel sound"
+        ],
+        [
+          "___ software",
+          "software",
+          "uncountable: no -s and no a/an"
+        ]
+      ]
+    },
+    {
+      t: "parts",
+      kicker: "Word formation",
+      title: "Word parts <em>build</em> new words",
+      items: [
+        {
+          part: "re-",
+          value: "again",
+          words: "restart, reinstall, refresh"
+        },
+        {
+          part: "un-",
+          value: "not · reverse",
+          words: "uninstall, unzip"
+        },
+        {
+          part: "inter-",
+          value: "between",
+          words: "Internet, interface"
+        },
+        {
+          part: "-ware",
+          value: "type of software",
+          words: "malware, freeware, firmware"
+        }
+      ],
+      note: "Suffixes such as <b>-er, -tion, -ity, -able</b> change the word class; compounds join two words: <i>keyboard, user-friendly</i>."
+    },
+    {
+      t: "exit",
+      kicker: "Exit question",
+      title: "Which is a <em>blend</em>?",
+      q: "Which abbreviation is a <b>blend</b>?",
+      options: [
+        {
+          text: "malware",
+          right: true,
+          why: "Parts of two words joined: <b>mal</b>icious + soft<b>ware</b>."
+        },
+        {
+          text: "USB",
+          why: "An initialism: said letter by letter."
+        },
+        {
+          text: "GUI",
+          why: "An acronym: said as one word, “gooey”."
+        },
+        {
+          text: "app",
+          why: "A clipping: a short part of <i>application</i>."
+        }
+      ],
+      answer: "Initialisms are said letter by letter, acronyms as one word, clippings are a short part of a word, and blends join parts of two words."
+    }
+  ],
+
   /* the final quiz: 12 questions per attempt, drawn from this bank across its topics */
   /* the final quiz: 12 questions per attempt, drawn from this bank across its topics */
   quizSize: 12,

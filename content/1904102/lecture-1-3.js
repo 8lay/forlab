@@ -231,6 +231,105 @@ window.LECTURE = {
     }
   ],
 
+  /* an animated summary page (subjects/1904102/lecture-1-3/summary/): linked last in the contents and after the
+     extra quiz; what it shows, from this lecture */
+  summaryPage: "summary/",
+  summaryDeck: [
+    {
+      t: "pairs",
+      kicker: "Who does what?",
+      title: "Jobs in the <em>present simple</em>",
+      lead: "Describe jobs with the present simple + -s.",
+      items: [
+        [
+          "Software developer",
+          "<b>designs</b> and <b>builds</b> programs."
+        ],
+        [
+          "Network administrator",
+          "<b>maintains</b> networks."
+        ],
+        [
+          "Database administrator",
+          "<b>is responsible for backing up</b> data."
+        ],
+        [
+          "Security analyst",
+          "<b>protects</b> networks and systems."
+        ],
+        [
+          "QA tester",
+          "<b>tests</b> new software and <b>reports</b> bugs."
+        ]
+      ]
+    },
+    {
+      t: "flip",
+      kicker: "Skills and qualities",
+      title: "Hard, soft, <em>or</em> a quality?",
+      lead: "Skills are hard (programming, SQL) or soft (communication, teamwork); qualities describe a person. Tap to check.",
+      items: [
+        [
+          "SQL",
+          "a hard skill",
+          "technical"
+        ],
+        [
+          "teamwork",
+          "a soft skill",
+          "working with people"
+        ],
+        [
+          "patient",
+          "a quality",
+          "PO CARD: patient, organized, creative, analytical, reliable, detail-oriented"
+        ],
+        [
+          "communication",
+          "a soft skill",
+          "working with people"
+        ]
+      ]
+    },
+    {
+      t: "steps",
+      kicker: "Conversations",
+      title: "A careers-day <em>conversation</em>",
+      items: [
+        "Introduce yourself: <i>I'm a first-year student…</i>",
+        "Ask questions",
+        "Ask for clarification",
+        "Close politely"
+      ]
+    },
+    {
+      t: "exit",
+      kicker: "Exit question",
+      title: "Describe the <em>job</em>",
+      q: "Which sentence describes the job correctly?",
+      options: [
+        {
+          text: "A QA tester tests new software and reports bugs.",
+          right: true,
+          why: "Present simple, singular subject: verb + -s."
+        },
+        {
+          text: "A QA tester test new software and report bugs.",
+          why: "A singular subject needs -s: <i>tests, reports</i>."
+        },
+        {
+          text: "A QA tester is test new software and report bugs.",
+          why: "No <i>is</i> before a present simple verb."
+        },
+        {
+          text: "A QA tester testing new software and reporting bugs.",
+          why: "This has no finite verb: it is not a sentence."
+        }
+      ],
+      answer: "Jobs are routines: present simple, with -s after a singular subject."
+    }
+  ],
+
   /* the final quiz: 12 questions per attempt, drawn from this bank across its topics */
   /* the final quiz: 12 questions per attempt, drawn from this bank across its topics */
   quizSize: 12,
