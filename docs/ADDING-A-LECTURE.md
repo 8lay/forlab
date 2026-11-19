@@ -75,7 +75,9 @@ window.LECTURE = {
   - 4.1 also uses `systems`, `place`, `groups`, `switches` and `say` (see its file).
   The page adds the lecture's own Summary list and its after-class card at the end.
 - In the site repo's `course.json`: `"summary": { "word": "SOFTWARE", "screen": ["OS", "driver", "app.exe"] }`, the
-  title word (4–9 capitals) and the three lines on the computer's screen; then run `node tools/build-course.mjs`.
+  title word (4–9 capitals) and three short lines (up to 9 characters each) shown in the opening scene; then run
+  `node tools/build-course.mjs`. Each week has its own scene and colours (week 1 a study, 2 a hardware lab, 3 a
+  desktop, 4 the cobalt room; week 5 starts again with week 1's): `tools/summary-scenes.mjs` in the site repo.
 
 **Study notes:** in any text, `[[visible words::the note]]` underlines the words and shows the note on tap.
 
