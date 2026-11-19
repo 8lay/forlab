@@ -188,7 +188,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, ipKeyOf = () =
     if (collection) {
       indexReady ??= Promise.all([
         collection.createIndex({ usernameKey: 1 }, { unique: true }),
-        collection.createIndex({ ipKey: 1 })
+        collection.createIndex({ signupKey: 1 })
       ]).catch((error) => {
         indexReady = null;
         throw error;
@@ -322,11 +322,12 @@ export function registerAccountRoutes(app, { getUsers, getSecret, ipKeyOf = () =
     return { username: username.trim(), password };
   }
 
-  /* Has an account been created or used on this network? Only the hashed address is compared, and only yes or no
-     goes back. The header's button says "Create account" until one has, then "Sign in". */
+  /* Has an account been created on this network? Only the hashed address an account was created from (signupKey,
+     never updated afterwards; ipKey is the last one used) is compared, and only yes or no goes back. The header's
+     button says "Create account" until one has, then "Sign in". */
   app.get("/api/account/known", dataLimiter, route(async (req, res, collection) => {
     const key = ipKeyOf(req);
-    const known = !!(key && await collection.findOne({ ipKey: key }, { projection: { _id: 1 } }));
+    const known = !!(key && await collection.findOne({ signupKey: key }, { projection: { _id: 1 } }));
     res.set("Cache-Control", "no-store");
     return res.json({ known });
   }));
@@ -365,6 +366,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, ipKeyOf = () =
       createdAt: now,
       updatedAt: now,
       ipKey: ipKeyOf(req),
+      signupKey: ipKeyOf(req),
       lastSeenAt: Date.now()
     };
 
