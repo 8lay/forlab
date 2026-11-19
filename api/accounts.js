@@ -217,8 +217,29 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
         throw error;
       });
       await indexReady;
+      seeded ??= seedRoles(collection).catch((error) => { seeded = null; console.error("Could not set the first admin accounts", error); });
+      await seeded;
     }
     return collection;
+  }
+  /* Once: the owner's accounts get the admin role (they can still sign in when sign-ups are off).
+     solowarz, and the "omar" account most recently active since 19 November 2026 (Amman time). The settings
+     document "roles-seed-1" records who was chosen, so this never runs again; roles can be changed on the admin board. */
+  let seeded = null;
+  async function seedRoles(collection) {
+    const settings = await getSettings();
+    if (!settings || await settings.findOne({ _id: "roles-seed-1" })) return;
+    const all = await collection.find({}, { projection: { usernameKey: 1, lastSeenAt: 1, role: 1 } }).toArray();
+    const since = Date.UTC(2026, 10, 18, 21, 0, 0);
+    const picks = [];
+    const owner = all.find((u) => u.usernameKey === "solowarz");
+    if (owner) picks.push(owner);
+    const omar = all.filter((u) => String(u.usernameKey || "").includes("omar") && (u.lastSeenAt || 0) >= since)
+      .sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0))[0];
+    if (omar) picks.push(omar);
+    for (const u of picks) await collection.updateOne({ _id: u._id }, { $set: { role: "admin" } });
+    await settings.updateOne({ _id: "roles-seed-1" }, { $set: { admins: picks.map((u) => u.usernameKey), at: new Date() } }, { upsert: true });
+    console.log("Admin role given to: " + (picks.map((u) => u.usernameKey).join(", ") || "nobody"));
   }
 
   /* Wraps a handler: checks configuration, opens the collection, and turns unexpected failures into a 500. */
@@ -422,6 +443,11 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     const valid = user
         ? await verifyPassword(credentials.password.slice(0, PASSWORD_MAX), user.password)
         : (await hashPassword(credentials.password.slice(0, PASSWORD_MAX)), false);
+    /* sign-ups switched off: only admin accounts sign in; everyone else, whether the account exists or not and
+       whatever the password, gets the same plain failure as a closed sign-up */
+    if (!(await signupsOpen()) && !(valid && user.role === "admin")) {
+      return res.status(503).json({ error: "Something went wrong. Please try again later." });
+    }
     if (!valid) {
       return res.status(401).json({ error: "Wrong username or password" });
     }
@@ -536,7 +562,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     if (!getSecret()) return [];
     const collection = await users();
     if (!collection) return [];
-    const list = await collection.find({}, { projection: { username: 1, createdAt: 1, lastSeenAt: 1, ipKey: 1, block: 1 } }).toArray();
+    const list = await collection.find({}, { projection: { username: 1, createdAt: 1, lastSeenAt: 1, ipKey: 1, block: 1, role: 1 } }).toArray();
     /* online first, then newest activity first */
     const lastOf = (u) => Math.max(u.lastSeenAt || 0, onlineInfo(u._id).heardAt || 0);
     list.sort((a, b) => (onlineInfo(b._id).online - onlineInfo(a._id).online) || (lastOf(b) - lastOf(a)));
@@ -549,13 +575,21 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
       lastSeenAt: Math.max(user.lastSeenAt || 0, onlineInfo(user._id).heardAt || 0) || null,
       online: onlineInfo(user._id).online,
       ipKey: user.ipKey ?? null,
-      block: blockOf(user)
+      block: blockOf(user),
+      admin: user.role === "admin"
     }));
   }
   async function findUser(id) {
     const collection = await users();
     if (!collection || !ObjectId.isValid(id)) return null;
     return collection.findOne({ _id: new ObjectId(id) });
+  }
+  async function setAdmin(id, admin) {
+    const collection = await users();
+    const user = await findUser(id);
+    if (!user) return null;
+    await collection.updateOne({ _id: user._id }, { $set: { role: admin ? "admin" : null } });
+    return user;
   }
   /* blocking an account also signs it out everywhere */
   async function blockUser(id, { until = 0, permanent = false }) {
@@ -573,7 +607,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     return user;
   }
 
-  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, signupsOpen, setSignupsOpen };
+  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, signupsOpen, setSignupsOpen, setAdmin };
 }
 
 export const accountBodyParser = express.json({ limit: "100kb" });
