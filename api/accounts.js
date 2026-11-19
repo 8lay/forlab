@@ -186,7 +186,10 @@ export function registerAccountRoutes(app, { getUsers, getSecret, ipKeyOf = () =
   async function users() {
     const collection = await getUsers();
     if (collection) {
-      indexReady ??= collection.createIndex({ usernameKey: 1 }, { unique: true }).catch((error) => {
+      indexReady ??= Promise.all([
+        collection.createIndex({ usernameKey: 1 }, { unique: true }),
+        collection.createIndex({ ipKey: 1 })
+      ]).catch((error) => {
         indexReady = null;
         throw error;
       });
@@ -318,6 +321,15 @@ export function registerAccountRoutes(app, { getUsers, getSecret, ipKeyOf = () =
     }
     return { username: username.trim(), password };
   }
+
+  /* Has an account been created or used on this network? Only the hashed address is compared, and only yes or no
+     goes back. The header's button says "Create account" until one has, then "Sign in". */
+  app.get("/api/account/known", dataLimiter, route(async (req, res, collection) => {
+    const key = ipKeyOf(req);
+    const known = !!(key && await collection.findOne({ ipKey: key }, { projection: { _id: 1 } }));
+    res.set("Cache-Control", "no-store");
+    return res.json({ known });
+  }));
 
   app.post("/api/account/register", registerLimiter, route(async (req, res, collection) => {
     const credentials = readCredentials(req.body);
