@@ -52,14 +52,14 @@ window.LECTURE = {
       nav: "Who does what?", kicker: "IT roles", title: "Who does what in IT?",
       blocks: [
         { t: "roles", items: [
-          { icon: "💻", role: "Software developer", does: "Designs and builds computer applications or programs.", skills: ["programming (Python, Java)", "problem-solving", "teamwork"], says: "A software developer <b>designs</b> and <b>builds</b> programs." },
-          { icon: "🌐", role: "Web developer", does: "Creates and maintains websites, fixes bugs and works with designers.", skills: ["HTML, CSS, JavaScript", "teamwork", "creative", "detail-oriented"], says: "A web developer <b>creates</b> and <b>maintains</b> websites." },
-          { icon: "🖧", role: "Network &amp; systems administrator", does: "Installs, sets up, configures and maintains computer systems and networks.", skills: ["networking", "problem-solving", "reliable"], says: "A network administrator <b>maintains</b> networks." },
-          { icon: "🗄️", role: "Database administrator", does: "Creates or organizes systems to store, back up and secure data against breaches.", skills: ["SQL", "attention to detail", "reliable", "organized"], says: "A database administrator <b>is responsible for backing up</b> data." },
-          { icon: "🛡️", role: "Information security analyst", does: "Plans and carries out measures to protect networks and systems, monitors them for attacks and performs penetration tests.", skills: ["networking", "some programming", "communication"], says: "A security analyst <b>protects</b> networks and systems." },
-          { icon: "🎧", role: "IT support specialist", does: "Helps computer users, solves technical problems and sets up accounts.", skills: ["problem-solving", "clear communication", "patient", "friendly"], says: "A support specialist <b>needs to be</b> patient." },
-          { icon: "📊", role: "Systems analyst", does: "Studies an organization's systems and designs ways to improve them.", skills: ["data analysis", "analytical", "communication"], says: "A systems analyst <b>studies</b> systems and <b>designs</b> improvements." },
-          { icon: "🐞", role: "QA analyst / tester", does: "Tests applications and programs and reports defects (bugs).", skills: ["detail-oriented", "analytical", "clear written reports"], says: "A QA tester <b>tests</b> new software and <b>reports</b> bugs." }
+          { icon: "💻", role: "Software developer", does: "Designs and builds computer applications or programs.", says: "A software developer <b>designs</b> and <b>builds</b> programs." },
+          { icon: "🌐", role: "Web developer", does: "Creates and maintains websites, fixes bugs and works with designers.", says: "A web developer <b>creates</b> and <b>maintains</b> websites." },
+          { icon: "🖧", role: "Network &amp; systems administrator", does: "Installs, sets up, configures and maintains computer systems and networks.", says: "A network administrator <b>maintains</b> networks." },
+          { icon: "🗄️", role: "Database administrator", does: "Creates or organizes systems to store, back up and secure data against breaches.", says: "A database administrator <b>is responsible for backing up</b> data." },
+          { icon: "🛡️", role: "Information security analyst", does: "Plans and carries out measures to protect networks and systems, monitors them for attacks and performs penetration tests.", says: "A security analyst <b>protects</b> networks and systems." },
+          { icon: "🎧", role: "IT support specialist", does: "Helps computer users, solves technical problems and sets up accounts.", says: "A support specialist <b>needs to be</b> patient." },
+          { icon: "📊", role: "Systems analyst", does: "Studies an organization's systems and designs ways to improve them.", says: "A systems analyst <b>studies</b> systems and <b>designs</b> improvements." },
+          { icon: "🐞", role: "QA analyst / tester", does: "Tests applications and programs and reports defects (bugs).", says: "A QA tester <b>tests</b> new software and <b>reports</b> bugs." }
         ] },
         { t: "p", html: "<small><i>Duties paraphrased from the U.S. BLS Occupational Outlook Handbook (supplementary). Compare Infotech Unit 26 “Jobs in ICT” (p. 129); PEU ICT Unit 18A “Jobs in computing” (p. 46).</i></small>" }
       ]
