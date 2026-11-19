@@ -8,88 +8,88 @@ window.EXTRA = {
       "intro": "Choose the best answer.",
       "items": [
         {
-          "q": "Binary is base…",
+          "q": "In hex, A stands for…",
           "options": [
-            "8",
+            "1",
             "16",
-            "10",
-            "2"
+            "11",
+            "10"
           ],
           "answer": 3,
-          "why": "Binary is base 2: only 0 and 1.",
+          "why": "A = 10, B = 11 … F = 15.",
           "topic": "four systems"
         },
         {
-          "q": "bit is short for…",
+          "q": "Binary place values: 1, 2, 4, 8, 16, ___",
           "options": [
-            "byte item",
-            "binary digit",
-            "base unit",
-            "basic integer"
+            "24",
+            "32",
+            "64",
+            "20"
           ],
           "answer": 1,
-          "why": "bit = binary digit: one digit in binary, 0 or 1.",
-          "topic": "key terms"
-        },
-        {
-          "q": "#FF0000 is…",
-          "options": [
-            "decimal",
-            "octal",
-            "binary",
-            "hex"
-          ],
-          "answer": 3,
-          "why": "# in colour codes = hex: #FF0000 = red.",
-          "topic": "four systems"
-        },
-        {
-          "q": "Binary place values: 1, 2, 4, 8, ___",
-          "options": [
-            "16",
-            "12",
-            "10",
-            "32"
-          ],
-          "answer": 0,
-          "why": "Each place value is twice the one to its right: 16.",
+          "why": "Each place value is twice the one to its right.",
           "topic": "place value"
         },
         {
-          "q": "In binary, say 0 as…",
+          "q": "One binary digit is a…",
           "options": [
-            "oh",
-            "zero",
-            "nil",
-            "nought"
+            "bit",
+            "base",
+            "byte",
+            "hex"
           ],
-          "answer": 1,
-          "why": "In binary, say zero, not oh.",
+          "answer": 0,
+          "why": "bit = binary digit.",
+          "topic": "key terms"
+        },
+        {
+          "q": "10² is read as…",
+          "options": [
+            "twenty",
+            "ten two",
+            "ten squared",
+            "ten double"
+          ],
+          "answer": 2,
+          "why": "² = squared, ³ = cubed.",
           "topic": "saying numbers"
         },
         {
-          "q": "octet =",
+          "q": "Everyday prices and dates are written in…",
           "options": [
-            "4 bits",
-            "16 bits",
-            "8 bytes",
-            "8 bits"
+            "decimal",
+            "binary",
+            "hexadecimal",
+            "octal"
+          ],
+          "answer": 0,
+          "why": "Decimal (base 10) is for everyday numbers.",
+          "topic": "four systems"
+        },
+        {
+          "q": "The prefix bi- means…",
+          "options": [
+            "six",
+            "ten",
+            "eight",
+            "two"
           ],
           "answer": 3,
-          "why": "octet = 8 bits, in networking.",
+          "why": "bi- = two: binary, bit.",
           "topic": "word parts"
         },
         {
-          "q": "Inside a processor, transistors act as…",
+          "q": "MSB stands for…",
           "options": [
-            "screens",
-            "switches",
-            "fuses",
-            "drives"
+            "main storage byte",
+            "most significant bit",
+            "maximum speed bit",
+            "memory size base"
           ],
           "answer": 1,
-          "why": "Billions of tiny transistors act as switches: on or off.",
-          "topic": "reading"
+          "why": "The most significant bit is the leftmost one; the rightmost is the LSB.",
+          "topic": "place value"
         }
       ],
       "draw": 5
@@ -251,100 +251,100 @@ window.EXTRA = {
       "intro": "Precise questions. Read every option before you choose.",
       "items": [
         {
-          "q": "Split 11001000 into two groups of four bits. In hex it is…",
+          "q": "Convert decimal 45 to binary.",
           "options": [
-            "C8",
-            "B8",
-            "C0",
-            "8C"
+            "101101",
+            "100101",
+            "101011",
+            "110101"
           ],
           "answer": 0,
-          "why": "1100 = 12 = C; 1000 = 8: C8 (= 12 × 16 + 8 = 200).",
+          "why": "45 = 32 + 8 + 4 + 1 → 1 0 1 1 0 1.",
           "topic": "place value"
         },
         {
-          "q": "Place value = the base to the power of the position, counting from…",
+          "q": "Convert binary 10111110 to hex, four bits at a time.",
           "options": [
-            "0 on the right",
-            "1 on the left",
-            "1 on the right",
-            "0 on the left"
+            "EB",
+            "BE",
+            "B6",
+            "BF"
           ],
-          "answer": 0,
-          "why": "Counting from 0 on the right: 2⁰ = 1, 2¹ = 2, 2² = 4…",
+          "answer": 1,
+          "why": "1011 = 11 = B; 1110 = 14 = E → BE. EB swaps the groups.",
           "topic": "place value"
         },
         {
-          "q": "192.168.1.10 on a router label is written in…",
+          "q": "Which of these equals thirty-one?",
           "options": [
-            "decimal",
-            "octal",
-            "binary",
-            "hexadecimal"
+            "35₈",
+            "0b11110",
+            "0x1F",
+            "0x31"
           ],
-          "answer": 0,
-          "why": "Decimal: four decimal numbers separated by dots, digits 0–9 only.",
+          "answer": 2,
+          "why": "0x1F = 16 + 15 = 31; 0b11110 = 30; 35₈ = 3 × 8 + 5 = 29; 0x31 = 49.",
           "topic": "four systems"
         },
         {
-          "q": "Read <b>0x2F</b> aloud.",
+          "q": "In a hex number, what is the place value of the third digit from the right?",
           "options": [
-            "two F times",
-            "hex two-F",
-            "oh ex two F",
-            "zero two F"
-          ],
-          "answer": 1,
-          "why": "0x2F: hex two-F (or “zero X two F”).",
-          "topic": "saying numbers"
-        },
-        {
-          "q": "Which is the right way to read <b>chmod 755</b> in class?",
-          "options": [
-            "change mode seventy-five",
-            "chmod seven hundred fifty-five",
-            "chmod seven-fifty-five",
-            "C-H-mod seven-five-five"
-          ],
-          "answer": 3,
-          "why": "C-H-mod seven-five-five: the digits are said one by one.",
-          "topic": "saying numbers"
-        },
-        {
-          "q": "hexa- + deci- = ?",
-          "options": [
-            "16 + 10 = 26",
-            "2 + 10 = 12",
-            "6 + 10 = 16",
-            "6 + 8 = 14"
+            "512",
+            "128",
+            "256",
+            "16"
           ],
           "answer": 2,
-          "why": "hexa- = six, deci- = ten: hexadecimal = base 16.",
-          "topic": "word parts"
+          "why": "Positions count from 0 on the right: the third digit is position 2, so 16² = 256.",
+          "topic": "place value"
         },
         {
-          "q": "Each binary digit is called…",
+          "q": "A student reads 110₂ as “one hundred and ten”. What is the problem?",
           "options": [
-            "a byte",
-            "a bit",
-            "a hex",
-            "a switch"
+            "Binary numbers are never read aloud in class.",
+            "Binary is read digit by digit: one-one-zero.",
+            "It should be one hundred ten, without and.",
+            "It should be read as its decimal value: six."
           ],
           "answer": 1,
-          "why": "Each binary digit is called a bit.",
-          "topic": "reading"
+          "why": "Read binary digit by digit with the base; one hundred and ten is a decimal number.",
+          "topic": "saying numbers"
         },
         {
-          "q": "17₈: what does the subscript 8 show?",
+          "q": "One byte's top value is written FF in hex. Why?",
           "options": [
-            "the place value",
-            "the base (octal)",
-            "the bit count",
-            "the exponent"
+            "Hex digits stop at F because keyboards stop there.",
+            "FF is the first byte value that needs three digits.",
+            "Two hex digits = 8 bits; FF = 255, the top value.",
+            "F is the 16th letter, so FF means 16 × 16 = 256."
           ],
-          "answer": 1,
-          "why": "Notation: the subscript shows the base; 17₈ is octal.",
-          "topic": "key terms"
+          "answer": 2,
+          "why": "One hex digit = 4 bits, so two digits = 8 bits = one byte; the largest is 11111111 = 255 = FF.",
+          "topic": "four systems"
+        },
+        {
+          "q": "A sales report says “the figures rose”. What is a figure here?",
+          "options": [
+            "a written number in a text",
+            "one digit inside a number",
+            "a binary digit, 0 or 1",
+            "a hex letter from A to F"
+          ],
+          "answer": 0,
+          "why": "A figure is a written number in a text (sales figures). A digit is one symbol in a number.",
+          "topic": "number vs digit"
+        },
+        {
+          "q": "An engineer proposes a chip that stores decimal directly, with ten voltage levels. Based on the reading, what is the main risk?",
+          "options": [
+            "Ten levels would make all numbers shorter.",
+            "Decimal would need far too few transistors.",
+            "Ten levels are harder to tell apart reliably.",
+            "The chip could no longer use any hex codes."
+          ],
+          "answer": 2,
+          "why": "The reason for binary is physical: two states (on/off) are easier and more reliable to detect than ten levels.",
+          "topic": "why binary"
         }
       ],
       "draw": 6

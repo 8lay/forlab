@@ -224,24 +224,25 @@ window.LECTURE = {
   ],
 
   /* the final quiz: 10 questions per attempt, drawn from this bank across its topics */
+  /* the final quiz: 10 questions per attempt, drawn from this bank across its topics */
   quizSize: 10,
   quiz: [
-    { q: "Another word for the <b>base</b> of a number system is…", options: ["notation","exponent","digit","radix"], answer: 3, why: "base (radix) = how many different digits a system uses.", topic: "key terms" },
-    { q: "In 2³, what is the 3 called?", options: ["the exponent","the base","the digit","the value"], answer: 0, why: "power (exponent): how many times a number is multiplied by itself: 2³ = 2 × 2 × 2.", topic: "key terms" },
-    { q: "<b>0b1011</b>: what does the prefix 0b show?", options: ["the number is small","the number is binary","the number is octal","the number is hex"], answer: 1, why: "0b means the number is written in binary; 0x means hexadecimal.", topic: "key terms" },
-    { q: "How is 255 written in <b>octal</b>?", options: ["377","11111111","FF","255"], answer: 0, why: "255 = 11111111 (binary) = 377 (octal) = FF (hex).", topic: "four systems" },
-    { q: "Where do we see <b>octal</b> in computing?", options: ["prices and dates","web colour codes","memory addresses","Linux permissions"], answer: 3, why: "Octal: file permissions in Linux, e.g. chmod 755.", topic: "four systems" },
-    { q: "Which digit value does hex <b>D</b> represent?", options: ["13","14","12","11"], answer: 0, why: "A = 10, B = 11, C = 12, D = 13, E = 14, F = 15.", topic: "four systems" },
-    { q: "What is binary <b>1011</b> in decimal?", options: ["9","11","1,011","13"], answer: 1, why: "1 × 8 + 0 × 4 + 1 × 2 + 1 × 1 = 11.", topic: "place value" },
-    { q: "What is hex <b>2F</b> in decimal?", options: ["32","47","215","62"], answer: 1, why: "2F = 2 × 16 + 15 = 47.", topic: "place value" },
-    { q: "Which bit is the <b>most significant bit</b>?", options: ["the leftmost bit","any bit set to 1","the rightmost bit","the middle bit"], answer: 0, why: "The leftmost bit is the MSB; the rightmost is the LSB.", topic: "place value" },
-    { q: "A student reads <b>1011₂</b> aloud. What should they say?", options: ["ten-eleven, base two","eleven, in binary form","one thousand and eleven, base two","one-zero-one-one, base two"], answer: 3, why: "Say each digit: one-zero-one-one, base two (not one thousand and eleven).", topic: "saying numbers" },
-    { q: "<b>10³</b> is read as…", options: ["thirty","ten three","ten squared","ten cubed"], answer: 3, why: "10² = ten squared; 10³ = ten cubed.", topic: "saying numbers" },
-    { q: "The prefix <b>oct-</b> means…", options: ["two","six","eight","twelve"], answer: 2, why: "oct- = eight: octal, octet (8 bits in networking).", topic: "word parts" },
-    { q: "Where is the stress in <b>hexadecimal</b>?", options: ["hexaDEcimal","hexADecimal","HEXadecimal","hexadeciMAL"], answer: 0, why: "hexaDEcimal /ˌheksəˈdesɪml/.", topic: "word parts" },
-    { q: "“352 is a three-___ number.”", options: ["bit","digits","digit","figure"], answer: 2, why: "number vs digit: 352 is a three-digit number (a compound adjective, no plural).", topic: "word parts" },
-    { q: "Why do computers use binary?", options: ["Hex is too slow for processors.","Humans count in binary.","Two states are easier to detect.","Binary numbers are short."], answer: 2, why: "Transistors act as switches with two states; two states are easier and more reliable to detect than ten voltage levels.", topic: "reading" },
-    { q: "Why do programmers often write binary as hex?", options: ["Computers cannot process binary data at all.","Hex numbers use much less memory.","Hex is shorter and easier to read.","Binary has ten digits to remember."], answer: 2, why: "Binary numbers are long and hard for people to read; one hex digit = four bits.", topic: "reading" }
+    { q: "How many bits are in <b>0b1011</b>?", options: ["11","2","6","4"], answer: 3, why: "0b is only the prefix that says “binary”; the number 1011 has four binary digits (bits).", topic: "key terms" },
+    { q: "The base (radix) of a number system tells you…", options: ["the value of the leftmost digit","how many different digits it uses","the largest number it can show","how many bits there are in a byte"], answer: 1, why: "Base = how many different digits: decimal 10, binary 2, octal 8, hex 16.", topic: "key terms" },
+    { q: "In 2⁵, which number is the exponent, and what does it mean?", options: ["2: the system has base 5","2: multiply 5 by itself 2 times","5: add 2 to itself 5 times","5: multiply 2 by itself 5 times"], answer: 3, why: "power (exponent) = how many times a number is multiplied by itself: 2⁵ = 2 × 2 × 2 × 2 × 2 = 32.", topic: "key terms" },
+    { q: "Which number <b>cannot</b> be octal?", options: ["147","620","739","305"], answer: 2, why: "Octal uses only the digits 0–7, so a 9 is impossible.", topic: "four systems" },
+    { q: "One value is written FF in one system and 377 in another. Which two systems?", options: ["octal and decimal","hexadecimal and octal","decimal and hexadecimal","binary and octal"], answer: 1, why: "255 = 11111111 (binary) = 377 (octal) = FF (hex).", topic: "four systems" },
+    { q: "Where are you most likely to meet octal today?", options: ["prices and dates","memory addresses","web colour codes","Linux file permissions"], answer: 3, why: "Octal: file permissions in Linux (chmod 755). Colour codes and memory addresses are hex; prices are decimal.", topic: "four systems" },
+    { q: "What is binary 11010 in decimal?", options: ["26","13","11,010","52"], answer: 0, why: "16 + 8 + 0 + 2 + 0 = 26.", topic: "place value" },
+    { q: "What is hex 3C in decimal?", options: ["60","36","312","48"], answer: 0, why: "3 × 16 + C (12) = 48 + 12 = 60. 48 forgets the C.", topic: "place value" },
+    { q: "In 10110, which bit is the most significant (MSB), and what is its place value?", options: ["the rightmost 0: 1","the rightmost 0: 16","the leftmost 1: 16","the leftmost 1: 1"], answer: 2, why: "The MSB is the leftmost bit; counting positions from 0 on the right, it is position 4: 2⁴ = 16.", topic: "place value" },
+    { q: "A teacher says “ten cubed”. What did she write?", options: ["10 × 3","3¹⁰","10³","10²"], answer: 2, why: "squared = ², cubed = ³: 10³ = 1,000.", topic: "saying numbers" },
+    { q: "How do you read 0b101 aloud?", options: ["oh-one-oh-one","zero b one hundred one","binary one-zero-one","one hundred and one"], answer: 2, why: "Say binary digit by digit, and say zero, not oh.", topic: "saying numbers" },
+    { q: "hexa- + decimal → hexadecimal. Which base does it name, and why?", options: ["16, from 6 + 10","60, from 6 × 10","4, from 10 − 6","8, from 6 + 2"], answer: 0, why: "hexa- = six, deci- = ten: 6 + 10 = 16.", topic: "word parts" },
+    { q: "In networking, an <b>octet</b> is…", options: ["8 bytes","8 hex digits","8 bits","8 digits"], answer: 2, why: "oct- = eight: an octet is 8 bits.", topic: "word parts" },
+    { q: "Why do computers use binary rather than decimal?", options: ["Humans designed computers to count in twos.","Binary numbers are shorter than decimal ones.","Two states are easier and more reliable to detect than ten.","Decimal digits cannot be stored on a chip."], answer: 2, why: "Transistors are switches with two states, on or off; two states are easier and more reliable to tell apart than ten voltage levels. Binary numbers are actually longer.", topic: "why binary" },
+    { q: "A value is 8 bits long. How many hex digits are needed to write it?", options: ["16","8","4","2"], answer: 3, why: "8 bits ÷ 4 bits per hex digit = 2 hex digits (e.g. 11001000 = C8).", topic: "why binary" },
+    { q: "“352 is a three-___ number.”", options: ["digit","figure","digits","number"], answer: 0, why: "A compound adjective before a noun takes no -s: a three-digit number.", topic: "number vs digit" }
   ],
 
   refs: [

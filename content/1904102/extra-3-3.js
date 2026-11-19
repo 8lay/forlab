@@ -8,87 +8,87 @@ window.EXTRA = {
       "intro": "Choose the best answer.",
       "items": [
         {
-          "q": "“It ___ 25 languages.” (include)",
+          "q": "“It runs ___ Windows and macOS.”",
           "options": [
-            "include",
-            "includes",
-            "is include",
-            "including"
+            "on",
+            "for",
+            "with",
+            "at"
           ],
-          "answer": 1,
-          "why": "Present simple, singular subject: includes + noun.",
+          "answer": 0,
+          "why": "runs on a platform; available for; compatible with.",
           "topic": "describing software"
         },
         {
-          "q": "“Available for Android and iOS.”",
+          "q": "“It comes in dark and light themes.” Which label?",
           "options": [
-            "platform",
-            "price",
-            "feature",
-            "function"
+            "a feature",
+            "a platform",
+            "a requirement",
+            "a function"
           ],
           "answer": 0,
-          "why": "platform = the OS it runs on.",
+          "why": "A feature is a part, tool or property of the software.",
           "topic": "function or feature"
         },
         {
-          "q": "inSTALLer: an installer is…",
+          "q": "The lowest specification on which software can run is the ___ requirement.",
           "options": [
-            "a person",
-            "a website",
-            "a licence",
-            "a program"
+            "minimum",
+            "maximum",
+            "optional",
+            "recommended"
           ],
-          "answer": 3,
-          "why": "installer = the program that installs another program.",
-          "topic": "installation"
+          "answer": 0,
+          "why": "Minimum = the lowest; recommended = for good performance.",
+          "topic": "requirements"
         },
         {
-          "q": "send → past participle:",
+          "q": "The first step of a typical installation:",
           "options": [
-            "sends",
-            "sending",
-            "sended",
-            "sent"
+            "activate the licence",
+            "restart the computer",
+            "check the requirements",
+            "copy the program files"
           ],
-          "answer": 3,
-          "why": "Irregular participles: written, run, sent, shown, built, chosen.",
-          "topic": "passive"
-        },
-        {
-          "q": "First step of installing:",
-          "options": [
-            "accept the licence",
-            "check requirements",
-            "launch the app",
-            "copy files"
-          ],
-          "answer": 1,
+          "answer": 2,
           "why": "First, the system requirements are checked.",
           "topic": "installation"
         },
         {
-          "q": "Recommended free storage for CodeCanvas:",
+          "q": "show → past participle:",
           "options": [
-            "1 TB in the cloud",
-            "2 GB on any drive",
-            "10 GB on an SSD",
-            "50 GB on an HDD"
+            "shows",
+            "showed",
+            "showen",
+            "shown"
           ],
-          "answer": 2,
-          "why": "Minimum 2 GB; recommended 10 GB on an SSD.",
-          "topic": "requirements"
+          "answer": 3,
+          "why": "Irregular: show – showed – shown.",
+          "topic": "passive"
         },
         {
-          "q": "synchronised is the ___ spelling.",
+          "q": "“Your password ___ by email.” (send)",
           "options": [
-            "British",
-            "old",
-            "American",
-            "wrong"
+            "is sended",
+            "is sent",
+            "is send",
+            "sent"
           ],
-          "answer": 0,
-          "why": "synchronised (BrE) / synchronized (AmE): both are correct if used consistently.",
+          "answer": 1,
+          "why": "is + past participle; send – sent – sent.",
+          "topic": "passive"
+        },
+        {
+          "q": "synchronised and synchronized are…",
+          "options": [
+            "only correct as synchronised",
+            "both spelling mistakes",
+            "both correct (BrE / AmE)",
+            "only correct as synchronized"
+          ],
+          "answer": 2,
+          "why": "synchronised (BrE) / synchronized (AmE): both are correct if you use one consistently.",
           "topic": "reading"
         }
       ],
@@ -243,100 +243,100 @@ window.EXTRA = {
       "intro": "Precise questions. Read every option before you choose.",
       "items": [
         {
-          "q": "Mobile apps from an app store combine which installation steps?",
+          "q": "Laila has Windows 11, a 4-core CPU, 16 GB RAM, 8 GB free on an SSD and a 1920 × 1080 screen. CodeCanvas recommends 10 GB free on an SSD. What stops her meeting every recommendation?",
           "options": [
-            "none of the seven steps",
-            "the first and last only",
-            "the restart step only",
-            "steps 2–6, automatically"
+            "the screen: 1920 × 1080 is too low",
+            "the free storage: 8 GB, not 10 GB",
+            "the OS: Windows 11 is too new",
+            "the RAM: 16 GB is below the level"
           ],
-          "answer": 3,
-          "why": "A typical desktop installation has seven steps; app stores combine steps 2–6 automatically.",
-          "topic": "installation"
-        },
-        {
-          "q": "Make it passive: “The system displays a message.”",
-          "options": [
-            "A message are displayed.",
-            "A message is display.",
-            "A message displayed.",
-            "A message is displayed."
-          ],
-          "answer": 3,
-          "why": "Singular subject → is + past participle: is displayed.",
-          "topic": "passive"
-        },
-        {
-          "q": "In the automatic update, what happens right <b>after</b> the update is downloaded?",
-          "options": [
-            "It is checked for errors.",
-            "The computer is restarted.",
-            "A notification is displayed.",
-            "The old files are replaced."
-          ],
-          "answer": 0,
-          "why": "Order: notification → downloaded → checked for errors → files replaced → user asked → restart.",
-          "topic": "update process"
-        },
-        {
-          "q": "What is the <b>last</b> step of the automatic update?",
-          "options": [
-            "the update is downloaded",
-            "old files are replaced",
-            "a notification is displayed",
-            "the computer is restarted"
-          ],
-          "answer": 3,
-          "why": "Finally, the computer is restarted and the new version starts.",
-          "topic": "update process"
-        },
-        {
-          "q": "Will CodeCanvas run on 32-bit Windows 10?",
-          "options": [
-            "Yes, with 16 GB RAM.",
-            "Only offline.",
-            "Yes, slowly.",
-            "No: it needs 64-bit."
-          ],
-          "answer": 3,
-          "why": "The minimum OS is Windows 10 (64-bit).",
+          "answer": 1,
+          "why": "Everything else matches the recommended level; only the free SSD space (8 GB) is below the recommended 10 GB.",
           "topic": "requirements"
         },
         {
-          "q": "Which sentence describes a <b>feature</b>?",
+          "q": "Which product sentence uses all three patterns correctly?",
           "options": [
-            "It needs 8 GB of RAM to run.",
-            "It runs on iOS and Android.",
-            "It is free to use.",
-            "It has 40 templates."
+            "It lets users record audio, allows to share notes, and supports for PDF files.",
+            "It let users record audio, allow teams to share notes, and support PDF files.",
+            "It lets users record audio, allows teams to share notes, and supports PDF files.",
+            "It lets users to record audio, allows teams share notes, and supports to PDF files."
           ],
-          "answer": 3,
-          "why": "feature = a part, tool or property: It comes with 40 templates.",
+          "answer": 2,
+          "why": "lets + object + verb; allows + object + to + verb; supports + noun; a singular subject takes -s.",
           "topic": "describing software"
         },
         {
-          "q": "What happens to PageNest notes edited offline?",
+          "q": "Put in order: (a) files are copied (b) the licence is accepted (c) requirements are checked (d) the app is launched",
           "options": [
-            "They are sent to you by email.",
-            "They must be printed first.",
-            "They are deleted at once.",
-            "They sync later."
-          ],
-          "answer": 3,
-          "why": "They are synchronised later, when the device is online.",
-          "topic": "reading"
-        },
-        {
-          "q": "The model software description follows which order?",
-          "options": [
-            "features → definition → price → platforms",
-            "definition → features → licence → installation",
-            "platforms → installation → features → price",
-            "installation → price → features → definition"
+            "b → c → a → d",
+            "c → b → a → d",
+            "c → a → b → d",
+            "a → c → b → d"
           ],
           "answer": 1,
-          "why": "Definition and main function → key features → platforms and licence → installation.",
+          "why": "Requirements first; the licence must be accepted before files are copied; launch comes at the end.",
+          "topic": "installation"
+        },
+        {
+          "q": "Which sentence <b>describes a process</b> in the passive (not an instruction)?",
+          "options": [
+            "Temporary files deleted at the end.",
+            "Temporary files are deleted at the end.",
+            "Temporary files are delete at the end.",
+            "Delete the temporary files at the end."
+          ],
+          "answer": 1,
+          "why": "Description = be + past participle. Delete … is an instruction (imperative); the other two drop be or the participle.",
+          "topic": "passive"
+        },
+        {
+          "q": "Which line is a <b>feature</b> (a part, tool or property), not a function?",
+          "options": [
+            "It lets users share notebooks.",
+            "It syncs notes across devices.",
+            "It has a built-in PDF viewer.",
+            "It converts handwriting into text."
+          ],
+          "answer": 2,
+          "why": "has a built-in viewer names a part of the software. The others describe actions (functions).",
+          "topic": "function or feature"
+        },
+        {
+          "q": "“Her laptop ___ all the minimum requirements.”",
+          "options": [
+            "answers",
+            "meets",
+            "fits with",
+            "reaches to"
+          ],
+          "answer": 1,
+          "why": "The collocation is meet the requirements (also is below / above the recommended level).",
+          "topic": "requirements"
+        },
+        {
+          "q": "Which sentence mixes a description with an instruction by mistake?",
+          "options": [
+            "First, the installer is downloaded; then it is run.",
+            "The installer is downloaded, and then it is run.",
+            "The installer is downloaded, and then run it.",
+            "The installer is downloaded and then run."
+          ],
+          "answer": 2,
+          "why": "run it is an imperative inside a passive description. Describing a process ≠ giving instructions.",
           "topic": "writing"
+        },
+        {
+          "q": "In the PageNest text: 25 students want to edit one shared notebook at the same time. What does the text suggest?",
+          "options": [
+            "It works only with Pro and its 100 GB of storage.",
+            "It is too many: up to 20 users can edit it at once.",
+            "It works only offline, and the notes sync later.",
+            "It works: the text gives no limit on users."
+          ],
+          "answer": 1,
+          "why": "With shared notebooks, up to 20 users can edit the same notebook at the same time.",
+          "topic": "reading"
         }
       ],
       "draw": 6

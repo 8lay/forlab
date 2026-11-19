@@ -8,88 +8,88 @@ window.EXTRA = {
       "intro": "Choose the best answer.",
       "items": [
         {
-          "q": "PDF stands for…",
+          "q": "The webcam on your laptop is…",
           "options": [
-            "Printed Data Folder",
-            "Public Document File Format",
-            "Portable Document Format",
-            "Personal Data File Format"
-          ],
-          "answer": 2,
-          "why": "PDF = Portable Document Format.",
-          "topic": "full forms"
-        },
-        {
-          "q": "___ IT manager",
-          "options": [
-            "–",
-            "a",
-            "an",
-            "the"
-          ],
-          "answer": 2,
-          "why": "I is said /aɪ/, a vowel sound: an IT manager.",
-          "topic": "a or an"
-        },
-        {
-          "q": "multitasking: multi- means…",
-          "options": [
-            "again",
-            "many",
-            "small",
-            "between"
-          ],
-          "answer": 1,
-          "why": "multi-: many (multimedia, multitasking, multiplayer).",
-          "topic": "prefixes"
-        },
-        {
-          "q": "“Every ___ has a password.”",
-          "options": [
+            "a network",
+            "a file",
             "software",
-            "user",
-            "data",
             "hardware"
           ],
-          "answer": 1,
-          "why": "user (C): a person who uses a computer or system.",
+          "answer": 3,
+          "why": "Hardware = the physical parts you can touch.",
           "topic": "core terms"
         },
         {
-          "q": "-ware words are…",
+          "q": "“I need ___ data for my project.”",
           "options": [
-            "countable",
-            "uncountable",
-            "plural",
-            "verbs"
+            "many",
+            "some",
+            "a",
+            "an"
           ],
           "answer": 1,
-          "why": "-ware nouns are uncountable: some malware, not a malware.",
+          "why": "data is usually uncountable: some data, not a data or many data.",
+          "topic": "countability"
+        },
+        {
+          "q": "The printer prints your essay. Which stage is this?",
+          "options": [
+            "output",
+            "input",
+            "process",
+            "storage"
+          ],
+          "answer": 0,
+          "why": "Results come out of the computer: output.",
+          "topic": "data and information"
+        },
+        {
+          "q": "“Click ___ to load the page again.”",
+          "options": [
+            "Defresh",
+            "Refresh",
+            "Unfresh",
+            "Prefresh"
+          ],
+          "answer": 1,
+          "why": "re- = again: refresh, restart, reload.",
+          "topic": "prefixes"
+        },
+        {
+          "q": "“A ___ is a device that copies paper documents into a computer.” (scan)",
+          "options": [
+            "scanned",
+            "scanning",
+            "scanner",
+            "scans"
+          ],
+          "answer": 2,
+          "why": "-er makes a noun for a person or a device: scanner, printer.",
           "topic": "suffixes"
         },
         {
-          "q": "Which needs a hyphen before a noun?",
+          "q": "Which word is a compound noun?",
           "options": [
-            "a user friendly app",
-            "a user friendly-app",
-            "a user-friendly app",
-            "a userfriendly app"
+            "screenshot",
+            "reboot",
+            "printer",
+            "security"
           ],
-          "answer": 2,
-          "why": "Use a hyphen in a compound adjective before a noun: a user-friendly app.",
+          "answer": 0,
+          "why": "screen + shot. printer and security have suffixes; reboot has a prefix.",
           "topic": "compounds"
         },
         {
-          "q": "CPU is said letter by letter. It is…",
+          "q": "“___ the file in your English folder.”",
           "options": [
-            "a short clipping",
-            "an initialism",
-            "an acronym",
-            "a two-word blend"
+            "Make",
+            "Do",
+            "Save",
+            "Put on"
           ],
-          "answer": 1,
-          "why": "An initialism is said letter by letter: PC, CPU, USB, URL.",
-          "topic": "abbreviation types"
+          "answer": 2,
+          "why": "The collocation is save a file.",
+          "topic": "collocations"
         }
       ],
       "draw": 5
@@ -254,100 +254,100 @@ window.EXTRA = {
       "intro": "Precise questions. Read every option before you choose.",
       "items": [
         {
-          "q": "Retrieving data from memory into the CPU registers is called…",
+          "q": "You move the mouse. In the hardware pipeline, what reaches the CPU first?",
           "options": [
-            "rendering",
-            "fetching",
-            "uploading",
-            "storing data"
-          ],
-          "answer": 1,
-          "why": "The process of retrieving data from memory to store it in the CPU registers is called fetching.",
-          "topic": "computer cycle"
-        },
-        {
-          "q": "Which word completes the family <i>connect – connection – ___ (adjective)</i>?",
-          "options": [
-            "connector",
-            "connectivity",
-            "connecting",
-            "connected"
+            "a packet sent from the cloud",
+            "a file that was saved on the SSD",
+            "an output shown on the screen",
+            "an interrupt from the USB controller"
           ],
           "answer": 3,
-          "why": "connected is the adjective; connectivity is a noun (a quality).",
-          "topic": "word families"
+          "why": "The mouse sends a packet of x, y coordinates to the USB controller, which sends an interrupt to the CPU; the CPU then reads the data into its registers.",
+          "topic": "data and information"
         },
         {
-          "q": "Which full form is correct?",
+          "q": "An antivirus finds one harmful program. Which sentence is correct?",
           "options": [
-            "OS: Online System",
-            "AI: Automated Interface",
-            "HTML: HyperText Markup Language",
-            "ICT: Internet Computer Technology"
+            "Some malware was found on the laptop.",
+            "A malware was found on the laptop.",
+            "A malwares was found on the laptop.",
+            "Some malwares were found on the laptop."
+          ],
+          "answer": 0,
+          "why": "-ware nouns are uncountable: some malware (or a piece of malware), never a malware or malwares.",
+          "topic": "suffixes"
+        },
+        {
+          "q": "A web page reacts as you click and type: the user and the system communicate. It is…",
+          "options": [
+            "multiactive",
+            "deactive",
+            "interactive",
+            "preactive"
           ],
           "answer": 2,
-          "why": "HTML = HyperText Markup Language; ICT = Information and Communication Technology; OS = Operating System; AI = Artificial Intelligence.",
-          "topic": "full forms"
-        },
-        {
-          "q": "Which pair is right in <b>both</b> parts?",
-          "options": [
-            "an URL / an HTML page",
-            "an URL / a HTML page",
-            "a URL / an HTML page",
-            "a URL / a HTML page"
-          ],
-          "answer": 2,
-          "why": "a URL (/juː/, a consonant sound); an HTML page (/eɪtʃ/, a vowel sound).",
-          "topic": "a or an"
-        },
-        {
-          "q": "We <b>enter</b> a password. What do we do to a website?",
-          "options": [
-            "install it",
-            "go to it",
-            "enter it",
-            "launch it"
-          ],
-          "answer": 1,
-          "why": "We go to (or visit) a website; we enter data or a password.",
-          "topic": "collocations"
-        },
-        {
-          "q": "Which word has a prefix that means <b>at a distance</b>?",
-          "options": [
-            "microchip",
-            "e-learning",
-            "teleconference",
-            "interface"
-          ],
-          "answer": 2,
-          "why": "tele-: at a distance (telecommunications, teleconference).",
+          "why": "inter- = between: interactive, interface, Internet.",
           "topic": "prefixes"
         },
         {
-          "q": "<b>printout</b>, <b>backup</b> and <b>login</b> are nouns formed from…",
+          "q": "A headline: “___ steal data from 2,000 accounts.”",
           "options": [
-            "adjective + noun",
-            "noun + noun",
-            "prefix + root",
-            "verb + particle"
+            "Cybercrimes",
+            "Cyberattack",
+            "Cybersecurities",
+            "Cybercriminals"
           ],
           "answer": 3,
-          "why": "verb + particle → noun: print out → printout, back up → backup, log in → login.",
+          "why": "The verb steal needs people as the subject: cyber- + criminal (a person) + -s. A crime or an attack cannot steal.",
+          "topic": "word families"
+        },
+        {
+          "q": "Which sentence uses the verb and the noun correctly?",
+          "options": [
+            "Printout the page, then put the printout in my box.",
+            "Printout the page, then put the print out in my box.",
+            "Print the page, then put the printout in my box.",
+            "Print out the page, then put the print out in my box."
+          ],
+          "answer": 2,
+          "why": "Verb + particle is two words (print or print out); the noun made from it is one word: a printout.",
           "topic": "compounds"
         },
         {
-          "q": "Which suffix pair are <b>both</b> correct spellings of the same verb ending?",
+          "q": "A friend says: “I did the antivirus last night.” What would an IT professional say?",
           "options": [
-            "-er / -ist",
-            "-ize / -ise",
-            "-able / -ably",
-            "-tion / -ment"
+            "I entered the antivirus last night.",
+            "I went to the antivirus last night.",
+            "I ran the antivirus last night.",
+            "I made the antivirus last night."
+          ],
+          "answer": 2,
+          "why": "We run (or launch) a program; we write code, enter data and go to a website.",
+          "topic": "collocations"
+        },
+        {
+          "q": "“The scanner is broken, so the developer called a specialist.” How many words name a <b>person</b>?",
+          "options": [
+            "three",
+            "two",
+            "none",
+            "one"
           ],
           "answer": 1,
-          "why": "-ize (US) and -ise (UK) are both correct; choose one and be consistent.",
-          "topic": "suffixes"
+          "why": "developer and specialist are people. scanner uses -er too, but it names a device.",
+          "topic": "word families"
+        },
+        {
+          "q": "Which is written correctly?",
+          "options": [
+            "two PC and three URL",
+            "two PCs and three URLs",
+            "two PC's and three URL's",
+            "two PCS and three URLS"
+          ],
+          "answer": 1,
+          "why": "Plurals of abbreviations take a small -s and no apostrophe: PCs, URLs.",
+          "topic": "abbreviations"
         }
       ],
       "draw": 6
