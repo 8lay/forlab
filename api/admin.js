@@ -13,6 +13,25 @@ export function registerAdminRoutes(app, { requireAdmin, getAccounts, guard }) {
     }
   });
 
+  // Owner only: whether new accounts can be created, and switching it. Existing accounts are not affected.
+  app.get("/api/admin/signups", requireAdmin, async (_req, res) => {
+    try {
+      return res.json({ open: accounts() ? await accounts().signupsOpen() : true });
+    } catch (error) {
+      console.error("Failed to read the sign-up setting", error);
+      return res.status(500).json({ error: "Unable to read the setting" });
+    }
+  });
+  app.post("/api/admin/signups", requireAdmin, async (req, res) => {
+    if (!req.body || typeof req.body.open !== "boolean") return res.status(400).json({ error: "open must be true or false" });
+    try {
+      return res.json({ open: await accounts().setSignupsOpen(req.body.open) });
+    } catch (error) {
+      console.error("Failed to change the sign-up setting", error);
+      return res.status(500).json({ error: "Unable to change the setting" });
+    }
+  });
+
   // Owner only: every account, with its reference, and the state of its account and network blocks.
   app.get("/api/admin/users", requireAdmin, async (_req, res) => {
     try {

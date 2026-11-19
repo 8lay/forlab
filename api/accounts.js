@@ -126,7 +126,30 @@ export function mergeData(current, patch, base) {
 
 /* getUsers: async () => the MongoDB `users` collection, or null when no database is configured.
    getSecret: () => the session secret, or a falsy value when it is not configured. */
-export function registerAccountRoutes(app, { getUsers, getSecret, ipKeyOf = () => null, limits = {} }) {
+export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = async () => null, ipKeyOf = () => null, limits = {} }) {
+  /* New accounts can be switched off from the admin board (settings document "signups"). Open unless the owner closed
+     them; read at most every 30 seconds, and at once on this server when the owner changes it. */
+  let signups = { open: true, at: 0 };
+  async function signupsOpen() {
+    if (Date.now() - signups.at < 30 * 1000) return signups.open;
+    try {
+      const settings = await getSettings();
+      const doc = settings ? await settings.findOne({ _id: "signups" }) : null;
+      signups = { open: !doc || doc.open !== false, at: Date.now() };
+    } catch (error) {
+      console.error("Could not read the sign-up setting", error);
+      signups = { open: signups.open, at: Date.now() };
+    }
+    return signups.open;
+  }
+  async function setSignupsOpen(open) {
+    const settings = await getSettings();
+    if (!settings) throw new Error("Settings are not configured");
+    await settings.updateOne({ _id: "signups" }, { $set: { open: !!open, changedAt: new Date() } }, { upsert: true });
+    signups = { open: !!open, at: Date.now() };
+    return signups.open;
+  }
+
   const limiter = (windowMs, limit, message) => makeLimiter({ windowMs, limit, message });
   /* Password guessing spread over many addresses still hits one account: failed sign-ins are also limited per
      username. Successful sign-ins do not count. */
@@ -333,6 +356,10 @@ export function registerAccountRoutes(app, { getUsers, getSecret, ipKeyOf = () =
   }));
 
   app.post("/api/account/register", registerLimiter, route(async (req, res, collection) => {
+    /* closed by the owner: a plain failure, with nothing that says sign-ups are off */
+    if (!(await signupsOpen())) {
+      return res.status(503).json({ error: "Something went wrong. Please try again later." });
+    }
     const credentials = readCredentials(req.body);
     if (credentials.error) {
       return res.status(400).json({ error: credentials.error });
@@ -546,7 +573,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, ipKeyOf = () =
     return user;
   }
 
-  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser };
+  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, signupsOpen, setSignupsOpen };
 }
 
 export const accountBodyParser = express.json({ limit: "100kb" });
