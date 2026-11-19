@@ -1,3 +1,4 @@
+import { DEFAULT_VOICE } from "./voice.js";
 /* The owner's routes for accounts: the trace tool's mark seeds, the users list, and blocking.
    requireAdmin: the admin-token middleware. getAccounts: () => what registerAccountRoutes returned.
    guard: what registerGuardRoutes returned. */
@@ -26,24 +27,34 @@ export function registerAdminRoutes(app, { requireAdmin, getAccounts, guard }) {
     }
   });
 
-  // Owner only: whether new accounts and signing in are open, and switching it. Admin accounts can always sign in.
-  app.get("/api/admin/signups", requireAdmin, async (_req, res) => {
-    try {
-      return res.json({ open: accounts() ? await accounts().signupsOpen() : true });
-    } catch (error) {
-      console.error("Failed to read the sign-up setting", error);
-      return res.status(500).json({ error: "Unable to read the setting" });
-    }
+  // Owner only: whether the natural (Azure) voice is set up, and which voice it is. Without it, readers hear the
+  // voice built into their own device.
+  app.get("/api/admin/voice", requireAdmin, (_req, res) => {
+    const configured = !!(process.env.SPEECH_KEY && process.env.SPEECH_REGION);
+    return res.json({ configured, voice: configured ? (process.env.SPEECH_VOICE || DEFAULT_VOICE) : null, region: configured ? process.env.SPEECH_REGION : null });
   });
-  app.post("/api/admin/signups", requireAdmin, async (req, res) => {
-    if (!req.body || typeof req.body.open !== "boolean") return res.status(400).json({ error: "open must be true or false" });
-    try {
-      return res.json({ open: await accounts().setSignupsOpen(req.body.open) });
-    } catch (error) {
-      console.error("Failed to change the sign-up setting", error);
-      return res.status(500).json({ error: "Unable to change the setting" });
-    }
-  });
+
+  // Owner only: the two switches. "signups": new accounts. "signin": signing in and staying signed in (admin accounts
+  // always can; everyone else is signed out for now while it is off, and keeps their progress).
+  for (const [name, get, set] of [["signups", "signupsOpen", "setSignupsOpen"], ["signin", "signinOpen", "setSigninOpen"]]) {
+    app.get(`/api/admin/${name}`, requireAdmin, async (_req, res) => {
+      try {
+        return res.json({ open: accounts() ? await accounts()[get]() : true });
+      } catch (error) {
+        console.error(`Failed to read the ${name} setting`, error);
+        return res.status(500).json({ error: "Unable to read the setting" });
+      }
+    });
+    app.post(`/api/admin/${name}`, requireAdmin, async (req, res) => {
+      if (!req.body || typeof req.body.open !== "boolean") return res.status(400).json({ error: "open must be true or false" });
+      try {
+        return res.json({ open: await accounts()[set](req.body.open) });
+      } catch (error) {
+        console.error(`Failed to change the ${name} setting`, error);
+        return res.status(500).json({ error: "Unable to change the setting" });
+      }
+    });
+  }
 
   // Owner only: every account, with its reference, and the state of its account and network blocks.
   app.get("/api/admin/users", requireAdmin, async (_req, res) => {

@@ -127,28 +127,39 @@ export function mergeData(current, patch, base) {
 /* getUsers: async () => the MongoDB `users` collection, or null when no database is configured.
    getSecret: () => the session secret, or a falsy value when it is not configured. */
 export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = async () => null, ipKeyOf = () => null, limits = {} }) {
-  /* New accounts can be switched off from the admin board (settings document "signups"). Open unless the owner closed
-     them; read at most every 30 seconds, and at once on this server when the owner changes it. */
-  let signups = { open: true, at: 0 };
-  async function signupsOpen() {
-    if (Date.now() - signups.at < 30 * 1000) return signups.open;
+  /* Two switches on the admin board, each a settings document: "signups" (new accounts) and "signin" (signing in
+     and staying signed in). Both are on unless the owner turned them off; each is read at most every 30 seconds,
+     and at once on this server when the owner changes it. */
+  const switches = { signups: { open: true, at: 0 }, signin: { open: true, at: 0 } };
+  async function switchOpen(name) {
+    const s = switches[name];
+    if (Date.now() - s.at < 30 * 1000) return s.open;
     try {
       const settings = await getSettings();
-      const doc = settings ? await settings.findOne({ _id: "signups" }) : null;
-      signups = { open: !doc || doc.open !== false, at: Date.now() };
+      const doc = settings ? await settings.findOne({ _id: name }) : null;
+      switches[name] = { open: !doc || doc.open !== false, at: Date.now() };
     } catch (error) {
-      console.error("Could not read the sign-up setting", error);
-      signups = { open: signups.open, at: Date.now() };
+      console.error("Could not read the " + name + " setting", error);
+      switches[name] = { open: s.open, at: Date.now() };
     }
-    return signups.open;
+    return switches[name].open;
   }
-  async function setSignupsOpen(open) {
+  async function setSwitch(name, open) {
     const settings = await getSettings();
     if (!settings) throw new Error("Settings are not configured");
-    await settings.updateOne({ _id: "signups" }, { $set: { open: !!open, changedAt: new Date() } }, { upsert: true });
-    signups = { open: !!open, at: Date.now() };
-    return signups.open;
+    await settings.updateOne({ _id: name }, { $set: { open: !!open, changedAt: new Date() } }, { upsert: true });
+    switches[name] = { open: !!open, at: Date.now() };
+    return switches[name].open;
   }
+  const signupsOpen = () => switchOpen("signups");
+  const setSignupsOpen = (open) => setSwitch("signups", open);
+  const signinOpen = () => switchOpen("signin");
+  const setSigninOpen = (open) => setSwitch("signin", open);
+  /* signing in switched off: only admin accounts may be signed in */
+  async function paused(user) { return !!user && user.role !== "admin" && !(await signinOpen()); }
+  /* the same plain failure for a closed sign-up, a refused sign-in and a paused session; "paused" tells the page to
+     sign the reader out for now (their progress and notes stay in the browser and on the account) */
+  const PLAIN = "Something went wrong. Please try again later.";
 
   const limiter = (windowMs, limit, message) => makeLimiter({ windowMs, limit, message });
   /* Password guessing spread over many addresses still hits one account: failed sign-ins are also limited per
@@ -274,6 +285,9 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
       if (block) {
         return refuseBlocked(res, block);
       }
+      if (await paused(user)) {
+        return res.status(403).json({ error: PLAIN, paused: true });
+      }
       return handler(req, res, collection, user);
     });
   }
@@ -378,8 +392,9 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
 
   app.post("/api/account/register", registerLimiter, route(async (req, res, collection) => {
     /* closed by the owner: a plain failure, with nothing that says sign-ups are off */
-    if (!(await signupsOpen())) {
-      return res.status(503).json({ error: "Something went wrong. Please try again later." });
+    /* closed by the owner (new accounts, or signing in: a new account is signed in at once) */
+    if (!(await signupsOpen()) || !(await signinOpen())) {
+      return res.status(503).json({ error: PLAIN });
     }
     const credentials = readCredentials(req.body);
     if (credentials.error) {
@@ -445,8 +460,8 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
         : (await hashPassword(credentials.password.slice(0, PASSWORD_MAX)), false);
     /* sign-ups switched off: only admin accounts sign in; everyone else, whether the account exists or not and
        whatever the password, gets the same plain failure as a closed sign-up */
-    if (!(await signupsOpen()) && !(valid && user.role === "admin")) {
-      return res.status(503).json({ error: "Something went wrong. Please try again later." });
+    if (!(await signinOpen()) && !(valid && user.role === "admin")) {
+      return res.status(503).json({ error: PLAIN });
     }
     if (!valid) {
       return res.status(401).json({ error: "Wrong username or password" });
@@ -545,7 +560,8 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     if (!claims) return null;
     const collection = await users();
     const user = collection ? await collection.findOne({ _id: new ObjectId(claims.id) }) : null;
-    return user && (user.tokenVersion ?? 0) === claims.v ? user : null;
+    if (!user || (user.tokenVersion ?? 0) !== claims.v || await paused(user)) return null;
+    return user;
   }
 
   /* every account's mark seed, for tracing a leaked screenshot (owner only) */
@@ -607,7 +623,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     return user;
   }
 
-  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, signupsOpen, setSignupsOpen, setAdmin };
+  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, setAdmin };
 }
 
 export const accountBodyParser = express.json({ limit: "100kb" });
