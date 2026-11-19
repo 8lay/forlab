@@ -13,7 +13,20 @@ export function registerAdminRoutes(app, { requireAdmin, getAccounts, guard }) {
     }
   });
 
-  // Owner only: whether new accounts can be created, and switching it. Existing accounts are not affected.
+  // Owner only: give or take the admin role (admin accounts can sign in while sign-ups are switched off).
+  app.post("/api/admin/users/:id/role", requireAdmin, async (req, res) => {
+    if (!req.body || typeof req.body.admin !== "boolean") return res.status(400).json({ error: "admin must be true or false" });
+    try {
+      const user = accounts() ? await accounts().setAdmin(req.params.id, req.body.admin) : null;
+      if (!user) return res.status(404).json({ error: "No such account" });
+      return res.json({ ok: true, admin: req.body.admin });
+    } catch (error) {
+      console.error("Failed to change the role", error);
+      return res.status(500).json({ error: "Unable to change the role" });
+    }
+  });
+
+  // Owner only: whether new accounts and signing in are open, and switching it. Admin accounts can always sign in.
   app.get("/api/admin/signups", requireAdmin, async (_req, res) => {
     try {
       return res.json({ open: accounts() ? await accounts().signupsOpen() : true });
