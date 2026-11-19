@@ -1,12 +1,19 @@
 /* A natural voice for the lecture reader: text is spoken by an Azure neural voice (Azure AI Speech).
 
-   Settings (Azure App Service → Configuration):
-     SPEECH_KEY     the key of an Azure AI Speech resource
-     SPEECH_REGION  its region, for example "westeurope"
-     SPEECH_VOICE   optional, default "en-US-AriaNeural" (a voice with speaking styles: friendly questions,
-                    cheerful praise, gentle corrections). en-US-JennyNeural also has styles; any other voice reads in
-                    its default tone.
-   Without SPEECH_KEY the route answers 501 and the pages fall back to the browser's own voice.
+   Settings (Azure App Service → Configuration). Common other names work too, so a key saved under another name is
+   still found:
+     SPEECH_KEY     the key of an Azure AI Speech resource (also AZURE_SPEECH_KEY, SPEECH_API_KEY, AZURE_TTS_KEY,
+                    VOICE_KEY, TTS_KEY)
+     SPEECH_REGION  its region, e.g. "westeurope" (also AZURE_SPEECH_REGION, SPEECH_API_REGION, AZURE_TTS_REGION,
+                    VOICE_REGION, TTS_REGION). Written any way: "West Europe", "westeurope", or the resource's
+                    endpoint address all work.
+     SPEECH_VOICE   optional: one voice to use. Without it: Ava (en-US-AvaMultilingualNeural), a natural,
+                    conversational voice that every neural region serves and that supports pace, pauses and
+                    phonetic spellings; else Aria (en-US-AriaNeural), with speaking styles. For Azure's HD voice set
+                    SPEECH_VOICE=en-US-Ava:DragonHDLatestNeural and use "Test the voice" on the admin page: HD voices
+                    are served in fewer regions and do not take phonetic spellings.
+   Without a key the route answers 501 and the pages fall back to the browser's own voice. The admin page can test
+   the voice and shows Azure's exact answer (GET/POST /api/admin/voice).
 
    Only signed-in users can use it; each request is limited in size, each address and each account in rate,
    and finished audio is cached, so the same paragraph is paid for once. */
@@ -15,9 +22,26 @@ import { limiter } from "./security.js";
 
 const MAX_CHARS = 700;
 const DAILY_CHARS = 120000; /* per account: about eight full lectures a day */
-export const DEFAULT_VOICE = "en-US-AriaNeural";
-/* How each kind of text is said. Only the pace changes a little (a neural voice shifted in pitch sounds artificial);
-   the tone comes from the voice's own speaking styles, where the voice has them. */
+/* the voices tried in order when SPEECH_VOICE is not set; the first one the region serves is kept */
+export const VOICES = ["en-US-AvaMultilingualNeural", "en-US-AriaNeural"];
+export const DEFAULT_VOICE = VOICES[0];
+const KEY_NAMES = ["SPEECH_KEY", "AZURE_SPEECH_KEY", "SPEECH_API_KEY", "AZURE_TTS_KEY", "VOICE_KEY", "TTS_KEY", "AZURE_SPEECH_SERVICE_KEY", "SPEECH_SERVICE_KEY"];
+const REGION_NAMES = ["SPEECH_REGION", "AZURE_SPEECH_REGION", "SPEECH_API_REGION", "AZURE_TTS_REGION", "VOICE_REGION", "TTS_REGION", "AZURE_SPEECH_SERVICE_REGION", "SPEECH_SERVICE_REGION"];
+
+/* the key and region from the settings, whatever they were called, tidied up */
+export function speechSettings(env = process.env) {
+  const keyName = KEY_NAMES.find((n) => env[n] && String(env[n]).trim());
+  const regionName = REGION_NAMES.find((n) => env[n] && String(env[n]).trim());
+  const key = keyName ? String(env[keyName]).trim() : "";
+  let region = regionName ? String(env[regionName]).trim().toLowerCase() : "";
+  /* an endpoint address pasted as the region: https://westeurope.api.cognitive.microsoft.com/ → westeurope */
+  const host = region.match(/^(?:https?:\/\/)?([a-z0-9-]+)\.(?:api\.cognitive|tts\.speech|stt\.speech|cognitiveservices)/);
+  if (host) region = host[1];
+  region = region.replace(/[^a-z0-9]/g, ""); /* "West Europe" → westeurope */
+  return { key, region, keyName: keyName || null, regionName: regionName || null, voice: (env.SPEECH_VOICE || "").trim() || null };
+}
+
+/* How each kind of text is said: a slightly slower pace for titles and questions, and a pause after each */
 const STYLES = {
   title: { rate: -6, after: 650 },
   heading: { rate: -4, after: 500 },
@@ -27,13 +51,14 @@ const STYLES = {
   aside: { rate: 0, after: 300 },
   feedback: { rate: -2, after: 350 }
 };
-/* Azure voices with speaking styles, and the style for each kind of text. Feedback is cheerful after a right answer
-   and gentle after a wrong one. Other voices read every kind in their natural default tone. */
+/* Voices with named speaking styles, and the style for each kind of text (the HD voice needs none: it hears the tone
+   in the text itself). Feedback is cheerful after a right answer and gentle after a wrong one. */
 const TONES = {
   "en-US-AriaNeural": { title: "narration-professional", heading: "narration-professional", body: "chat", question: "friendly", options: "friendly", aside: "chat", right: "cheerful", wrong: "empathetic" },
   "en-US-JennyNeural": { title: "assistant", heading: "assistant", body: "chat", question: "friendly", options: "friendly", aside: "chat", right: "cheerful", wrong: "friendly" }
 };
 const RIGHT = /^(correct|well done|full marks|right|yes)\b/i, WRONG = /^(not quite|wrong|no\b|incorrect)/i;
+const isHD = (voice) => /DragonHD/i.test(voice);
 
 export function escapeXml(text) {
   return String(text).replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;", "'": "&apos;" })[c]);
@@ -47,36 +72,72 @@ export function buildSsml(text, kind, speed, voice) {
   const tones = TONES[voice];
   const tone = tones && (kind === "feedback" ? (RIGHT.test(text.trim()) ? tones.right : WRONG.test(text.trim()) ? tones.wrong : tones.body) : tones[kind]);
   let body = escapeXml(text).split(/\s*…\s*/).join(" <break time=\"380ms\"/> ");
-  body = body.replace(/⟦ipa:([^⟧]{1,40})⟧/g, (m, ph) => (/^[\p{L}\p{M}ˈˌːˑ.\s-]+$/u.test(ph) ? `<phoneme alphabet="ipa" ph="${ph.trim()}">sound</phoneme>` : ""));
+  /* phonetic spellings: said as the sound where the voice supports it; the HD voice leaves them out */
+  body = body.replace(/\s*⟦ipa:([^⟧]{1,40})⟧/g, (m, ph) => (!isHD(voice) && /^[\p{L}\p{M}ˈˌːˑ.\s-]+$/u.test(ph) ? ` <phoneme alphabet="ipa" ph="${ph.trim()}">sound</phoneme>` : ""));
+  /* a spelling left out leaves no empty brackets behind: "an HTML file (/eɪ/)" → "an HTML file" */
+  body = body.replace(/\s*\(\s*[,;]?\s*\)/g, "").replace(/\(\s*[,;]\s*/g, "(");
   const said = `<prosody rate="${rate >= 0 ? "+" : ""}${rate}%">${body}</prosody>`;
+  /* a multilingual voice is kept in English, so a word like "chmod" is not read with another accent */
+  const inner = /Multilingual|DragonHD/i.test(voice) ? `<lang xml:lang="en-US">${said}</lang>` : said;
   return "<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xmlns:mstts=\"https://www.w3.org/2001/mstts\" xml:lang=\"en-US\">" +
-    `<voice name="${escapeXml(voice)}">${tone ? `<mstts:express-as style="${tone}">${said}</mstts:express-as>` : said}` +
+    `<voice name="${escapeXml(voice)}">${tone ? `<mstts:express-as style="${tone}">${inner}</mstts:express-as>` : inner}` +
     `<break time="${style.after}ms"/></voice></speak>`;
 }
 
-async function azureSynthesize(ssml) {
-  const region = process.env.SPEECH_REGION;
-  const response = await fetch(`https://${encodeURIComponent(region)}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+/* one request to Azure; a failure carries Azure's status and message */
+async function azureSynthesize(ssml, { key, region }) {
+  const response = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
     method: "POST",
     headers: {
-      "Ocp-Apim-Subscription-Key": process.env.SPEECH_KEY,
+      "Ocp-Apim-Subscription-Key": key,
       "Content-Type": "application/ssml+xml",
-      "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
+      "X-Microsoft-OutputFormat": "audio-24khz-96kbitrate-mono-mp3",
       "User-Agent": "forlab-api"
     },
     body: ssml
   });
-  if (!response.ok) throw new Error(`Speech service answered ${response.status}`);
+  if (!response.ok) {
+    const detail = (await response.text().catch(() => "")).slice(0, 300);
+    const error = new Error(`Speech service answered ${response.status}${detail ? ": " + detail : ""}`);
+    error.status = response.status;
+    throw error;
+  }
   return { audio: Buffer.from(await response.arrayBuffer()), type: "audio/mpeg" };
+}
+
+/* The voices to try, best first. A voice the region does not serve (or whose features it rejects) is skipped, and
+   the first that works is kept for an hour. A wrong key or region stops at once: another voice would not help. */
+export function makeSpeaker({ settings = () => speechSettings(), synthesize = azureSynthesize, now = () => Date.now() } = {}) {
+  let chosen = null, chosenAt = 0;
+  async function speak(text, kind, speed) {
+    const cfg = settings();
+    const list = cfg.voice ? [cfg.voice] : chosen && now() - chosenAt < 60 * 60 * 1000 ? [chosen, ...VOICES.filter((v) => v !== chosen)] : VOICES;
+    const tried = [];
+    for (const voice of list) {
+      try {
+        const out = await synthesize(buildSsml(text, kind, speed, voice), cfg);
+        if (!cfg.voice && chosen !== voice) { chosen = voice; chosenAt = now(); }
+        return { ...out, voice, tried };
+      } catch (error) {
+        tried.push({ voice, status: error.status || 0, message: error.message });
+        if (error.status === 401 || error.status === 403 || error.status === 429 || !error.status) { error.tried = tried; throw error; }
+      }
+    }
+    const error = new Error("No voice could be used: " + tried.map((t) => `${t.voice} (${t.status})`).join(", "));
+    error.status = 400; error.tried = tried;
+    throw error;
+  }
+  return { speak, chosen: () => chosen };
 }
 
 export function registerVoiceRoutes(app, {
   userFromRequest,
-  configured = () => !!(process.env.SPEECH_KEY && process.env.SPEECH_REGION),
-  voice = () => process.env.SPEECH_VOICE || DEFAULT_VOICE,
+  settings = () => speechSettings(),
+  configured = () => { const c = settings(); return !!(c.key && c.region); },
   synthesize = azureSynthesize,
   limits = {}
 }) {
+  const speaker = makeSpeaker({ settings, synthesize });
   const perAddress = limiter({ windowMs: 60 * 1000, limit: limits.perMinute ?? 90, message: "The voice is busy. Please wait a moment." });
   const cache = new Map(); /* key -> { audio, type }; the oldest entries are dropped first */
   const CACHE_ITEMS = 500;
@@ -93,8 +154,7 @@ export function registerVoiceRoutes(app, {
       const rate = Number(speed);
       if (!(rate >= 0.5 && rate <= 2)) return res.status(400).json({ error: "Speed must be between 0.5 and 2." });
 
-      const ssml = buildSsml(text.trim(), kind, rate, voice());
-      const key = crypto.createHash("sha256").update(ssml).digest("base64url");
+      const key = crypto.createHash("sha256").update(JSON.stringify([text.trim(), kind, rate, settings().voice || ""])).digest("base64url");
       let out = cache.get(key);
       if (out) {
         cache.delete(key);
@@ -105,14 +165,15 @@ export function registerVoiceRoutes(app, {
         const chars = (used && used.day === day ? used.chars : 0) + text.length;
         if (chars > DAILY_CHARS) return res.status(429).json({ error: "You have used today's natural voice. The device voice is used until tomorrow.", quota: true });
         usage.set(id, { day, chars });
-        out = await synthesize(ssml);
+        out = await speaker.speak(text.trim(), kind, rate);
         cache.set(key, out);
         if (cache.size > CACHE_ITEMS) cache.delete(cache.keys().next().value);
       }
       return res.json({ type: out.type, audio: out.audio.toString("base64") });
     } catch (error) {
-      console.error("Voice request failed", error);
+      console.error("Voice request failed", error.message, error.tried || "");
       return res.status(502).json({ error: "The voice service did not answer." });
     }
   });
+  return { speaker };
 }

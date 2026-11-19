@@ -592,17 +592,49 @@
       button.setAttribute("aria-checked", String(open));
       button.dataset.open = String(open);
     }
-    /* the voice reader: the natural Azure voice, or (not set up) the device's own voice */
+    /* the voice reader: the natural Azure voice, or (not set up) the device's own voice; "Test the voice" plays a
+       sample and shows Azure's own answer, so a wrong key, region or voice is plain to see */
     async function loadVoice() {
       const line = $("#voice-status");
       try {
         const v = await api("/api/admin/voice");
         line.hidden = false;
         line.classList.toggle("warn", !v.configured);
-        line.textContent = v.configured
-          ? `Voice reader: natural voice (${v.voice}, ${v.region}).`
-          : "Voice reader: the natural voice is not set up, so readers hear their device's own voice. Add SPEECH_KEY and SPEECH_REGION in Azure (App Service → Configuration) to use it.";
+        line.replaceChildren();
+        const text = el("span", null, v.configured
+          ? `Voice reader: natural voice ${v.voice}${v.fixed ? " (set by SPEECH_VOICE)" : ""}, region ${v.region} (from ${v.keyName} and ${v.regionName}).`
+          : `Voice reader: the natural voice is not set up, so readers hear their device's own voice. ${v.keyName ? "" : "No speech key was found. "}${v.regionName ? "" : "No region was found. "}Add SPEECH_KEY and SPEECH_REGION in Azure (App Service → Settings → Environment variables), then restart the app.`);
+        line.append(text);
+        if (v.configured) {
+          const b = button("Test the voice", "", testVoice); b.style.marginLeft = "10px"; b.id = "voice-test";
+          line.append(b, el("span", "voice-result", ""));
+        }
       } catch (error) { line.hidden = true; }
+    }
+    async function testVoice() {
+      const out = $(".voice-result"), b = $("#voice-test");
+      b.disabled = true; out.textContent = " Testing…";
+      try {
+        const r = await api("/api/admin/voice/test", { method: "POST", body: "{}" });
+        const skipped = (r.tried || []).map((t) => `${t.voice} (${t.status}${t.message ? ": " + t.message.replace(/^Speech service answered \d+:?\s*/, "").replace(/\.\s*$/, "") : ""})`).join("; ");
+        if (r.ok) {
+          out.textContent = ` Working: ${r.voice}.${skipped ? " Skipped: " + skipped + "." : ""}`;
+          sfx("ok");
+          try {
+            const bytes = Uint8Array.from(atob(r.audio), (c) => c.charCodeAt(0));
+            const url = URL.createObjectURL(new Blob([bytes], { type: r.type || "audio/mpeg" }));
+            const a = new Audio(url); a.play().catch(() => {}); a.addEventListener("ended", () => URL.revokeObjectURL(url));
+          } catch (e) { /* no audio here */ }
+        } else {
+          const why = r.status === 401 || r.status === 403 ? "Azure refused the key: check that SPEECH_KEY is the key of the Speech resource and SPEECH_REGION is that resource's region (e.g. westeurope)."
+            : r.status === 404 ? "Azure has no speech service at that region name: check SPEECH_REGION (e.g. westeurope)."
+            : r.status === 429 ? "Azure says the quota is used up or too many requests: try again later, or check the resource's pricing tier."
+            : !r.configured ? "No key or region found." : "";
+          out.textContent = ` Not working: ${why} ${r.message || ""}${skipped ? " Tried: " + skipped + "." : ""}`;
+          sfx("warn");
+        }
+      } catch (error) { out.textContent = " " + error.message; }
+      finally { b.disabled = false; }
     }
     async function loadSignups() {
       loadVoice();
