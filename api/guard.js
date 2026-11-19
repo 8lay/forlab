@@ -9,7 +9,8 @@
    getCollection: async () => the MongoDB `guard` collection, or null when no database is configured.
    getSecret:     () => the session secret.
    userFromRequest: async (req) => the signed-in user, or null.
-   exemptUsers:   () => usernames (lower case) the guard never applies to, e.g. the site owner. */
+   exemptUsers:   () => usernames (lower case) the guard never applies to, e.g. the site owner.
+   onStrike:      optional async (req, kind) => called after each counted attempt (shown on the reader's account). */
 import crypto from "node:crypto";
 
 import { limiter } from "./security.js";
@@ -42,7 +43,7 @@ export function normaliseIp(raw) {
   return ip.toLowerCase();
 }
 
-export function registerGuardRoutes(app, { getCollection, getSecret, userFromRequest, exemptUsers = () => [], durations = BAN_DURATIONS, limits = {} }) {
+export function registerGuardRoutes(app, { getCollection, getSecret, userFromRequest, exemptUsers = () => [], onStrike = null, durations = BAN_DURATIONS, limits = {} }) {
   const strikeLimiter = limiter({ windowMs: MINUTE, limit: limits.strike ?? 20 });
 
   function key(req) {
@@ -183,6 +184,7 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
         }
         const out = view({ _id: id, ...next }, now);
         if (next.bannedUntil) out.strikes = STRIKE_LIMIT;
+        if (onStrike) Promise.resolve().then(() => onStrike(req, kind)).catch((error) => console.error("Could not record the attempt", error));
         return res.json(out);
       }
       return res.status(409).json({ error: "Please try again." });

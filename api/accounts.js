@@ -23,6 +23,11 @@ const USERNAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]{2,23}$/;
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 128;
 const KEY_PATTERN = /^[A-Za-z0-9_.:-]{1,40}$/;
+/* the roles an account can have; a new account is a Student */
+export const ROLES = ["admin", "qa", "student"];
+/* strikes from the owner: the third blocks the account, for longer each time */
+const ACCOUNT_STRIKES = 3;
+const STRIKE_BLOCKS = [24 * 60 * 60 * 1000, 7 * 24 * 60 * 60 * 1000, 30 * 24 * 60 * 60 * 1000];
 
 function safeEqual(left, right) {
   const a = Buffer.from(left);
@@ -309,6 +314,9 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     return out.slice(0, 4) + "-" + out.slice(4);
   }
 
+  /* The account's role. Every new account is a Student; only an admin (on the admin page) can change it. */
+  function roleOf(user) { return user && ROLES.includes(user.role) ? user.role : "student"; }
+
   /* a block placed on the account by the owner, or null */
   function blockOf(user, now = Date.now()) {
     const b = user && user.block;
@@ -367,6 +375,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
       ref: refFor(user),
       expiresIn: Math.floor(TOKEN_LIFETIME_MS / 1000),
       username: user.username,
+      role: roleOf(user),
       data: parseData(user.data),
       updatedAt: user.updatedAt ?? null
     };
@@ -430,6 +439,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
       updatedAt: now,
       ipKey: ipKeyOf(req),
       signupKey: ipKeyOf(req),
+      role: "student",
       lastSeenAt: Date.now()
     };
 
@@ -485,7 +495,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
 
   app.get("/api/account", dataLimiter, authed(async (req, res, collection, user) => {
     await touch(collection, user, req);
-    return res.json({ username: user.username, mark: markFor(user), ref: refFor(user), data: parseData(user.data), updatedAt: user.updatedAt ?? null });
+    return res.json({ username: user.username, role: roleOf(user), mark: markFor(user), ref: refFor(user), data: parseData(user.data), updatedAt: user.updatedAt ?? null });
   }));
 
   app.put("/api/account/data", dataLimiter, authed(async (req, res, collection, user) => {
@@ -578,7 +588,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     if (!getSecret()) return [];
     const collection = await users();
     if (!collection) return [];
-    const list = await collection.find({}, { projection: { username: 1, createdAt: 1, lastSeenAt: 1, ipKey: 1, block: 1, role: 1 } }).toArray();
+    const list = await collection.find({}, { projection: { username: 1, createdAt: 1, lastSeenAt: 1, ipKey: 1, block: 1, role: 1, strikes: 1, strikeLog: 1, infractions: 1 } }).toArray();
     /* online first, then newest activity first */
     const lastOf = (u) => Math.max(u.lastSeenAt || 0, onlineInfo(u._id).heardAt || 0);
     list.sort((a, b) => (onlineInfo(b._id).online - onlineInfo(a._id).online) || (lastOf(b) - lastOf(a)));
@@ -592,7 +602,12 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
       online: onlineInfo(user._id).online,
       ipKey: user.ipKey ?? null,
       block: blockOf(user),
-      admin: user.role === "admin"
+      role: roleOf(user),
+      admin: roleOf(user) === "admin",
+      strikes: user.strikes || 0,
+      strikeLimit: ACCOUNT_STRIKES,
+      strikeLog: (user.strikeLog || []).slice(-5).reverse(),
+      infractions: user.infractions ? { count: user.infractions.count || 0, lastKind: user.infractions.lastKind || null, lastAt: user.infractions.lastAt || null } : { count: 0, lastKind: null, lastAt: null }
     }));
   }
   async function findUser(id) {
@@ -600,12 +615,54 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     if (!collection || !ObjectId.isValid(id)) return null;
     return collection.findOne({ _id: new ObjectId(id) });
   }
-  async function setAdmin(id, admin) {
+  async function setRole(id, role) {
+    if (!ROLES.includes(role)) throw new Error("Unknown role");
     const collection = await users();
     const user = await findUser(id);
     if (!user) return null;
-    await collection.updateOne({ _id: user._id }, { $set: { role: admin ? "admin" : null } });
+    await collection.updateOne({ _id: user._id }, { $set: { role } });
     return user;
+  }
+  async function setAdmin(id, admin) { return setRole(id, admin ? "admin" : "student"); }
+
+  /* A strike from the owner. The third one blocks the account (one day, then a week, then 30 days) and the count
+     starts again. Returns { strikes, block } or null when there is no such account. */
+  async function addStrike(id, reason) {
+    const collection = await users();
+    const user = await findUser(id);
+    if (!user) return null;
+    const now = Date.now();
+    const log = [...(user.strikeLog || []), { at: now, reason: String(reason || "").trim().slice(0, 200) || null }].slice(-20);
+    let strikes = (user.strikes || 0) + 1, block = null;
+    const set = { strikeLog: log };
+    if (strikes >= ACCOUNT_STRIKES) {
+      const step = Math.min(user.strikeBlocks || 0, STRIKE_BLOCKS.length - 1);
+      block = { until: now + STRIKE_BLOCKS[step], permanent: false, at: now, reason: "strikes" };
+      Object.assign(set, { strikes: 0, strikeBlocks: (user.strikeBlocks || 0) + 1, block, tokenVersion: (user.tokenVersion ?? 0) + 1 });
+    } else set.strikes = strikes;
+    await collection.updateOne({ _id: user._id }, { $set: set });
+    if (block) presence.delete(String(user._id));
+    return { strikes: block ? ACCOUNT_STRIKES : strikes, block: block ? { until: block.until, permanent: false } : null };
+  }
+  async function clearStrikes(id) {
+    const collection = await users();
+    const user = await findUser(id);
+    if (!user) return null;
+    await collection.updateOne({ _id: user._id }, { $set: { strikes: 0, strikeLog: [], strikeBlocks: 0 } });
+    return user;
+  }
+  /* a shortcut attempt (developer tools, saving, printing, a screenshot) caught on a page while signed in; the
+     network's own strikes and blocks are counted by the guard, this only shows it on the account */
+  async function noteInfraction(user, kind) {
+    try {
+      const collection = await users();
+      if (!collection || !user) return;
+      const fresh = await collection.findOne({ _id: user._id }, { projection: { infractions: 1 } });
+      const count = ((fresh && fresh.infractions && fresh.infractions.count) || 0) + 1;
+      await collection.updateOne({ _id: user._id }, { $set: { infractions: { count, lastKind: kind, lastAt: Date.now() } } });
+    } catch (error) {
+      console.error("Could not record the attempt on the account", error);
+    }
   }
   /* blocking an account also signs it out everywhere */
   async function blockUser(id, { until = 0, permanent = false }) {
@@ -613,6 +670,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     const user = await findUser(id);
     if (!user) return null;
     await collection.updateOne({ _id: user._id }, { $set: { block: { until: permanent ? 0 : until, permanent: !!permanent, at: Date.now() }, tokenVersion: (user.tokenVersion ?? 0) + 1 } });
+    presence.delete(String(user._id)); /* signed out everywhere: no longer online */
     return user;
   }
   async function unblockUser(id) {
@@ -623,7 +681,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     return user;
   }
 
-  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, setAdmin };
+  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, setAdmin, setRole, roleOf, addStrike, clearStrikes, noteInfraction };
 }
 
 export const accountBodyParser = express.json({ limit: "100kb" });

@@ -105,26 +105,41 @@ not someone who downloads the files directly. Text that is retyped by hand loses
 
 ## Admin page
 
-`/admin/` signs in with `ADMIN_USERNAME` / `ADMIN_PASSWORD`. It is never covered by a block, and its API
-routes are never refused, so the owner can always undo a block, including one on their own network. Tabs:
+`/admin/` signs in with `ADMIN_USERNAME` / `ADMIN_PASSWORD`, or straight away for a Forlab account with the
+Admin role that is signed in on the site (the header shows those accounts an **Admin** button). An account's
+admin access is checked again on every request, so removing the role ends it at once. The page is never
+covered by a block, and its API routes are never refused, so the owner can always undo a block, including one
+on their own network. Tabs:
 
 - **Inbox**: the contact messages, as before.
-- **Reset ban history** (Users and Blocks): lifts any block on that network, clears its strikes and starts the
-  block ladder again, so the next block lasts 15 minutes.
+- **Users**: every account, in folding sections by role (Admins, QA, Students) with a count each. A row shows
+  only the avatar, the name with a presence dot (green: online now; grey: offline), the role badge and a
+  **User actions** button. That opens a dialog with the first sign-in, last seen, reference, account ID, account
+  and network status, strikes and shortcut attempts, and:
+  - **Role**: Admin, QA or Student. Every new account is a Student. Only admins can change roles (the API
+    checks it).
+  - **Issue strike** (optional reason): the third strike blocks the account for a day, then a week, then 30
+    days, and the count starts again. **Block…**: the account (and optionally the network it last used) for 1
+    hour to 30 days. **Ban**: the account and its network, permanently. Lift ban, Unblock, Clear strikes and
+    Reset network history appear when they apply.
+  - You can't strike, block, ban or demote your own account, or block the network you are on.
+  The Users tab and the dialog can't be selected, copied, saved, printed or inspected: those shortcuts and the
+  right-click menu are stopped with a warning, and each attempt is logged (on the admin's account when they
+  signed in with one). Soft sounds mark actions; the speaker button in the top bar turns them off.
 - **Blocks**: every network blocked right now (by you, or after three shortcut attempts), the accounts seen
   on it, and an Unblock button. A banner appears on every tab while your own network is blocked, with
   "Unblock my network".
 - **Trace**: find an account by the reference in a screenshot, or open a lecture's trace tool.
-- **Users**: every account with its reference, join date and last visit. Search by username or reference.
-  "Block…" blocks the account (signs it out everywhere and refuses sign-in), the network it last used
-  (nobody on that address can use Forlab or create accounts), or both, for 1 hour, 1 day, 7 days, 30 days or
-  permanently. Unblock buttons appear while a block lasts. Someone blocked sees a clear message when they try
-  to sign in or sign up, and a blocked network sees a "blocked by the site owner" screen.
 
-API (admin token): `GET /api/admin/users`, `POST /api/admin/users/:id/block`
+Shortcut attempts caught on the study pages while signed in are also shown on that account.
+
+API (admin token): `GET /api/admin/me`, `GET /api/admin/users`, `POST /api/admin/users/:id/role` (`{ role }`:
+`admin`, `qa` or `student`), `POST /api/admin/users/:id/strike` (`{ reason }`),
+`POST /api/admin/users/:id/strikes/clear`, `POST /api/admin/users/:id/block`
 (`{ account, network, minutes }` or `{ account, network, permanent: true }`), `POST /api/admin/users/:id/unblock`
-(`{ account, network }`), `GET /api/admin/blocks`, `POST /api/admin/blocks/:id/unblock` (`:id` may be `mine`),
-`GET /api/admin/marks`.
+(`{ account, network }`), `POST /api/admin/users/:id/reset`, `GET /api/admin/blocks`,
+`POST /api/admin/blocks/:id/unblock` (`:id` may be `mine`), `POST /api/admin/attempt`, `GET /api/admin/marks`.
+`POST /api/admin/account-login` (with an account's own token) gives an Admin account its admin token.
 
 A network is known only after the account signs in or opens a page once after this update. Addresses are
 stored only as HMACs.

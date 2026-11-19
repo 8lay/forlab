@@ -181,7 +181,100 @@
     .check:has(input:disabled) { opacity: .55; cursor: default; }
     .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 
+    /* ---- users directory: one section per role, rows that show only who, presence and role */
+    .protected, .protected * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .protected img, .protected svg { -webkit-user-drag: none; }
+    .groups { display: grid; gap: 12px; }
+    .group { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden; }
+    .group-head { display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 16px; border: 0; background: none; cursor: pointer; text-align: left; font-weight: 650; font-size: .9rem; }
+    .group-head:hover { background: color-mix(in srgb, var(--sunk) 50%, var(--surface)); }
+    .group-head .chev { width: 14px; height: 14px; flex: none; color: var(--muted); transition: transform .18s ease; }
+    .group-head[aria-expanded="false"] .chev { transform: rotate(-90deg); }
+    .group-head .num { font: 500 .75rem/1 var(--mono); color: var(--muted); padding: 3px 7px; border-radius: 99px; background: var(--sunk); }
+    .group-head .online-n { margin-left: auto; font-size: .78rem; font-weight: 500; color: var(--muted); }
+    .group-body { border-top: 1px solid var(--line); }
+    .group-body[hidden] { display: none; }
+    .urow { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 10px 8px 16px; border-top: 1px solid var(--line); }
+    .urow:first-child { border-top: 0; }
+    .urow:hover { background: color-mix(in srgb, var(--sunk) 40%, var(--surface)); }
+    .uav { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: .74rem; font-weight: 700; letter-spacing: .02em; color: #fff; }
+    .uname { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; }
+    .uname b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .uname .you { flex: none; font-size: .78rem; font-weight: 500; color: var(--muted); }
+    .ustate { flex: none; padding: 1px 6px; border-radius: 5px; font-size: .7rem; font-weight: 600; color: var(--bad); background: var(--bad-soft); }
+    .pres { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+    .pres.on { background: #10b981; }
+    .pres.on::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 1.5px solid #10b981; opacity: 0; animation: pres 2.4s ease-out infinite; }
+    @keyframes pres { 0% { transform: scale(.7); opacity: .5; } 70%, 100% { transform: scale(1.6); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .pres.on::after { animation: none; } }
+    .iconbtn { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+    .iconbtn:hover { color: var(--text); background: var(--sunk); border-color: var(--line); }
+    .iconbtn svg { width: 18px; height: 18px; }
+    .group-empty { padding: 14px 16px; color: var(--muted); font-size: .88rem; }
+
+    /* ---- the User Actions dialog */
+    #user-modal { width: min(520px, calc(100vw - 24px)); max-height: min(720px, calc(100dvh - 24px)); padding: 0; overflow: auto; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 16px 40px rgba(10,14,25,.16); }
+    #user-modal::backdrop { background: rgba(10, 14, 25, .32); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    #user-modal[open] { animation: um-in .18s cubic-bezier(.2, .8, .2, 1); }
+    @keyframes um-in { from { opacity: 0; transform: translateY(6px) scale(.985); } }
+    @media (prefers-reduced-motion: reduce) { #user-modal[open] { animation: none; } }
+    .um-head { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 16px 16px 14px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .um-head .uav { width: 40px; height: 40px; font-size: .86rem; }
+    .um-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 650; font-size: 1.02rem; }
+    .um-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
+    .um-sub { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--muted); font-size: .82rem; }
+    .um-body { padding: 4px 20px 20px; }
+    .um-sec { padding: 16px 0 0; }
+    .um-sec h3 { margin: 0 0 10px; font-size: .74rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--line); }
+    .meta div { padding: 9px 12px; background: var(--surface); min-width: 0; }
+    .meta dt { font-size: .74rem; color: var(--muted); }
+    .meta dd { margin: 2px 0 0; font-size: .88rem; font-weight: 550; overflow-wrap: anywhere; }
+    .meta dd.bad { color: var(--bad); }
+    .meta dd.ok { color: var(--ok); }
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--sunk); }
+    .seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border: 1px solid transparent; border-radius: 7px; background: none; font-size: .86rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+    .seg button:hover:not(:disabled) { color: var(--text); }
+    .seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); border-color: var(--line); box-shadow: 0 1px 2px rgba(10, 14, 25, .06); }
+    .seg button:disabled { cursor: default; opacity: .45; }
+    .seg button[aria-pressed="true"]:disabled { opacity: 1; }
+    .hint { margin: 8px 0 0; color: var(--muted); font-size: .8rem; }
+    .mod { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mod .btn { justify-content: center; }
+    .btn.warn { color: #9a5b00; }
+    .confirm { margin-top: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--sunk) 60%, var(--surface)); }
+    .confirm.danger { border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); background: color-mix(in srgb, var(--bad-soft) 70%, var(--surface)); }
+    .confirm p { margin: 0 0 10px; font-size: .86rem; }
+    .confirm .field { margin-bottom: 10px; }
+    .confirm .opt { display: flex; gap: 10px; align-items: center; margin: 0 0 8px; font-size: .86rem; }
+    .confirm .row-end { display: flex; justify-content: flex-end; gap: 8px; }
+    .restore { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .restore .btn { padding: 5px 10px; font-size: .82rem; }
+    .um-err { margin: 10px 0 0; min-height: 0; }
+
+    /* ---- toasts */
+    .toasts { position: fixed; left: 50%; bottom: 20px; z-index: 100; display: grid; gap: 8px; width: min(420px, calc(100vw - 24px)); transform: translateX(-50%); pointer-events: none; }
+    .toast { display: flex; gap: 10px; align-items: flex-start; padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font-size: .88rem; box-shadow: 0 8px 24px rgba(10, 14, 25, .12); pointer-events: auto; animation: t-in .2s ease-out; }
+    .toast i { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--ok); }
+    .toast.warn i { background: #d97706; }
+    .toast.bad i { background: var(--bad); }
+    .toast b { display: block; font-weight: 650; }
+    .toast span { color: var(--muted); }
+    .toast.out { opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s; }
+    @keyframes t-in { from { opacity: 0; transform: translateY(6px); } }
+    .whoami { display: inline-flex; align-items: center; gap: 8px; font-size: .86rem; color: var(--muted); white-space: nowrap; }
+    .whoami b { color: var(--text); font-weight: 600; }
+    @media (max-width: 340px) { .meta { grid-template-columns: 1fr; } }
+    @media print { #users-view, #user-modal, #ref-found { display: none !important; } }
+
     @media (max-width: 640px) {
+      .whoami .wname { display: none; }
+      .urow { padding-left: 12px; gap: 10px; }
+      .mod { grid-template-columns: 1fr; }
+      .um-body { padding: 4px 16px 18px; }
+      .um-head { padding-left: 16px; }
+      .meta div { padding: 8px 10px; }
+      .meta dd { font-size: .84rem; }
       .top-in { gap: 10px; padding: 0 12px; }
       .logo span { display: none; }
       .row { grid-template-columns: minmax(0, 1fr); }
@@ -204,6 +297,8 @@
         <button type="button" role="tab" id="tab-trace" data-tab="trace" aria-selected="false">Trace</button>
       </nav>
       <span class="spacer"></span>
+      <span class="whoami" id="whoami" hidden></span>
+      <button id="sound-button" class="iconbtn" type="button" aria-pressed="true" aria-label="Sounds" title="Sounds on" hidden></button>
       <button id="logout-button" class="btn" type="button" hidden>Sign out</button>
     </div>
   </header>
@@ -212,6 +307,7 @@
     <section id="login-view" class="login">
       <h1>Admin sign-in</h1>
       <p class="muted" style="margin:0">Messages, accounts and blocks. This page works even when your network is blocked.</p>
+      <p class="muted" id="account-hint" style="margin:10px 0 0;font-size:.86rem">An account with the Admin role opens this page by itself: sign in on Forlab first, then use the Admin button in the header.</p>
       <form id="login-form">
         <label class="field">Username<input class="input" id="username" name="username" autocomplete="username" required></label>
         <label class="field">Password<input class="input" id="password" name="password" type="password" autocomplete="current-password" required></label>
@@ -236,7 +332,7 @@
         <div id="messages" class="list"></div>
       </section>
 
-      <section id="users-view" role="tabpanel" aria-labelledby="tab-users" hidden>
+      <section id="users-view" class="protected-zone" role="tabpanel" aria-labelledby="tab-users" hidden>
         <h1>Users</h1>
         <p class="lead" id="users-count">Every account, online first, then newest activity.</p>
         <p class="voice-status" id="voice-status" hidden></p>
@@ -253,7 +349,7 @@
         <div class="bar">
           <input id="user-search" class="input" type="search" placeholder="Search by username or Ref. code" aria-label="Search accounts">
         </div>
-        <div id="users" class="list"></div>
+        <div id="users" class="groups protected"></div>
       </section>
 
       <section id="blocks-view" role="tabpanel" aria-labelledby="tab-blocks" hidden>
@@ -273,7 +369,7 @@
               <input class="input mono" id="ref-input" placeholder="XXXX-XXXX" aria-label="Reference" autocomplete="off">
               <button class="btn primary" type="submit">Find</button>
             </form>
-            <div class="found" id="ref-found"></div>
+            <div class="found protected" id="ref-found"></div>
           </div>
           <div class="card">
             <h2>By hidden marks</h2>
@@ -294,28 +390,35 @@
     </div>
   </main>
 
-  <dialog id="block-modal" aria-labelledby="block-title">
-    <form id="block-form" method="dialog">
-      <h2 id="block-title">Block</h2>
-      <p class="muted">Choose what to block and for how long.</p>
-      <label class="check"><input type="checkbox" name="account" checked><span>The account<small>Signs it out everywhere and refuses sign-in until the block ends.</small></span></label>
-      <label class="check"><input type="checkbox" name="network"><span>The network it last used<small>Nobody on that address can use Forlab or create accounts. On shared Wi-Fi that is everyone there.</small></span></label>
-      <label class="field" style="margin-top:14px">How long
-        <select id="block-length" name="length" class="input">
-          <option value="60">1 hour</option>
-          <option value="1440">1 day</option>
-          <option value="10080" selected>7 days</option>
-          <option value="43200">30 days</option>
-          <option value="permanent">Permanently</option>
-        </select>
-      </label>
-      <p id="block-status" class="error" role="alert"></p>
-      <div class="actions">
-        <button id="cancel-block" class="btn" type="button">Cancel</button>
-        <button id="confirm-block" class="btn danger solid" type="submit" value="block">Block</button>
+  <dialog id="user-modal" class="protected" aria-labelledby="um-title">
+    <div class="um-head">
+      <div class="uav" id="um-av" aria-hidden="true"></div>
+      <div style="min-width:0">
+        <div class="um-name"><b id="um-title"></b><span id="um-badge"></span></div>
+        <div class="um-sub" id="um-sub"></div>
       </div>
-    </form>
+      <button class="iconbtn" id="um-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="um-body">
+      <section class="um-sec"><h3>Account</h3><dl class="meta" id="um-meta"></dl></section>
+      <section class="um-sec"><h3 id="um-role-h">Role</h3>
+        <div class="seg" id="um-role" role="group" aria-labelledby="um-role-h"></div>
+        <p class="hint" id="um-role-hint"></p>
+      </section>
+      <section class="um-sec"><h3>Moderation</h3>
+        <div class="mod" id="um-mod">
+          <button class="btn" type="button" data-act="strike">Issue strike</button>
+          <button class="btn warn" type="button" data-act="block">Block…</button>
+          <button class="btn danger" type="button" data-act="ban">Ban</button>
+        </div>
+        <div id="um-confirm"></div>
+        <div class="restore" id="um-restore"></div>
+        <p class="hint" id="um-mod-hint"></p>
+        <p class="error um-err" id="um-err" role="alert"></p>
+      </section>
+    </div>
   </dialog>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
 
   <script>
     const API_URL = (window.FORLAB_API || "https://forlab-api-8lay-ecb3cmfpd7gxbmba.italynorth-01.azurewebsites.net").replace(/\/$/, "");
@@ -328,7 +431,7 @@
     const tokenKey = "forlab_admin_token";
     const $ = (s) => document.querySelector(s);
     const token = () => sessionStorage.getItem(tokenKey);
-    let tab = "inbox", users = [], blocks = [], messages = [], blocking = null, polling = false;
+    let tab = "inbox", users = [], blocks = [], messages = [], polling = false;
 
     const when = (ms) => new Date(ms).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
     const blockText = (b) => (b.permanent ? "permanently" : `until ${when(b.until)}`);
@@ -345,6 +448,7 @@
 
     /* ---------------- views */
     function showApp(on) {
+      if (!on) { $("#whoami").hidden = true; $("#sound-button").hidden = true; if (typeof closeModal === "function") closeModal(); }
       $("#login-view").hidden = on;
       $("#app").hidden = !on;
       $("#tabs").hidden = !on;
@@ -497,93 +601,381 @@
       finally { button.disabled = false; }
     }));
     const refKey = (s) => s.toUpperCase().replace(/^REF\.?\s*/, "").replace(/[^0-9A-Z]/g, "");
+
+    /* ---- sounds: short, quiet tones made on the spot (no files); off with the speaker button in the top bar */
+    const SOUND = "forlab_admin_sound";
+    let soundOn = true, audio = null;
+    try { soundOn = localStorage.getItem(SOUND) !== "off"; } catch (e) { /* storage blocked */ }
+    const NOTES = {
+      tick: [[1320, 0, .028, .018]],
+      open: [[740, 0, .07, .028]],
+      ok: [[660, 0, .08, .03], [990, .075, .11, .026]],
+      warn: [[392, 0, .12, .032, "triangle"]],
+      danger: [[262, 0, .16, .036, "triangle"], [196, .1, .2, .03, "triangle"]]
+    };
+    function sfx(name) {
+      if (!soundOn || !NOTES[name]) return;
+      try {
+        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+        if (audio.state === "suspended") audio.resume();
+        const t0 = audio.currentTime + .01;
+        for (const [freq, at, len, vol, type] of NOTES[name]) {
+          const osc = audio.createOscillator(), gain = audio.createGain();
+          osc.type = type || "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0, t0 + at);
+          gain.gain.linearRampToValueAtTime(vol, t0 + at + .008);
+          gain.gain.exponentialRampToValueAtTime(.0001, t0 + at + len);
+          osc.connect(gain).connect(audio.destination);
+          osc.start(t0 + at);
+          osc.stop(t0 + at + len + .02);
+        }
+      } catch (e) { /* no audio here */ }
+    }
+    const SPEAKER = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9.5h3.5L12 6v12l-4.5-3.5H4z'/>";
+    function drawSound() {
+      const b = $("#sound-button");
+      b.innerHTML = SPEAKER + (soundOn ? "<path d='M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10'/></svg>" : "<path d='M16 10l4 4M20 10l-4 4'/></svg>");
+      b.setAttribute("aria-pressed", String(soundOn));
+      b.title = soundOn ? "Sounds on" : "Sounds off";
+    }
+    $("#sound-button").addEventListener("click", () => {
+      soundOn = !soundOn;
+      try { localStorage.setItem(SOUND, soundOn ? "on" : "off"); } catch (e) { /* storage blocked */ }
+      drawSound();
+      sfx("tick");
+    });
+    drawSound();
+
+    /* ---- toasts */
+    function toast(title, text, kind = "ok") {
+      const t = el("div", "toast " + kind);
+      t.setAttribute("role", kind === "ok" ? "status" : "alert");
+      const body = el("div");
+      body.append(el("b", null, title));
+      if (text) body.append(el("span", null, text));
+      t.append(el("i"), body);
+      const host = $("#toasts");
+      host.append(t);
+      while (host.children.length > 3) host.firstChild.remove();
+      setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 220); }, kind === "ok" ? 2600 : 4200);
+    }
+
+    /* ---- roles */
+    const ROLES = [["admin", "Admins", "Admin"], ["qa", "QA", "QA"], ["student", "Students", "Student"]];
+    const ROLE_ICON = {
+      admin: "<path d='M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z'/>",
+      qa: "<path d='M5 12.5l4.5 4.5L19 7.5'/>",
+      student: "<path d='M3 9l9-4 9 4-9 4z'/><path d='M7 11v4c1.5 1.4 3.2 2 5 2s3.5-.6 5-2v-4'/>"
+    };
+    const roleName = (r) => (ROLES.find((x) => x[0] === r) || ROLES[2])[2];
+    function badge(role) {
+      const b = el("span", "fl-role fl-role-" + role);
+      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ROLE_ICON[role] || ""}</svg>`;
+      b.append(roleName(role));
+      return b;
+    }
+    function presence(user) {
+      const d = el("span", "pres" + (user.online ? " on" : ""));
+      d.setAttribute("role", "img");
+      d.setAttribute("aria-label", user.online ? "Online" : "Offline");
+      d.title = user.online ? "Online now" : user.lastSeenAt ? `Last seen ${ago(user.lastSeenAt)}` : "Offline";
+      return d;
+    }
+    function avatar(user) {
+      const a = el("div", "uav", initials(user.username));
+      a.style.background = colourOf(user.username || "");
+      a.setAttribute("aria-hidden", "true");
+      return a;
+    }
+    /* one account in the directory: avatar, name with presence, role badge, and the actions button */
     function userRow(user) {
-      const row = el("article", "row user");
-      const main = el("div", "row-main");
-      const name = el("span", "user-name", user.username);
-      if (user.online) {
-        const dot = el("span", "dot");
-        dot.setAttribute("role", "img"); dot.setAttribute("aria-label", "Online"); dot.title = "Online now";
-        name.prepend(dot);
-      }
-      const title = el("div", "row-title"); title.append(name, el("span", "ref", `Ref. ${user.ref}`));
-      if (user.admin) title.append(el("span", "tag admin", "Admin"));
-      const sub = el("div", "row-sub", `Joined ${user.createdAt ? when(user.createdAt) : "—"} · `);
-      if (user.online) sub.append(el("span", "online-now", "online now"));
-      else sub.append(`last seen ${user.lastSeenAt ? when(user.lastSeenAt) : "—"}`);
-      const tags = el("div", "tags");
-      tags.append(el("span", "tag " + (user.block ? "bad" : "ok"), user.block ? `Account blocked ${blockText(user.block)}` : "Account active"));
-      tags.append(el("span", "tag" + (user.network ? " bad" : ""), !user.networkKnown ? "Network not recorded yet" : user.network ? `Network blocked ${blockText(user.network)}${user.network.reason === "strikes" ? " · shortcut attempts" : ""}` : "Network open"));
-      const h = user.history;
-      if (h && (h.bans || h.strikes)) tags.append(el("span", "tag", `${h.bans ? `${h.bans} earlier block${h.bans === 1 ? "" : "s"} · ` : ""}${h.strikes ? `${h.strikes} of 3 strikes · ` : ""}next block ${duration(h.next)}`));
-      main.append(title, sub, tags);
-      const actions = el("div", "row-actions");
-      if (user.block) actions.append(button("Unblock account", "", () => unblockUser(user, { account: true })));
-      if (user.network) actions.append(button("Unblock network", "", () => unblockUser(user, { network: true })));
-      if (user.network || (h && (h.bans || h.strikes))) actions.append(button("Reset ban history", "", () => resetUser(user)));
-      actions.append(button(user.admin ? "Remove admin" : "Make admin", "", () => setAdmin(user, !user.admin)));
-      actions.append(button("Block…", "danger", () => openBlock(user)));
-      row.append(main, actions);
+      const row = el("div", "urow");
+      row.dataset.id = user.id;
+      const name = el("div", "uname");
+      name.append(el("b", null, user.username), presence(user));
+      if (user.you) name.append(el("span", "you", "you"));
+      if (user.block) name.append(el("span", "ustate", user.block.permanent ? "Banned" : "Blocked"));
+      const more = el("button", "iconbtn");
+      more.type = "button";
+      more.setAttribute("aria-label", `User actions for ${user.username}`);
+      more.setAttribute("aria-haspopup", "dialog");
+      more.title = "User actions";
+      more.innerHTML = "<svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><circle cx='5.5' cy='12' r='1.6'/><circle cx='12' cy='12' r='1.6'/><circle cx='18.5' cy='12' r='1.6'/></svg>";
+      more.addEventListener("click", () => openUser(user.id, more));
+      row.append(avatar(user), name, badge(user.role || "student"), more);
       return row;
     }
+    /* sections that are folded stay folded in this browser */
+    const FOLD = "forlab_admin_folded";
+    let folded = new Set();
+    try { folded = new Set(JSON.parse(localStorage.getItem(FOLD) || "[]")); } catch (e) { /* storage blocked */ }
     function renderUsers() {
       const q = $("#user-search").value.trim().toLowerCase(), qr = refKey(q);
       const shown = users.filter((u) => !q || u.username.toLowerCase().includes(q) || (qr && refKey(u.ref).includes(qr)));
       $("#n-users").textContent = users.length || "";
       const online = users.filter((u) => u.online).length;
-      $("#users-count").textContent = (q ? `${shown.length} of ${users.length} accounts match.` : `${users.length} account${users.length === 1 ? "" : "s"}, online first, then newest activity.`) +
+      $("#users-count").textContent = (q ? `${shown.length} of ${users.length} accounts match.` : `${users.length} account${users.length === 1 ? "" : "s"}, grouped by role.`) +
         ` ${online ? `${online} online now.` : "Nobody online right now."}`;
-      const list = $("#users");
-      list.replaceChildren(...shown.map(userRow));
-      if (!shown.length) list.append(el("div", "empty", users.length ? "No account matches." : "No accounts yet."));
+      const host = $("#users");
+      if (!users.length) { host.replaceChildren(el("div", "group group-empty", "No accounts yet.")); return; }
+      const parts = [];
+      for (const [role, title] of ROLES) {
+        const members = shown.filter((u) => (u.role || "student") === role);
+        if (q && !members.length) continue;
+        const open = q ? true : !folded.has(role);
+        const box = el("section", "group");
+        const head = el("button", "group-head");
+        head.type = "button";
+        head.setAttribute("aria-expanded", String(open));
+        head.innerHTML = "<svg class='chev' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 9l6 6 6-6'/></svg>";
+        head.append(el("span", null, title), el("span", "num", String(members.length)));
+        const on = members.filter((u) => u.online).length;
+        if (on) head.append(el("span", "online-n", `${on} online`));
+        const body = el("div", "group-body");
+        body.id = `group-${role}`;
+        head.setAttribute("aria-controls", body.id);
+        body.hidden = !open;
+        if (members.length) body.append(...members.map(userRow));
+        else body.append(el("div", "group-empty", `No ${title === "QA" ? "QA accounts" : title.toLowerCase()} yet.`));
+        head.addEventListener("click", () => {
+          const now = head.getAttribute("aria-expanded") !== "true";
+          head.setAttribute("aria-expanded", String(now));
+          body.hidden = !now;
+          if (!q) { if (now) folded.delete(role); else folded.add(role); try { localStorage.setItem(FOLD, JSON.stringify([...folded])); } catch (e) { /* storage blocked */ } }
+          sfx("tick");
+        });
+        box.append(head, body);
+        parts.push(box);
+      }
+      host.replaceChildren(...parts);
+      if (!parts.length) host.append(el("div", "group group-empty", "No account matches."));
+      refreshModal();
     }
     $("#user-search").addEventListener("input", renderUsers);
     const duration = (ms) => { if (ms < 60000) return `${Math.round(ms / 1000)} seconds`; const m = Math.round(ms / 60000); return m >= 1440 ? `${m / 1440} day${m === 1440 ? "" : "s"}` : m >= 60 ? `${m / 60} hour${m === 60 ? "" : "s"}` : `${m} minutes`; };
-    async function resetUser(user) {
-      const sure = window.ForlabUI ? await window.ForlabUI.confirm({ title: `Reset ${user.username}'s ban history?`, message: "Lifts any block on the network they last used, clears its strikes, and starts the block ladder again: the next block lasts 15 minutes.", confirmLabel: "Reset" }) : true;
-      if (!sure) return;
-      try { await api(`/api/admin/users/${user.id}/reset`, { method: "POST", body: "{}" }); await Promise.all([loadUsers(), loadBlocks()]); }
-      catch (error) { $("#users-count").textContent = error.message; }
-    }
-    /* admin accounts can sign in while new accounts and signing in are switched off */
-    async function setAdmin(user, admin) {
-      try { await api(`/api/admin/users/${user.id}/role`, { method: "POST", body: JSON.stringify({ admin }) }); await loadUsers(); }
-      catch (error) { $("#users-count").textContent = error.message; }
-    }
-    async function unblockUser(user, which) {
-      try { await api(`/api/admin/users/${user.id}/unblock`, { method: "POST", body: JSON.stringify(which) }); await Promise.all([loadUsers(), loadBlocks()]); }
-      catch (error) { $("#users-count").textContent = error.message; }
-    }
 
-    /* block dialog */
-    const modal = $("#block-modal"), form = $("#block-form");
-    function openBlock(user) {
-      blocking = user;
-      $("#block-title").textContent = `Block ${user.username}`;
-      form.reset();
-      form.network.disabled = !user.networkKnown;
-      $("#block-status").textContent = user.networkKnown ? "" : "Their network is recorded the next time they sign in or open a page.";
-      modal.showModal();
+    /* ---- the User Actions dialog */
+    const modal = $("#user-modal");
+    let current = null, opener = null, pending = null, busy = false;
+    const userById = (id) => users.find((u) => u.id === id) || null;
+    function openUser(id, from) {
+      current = id; opener = from || null; pending = null;
+      $("#um-err").textContent = "";
+      drawModal();
+      if (!modal.open) modal.showModal();
+      sfx("open");
+      $("#um-close").focus();
     }
-    $("#cancel-block").addEventListener("click", () => modal.close());
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      if (!blocking) return;
-      const account = form.account.checked, network = form.network.checked && !form.network.disabled;
-      if (!account && !network) { $("#block-status").textContent = "Choose the account, the network, or both."; return; }
-      const length = form.length.value;
-      const body = { account, network, ...(length === "permanent" ? { permanent: true } : { minutes: Number(length) }) };
-      $("#confirm-block").disabled = true;
-      try {
-        await api(`/api/admin/users/${blocking.id}/block`, { method: "POST", body: JSON.stringify(body) });
-        modal.close();
-        await Promise.all([loadUsers(), loadBlocks()]);
-      } catch (error) {
-        $("#block-status").textContent = error.message;
-      } finally {
-        $("#confirm-block").disabled = false;
-      }
+    function closeModal() { if (modal.open) modal.close(); }
+    modal.addEventListener("close", () => {
+      const was = current;
+      current = null; pending = null;
+      /* back to the button that opened it; the list may have been redrawn meanwhile, so find that account's row */
+      const again = opener && document.body.contains(opener) ? opener : document.querySelector(`.urow[data-id="${was}"] .iconbtn`);
+      if (again) again.focus();
+      opener = null;
     });
+    $("#um-close").addEventListener("click", closeModal);
+    /* a click on the blurred backdrop closes it, like Escape */
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+    /* keep Tab inside the dialog */
+    modal.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      const items = [...modal.querySelectorAll("button, select, input, [tabindex]:not([tabindex='-1'])")].filter((x) => !x.disabled && x.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    function metaItem(label, value, cls) {
+      const d = el("div"), dd = el("dd", cls || null, value);
+      d.append(el("dt", null, label), dd);
+      return d;
+    }
+    function accountStatus(u) {
+      if (!u.block) return ["Active", "ok"];
+      return [u.block.permanent ? "Banned permanently" : `Blocked until ${when(u.block.until)}`, "bad"];
+    }
+    function networkStatus(u) {
+      if (!u.networkKnown) return ["Not recorded yet", ""];
+      const h = u.history, past = h && (h.bans || h.strikes)
+        ? ` · ${h.bans ? `${h.bans} earlier block${h.bans === 1 ? "" : "s"}, ` : ""}${h.strikes ? `${h.strikes} of 3 strikes, ` : ""}next block ${duration(h.next)}` : "";
+      if (u.network) return [`Blocked ${blockText(u.network)}${u.network.reason === "strikes" ? " (shortcut attempts)" : ""}${past}`, "bad"];
+      return [(u.yourNetwork ? "Open · the network you're on" : "Open") + past, past ? "bad" : ""];
+    }
+    function drawModal() {
+      const u = userById(current);
+      if (!u) { closeModal(); return; }
+      $("#um-av").replaceWith(Object.assign(avatar(u), { id: "um-av" }));
+      $("#um-title").textContent = u.username;
+      $("#um-badge").replaceChildren(badge(u.role || "student"));
+      const sub = $("#um-sub");
+      sub.replaceChildren(presence(u), el("span", null, u.online ? "Online now" : u.lastSeenAt ? `Last seen ${ago(u.lastSeenAt)}` : "Offline"));
+      if (u.you) sub.append(el("span", null, "· This is you"));
+      const [acc, accCls] = accountStatus(u), [net, netCls] = networkStatus(u);
+      const inf = u.infractions || { count: 0 };
+      $("#um-meta").replaceChildren(
+        metaItem("First sign-in", u.createdAt ? when(u.createdAt) : "—"),
+        metaItem("Last seen", u.online ? "Now" : u.lastSeenAt ? when(u.lastSeenAt) : "—"),
+        metaItem("Reference", `Ref. ${u.ref}`),
+        metaItem("Account ID", u.id),
+        metaItem("Account status", acc, accCls),
+        metaItem("Network", net, netCls),
+        metaItem("Strikes", `${u.strikes || 0} of ${u.strikeLimit || 3}${u.strikeLog && u.strikeLog[0] && u.strikeLog[0].reason ? ` · last: ${u.strikeLog[0].reason}` : ""}`, u.strikes ? "bad" : ""),
+        metaItem("Shortcut attempts", inf.count ? `${inf.count}${inf.lastKind ? ` · last: ${inf.lastKind}` : ""}` : "None", inf.count ? "bad" : "")
+      );
+      $("#um-meta").querySelectorAll("dd")[3].classList.add("mono");
+      /* role */
+      const seg = $("#um-role");
+      seg.replaceChildren(...ROLES.map(([role]) => {
+        const b = el("button");
+        b.type = "button";
+        b.dataset.role = role;
+        b.setAttribute("aria-pressed", String((u.role || "student") === role));
+        b.innerHTML = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ROLE_ICON[role]}</svg>`;
+        b.append(roleName(role));
+        b.disabled = busy || (u.you && role !== "admin");
+        b.addEventListener("click", () => setRole(u, role));
+        return b;
+      }));
+      $("#um-role-hint").textContent = u.you ? "You can't remove your own Admin role." : "Admins can open this page and sign in while signing in is switched off. QA and Student are labels for now.";
+      /* moderation */
+      const self = !!u.you;
+      $("#um-mod").querySelectorAll("button").forEach((b) => {
+        b.disabled = busy || self || (b.dataset.act !== "strike" && !!(u.block && u.block.permanent));
+        b.setAttribute("aria-expanded", String(pending === b.dataset.act));
+      });
+      $("#um-mod-hint").textContent = self ? "This is your account: you can't strike, block or ban yourself." : "";
+      drawConfirm(u);
+      const restore = $("#um-restore");
+      restore.replaceChildren();
+      if (!self) {
+        if (u.block) restore.append(button(u.block.permanent ? "Lift ban" : "Unblock account", "", () => act(() => api(`/api/admin/users/${u.id}/unblock`, { method: "POST", body: JSON.stringify({ account: true }) }), "Account unblocked")));
+        if (u.network) restore.append(button("Unblock network", "", () => act(() => api(`/api/admin/users/${u.id}/unblock`, { method: "POST", body: JSON.stringify({ network: true }) }), "Network unblocked")));
+        if (u.strikes || (u.strikeLog && u.strikeLog.length)) restore.append(button("Clear strikes", "", () => act(() => api(`/api/admin/users/${u.id}/strikes/clear`, { method: "POST", body: "{}" }), "Strikes cleared")));
+        const h = u.history;
+        if (u.network || (h && (h.bans || h.strikes))) restore.append(button("Reset network history", "", () => act(() => api(`/api/admin/users/${u.id}/reset`, { method: "POST", body: "{}" }), "Network history reset")));
+      }
+      restore.hidden = !restore.children.length;
+    }
+    /* the poll brings new data: redraw the dialog, unless a confirmation is open */
+    function refreshModal() { if (modal.open && current && !pending && !busy) drawModal(); }
+    $("#um-mod").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-act]");
+      if (!b || b.disabled) return;
+      pending = pending === b.dataset.act ? null : b.dataset.act;
+      $("#um-err").textContent = "";
+      sfx(pending === "ban" ? "warn" : "tick");
+      drawModal();
+      const first = $("#um-confirm").querySelector("input:not([disabled]), select, .btn.solid, .btn.primary");
+      if (first) first.focus();
+    });
+    function drawConfirm(u) {
+      const box = $("#um-confirm");
+      box.replaceChildren();
+      if (!pending || u.you) return;
+      const panel = el("div", "confirm" + (pending === "ban" ? " danger" : ""));
+      const end = el("div", "row-end");
+      const cancel = button("Cancel", "", () => { pending = null; drawModal(); });
+      if (pending === "strike") {
+        const next = (u.strikes || 0) + 1, limit = u.strikeLimit || 3;
+        panel.append(el("p", null, next >= limit ? `This is strike ${limit} of ${limit}: it blocks the account (a day the first time, then a week, then 30 days) and the count starts again.` : `Strike ${next} of ${limit}. The third strike blocks the account.`));
+        const f = el("label", "field", "Reason (optional, shown here only)");
+        const input = el("input", "input"); input.maxLength = 200; input.placeholder = "e.g. Shared quiz answers";
+        f.append(input);
+        panel.append(f);
+        end.append(cancel, button(next >= limit ? "Issue strike and block" : "Issue strike", "primary", () =>
+          act(() => api(`/api/admin/users/${u.id}/strike`, { method: "POST", body: JSON.stringify({ reason: input.value }) }), next >= limit ? "Strike issued · account blocked" : "Strike issued", next >= limit ? "danger" : "ok")));
+        input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); end.lastChild.click(); } });
+      } else if (pending === "block") {
+        panel.append(el("p", null, "Signs the account out everywhere and refuses sign-in until the block ends."));
+        const f = el("label", "field", "How long");
+        const sel = el("select", "input");
+        for (const [v, t] of [["60", "1 hour"], ["1440", "1 day"], ["10080", "7 days"], ["43200", "30 days"]]) { const o = el("option", null, t); o.value = v; sel.append(o); }
+        sel.value = "1440";
+        f.append(sel);
+        const opt = el("label", "opt"), net = el("input"); net.type = "checkbox";
+        net.disabled = !u.networkKnown || u.yourNetwork;
+        opt.append(net, el("span", null, !u.networkKnown ? "Also block their network (not recorded yet)" : u.yourNetwork ? "Also block their network (it's the one you're on)" : "Also block the network they last used"));
+        panel.append(f, opt);
+        end.append(cancel, button("Block account", "danger solid", () =>
+          act(() => api(`/api/admin/users/${u.id}/block`, { method: "POST", body: JSON.stringify({ account: true, network: net.checked && !net.disabled, minutes: Number(sel.value) }) }), `Blocked for ${sel.options[sel.selectedIndex].text}`, "danger")));
+      } else if (pending === "ban") {
+        const withNet = u.networkKnown && !u.yourNetwork;
+        panel.append(el("p", null, `Bans ${u.username} permanently: signed out everywhere and refused sign-in${withNet ? ", and the network they last used is blocked too" : ""}. You can lift it later.`));
+        end.append(cancel, button("Ban permanently", "danger solid", () =>
+          act(() => api(`/api/admin/users/${u.id}/block`, { method: "POST", body: JSON.stringify({ account: true, network: withNet, permanent: true }) }), `${u.username} is banned`, "danger")));
+      }
+      panel.append(end);
+      box.append(panel);
+    }
+    /* run an admin action from the dialog, then reload the directory and blocks */
+    async function act(run, done, sound = "ok") {
+      if (busy) return;
+      busy = true; $("#um-err").textContent = "";
+      drawModal();
+      try {
+        await run();
+        pending = null;
+        sfx(sound);
+        toast(done, current ? (userById(current) || {}).username : "");
+        await Promise.all([reloadUsers(), loadBlocks()]);
+      } catch (error) {
+        $("#um-err").textContent = error.message;
+        sfx("warn");
+      } finally {
+        busy = false;
+        if (modal.open) drawModal();
+      }
+    }
+    async function setRole(u, role) {
+      if ((u.role || "student") === role || busy) return;
+      await act(() => api(`/api/admin/users/${u.id}/role`, { method: "POST", body: JSON.stringify({ role }) }), `${u.username} is now ${role === "admin" ? "an Admin" : role === "qa" ? "QA" : "a Student"}`);
+    }
+    async function reloadUsers() { users = (await api("/api/admin/users")).users || []; renderUsers(); }
+
+    /* ---- the directory and this dialog can't be copied, saved, printed or inspected: shortcuts are stopped, a
+       warning appears, and the attempt is logged (on the admin's account when they signed in with one) */
+    const guarded = () => modal.open || tab === "users" || (tab === "trace" && $("#ref-found").childElementCount > 0);
+    const inField = (t) => !!(t && t.closest && t.closest("input, textarea, select, [contenteditable='true']"));
+    function shortcutOf(e) {
+      const k = e.key || "", c = e.code || "", mod = e.ctrlKey || e.metaKey;
+      if (k === "F12" || c === "F12") return ["devtools", "Developer tools are turned off here."];
+      if (k === "PrintScreen" || c === "PrintScreen") return ["printscreen", "Screenshots of the user directory aren't allowed."];
+      if (mod && e.shiftKey && /^Key[IJC]$/.test(c)) return ["devtools", "Developer tools are turned off here."];
+      if (e.metaKey && e.altKey && /^Key[IJCU]$/.test(c)) return ["devtools", "Developer tools are turned off here."];
+      if (e.metaKey && e.shiftKey && /^Digit[345]$/.test(c)) return ["screenshot", "Screenshots of the user directory aren't allowed."];
+      if (e.ctrlKey && !e.shiftKey && !e.altKey && c === "KeyU") return ["source", "Viewing the source is turned off here."];
+      if (mod && !e.altKey && !e.shiftKey && c === "KeyS") return ["save", "Saving this page isn't allowed."];
+      if (mod && !e.altKey && !e.shiftKey && c === "KeyP") return ["print", "Printing the user directory isn't allowed."];
+      if (mod && !e.altKey && !e.shiftKey && (c === "KeyC" || c === "KeyX") && !inField(e.target)) return ["copy", "Copying from the user directory isn't allowed."];
+      return null;
+    }
+    let lastWarn = 0;
+    function caught(kind, why) {
+      sfx("warn");
+      if (Date.now() - lastWarn > 1200) toast("Blocked", `${why} This attempt was logged.`, "warn");
+      lastWarn = Date.now();
+      if (token()) fetch(`${API_URL}/api/admin/attempt`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token()}` }, body: JSON.stringify({ kind }) }).catch(() => {});
+    }
+    function onShortcut(e) {
+      if (!guarded()) return;
+      const hit = shortcutOf(e);
+      if (!hit) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.type === "keydown" && e.repeat) return;
+      if (hit[0] === "printscreen") { try { navigator.clipboard.writeText("Screenshots of the Forlab user directory aren't allowed.").catch(() => {}); } catch (err) { /* no clipboard */ } }
+      caught(hit[0], hit[1]);
+    }
+    window.addEventListener("keydown", onShortcut, true);
+    /* Windows hands Print Screen to the page only when the key comes up */
+    window.addEventListener("keyup", (e) => { if ((e.key === "PrintScreen" || e.code === "PrintScreen")) onShortcut(e); }, true);
+    for (const type of ["copy", "cut"]) document.addEventListener(type, (e) => { if (guarded() && !inField(e.target)) { e.preventDefault(); caught("copy", "Copying from the user directory isn't allowed."); } }, true);
+    document.addEventListener("contextmenu", (e) => { if (guarded() && !inField(e.target)) { e.preventDefault(); caught("menu", "The right-click menu is turned off here."); } }, true);
+    document.addEventListener("dragstart", (e) => { if (guarded() && !inField(e.target)) e.preventDefault(); }, true);
+    window.addEventListener("beforeprint", () => { if (guarded()) caught("print", "Printing the user directory isn't allowed."); });
 
     /* ---------------- blocks */
     async function loadBlocks() {
@@ -667,10 +1059,38 @@
       /* revoke the token on the server too, so a copy of it stops working */
       const t = token();
       if (t) fetch(`${API_URL}/api/admin/logout`, { method: "POST", headers: { Authorization: `Bearer ${t}` } }).catch(() => {});
+      /* signed out on purpose: this tab doesn't let the Forlab account straight back in */
+      try { sessionStorage.setItem(MANUAL, "1"); } catch (e) { /* storage blocked */ }
       signOut();
     });
+    const MANUAL = "forlab_admin_out";
+    async function whoAmI() {
+      const box = $("#whoami");
+      try {
+        const me = await api("/api/admin/me");
+        box.replaceChildren(el("b", "wname", me.username || "Owner"), me.owner ? el("span", "fl-role fl-role-student", "Owner") : badge("admin"));
+        box.title = me.owner ? "Signed in with the owner's password" : "Signed in with your Forlab account";
+        box.hidden = false;
+      } catch (e) { box.hidden = true; }
+    }
+    /* an account with the Admin role, already signed in on Forlab, comes straight in */
+    async function accountSignIn() {
+      try { if (sessionStorage.getItem(MANUAL) === "1") return false; } catch (e) { /* storage blocked */ }
+      if (!window.ForlabAccount || !window.ForlabAccount.user()) return false;
+      try {
+        const r = await window.ForlabAccount.call("POST", "/api/admin/account-login");
+        if (!r.ok || !r.json || !r.json.token) {
+          if (window.ForlabAccount.role() === "admin") $("#login-status").textContent = "Your Forlab account couldn't open this page. Sign in again on Forlab, or use the owner sign-in.";
+          return false;
+        }
+        sessionStorage.setItem(tokenKey, r.json.token);
+        return true;
+      } catch (e) { return false; }
+    }
     async function start() {
       showApp(true);
+      $("#sound-button").hidden = false;
+      whoAmI();
       selectTab(tab);
       await Promise.all([loadMessages().catch((e) => report($("#messages"), e)), loadBlocks(), loadUsers()]);
     }
@@ -683,6 +1103,7 @@
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || "Sign-in failed.");
         sessionStorage.setItem(tokenKey, result.token);
+        try { sessionStorage.removeItem(MANUAL); } catch (e) { /* storage blocked */ }
         event.target.reset();
         await start();
       } catch (error) {
@@ -700,11 +1121,12 @@
     let usersPolling = false;
     setInterval(async () => {
       if (!token() || usersPolling || $("#app").hidden || tab !== "users" || document.hidden) return;
-      if ($("#block-modal").open) return; /* not while the block dialog is open */
+      if (busy) return; /* not in the middle of an action in the dialog */
       usersPolling = true;
       try { users = (await api("/api/admin/users")).users || []; renderUsers(); } catch (e) { /* shown on the next load */ } finally { usersPolling = false; }
     }, 15000);
-    if (token()) start(); else showApp(false);
+    if (token()) start();
+    else { showApp(false); accountSignIn().then((ok) => { if (ok) start(); }); }
   </script>
 </body>
 </html>

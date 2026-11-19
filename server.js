@@ -6,6 +6,7 @@ import { MongoClient, ObjectId } from "mongodb";
 import { accountBodyParser, registerAccountRoutes } from "./api/accounts.js";
 import { ipKey, registerGuardRoutes } from "./api/guard.js";
 import { registerAdminRoutes } from "./api/admin.js";
+import { createAdminAuth } from "./api/adminAuth.js";
 import { jsonErrors, limiter, securityHeaders } from "./api/security.js";
 import { registerVoiceRoutes } from "./api/voice.js";
 import { registerLectureRoutes } from "./api/lectures.js";
@@ -61,67 +62,13 @@ function safeEqual(left, right) {
   return crypto.timingSafeEqual(digest(left), digest(right));
 }
 
-/* Admin tokens that were signed out before they expired. Kept in memory: a restart forgets them, which only
-   matters for the few hours a token would have lived anyway. */
-const revokedAdminTokens = new Map();
-function revokeAdminToken(token) {
-  const now = Date.now();
-  for (const [key, until] of revokedAdminTokens) if (until < now) revokedAdminTokens.delete(key);
-  revokedAdminTokens.set(token, now + 8 * 60 * 60 * 1000);
-}
-
-function createAdminToken() {
-  const payload = Buffer.from(JSON.stringify({
-    username: process.env.ADMIN_USERNAME,
-    expiresAt: Date.now() + 8 * 60 * 60 * 1000
-  })).toString("base64url");
-  const signature = crypto
-      .createHmac("sha256", process.env.SESSION_SECRET)
-      .update(payload)
-      .digest("base64url");
-
-  return `${payload}.${signature}`;
-}
-
-function isAdminTokenValid(token) {
-  if (!token || !process.env.SESSION_SECRET || revokedAdminTokens.has(token)) {
-    return false;
-  }
-
-  const [payload, signature] = token.split(".");
-  if (!payload || !signature) {
-    return false;
-  }
-
-  const expectedSignature = crypto
-      .createHmac("sha256", process.env.SESSION_SECRET)
-      .update(payload)
-      .digest("base64url");
-
-  if (!safeEqual(signature, expectedSignature)) {
-    return false;
-  }
-
-  try {
-    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    return data.expiresAt > Date.now();
-  } catch {
-    return false;
-  }
-}
-
-function requireAdmin(req, res, next) {
-  const authorization = req.headers.authorization ?? "";
-  const token = authorization.startsWith("Bearer ")
-      ? authorization.slice("Bearer ".length)
-      : null;
-
-  if (!isAdminTokenValid(token)) {
-    return res.status(401).json({ error: "Authentication required" });
-  }
-
-  next();
-}
+/* Admin page tokens: the owner's sign-in, or an account with the Admin role (api/adminAuth.js). */
+const adminAuth = createAdminAuth({
+  getSecret: () => process.env.SESSION_SECRET,
+  ownerName: () => process.env.ADMIN_USERNAME,
+  getAccounts: () => accounts
+});
+const requireAdmin = adminAuth.requireAdmin;
 
 async function collection(name) {
   if (!client) {
@@ -139,6 +86,8 @@ const guard = registerGuardRoutes(app, {
   getCollection: () => collection("guard"),
   getSecret: () => process.env.SESSION_SECRET,
   userFromRequest: (req) => (accounts ? accounts.userFromRequest(req) : null),
+  /* a caught attempt by a signed-in reader is also shown on their account in the admin page */
+  onStrike: async (req, kind) => { const user = accounts ? await accounts.userFromRequest(req) : null; if (user) await accounts.noteInfraction(user, kind); },
   exemptUsers: () => (process.env.GUARD_EXEMPT_USERS || "").split(",").map((name) => name.trim().toLowerCase()).filter(Boolean)
 });
 // A banned address is refused by the public routes. The admin routes stay open so the owner is never locked out.
@@ -209,7 +158,7 @@ app.post("/api/messages", messageLimiter, async (req, res) => {
 const adminLoginLimiter = limiter({ windowMs: 15 * 60 * 1000, limit: 10, message: "Too many sign-in attempts. Please try again later." });
 
 app.post("/api/admin/logout", requireAdmin, (req, res) => {
-  revokeAdminToken(req.headers.authorization.slice("Bearer ".length));
+  adminAuth.revoke(adminAuth.bearer(req));
   return res.json({ ok: true });
 });
 
@@ -234,7 +183,7 @@ app.post("/api/admin/login", adminLoginLimiter, (req, res) => {
   }
 
   return res.json({
-    token: createAdminToken(),
+    token: adminAuth.create(),
     expiresIn: 8 * 60 * 60
   });
 });
@@ -295,7 +244,7 @@ app.delete("/api/admin/messages", requireAdmin, async (req, res) => {
 });
 
 
-registerAdminRoutes(app, { requireAdmin, getAccounts: () => accounts, guard });
+registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts: () => accounts, guard });
 
 accounts = registerAccountRoutes(app, {
   ipKeyOf: (req) => ipKey(process.env.SESSION_SECRET, req.ip),
@@ -307,10 +256,7 @@ accounts = registerAccountRoutes(app, {
 registerLectureRoutes(app, {
   dir: path.join(currentDirectory, "content"),
   userFromRequest: (req) => (accounts ? accounts.userFromRequest(req) : null),
-  isAdmin: (req) => {
-    const authorization = req.headers.authorization ?? "";
-    return authorization.startsWith("Bearer ") && isAdminTokenValid(authorization.slice("Bearer ".length));
-  }
+  isAdmin: (req) => !!adminAuth.read(adminAuth.bearer(req))
 });
 
 registerVoiceRoutes(app, { userFromRequest: (req) => (accounts ? accounts.userFromRequest(req) : null) });

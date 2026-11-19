@@ -1,9 +1,50 @@
+import { ROLES } from "./accounts.js";
 import { DEFAULT_VOICE } from "./voice.js";
 /* The owner's routes for accounts: the trace tool's mark seeds, the users list, and blocking.
    requireAdmin: the admin-token middleware. getAccounts: () => what registerAccountRoutes returned.
    guard: what registerGuardRoutes returned. */
-export function registerAdminRoutes(app, { requireAdmin, getAccounts, guard }) {
+export function registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts, guard }) {
   const accounts = getAccounts;
+  /* the admin page can't act against the admin using it: their own account, or the network they are on */
+  const SELF = "You can't do this to your own account.";
+  const isSelf = (req, id) => !!(req.admin && req.admin.id && req.admin.id === String(id));
+
+  /* An account with the Admin role, signed in on the site, opens the admin page without the owner's password.
+     Anyone else gets the same plain refusal, whether the account exists or not. */
+  if (adminAuth) {
+    app.post("/api/admin/account-login", async (req, res) => {
+      try {
+        const user = accounts() ? await accounts().userFromRequest(req) : null;
+        if (!user || accounts().roleOf(user) !== "admin" || (user.block && (user.block.permanent || user.block.until > Date.now()))) {
+          return res.status(403).json({ error: "This account can't open the admin page." });
+        }
+        return res.json({ token: adminAuth.create(user), username: user.username, expiresIn: 8 * 60 * 60 });
+      } catch (error) {
+        console.error("Admin account sign-in failed", error);
+        return res.status(500).json({ error: "Something went wrong." });
+      }
+    });
+  }
+  /* who is signed in to the admin page */
+  app.get("/api/admin/me", requireAdmin, (req, res) => res.json(req.admin));
+
+  /* A blocked shortcut on the admin page's user directory (copy, save, print, developer tools, a screenshot).
+     Logged on the admin's own account when they signed in with one, and in the server log either way. */
+  const ATTEMPTS = new Set(["devtools", "printscreen", "screenshot", "source", "save", "print", "copy", "menu"]);
+  app.post("/api/admin/attempt", requireAdmin, async (req, res) => {
+    const kind = req.body && ATTEMPTS.has(req.body.kind) ? req.body.kind : null;
+    if (!kind) return res.status(400).json({ error: "Unknown attempt" });
+    console.warn(`Admin page: blocked ${kind} by ${req.admin.username || "the owner"}`);
+    try {
+      if (req.admin.id && accounts()) {
+        const user = await accounts().findUser(req.admin.id);
+        if (user) await accounts().noteInfraction(user, kind);
+      }
+    } catch (error) {
+      console.error("Could not log the attempt", error);
+    }
+    return res.status(204).end();
+  });
   // Owner only: each account's mark seed, used by the trace tool (?trace on a lecture page).
   app.get("/api/admin/marks", requireAdmin, async (_req, res) => {
     try {
@@ -14,13 +55,17 @@ export function registerAdminRoutes(app, { requireAdmin, getAccounts, guard }) {
     }
   });
 
-  // Owner only: give or take the admin role (admin accounts can sign in while sign-ups are switched off).
+  // Admins only: an account's role, "admin", "qa" or "student" (admin accounts can sign in while signing in is
+  // switched off). The older body { admin: true|false } still works.
   app.post("/api/admin/users/:id/role", requireAdmin, async (req, res) => {
-    if (!req.body || typeof req.body.admin !== "boolean") return res.status(400).json({ error: "admin must be true or false" });
+    const body = req.body || {};
+    const role = typeof body.role === "string" ? body.role : typeof body.admin === "boolean" ? (body.admin ? "admin" : "student") : null;
+    if (!role || !ROLES.includes(role)) return res.status(400).json({ error: "Choose a role: " + ROLES.join(", ") });
+    if (isSelf(req, req.params.id) && role !== "admin") return res.status(409).json({ error: "You can't remove your own Admin role." });
     try {
-      const user = accounts() ? await accounts().setAdmin(req.params.id, req.body.admin) : null;
+      const user = accounts() ? await accounts().setRole(req.params.id, role) : null;
       if (!user) return res.status(404).json({ error: "No such account" });
-      return res.json({ ok: true, admin: req.body.admin });
+      return res.json({ ok: true, role, admin: role === "admin" });
     } catch (error) {
       console.error("Failed to change the role", error);
       return res.status(500).json({ error: "Unable to change the role" });
@@ -57,14 +102,17 @@ export function registerAdminRoutes(app, { requireAdmin, getAccounts, guard }) {
   }
 
   // Owner only: every account, with its reference, and the state of its account and network blocks.
-  app.get("/api/admin/users", requireAdmin, async (_req, res) => {
+  app.get("/api/admin/users", requireAdmin, async (req, res) => {
     try {
       const list = accounts() ? await accounts().listUsers() : [];
+      const mine = guard.keyOf(req);
       const out = await Promise.all(list.map(async (user) => {
         const network = user.ipKey ? await guard.stateOf(user.ipKey) : null;
         const { ipKey: stored, ...rest } = user;
         return {
         ...rest,
+        you: isSelf(req, user.id),
+        yourNetwork: !!stored && stored === mine,
         networkKnown: !!stored,
         network: network && network.banned ? { until: network.until, permanent: network.permanent, reason: network.reason } : null,
         /* how many times the network has been blocked lately, its strikes, and how long the next block would last */
@@ -88,9 +136,13 @@ export function registerAdminRoutes(app, { requireAdmin, getAccounts, guard }) {
       if (!permanent && !(Number.isFinite(minutes) && minutes >= 1 && minutes <= 60 * 24 * 3650)) {
         return res.status(400).json({ error: "Choose how long the block lasts" });
       }
+      if (account && isSelf(req, req.params.id)) return res.status(409).json({ error: SELF });
       const user = accounts() ? await accounts().findUser(req.params.id) : null;
       if (!user) {
         return res.status(404).json({ error: "No such account" });
+      }
+      if (network && user.ipKey && user.ipKey === guard.keyOf(req)) {
+        return res.status(409).json({ error: "That is the network you are using now. Blocking it would lock you out of Forlab." });
       }
       if (network && !user.ipKey) {
         return res.status(409).json({ error: "This account's network is not known yet. It is recorded the next time they sign in or open a page." });
@@ -102,6 +154,30 @@ export function registerAdminRoutes(app, { requireAdmin, getAccounts, guard }) {
     } catch (error) {
       console.error("Failed to block", error);
       return res.status(500).json({ error: "Unable to block" });
+    }
+  });
+
+  /* a strike on the account, with an optional reason; the third blocks it (a day, then a week, then 30 days) */
+  app.post("/api/admin/users/:id/strike", requireAdmin, async (req, res) => {
+    if (isSelf(req, req.params.id)) return res.status(409).json({ error: SELF });
+    const reason = req.body && typeof req.body.reason === "string" ? req.body.reason : "";
+    try {
+      const result = accounts() ? await accounts().addStrike(req.params.id, reason) : null;
+      if (!result) return res.status(404).json({ error: "No such account" });
+      return res.json({ ok: true, ...result });
+    } catch (error) {
+      console.error("Failed to add a strike", error);
+      return res.status(500).json({ error: "Unable to add the strike" });
+    }
+  });
+  app.post("/api/admin/users/:id/strikes/clear", requireAdmin, async (req, res) => {
+    try {
+      const user = accounts() ? await accounts().clearStrikes(req.params.id) : null;
+      if (!user) return res.status(404).json({ error: "No such account" });
+      return res.json({ ok: true });
+    } catch (error) {
+      console.error("Failed to clear strikes", error);
+      return res.status(500).json({ error: "Unable to clear the strikes" });
     }
   });
 
