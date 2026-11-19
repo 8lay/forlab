@@ -226,6 +226,65 @@ window.LECTURE = {
   /* this lecture has its own animated summary page (subjects/1904102/lecture-4-1/summary/): linked last in the
      contents and after the extra quiz */
   summaryPage: "summary/",
+  /* what the summary page animates, section by section (subjects/1904102/lecture-4-1/summary/); every fact is from
+     this lecture, except the octal rule beside the hex one (one octal digit = three bits, because 8 = 2³) */
+  summaryDeck: [
+    { t: "systems", kicker: "One value, four systems", title: "Same number, <em>four ways</em>",
+      lead: "A number system is a way of writing numbers with a fixed set of digits. Its base is how many different digits it uses. Pick a value and watch it in all four.",
+      values: [255, 200, 47, 11],
+      rows: [
+        { name: "Decimal", base: 10, digits: "0–9", use: "everyday numbers: prices, marks, dates" },
+        { name: "Binary", base: 2, digits: "0, 1", use: "inside the computer: all data is stored and processed as bits" },
+        { name: "Octal", base: 8, digits: "0–7", use: "file permissions in Linux (chmod 755)" },
+        { name: "Hexadecimal", base: 16, digits: "0–9, A–F", use: "colour codes (#FF0000), memory addresses, error codes" } ],
+      note: "Hex digits: A = 10 · B = 11 · C = 12 · D = 13 · E = 14 · F = 15. In code, <b>0x</b> means hex (0xFF); in colour codes, <b>#</b> means hex (#FF0000 = red)." },
+    { t: "place", kicker: "Place value", title: "What each <em>position</em> is worth",
+      lead: "Place value = the base to the power of the position, counting from 0 on the right. Multiply each digit by its place value, then add.",
+      items: [
+        { label: "Decimal 352", base: 10, digits: "352" },
+        { label: "Binary 1011", base: 2, digits: "1011" },
+        { label: "Hex 2F", base: 16, digits: "2F" } ],
+      note: "In binary, each place value is twice the one to its right: 1, 2, 4, 8, 16… The leftmost bit is the <b>most significant bit (MSB)</b>; the rightmost is the <b>least significant bit (LSB)</b>." },
+    { t: "groups", kicker: "Short forms of binary", title: "Group the bits: <em>fours</em> for hex, <em>threes</em> for octal",
+      lead: "Binary numbers quickly become long and difficult for people to read. The reading's example: 200 is 11001000 in binary. Group the bits from the right, and each group becomes one digit.",
+      bits: "11001000",
+      rules: [
+        { title: "1 hex digit = 4 bits", html: "16 is 2 to the power of 4 (2⁴), so one hexadecimal digit represents exactly four bits." },
+        { title: "1 octal digit = 3 bits", html: "8 is 2 to the power of 3 (2³), so one octal digit represents exactly three bits." } ] },
+    { t: "switches", kicker: "Why binary?", title: "Two states: <em>on</em> or <em>off</em>",
+      lead: "Inside a processor, billions of tiny transistors act as switches, and a switch has two states: on or off. It is much easier and more reliable to detect two states than ten different voltage levels.",
+      bits: "11001000" },
+    { t: "say", kicker: "Saying numbers aloud", title: "Read it the <em>right</em> way",
+      lead: "Notations are read in their own way. Say each one aloud first, then tap the card to check.",
+      items: [
+        ["1011₂", "one-zero-one-one, base two", "not “one thousand and eleven”"],
+        ["0x2F", "hex two-F", "or “zero X two F”"],
+        ["#FF0000", "hash F-F-zero-zero-zero-zero", ""],
+        ["chmod 755", "C-H-mod seven-five-five", ""],
+        ["2⁸", "two to the power of eight", "or “two to the eighth”"],
+        ["10² · 10³", "ten squared · ten cubed", ""],
+        ["1,024", "one thousand and twenty-four", ""] ],
+      note: "In binary, say <i>zero</i>, not <i>oh</i>. Stress: <b>BI</b>nary · <b>OC</b>tal · <b>DE</b>cimal · hexa<b>DE</b>cimal." },
+    { t: "parts", kicker: "Word parts", title: "The names <em>count</em> for you",
+      items: [
+        { part: "bi-", value: "2", words: "binary, bit" },
+        { part: "oct-", value: "8", words: "octal, octet (8 bits, in networking)" },
+        { part: "deci-", value: "10", words: "decimal" },
+        { part: "hexa- + deci-", value: "6 + 10 = 16", words: "hexadecimal" } ],
+      note: "<b>-ary / -al</b> make adjectives: <i>binary, octal</i>. 352 is a three-<b>digit</b> <b>number</b>; a <b>figure</b> is a written number in a text." },
+    { t: "exit", kicker: "Exit question", title: "Eight bits: <em>FF</em> or <em>255</em>?",
+      q: "A programmer reads the 8-bit value <b>11111111</b> and writes it as <b>FF</b>, not <b>255</b>. Why is FF the better short form?",
+      bits: "11111111",
+      options: [
+        { text: "Each hex digit stands for exactly four bits, so FF can be read straight from the bits.", right: true,
+          why: "Split the bits into fours: 1111 → F, 1111 → F. No adding up: hex is a short form of binary." },
+        { text: "Hexadecimal is the number system that the computer itself stores numbers in.",
+          why: "Computers store and process everything in binary, as bits. Hex is a short form for people to read." },
+        { text: "255 is not a value that eight bits can show, so decimal cannot be used here.",
+          why: "It can: 11111111 is 255 in decimal. Both are correct; FF is simply quicker to get from the bits." },
+        { text: "Decimal numbers always need more digits than the same value written in hex.",
+          why: "Not always: 9 is one digit in both. The reason is how hex digits line up with groups of four bits." } ] }
+  ],
 
   /* the final quiz: 10 questions per attempt, drawn from this bank across its topics */
   quizSize: 10,
