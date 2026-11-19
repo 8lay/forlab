@@ -300,7 +300,8 @@ registerAdminRoutes(app, { requireAdmin, getAccounts: () => accounts, guard });
 accounts = registerAccountRoutes(app, {
   ipKeyOf: (req) => ipKey(process.env.SESSION_SECRET, req.ip),
   getSecret: () => process.env.SESSION_SECRET,
-  getUsers: () => collection("users")
+  getUsers: () => collection("users"),
+  getSettings: () => collection("settings")
 });
 
 registerLectureRoutes(app, {
