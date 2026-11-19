@@ -276,6 +276,8 @@ window.LECTURE = {
       t: "steps",
       kicker: "Layers of software",
       title: "From the <em>hardware</em> up",
+      /* drawn as a stack: hardware at the bottom, the user on top */
+      up: true,
       items: [
         "Hardware",
         "Firmware",

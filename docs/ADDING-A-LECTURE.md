@@ -68,7 +68,8 @@ window.LECTURE = {
   `summaryDeck: [ … ]`, its stops in order. Keep it short: three stops and an exit question.
   - `{ t: "pairs", kicker, title, lead?, items: [[term, meaning], …], note? }`: each term draws a line to its meaning
   - `{ t: "flip", …, items: [[front, back, small note], …] }`: cards to think about, then turn
-  - `{ t: "steps", …, items: ["first", "second", …] }`: an order that lights up step by step
+  - `{ t: "steps", …, items: ["first", "second", …] }`: an order that lights up step by step; add `up: true` for a
+    stack drawn from the bottom up (the first item at the bottom, as in 3.1's layers of software)
   - `{ t: "parts", …, items: [{ part, value, words }] }`: word parts and what they mean
   - `{ t: "exit", kicker, title, q, options: [{ text, right?, why }], answer }`: one right answer; every option says
     why; the order is mixed on the page
