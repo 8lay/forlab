@@ -1,0 +1,89 @@
+# Session handoff (2026-11-20)
+
+Read this first in a new session. It covers how the owner wants work done, how the two sites fit together, what
+was built recently, and how to test it locally.
+
+## The owner's standing rules
+
+- **After every change:** open a PR into `main` and merge it yourself, without asking ("Merge now, and always").
+  Then confirm the deploy succeeded (GitHub Actions runs).
+- **No mistakes. Be fast.** Verify with real browser tests (Playwright) before shipping.
+- **Curriculum only.** Quiz and summary content must come only from the lecture (the slides, lecturer's notes and
+  study-guide notes). Never invent facts, examples, mnemonics or grammar terms. The owner checks this and gets
+  angry when something is "not in the slides". When summarising, use the lecture's own wording.
+- **Secrets** live only in Azure app settings. Never put keys in code or chat.
+- **Branch** `claude/friendly-bell-54mtbu` in each repo: recreate it from `origin/main` before new work, then
+  push it (`--force-with-lease`).
+- **Commit and PR footers.**
+  - Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and the session link line.
+  - PR bodies end with the "Generated with Claude Code" line.
+  - No model names anywhere else.
+
+## The two repositories
+
+| Repo | What | Deploy |
+|---|---|---|
+| `8lay/forlab-interactive` | interactive.forlab.me: English for Computing (1904102), the lecture engine, summary pages, `theme.js` | GitHub Pages on push to main; CI "Built files match their sources" |
+| `8lay/forlab` | forlab.me, plus the Express API (`forlab-api-8lay` on Azure, MongoDB Atlas): accounts, roles, strikes, admin, voice, lecture content | GitHub Action deploys to Azure on push to main |
+
+- **`theme.js`:** must be byte-identical in both repos. Copy forlab → forlab-interactive and check with `cmp`.
+- **Lecture content:** `forlab/content/1904102/lecture-x-y.js` and `extra-x-y.js`, served by the API behind
+  sign-in. Check it with `node tools/check-content.mjs`. Adding a lecture: `docs/ADDING-A-LECTURE.md`.
+- **Lecture engine:** built from `forlab-interactive/subjects/1904102/assets/lecture/NN-*.js` into `lecture.js`
+  with `node tools/build-lecture.mjs` (`--check` in CI).
+- **Course pages:** built from `subjects/1904102/course.json` with `node tools/build-course.mjs` (`--check`).
+  This writes the lecture pages, the lecture list and the summary pages.
+
+## Summary pages (`lecture-x-y/summary/`)
+
+- **Content:** each lecture's `summaryDeck` in forlab content. Section types: `pairs`, `flip`, `steps`
+  (`up: true` draws a stack bottom-up), `parts`, `exit`; 4.1 also uses `systems`, `place`, `groups`, `switches`,
+  `say`.
+  - Flip card fields are plain text: markup is escaped.
+  - Never put a note before the exit question that gives its answer away.
+- **Opening scene:** one per week, from `tools/summary-scenes.mjs`. Week 1 is a green study, 2 a graphite
+  hardware lab, 3 a violet desktop, 4 the cobalt room; week 5 starts again at week 1.
+  - Colours are set per `html[data-week]` in `assets/summary.css`.
+  - The opening dot sits on the centre object's `data-led` point.
+- **Colour variables:** the summary's own colours are named `--wk-*` so the site's theme picker cannot override
+  them (it sets `--accent` and `--line`). Cards follow the theme's `--t-*` tokens, so Dark and Midnight stay
+  readable.
+- **Buttons:** "Take the final quiz" links to `../#quiz`. The lecture's `14-landing.js` lands on `#quiz` and
+  `#sN` after building.
+
+## Other recent work (all merged)
+
+- **Accounts:** roles and badges (Student by default, set by admins only); admin directory and User Actions
+  modal; content protection.
+- **Strikes** (`api/strikes.js`):
+  - 3/3 blocks the account and resets the count to 0; unblocking leaves 0/3.
+  - Revoking a false strike lifts the block and restores 2/3.
+  - Clear strikes only works while the account is not blocked.
+  - Notices inbox plus a live card; Win+Shift+S counts as a strike.
+- **Voice** (`api/voice.js`): Azure Speech with the Ava Multilingual voice; reads abbreviations and amounts
+  naturally; the admin page has a "Test the voice" button.
+
+## Local testing
+
+1. **Static servers:** `python3 -m http.server 8765` in forlab-interactive and `8766` in forlab.
+2. **Fake API:** from `/home/user/forlab`, run
+   `env PORT=3999 VOICE_FAKE=1 node docs/session/dev/fake-api.mjs 3999`. It needs `npm install` in forlab first.
+3. **In Playwright pages:** set `window.FORLAB_API = 'http://localhost:3999'` and `window.FORLAB_GUARD = false`.
+   - For lecture pages without sign-in, also set `window.FORLAB_GATE = false` and
+     `window.FORLAB_LECTURES_FROM = 'http://localhost:3999/debug/lectures/'`.
+4. **Test scripts** in `docs/session/dev/`. They take screenshots into a `shots/` folder beside them, so create
+   `shots/sum` and `shots/weeks` first.
+
+   | Script | Checks |
+   |---|---|
+   | `allsum-test.js` | every summary, every section |
+   | `seed-weeks-test.js` | the opening of each scene |
+   | `glyphfit3.js` | the title clears each scene at 15 screen sizes |
+   | `theme-colors-test.js` | week colours under every site theme |
+   | `quizlink-test.js` | "Take the final quiz" lands on the quiz |
+   | `deck-audit.js` | every summary line against its lecture's text (lowest match first) |
+
+## Open ideas, not requested
+
+- The summary page could get a "replay the opening" button.
+- The site's own pages could use the same `--t-*` theme tokens more widely.
