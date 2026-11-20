@@ -266,28 +266,28 @@ window.LECTURE = {
     {
       t: "flip",
       kicker: "Skills and qualities",
-      title: "Hard, soft, <em>or</em> a quality?",
-      lead: "Skills are hard (programming, SQL) or soft (communication, teamwork); qualities describe a person. Tap to check.",
+      title: "Skills and personal <em>qualities</em>",
+      lead: "Skills: hard (programming, SQL) and soft (communication, teamwork); personal qualities: patient, organized… Tap to check.",
       items: [
         [
           "SQL",
-          "a hard skill",
-          "technical"
+          "a technical (hard) skill",
+          "databases and SQL"
         ],
         [
           "teamwork",
-          "a soft skill",
-          "working with people"
+          "a soft (professional) skill",
+          "communication, teamwork, problem-solving, time management"
         ],
         [
           "patient",
-          "a quality",
+          "a personal quality",
           "PO CARD: patient, organized, creative, analytical, reliable, detail-oriented"
         ],
         [
           "communication",
-          "a soft skill",
-          "working with people"
+          "a soft (professional) skill",
+          "communication (spoken and written)"
         ]
       ]
     },
@@ -311,22 +311,22 @@ window.LECTURE = {
         {
           text: "A QA tester tests new software and reports bugs.",
           right: true,
-          why: "Present simple, singular subject: verb + -s."
+          why: "Describe jobs with the present simple + <i>-s</i>: <i>tests, reports</i>."
         },
         {
           text: "A QA tester test new software and report bugs.",
-          why: "A singular subject needs -s: <i>tests, reports</i>."
+          why: "The present simple + <i>-s</i>: <i>tests, reports</i>, not <i>test, report</i>."
         },
         {
           text: "A QA tester is test new software and report bugs.",
-          why: "No <i>is</i> before a present simple verb."
+          why: "The present simple + <i>-s</i>: <i>tests</i>, not <i>is test</i>."
         },
         {
           text: "A QA tester testing new software and reporting bugs.",
-          why: "This has no finite verb: it is not a sentence."
+          why: "The present simple + <i>-s</i>: <i>tests, reports</i>, not <i>testing, reporting</i>."
         }
       ],
-      answer: "Jobs are routines: present simple, with -s after a singular subject."
+      answer: "Describe jobs with the present simple + <i>-s</i>: <i>A network administrator maintains networks.</i>"
     }
   ],
 

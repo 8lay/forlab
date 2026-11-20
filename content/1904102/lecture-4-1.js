@@ -239,14 +239,14 @@ window.LECTURE = {
         { name: "Hexadecimal", base: 16, digits: "0–9, A–F", use: "colour codes (#FF0000), memory addresses, error codes" } ],
       note: "Hex digits: A = 10 · B = 11 · C = 12 · D = 13 · E = 14 · F = 15. In code, <b>0x</b> means hex (0xFF); in colour codes, <b>#</b> means hex (#FF0000 = red)." },
     { t: "place", kicker: "Place value", title: "What each <em>position</em> is worth",
-      lead: "Place value = the base to the power of the position, counting from 0 on the right. Multiply each digit by its place value, then add.",
+      lead: "Place value = the base to the power of the position, counting from 0 on the right: 3 × 100 + 5 × 10 + 2 × 1 = 352.",
       items: [
         { label: "Decimal 352", base: 10, digits: "352" },
         { label: "Binary 1011", base: 2, digits: "1011" },
         { label: "Hex 2F", base: 16, digits: "2F" } ],
       note: "In binary, each place value is twice the one to its right: 1, 2, 4, 8, 16… The leftmost bit is the <b>most significant bit (MSB)</b>; the rightmost is the <b>least significant bit (LSB)</b>." },
     { t: "groups", kicker: "Short forms of binary", title: "Group the bits: <em>fours</em> for hex, <em>threes</em> for octal",
-      lead: "Binary numbers quickly become long and difficult for people to read. The reading's example: 200 is 11001000 in binary. Group the bits from the right, and each group becomes one digit.",
+      lead: "Binary numbers quickly become long and difficult for people to read: the decimal number 200 is 11001000 in binary. One hexadecimal digit represents exactly four bits, so 11001000 can be written as C8.",
       bits: "11001000",
       rules: [
         { title: "1 hex digit = 4 bits", html: "16 is 2 to the power of 4 (2⁴), so one hexadecimal digit represents exactly four bits." },
@@ -255,7 +255,7 @@ window.LECTURE = {
       lead: "Inside a processor, billions of tiny transistors act as switches, and a switch has two states: on or off. It is much easier and more reliable to detect two states than ten different voltage levels.",
       bits: "11001000" },
     { t: "say", kicker: "Saying numbers aloud", title: "Read it the <em>right</em> way",
-      lead: "Notations are read in their own way. Say each one aloud first, then tap the card to check.",
+      lead: "Say each one aloud first, then tap to check.",
       items: [
         ["1011₂", "one-zero-one-one, base two", "not “one thousand and eleven”"],
         ["0x2F", "hex two-F", "or “zero X two F”"],

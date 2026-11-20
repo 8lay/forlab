@@ -256,7 +256,7 @@ window.LECTURE = {
     {
       t: "pairs",
       kicker: "Inside the system unit",
-      title: "Every part has <em>one job</em>",
+      title: "Key <em>components</em>",
       items: [
         [
           "CPU",
@@ -287,7 +287,7 @@ window.LECTURE = {
     {
       t: "flip",
       kicker: "Memory or storage?",
-      title: "Memory <em>forgets</em>, storage keeps",
+      title: "Volatile <em>or</em> non-volatile?",
       items: [
         [
           "Its contents are lost when the power is off.",
@@ -309,13 +309,12 @@ window.LECTURE = {
           "Storage",
           "much larger than RAM, but slower"
         ]
-      ],
-      note: "“My phone has 128 GB of memory” usually means storage. Say: <b>128 GB of storage and 8 GB of RAM</b>."
+      ]
     },
     {
       t: "steps",
       kicker: "Storage speed",
-      title: "Fastest <em>first</em>",
+      title: "Speed: NVMe SSD &gt; SATA SSD &gt; <em>HDD</em>",
       items: [
         "NVMe SSD",
         "SATA SSD",
@@ -330,24 +329,24 @@ window.LECTURE = {
       q: "“My phone has 128 GB of memory.” What does the speaker most likely mean?",
       options: [
         {
-          text: "128 GB of storage for apps, photos and files",
+          text: "128 GB of storage for the operating system, programs and files",
           right: true,
-          why: "128 GB is a storage size; phones have far less RAM."
+          why: "“My phone has 128 GB of memory” usually means <b>storage</b>."
         },
         {
-          text: "128 GB of RAM for the programs in use",
-          why: "RAM in a typical device is 8–32 GB, not 128 GB."
+          text: "128 GB of RAM for the programs and data the CPU is using now",
+          why: "A typical laptop has 8–32 GB of RAM."
         },
         {
           text: "128 GB of firmware on a chip",
-          why: "Firmware is a small set of start-up instructions."
+          why: "Firmware (BIOS/UEFI) is start-up instructions stored on a chip."
         },
         {
           text: "128 GB of cache inside the processor",
-          why: "Cache is tiny and is not what people mean by memory."
+          why: "Cache is a very fast, small memory inside the CPU, e.g. 16 MB."
         }
       ],
-      answer: "Storage keeps files when the power is off (256 GB – 2 TB in a laptop); RAM is volatile working memory (8–32 GB). Say <b>128 GB of storage</b>."
+      answer: "“My phone has 128 GB of memory” usually means <b>storage</b>. Say: <b>128 GB of storage and 8 GB of RAM</b>."
     }
   ],
 

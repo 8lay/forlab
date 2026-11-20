@@ -305,7 +305,7 @@ window.LECTURE = {
           "a compiler, an IDE, version control"
         ]
       ],
-      note: "Classify with <b>is a type of · includes · can be divided into · such as</b>. <i>software</i> is uncountable; an <b>update</b> is a small fix, an <b>upgrade</b> a newer version."
+      note: "Classify with <b>is a type of · includes · can be divided into · such as</b>. <i>software</i> is uncountable; an <b>update</b> is a small change to the same version, an <b>upgrade</b> a move to a newer version or a better edition."
     },
     {
       t: "flip",
@@ -314,7 +314,7 @@ window.LECTURE = {
       items: [
         [
           "Proprietary",
-          "you buy a licence; the code is not public",
+          "users buy a licence; the source code is usually not public",
           "Windows, Microsoft Office"
         ],
         [
@@ -339,7 +339,7 @@ window.LECTURE = {
         ],
         [
           "Free trial",
-          "free for a limited time, then pay",
+          "free for a limited time or with limited features; then users pay",
           "a 30-day trial"
         ]
       ]
@@ -368,7 +368,7 @@ window.LECTURE = {
           why: "A subscription is paid every month or year."
         }
       ],
-      answer: "Free of charge is not the same as open: freeware costs nothing, but its code stays closed."
+      answer: "Freeware can be free of charge but closed; open-source software can be sold."
     }
   ],
 
