@@ -332,7 +332,7 @@ window.LECTURE = {
     {
       t: "pairs",
       kicker: "Abbreviations",
-      title: "Four kinds, <em>four ways</em> to say them",
+      title: "Abbreviations: four common <em>types</em>",
       items: [
         [
           "Initialism",
@@ -383,7 +383,7 @@ window.LECTURE = {
     {
       t: "parts",
       kicker: "Word formation",
-      title: "Word parts <em>build</em> new words",
+      title: "Building computing <em>words</em>",
       items: [
         {
           part: "re-",
@@ -392,12 +392,12 @@ window.LECTURE = {
         },
         {
           part: "un-",
-          value: "not · reverse",
+          value: "not; reverse an action",
           words: "uninstall, unzip"
         },
         {
           part: "inter-",
-          value: "between",
+          value: "between; connected",
           words: "Internet, interface"
         },
         {

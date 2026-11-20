@@ -340,7 +340,7 @@ window.LECTURE = {
         [
           "4.4 GHz",
           "four point four gigahertz",
-          "after point, each digit"
+          "after point, say each digit"
         ],
         [
           "a 14-inch screen",
@@ -348,14 +348,14 @@ window.LECTURE = {
           "no plural before a noun"
         ],
         [
-          "2560 × 1600",
-          "twenty-five sixty by sixteen hundred",
-          "× is “by” for sizes"
+          "1920 × 1200",
+          "nineteen twenty by twelve hundred",
+          "× = by for size"
         ],
         [
-          "JD 1,150",
-          "one thousand one hundred and fifty dinars",
-          "the number, then the currency"
+          "JD 520",
+          "five hundred and twenty dinars",
+          "JD = Jordanian dinars"
         ]
       ]
     },
@@ -366,15 +366,15 @@ window.LECTURE = {
       items: [
         [
           "weighs 1.35 kg",
-          "a <b>fact</b>: you can measure and check it"
+          "a <b>fact</b>: it can be measured or checked"
         ],
         [
           "blazing fast",
-          "a <b>claim</b>: persuasive, not measurable"
+          "a <b>claim</b>: persuasive language that the specs do not prove"
         ],
         [
           "up to 4.4 GHz",
-          "<b>up to</b> = the maximum, not the normal speed"
+          "<b>up to</b> = the maximum (boost) speed, not the normal speed"
         ]
       ]
     },
@@ -396,8 +396,8 @@ window.LECTURE = {
           "The Atlas 13 is <b>not as fast as</b> the Orion 16."
         ],
         [
-          "twice as much … as",
-          "The Orion 16 has <b>twice as much</b> RAM <b>as</b> the NovaBook 14 (32 GB and 16 GB)."
+          "twice / four times as much … as",
+          "The Orion has <b>four times as much RAM as</b> the Atlas."
         ]
       ],
       note: "Recommend with reasons and numbers from the specs: <i>I recommend the … for … because …</i>"
@@ -411,22 +411,22 @@ window.LECTURE = {
         {
           text: "The maximum (boost) speed",
           right: true,
-          why: "<i>up to</i> gives the maximum."
+          why: "<i>Up to</i> means the maximum (boost) speed."
         },
         {
-          text: "The normal, everyday speed",
-          why: "The normal (base) speed is lower."
+          text: "The normal speed",
+          why: "<i>Up to</i> means the maximum speed, not the normal speed."
         },
         {
           text: "The lowest speed",
-          why: "<i>up to</i> is a ceiling, not a floor."
+          why: "<i>Up to</i> means the maximum speed, not the lowest."
         },
         {
           text: "The average speed",
-          why: "No average is given by <i>up to</i>."
+          why: "<i>Up to</i> means the maximum speed, not an average."
         }
       ],
-      answer: "Read the small print: <i>up to</i> values are maximums."
+      answer: "<i>Up to</i> means the maximum (boost) speed, not the normal speed."
     }
   ],
 

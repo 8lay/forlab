@@ -320,15 +320,15 @@ window.LECTURE = {
         },
         {
           text: "A projector is used to displaying images on a screen.",
-          why: "After <i>used to</i>, the base verb: <i>to display</i>."
+          why: "<i>is used to</i> + verb: <i>is used to display</i>."
         },
         {
           text: "A projector is used for display images on a screen.",
-          why: "After <i>used for</i>, -ing: <i>for displaying</i>."
+          why: "<i>is used for</i> + -ing: <i>is used for displaying</i>."
         },
         {
           text: "A projector is used display images on a screen.",
-          why: "<i>to</i> is missing: <i>used to display</i>."
+          why: "<i>is used to</i> + verb, with <i>to</i>: <i>is used to display</i>."
         }
       ],
       answer: "<b>used to</b> + verb, <b>used for</b> + -ing. (Not the same as <i>I used to play football</i>, a past habit.)"

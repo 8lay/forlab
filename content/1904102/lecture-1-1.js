@@ -280,7 +280,7 @@ window.LECTURE = {
     {
       t: "flip",
       kicker: "On-screen messages",
-      title: "Short, <em>clear</em>, often passive",
+      title: "How the language <em>works</em>",
       lead: "On-screen English uses imperatives, short forms, the passive and short questions. Tap a message to see which.",
       items: [
         [
@@ -313,7 +313,7 @@ window.LECTURE = {
       items: [
         [
           "Please <b>log in</b>.",
-          "Enter your <b>login</b> details."
+          "Enter your <b>login</b> credentials in the <b>login</b> page."
         ],
         [
           "<b>Set up</b> your account.",
@@ -333,7 +333,7 @@ window.LECTURE = {
       items: [
         [
           "To a developer",
-          "“The login API returns an HTTP 500 error when the password field is empty. Steps to reproduce: see ticket #482.” Precise terms, exact details, a reference number."
+          "“The login API returns an HTTP 500 error when the password field is empty. Steps to reproduce: see ticket #482.” Precise technical terms, exact details, a reference number."
         ],
         [
           "To a user",

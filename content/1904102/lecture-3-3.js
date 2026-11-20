@@ -296,7 +296,7 @@ window.LECTURE = {
       items: [
         [
           "is a … application that",
-          "CodeCanvas is a code editor that highlights errors."
+          "PageNest is a note-taking application that stores notes in the cloud."
         ],
         [
           "lets users + verb",
@@ -304,7 +304,7 @@ window.LECTURE = {
         ],
         [
           "allows users to + verb",
-          "It allows teams to share notes."
+          "It allows teams to edit the same notebook."
         ],
         [
           "supports + noun",
@@ -315,30 +315,29 @@ window.LECTURE = {
     {
       t: "flip",
       kicker: "Function, feature, requirement?",
-      title: "Label <em>each</em> line",
+      title: "Lumen Photo: label <em>each fact</em>",
       items: [
         [
-          "It converts handwriting into text.",
+          "It removes red-eye from photos automatically.",
           "a function",
-          "what it does"
+          "what the software does (an action)"
         ],
         [
-          "It has a built-in PDF viewer.",
+          "It comes with more than 40 filters.",
           "a feature",
-          "a part or tool"
+          "a part, tool or property of the software"
         ],
         [
           "It runs on Windows and macOS.",
           "a platform",
-          "where it runs"
+          "the OS it runs on"
         ],
         [
-          "It needs Windows 10 (64-bit) or later.",
+          "It requires 8 GB of RAM.",
           "a requirement",
-          "what it needs"
+          "the hardware or software it needs"
         ]
-      ],
-      note: "Requirements: <b>minimum</b> = the lowest to run; <b>recommended</b> = for good performance."
+      ]
     },
     {
       t: "steps",
@@ -347,11 +346,12 @@ window.LECTURE = {
       items: [
         "The system requirements <b>are checked</b>.",
         "The installer <b>is downloaded</b>.",
+        "The installer <b>is opened</b>.",
         "The licence agreement <b>is accepted</b>.",
-        "The location and options <b>are selected</b>.",
+        "The install location and options <b>are selected</b>.",
         "The program files <b>are copied</b>.",
         "The app <b>is launched</b>.",
-        "The licence <b>is activated</b>, and updates <b>are installed</b>."
+        "The licence <b>is activated</b>, and the latest updates <b>are installed</b>."
       ],
       note: "A process in the passive: <b>is/are + past participle</b>, with sequence words: First, Next, Then, After that…"
     },
@@ -362,12 +362,12 @@ window.LECTURE = {
       q: "A laptop meets the <b>minimum</b> requirements but not the recommended ones. What should the user expect?",
       options: [
         {
-          text: "It runs, but it may be slow with big projects.",
+          text: "It can run, but it may be slower with large projects.",
           right: true,
-          why: "Minimum = the lowest it can run on; recommended = good performance."
+          why: "Minimum = the lowest specification on which it can run; recommended = the specification for good performance."
         },
         {
-          text: "It cannot be installed at all.",
+          text: "It cannot be installed on that laptop at all.",
           why: "Meeting the minimum means it can run."
         },
         {
@@ -375,11 +375,11 @@ window.LECTURE = {
           why: "Below the recommended level it is slower, not faster."
         },
         {
-          text: "It works only when the laptop is offline.",
-          why: "Requirements are about the hardware and OS, not the connection."
+          text: "It works, but only when the laptop is offline.",
+          why: "A requirement is the hardware or software it needs."
         }
       ],
-      answer: "<b>minimum</b> = it runs; <b>recommended</b> = it runs well."
+      answer: "<b>Minimum</b> = the lowest specification on which the software can run; <b>recommended</b> = the specification for good performance."
     }
   ],
 

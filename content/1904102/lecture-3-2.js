@@ -280,7 +280,7 @@ window.LECTURE = {
     {
       t: "pairs",
       kicker: "What an OS does",
-      title: "The OS <em>runs</em> the computer",
+      title: "What does an <em>operating system</em> do?",
       items: [
         [
           "Manages the CPU and memory",
@@ -292,7 +292,7 @@ window.LECTURE = {
         ],
         [
           "Controls devices",
-          "talks to printers and cameras through drivers"
+          "uses drivers to communicate with printers, cameras, keyboards and screens"
         ],
         [
           "Provides the interface",
@@ -310,22 +310,22 @@ window.LECTURE = {
       title: "Which <em>control</em>?",
       items: [
         [
-          "Choose one option; all stay visible",
+          "Choose one option only",
           "radio buttons",
           ""
         ],
         [
-          "Choose several options",
-          "checkboxes",
+          "Turn an option on or off; you can select several",
+          "a checkbox",
           ""
         ],
         [
-          "Type a value",
+          "You enter text or a value",
           "a text box",
           ""
         ],
         [
-          "A small window that asks you something",
+          "A small window that asks the user for information or a decision",
           "a dialog box",
           ""
         ]
@@ -350,20 +350,20 @@ window.LECTURE = {
       q: "“Go to Settings &gt; Apps, select StudyPlanner, and then <b>clear</b> the Run at startup checkbox.” What will happen?",
       options: [
         {
-          text: "StudyPlanner will no longer start by itself when the computer starts.",
+          text: "StudyPlanner will not start automatically when the computer starts.",
           right: true,
-          why: "<i>clear</i> removes the tick from a checkbox, so the option is turned off."
+          why: "<i>clear</i> = remove the tick from a checkbox, so the option is turned off."
         },
         {
           text: "StudyPlanner will be deleted from the computer.",
-          why: "Nothing is removed: only one option changes."
+          why: "<i>clear</i> only removes the tick from one checkbox; nothing is deleted."
         },
         {
           text: "StudyPlanner will start every time the computer starts.",
-          why: "That is what a ticked box does; <i>clear</i> removes the tick."
+          why: "That is what happens while the box is ticked; <i>clear</i> removes the tick."
         },
         {
-          text: "No app will start by itself any more.",
+          text: "No app will start automatically any more.",
           why: "Only StudyPlanner's checkbox is cleared."
         }
       ],
@@ -382,7 +382,7 @@ window.LECTURE = {
     { q: "“The app is available ___ Android, compatible ___ iOS 17, and downloaded ___ the app store.”", options: ["for · to · of","on · to · in","for · with · from","in · with · on"], answer: 2, why: "available for, compatible with, downloaded from (and runs on, installed on).", topic: "apps and platforms" },
     { q: "A company builds an app for the iPhone only, with Apple's own tools. What kind of app is it?", options: ["a web app in a browser","a desktop app for Macs","a native iPhone app","a cross-platform app"], answer: 2, why: "A native app is built for one platform. Cross-platform apps work on several; web apps run in a browser.", topic: "apps and platforms" },
     { q: "Which of these is <b>not</b> a desktop operating system?", options: ["macOS","Windows","Ubuntu","iOS"], answer: 3, why: "iOS is Apple's mobile OS for the iPhone. Ubuntu (Linux), macOS and Windows are desktop systems.", topic: "apps and platforms" },
-    { q: "You must pick <b>one</b> paper size, and all the choices should stay visible. Which control fits best?", options: ["checkboxes","a text box","radio buttons","a drop-down list"], answer: 2, why: "Radio buttons: one option only, and all are shown. Checkboxes allow several; a drop-down list shows one option and hides the others.", topic: "GUI" },
+    { q: "In the Print dialog box, you can choose <b>one</b> option only. Which control is it?", options: ["checkboxes","a text box","radio buttons","a scroll bar"], answer: 2, why: "Radio buttons: choose one option only. With checkboxes you can select several; in a text box you enter text or a value; a scroll bar moves the document up and down.", topic: "GUI" },
     { q: "A small window appears: “Save changes before closing?” with Save, Don't save and Cancel. It is…", options: ["a title bar","a menu bar","a status bar","a dialog box"], answer: 3, why: "A dialog box is a small window that asks the user for information or a decision.", topic: "GUI" },
     { q: "Which describes a command-line interface (CLI)?", options: ["Users drag windows between two screens.","Users type commands, e.g. in PowerShell or Terminal.","Users speak commands to a voice assistant.","Users select icons and menus on screen with a pointer."], answer: 1, why: "CLI: users type commands (Terminal, PowerShell, Command Prompt). Selecting icons and menus is a GUI.", topic: "GUI" },
     { q: "A help guide says “Select Save”, not “Click Save”. Why?", options: ["select is shorter on small phone screens","click is used only for links on web pages and apps","click is the American spelling of select","select works for mouse, touch and keyboard"], answer: 3, why: "The Microsoft Writing Style Guide uses select because it covers every way of interacting.", topic: "UI verbs" },
