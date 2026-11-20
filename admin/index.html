@@ -1189,7 +1189,7 @@
         if (j.state === "done") bits.push(SIZE(j.size || 0), j.file);
         row.append(top, el("div", "dl-sub", bits.filter(Boolean).join(" · ")));
         if (j.state === "working" || j.state === "queued") { const bar = el("div", "dl-bar"), fill = el("i"); fill.style.width = Math.max(2, j.percent || 0) + "%"; bar.append(fill); row.append(bar); }
-        if (j.state === "failed") row.append(el("div", "dl-err", j.error || "The download failed."));
+        if (j.state === "failed") { row.append(el("div", "dl-err", j.error || "The download failed.")); if (j.detail) row.append(el("div", "dl-sub mono", "yt-dlp: " + j.detail)); }
         const acts = el("div", "dl-acts");
         if (j.state === "done") {
           const save = el("a", "btn primary", "Save file");
