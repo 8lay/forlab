@@ -94,7 +94,7 @@ export function registerVideoRoutes(app, { requireAdmin, binDir, workDir = path.
   }
 
   const view = (j) => ({ id: j.id, key: j.key, site: j.site, url: j.url, quality: j.quality, state: j.state, percent: j.percent, speed: j.speed, eta: j.eta,
-    title: j.title, file: j.file ? path.basename(j.file) : null, size: j.size, error: j.error, by: j.by, started: j.started, finished: j.finished });
+    title: j.title, file: j.file ? path.basename(j.file) : null, size: j.size, error: j.error, detail: j.detail || null, by: j.by, started: j.started, finished: j.finished });
 
   function remove(j) {
     clearTimeout(j.expire);
@@ -103,14 +103,18 @@ export function registerVideoRoutes(app, { requireAdmin, binDir, workDir = path.
     jobs.delete(j.id);
   }
   /* an error from yt-dlp, in a sentence for the admin page */
+  /* yt-dlp's own last error line, shown under the explanation so the cause is never hidden */
+  function lastError(text) { return (String(text).split("\n").map((l) => l.trim()).filter((l) => /^ERROR:/.test(l)).pop() || "").replace(/^ERROR:\s*/, "").slice(0, 400); }
   function explain(text) {
-    const line = String(text).split("\n").map((l) => l.trim()).filter((l) => /^ERROR:/.test(l)).pop() || "";
+    const line = "ERROR: " + lastError(text);
     if (/Sign in to confirm|not a bot/i.test(line)) return "YouTube asked the server to prove it is not a robot. Add YouTube cookies to the YTDLP_COOKIES setting, then try again.";
     if (/login|log in|cookies|private|rate-limit/i.test(line) && /instagram/i.test(line)) return "Instagram wants a signed-in account for this video. Add Instagram cookies to the YTDLP_COOKIES setting, then try again.";
     if (/larger than max-filesize|File is larger/i.test(line)) return "The video is larger than the size limit (YTDLP_MAX_SIZE).";
     if (/Unsupported URL/i.test(line)) return "There is no video at that link.";
-    if (/Video unavailable|not available|removed|private video/i.test(line)) return "That video is not available (it may be private, removed or limited to some countries).";
-    return line ? line.replace(/^ERROR:\s*/, "").slice(0, 300) : "The download failed.";
+    if (/Requested format is not available|Only images are available/i.test(line)) return "YouTube did not offer this video's formats to the server. It is often blocking the server: add YouTube cookies to the YTDLP_COOKIES setting, then try again.";
+    if (/content isn.t available|try again later/i.test(line)) return "YouTube is refusing the server for now (it limits cloud servers). Add YouTube cookies to the YTDLP_COOKIES setting, or try again later.";
+    if (/Video unavailable|removed|private video/i.test(line)) return "That video is not available (it may be private, removed or limited to some countries).";
+    return line.length > 7 ? line.slice(7, 307) : "The download failed.";
   }
 
   function start(j) {
@@ -124,6 +128,8 @@ export function registerVideoRoutes(app, { requireAdmin, binDir, workDir = path.
         "--print", "before_dl:TITLE %(title)s", "--print", "after_move:FILE %(filepath)s",
         "--max-filesize", env.YTDLP_MAX_SIZE || "4G", "--socket-timeout", "30", "--retries", "5",
         "-P", j.dir, "-o", "%(title).90B [%(id)s].%(ext)s",
+        /* YouTube's formats can only be read with a JavaScript runtime: the Node.js this API runs on */
+        "--js-runtimes", "node:" + process.execPath,
         ...(t.ffmpeg ? ["--ffmpeg-location", t.ffmpeg] : []), ...cookies(), ...QUALITY[j.quality], "--", j.url];
       let child;
       try { child = run(t.ytdlp, args, { cwd: j.dir, stdio: ["ignore", "pipe", "pipe"] }); } catch (error) { finish(j, 1, String(error.message)); return; }
@@ -170,7 +176,8 @@ export function registerVideoRoutes(app, { requireAdmin, binDir, workDir = path.
     else {
       j.state = "failed";
       j.error = j.timedOut ? "It took longer than 45 minutes, so it was stopped." : code === 0 ? "yt-dlp finished without a file (the video may be larger than the size limit)." : explain(errText);
-      if (code !== 0 && !j.timedOut) console.warn("Video download failed:", explain(errText));
+      j.detail = code !== 0 && !j.timedOut ? lastError(errText) || null : null;
+      if (code !== 0 && !j.timedOut) console.warn("Video download failed:", j.detail || "no error line");
     }
     if (j.state !== "done") fs.rm(j.dir, { recursive: true, force: true }, () => {});
     j.expire = setTimeout(() => remove(j), KEEP_MS);
