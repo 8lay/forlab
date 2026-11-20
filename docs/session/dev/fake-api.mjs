@@ -1,0 +1,104 @@
+/* Runs the real account routes against an in-memory stand-in for the MongoDB collection.
+   Used by the API test and by the browser tests (PORT, default 3999). */
+import crypto from "node:crypto";
+import express from "/home/user/forlab/node_modules/express/index.js";
+import { ObjectId } from "/home/user/forlab/node_modules/mongodb/lib/index.js";
+import { accountBodyParser, registerAccountRoutes } from "/home/user/forlab/api/accounts.js";
+import { ipKey, registerGuardRoutes } from "/home/user/forlab/api/guard.js";
+import { registerAdminRoutes } from "/home/user/forlab/api/admin.js";
+import { createAdminAuth } from "/home/user/forlab/api/adminAuth.js";
+import { registerVoiceRoutes } from "/home/user/forlab/api/voice.js";
+import { loadLectures, registerLectureRoutes } from "/home/user/forlab/api/lectures.js";
+import { jsonErrors, securityHeaders } from "/home/user/forlab/api/security.js";
+
+export function fakeCollection() {
+  const docs = [];
+  /* as in MongoDB, a filter of null matches a missing field too */
+  const match = (d, f) => Object.entries(f).every(([k, v]) => (v instanceof ObjectId ? String(d[k]) === String(v) : v === null ? d[k] == null : d[k] === v));
+  return {
+    docs,
+    async createIndex() { return "usernameKey_1"; },
+    async insertOne(doc) {
+      if (doc.usernameKey !== undefined && docs.some((d) => d.usernameKey === doc.usernameKey)) {
+        const e = new Error("E11000 duplicate key"); e.code = 11000; throw e;
+      }
+      if (doc._id !== undefined && docs.some((d) => String(d._id) === String(doc._id))) {
+        const e = new Error("E11000 duplicate key"); e.code = 11000; throw e;
+      }
+      const _id = doc._id !== undefined ? doc._id : new ObjectId();
+      docs.push({ ...doc, _id });
+      return { insertedId: _id };
+    },
+    async findOne(filter) { const d = docs.find((x) => match(x, filter)); return d ? { ...d } : null; },
+    async updateOne(filter, update, options) {
+      const d = docs.find((x) => match(x, filter));
+      if (!d && options && options.upsert) { docs.push({ ...filter, ...update.$set }); return { matchedCount: 0, upsertedCount: 1 }; }
+      if (!d) return { matchedCount: 0 };
+      Object.assign(d, update.$set);
+      return { matchedCount: 1 };
+    },
+    find() { return { toArray: async () => docs.map((d) => ({ ...d })) }; },
+    async deleteOne(filter) { const i = docs.findIndex((x) => match(x, filter)); if (i >= 0) docs.splice(i, 1); return { deletedCount: i >= 0 ? 1 : 0 }; }
+  };
+}
+
+export function makeApp(collection, secret = "test-secret", limits = { register: 1000, login: 1000, data: 100000, onlineMs: +process.env.ONLINE_MS || undefined }) {
+  const app = express();
+  /* tests can give a browser its own network with an X-Forwarded-For header */
+  app.set("trust proxy", true);
+  app.use((req, res, next) => {
+    res.setHeader("Access-Control-Allow-Origin", req.headers.origin || "*");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Forwarded-For");
+    if (req.method === "OPTIONS") return res.sendStatus(204);
+    next();
+  });
+  app.use("/api/account", accountBodyParser);
+  app.use(express.json({ limit: "20kb" }));
+  app.get("/debug", (_req, res) => res.json(collection.docs.map((d) => ({ username: d.username, rev: d.rev, data: JSON.parse(d.data) }))));
+  const guardDocs = fakeCollection();
+  let accounts = null;
+  const durations = (process.env.GUARD_MS || "4000,8000,16000").split(",").map(Number);
+  const guard = registerGuardRoutes(app, { getCollection: async () => guardDocs, getSecret: () => secret, userFromRequest: (req) => accounts.userFromRequest(req), exemptUsers: () => ["owner_user"], accountStrike: async (req, kind) => { const user = await accounts.userFromRequest(req); return user ? accounts.shortcutStrike(user, kind) : null; }, durations, limits: { strike: 1000 } });
+  app.post("/debug/guard-reset", (_req, res) => { guardDocs.docs.length = 0; res.json({ ok: true }); });
+  app.get("/debug/guard", (_req, res) => res.json(guardDocs.docs));
+  app.get("/debug/probe", guard.refuseBanned(), (_req, res) => res.json({ ok: true }));
+  app.use(guard.refuseBanned({ skip: (req) => req.path.startsWith("/api/guard") || req.path.startsWith("/api/admin") || req.path.startsWith("/debug") }));
+  const settingsDocs = fakeCollection();
+  accounts = registerAccountRoutes(app, { getSecret: () => secret, getUsers: async () => collection, getSettings: async () => settingsDocs, ipKeyOf: (req) => ipKey(secret, req.ip), limits, strikeDurations: durations });
+  app.post("/api/admin/login", (req, res) => (req.body && req.body.username === "admin" && req.body.password === "admin-pass" ? res.json({ token: "admin-token", expiresIn: 28800 }) : res.status(401).json({ error: "Invalid username or password" })));
+  const adminAuth = createAdminAuth({ getSecret: () => secret, ownerName: () => "admin", getAccounts: () => accounts });
+  const requireAdmin = (req, res, next) => { if (req.headers.authorization === "Bearer admin-token") { req.admin = { owner: true, id: null, username: "admin" }; return next(); } return adminAuth.requireAdmin(req, res, next); };
+  registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts: () => accounts, guard, voiceSettings: () => fakeSettings(), voiceSynthesize: (ssml, c) => fakeSynth(ssml, c) });
+  const inbox = [
+    { _id: "m1", name: "Test sender", email: "sender@example.com", message: "Hello from the test inbox.", createdAt: new Date().toISOString() },
+    { _id: "m2", name: "Lina Haddad", email: "lina@example.com", message: "Hi! The lecture on word formation helped a lot.\nCould you add more practice on suffixes like -tion and -ment?", createdAt: new Date(Date.now() - 3 * 3600e3).toISOString() },
+    { _id: "m3", name: "Omar", email: "", message: "Is there a version of the glossary I can print?", createdAt: new Date(Date.now() - 2 * 86400e3).toISOString() }
+  ];
+  app.get("/api/admin/messages", requireAdmin, (_req, res) => res.json(inbox));
+  app.delete("/api/admin/messages", requireAdmin, (req, res) => { const ids = (req.body && req.body.ids) || []; for (let i = inbox.length - 1; i >= 0; i--) if (ids.includes(inbox[i]._id)) inbox.splice(i, 1); res.json({ deletedCount: ids.length }); });
+  /* a stand-in for the Azure voice: a quarter second of silence, and a record of what it was asked to say */
+  const spoken = [];
+  const silence = () => { const n = 6000, b = Buffer.alloc(44 + n * 2); b.write("RIFF", 0); b.writeUInt32LE(36 + n * 2, 4); b.write("WAVE", 8); b.write("fmt ", 12); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(24000, 24); b.writeUInt32LE(48000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(n * 2, 40); return b; };
+  /* a fake Azure: VOICE_NO_HD=1 answers 400 for the HD voice, like a region that does not have it; VOICE_BAD_KEY=1 answers 401 */
+  const fakeSynth = async (ssml) => {
+    if (process.env.VOICE_BAD_KEY === "1") { const e = new Error("Speech service answered 401: Access denied due to invalid subscription key or wrong API endpoint."); e.status = 401; throw e; }
+    if (process.env.VOICE_NO_FIRST === "1" && /Multilingual/.test(ssml)) { const e = new Error("Speech service answered 400: The voice is not available in this region."); e.status = 400; throw e; }
+    spoken.push(ssml); return { audio: silence(), type: "audio/wav" };
+  };
+  const fakeSettings = () => ({ key: process.env.VOICE_FAKE === "1" ? "fake-key" : "", region: "westeurope", keyName: process.env.VOICE_FAKE === "1" ? "AZURE_SPEECH_KEY" : null, regionName: "SPEECH_REGION", voice: process.env.VOICE_FIXED || null });
+  registerVoiceRoutes(app, { userFromRequest: (req) => accounts.userFromRequest(req), settings: fakeSettings, synthesize: fakeSynth, limits: { perMinute: 10000 } });
+  app.get("/debug/voice", (_req, res) => res.json(spoken));
+  registerLectureRoutes(app, { dir: "/home/user/forlab/content", userFromRequest: (req) => accounts.userFromRequest(req), isAdmin: (req) => req.headers.authorization === "Bearer admin-token" || !!adminAuth.read(adminAuth.bearer(req)), limits: { perMinute: 100000 } });
+  /* local tests that skip sign-in read the lecture files here */
+  const lectureFiles = loadLectures("/home/user/forlab/content");
+  app.get(["/debug/lectures/:code", "/debug/lectures/:code/:part"], (req, res) => { const src = loadLectures("/home/user/forlab/content").get("1904102/" + req.params.code + (req.params.part ? "/extra" : "")); if (!src) return res.sendStatus(404); res.type("text/javascript").send(src); });
+  app.post("/debug/voice-reset", (_req, res) => { spoken.length = 0; res.json({ ok: true }); });
+  app.use(jsonErrors);
+  return app;
+}
+
+if (process.argv[1] && process.argv[1].endsWith("fake-api.mjs")) {
+  const port = process.env.PORT || 3999;
+  makeApp(fakeCollection()).listen(port, () => console.log("fake account API on " + port));
+}
