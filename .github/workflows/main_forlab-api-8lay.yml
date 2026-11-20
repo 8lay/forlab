@@ -41,6 +41,28 @@ jobs:
           npm run test --if-present
           rm -rf _site
 
+      # the Downloads tab on the admin page (api/videos.js): the standalone Linux yt-dlp (it carries its own Python)
+      # and ffmpeg (to join the best video and audio), each checked against its published checksum. If this step fails,
+      # the API still deploys, and the tab says the downloader is not installed.
+      - name: Fetch yt-dlp and ffmpeg
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          # anything that fails (a checksum above all) leaves no programs behind
+          trap 'cd "$GITHUB_WORKSPACE" && rm -rf bin' ERR
+          mkdir -p bin && cd bin
+          curl -fsSL --retry 3 -o yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux
+          curl -fsSL --retry 3 -o yt.sums https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS
+          echo "$(awk '$2 == "yt-dlp_linux" {print $1}' yt.sums)  yt-dlp" | sha256sum -c -
+          FF=ffmpeg-master-latest-linux64-gpl
+          curl -fsSL --retry 3 -o ff.tar.xz "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/$FF.tar.xz"
+          curl -fsSL --retry 3 -o ff.sums https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/checksums.sha256
+          echo "$(awk -v f="$FF.tar.xz" '$2 == f || $2 == "*"f {print $1}' ff.sums)  ff.tar.xz" | sha256sum -c -
+          tar -xJf ff.tar.xz --strip-components=2 "$FF/bin/ffmpeg" "$FF/bin/ffprobe"
+          rm -f yt.sums ff.sums ff.tar.xz
+          chmod +x yt-dlp ffmpeg ffprobe
+          ./yt-dlp --version && ./ffmpeg -version | head -1
+
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
         with:
@@ -64,4 +86,4 @@ jobs:
           app-name: 'forlab-api-8lay'
           slot-name: 'Production'
           package: .
-          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_ED3E205938244F999D890ACF6E5B16EC }}
+          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_ED3E205938244F999D890ACF6E5B16EC }}

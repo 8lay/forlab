@@ -301,6 +301,22 @@
       .msg-time { margin-left: 0; width: 100%; }
       .bar .input { max-width: none; }
     }
+    /* the Downloads tab */
+    .dl-form { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; margin-bottom: 8px; }
+    .dl-form select.input { width: auto; }
+    .dl-sites { margin: 0 0 18px; }
+    .dl-job { display: grid; gap: 6px; padding: 14px 16px; border-top: 1px solid var(--line); }
+    .dl-job:first-child { border-top: 0; }
+    .dl-top { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+    .dl-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .dl-sub { color: var(--muted); font-size: .84rem; overflow-wrap: anywhere; }
+    .dl-bar { height: 6px; border-radius: 6px; background: var(--sunk); overflow: hidden; }
+    .dl-bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width .6s ease; }
+    .dl-job.done .dl-bar i { background: var(--ok); }
+    .dl-job.failed .dl-err { color: var(--bad); font-size: .86rem; }
+    .dl-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+    .dl-acts a.btn { text-decoration: none; }
+    @media (max-width: 600px) { .dl-form { grid-template-columns: 1fr; } .dl-form select.input { width: 100%; } .dl-form .btn { justify-content: center; } }
   </style>
 </head>
 <body>
@@ -312,6 +328,7 @@
         <button type="button" role="tab" id="tab-users" data-tab="users" aria-selected="false">Users<span class="count" id="n-users"></span></button>
         <button type="button" role="tab" id="tab-blocks" data-tab="blocks" aria-selected="false">Blocks<span class="count" id="n-blocks"></span></button>
         <button type="button" role="tab" id="tab-trace" data-tab="trace" aria-selected="false">Trace</button>
+        <button type="button" role="tab" id="tab-downloads" data-tab="downloads" aria-selected="false">Downloads<span class="count" id="n-downloads"></span></button>
       </nav>
       <span class="spacer"></span>
       <span class="whoami" id="whoami" hidden></span>
@@ -373,6 +390,21 @@
         <h1>Blocks</h1>
         <p class="lead">Networks that are blocked right now: by you, or after three shortcut attempts. Blocked accounts are in Users.</p>
         <div id="blocks" class="list"></div>
+      </section>
+
+      <section id="downloads-view" role="tabpanel" aria-labelledby="tab-downloads" hidden>
+        <h1>Downloads</h1>
+        <p class="lead">Save a YouTube, Facebook or Instagram video in full quality. The server downloads it, then your browser saves the file.</p>
+        <form class="dl-form" id="dl-form">
+          <input class="input" id="dl-url" type="url" placeholder="Paste a video link" aria-label="Video link" autocomplete="off" required>
+          <select class="input" id="dl-quality" aria-label="Quality">
+            <option value="best">Best quality (any format)</option>
+            <option value="mp4">Best MP4 (plays everywhere)</option>
+          </select>
+          <button class="btn primary" id="dl-start" type="submit">Download</button>
+        </form>
+        <p class="hint dl-sites" id="dl-status" role="status">Best quality can be 4K and above, often as WebM or MKV. MP4 plays on every device, but YouTube offers it only up to 1080p. Files are kept on the server for an hour.</p>
+        <div class="list" id="dl-jobs"></div>
       </section>
 
       <section id="trace-view" role="tabpanel" aria-labelledby="tab-trace" hidden>
@@ -475,9 +507,10 @@
     function selectTab(name) {
       tab = name;
       document.querySelectorAll("#tabs [data-tab]").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === name)));
-      for (const v of ["inbox", "users", "blocks", "trace"]) $(`#${v}-view`).hidden = v !== name;
+      for (const v of ["inbox", "users", "blocks", "trace", "downloads"]) $(`#${v}-view`).hidden = v !== name;
       if (name === "users") loadUsers();
       if (name === "blocks") loadBlocks();
+      if (name === "downloads") loadDownloads();
     }
     function signOut(why) {
       sessionStorage.removeItem(tokenKey);
@@ -1137,6 +1170,63 @@
       if (!near.length) { out.append(el("p", "muted", "No account has that reference. Check letters that look alike, such as 0 and O (references never use O, I, L or U).")); return; }
       const list = el("div", "list"); list.append(...near.slice(0, 5).map(userRow)); out.append(list);
     });
+
+    /* ---------------- downloads: YouTube, Facebook and Instagram videos, fetched by the server (api/videos.js) */
+    let downloads = [], dlPolling = false;
+    const SIZE = (n) => (n >= 1e9 ? (n / 1e9).toFixed(2) + " GB" : n >= 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB");
+    const STATE = { queued: "Waiting", working: "Downloading", done: "Ready", failed: "Failed" };
+    function renderDownloads() {
+      const box = $("#dl-jobs");
+      const active = downloads.filter((j) => j.state === "queued" || j.state === "working").length;
+      $("#n-downloads").textContent = active ? String(active) : "";
+      if (!downloads.length) { box.replaceChildren(el("div", "empty", "No downloads yet. Paste a link above.")); return; }
+      box.replaceChildren(...downloads.map((j) => {
+        const row = el("div", "dl-job " + j.state);
+        const top = el("div", "dl-top");
+        top.append(el("span", "dl-title", j.title || j.url), el("span", "tag" + (j.state === "done" ? " ok" : ""), STATE[j.state] || j.state));
+        const bits = [j.site, j.quality === "mp4" ? "MP4" : "Best quality"];
+        if (j.state === "working") { bits.push(Math.round(j.percent || 0) + "%"); if (j.speed) bits.push(j.speed); if (j.eta) bits.push(j.eta + " left"); }
+        if (j.state === "done") bits.push(SIZE(j.size || 0), j.file);
+        row.append(top, el("div", "dl-sub", bits.filter(Boolean).join(" · ")));
+        if (j.state === "working" || j.state === "queued") { const bar = el("div", "dl-bar"), fill = el("i"); fill.style.width = Math.max(2, j.percent || 0) + "%"; bar.append(fill); row.append(bar); }
+        if (j.state === "failed") row.append(el("div", "dl-err", j.error || "The download failed."));
+        const acts = el("div", "dl-acts");
+        if (j.state === "done") {
+          const save = el("a", "btn primary", "Save file");
+          save.href = `${API_URL}/api/admin/downloads/${encodeURIComponent(j.id)}/file?key=${encodeURIComponent(j.key)}`;
+          save.setAttribute("download", j.file || "");
+          acts.append(save);
+        }
+        if (j.state === "failed") acts.append(button("Try again", "", () => startDownload(j.url, j.quality)));
+        acts.append(button(j.state === "working" || j.state === "queued" ? "Stop" : "Remove", j.state === "working" ? "danger" : "", async () => {
+          try { await api(`/api/admin/downloads/${encodeURIComponent(j.id)}`, { method: "DELETE" }); } catch (e) { toast("Not removed", e.message, "warn"); }
+          await loadDownloads();
+        }));
+        row.append(acts);
+        return row;
+      }));
+    }
+    async function loadDownloads() {
+      try { downloads = (await api("/api/admin/downloads")).jobs || []; renderDownloads(); }
+      catch (e) { report($("#dl-jobs"), e); }
+    }
+    async function startDownload(url, quality) {
+      $("#dl-start").disabled = true;
+      try {
+        await api("/api/admin/downloads", { method: "POST", body: JSON.stringify({ url, quality }) });
+        $("#dl-url").value = "";
+        await loadDownloads();
+      } catch (e) { toast("Can't download", e.message, "warn"); }
+      finally { $("#dl-start").disabled = false; }
+    }
+    $("#dl-form").addEventListener("submit", (e) => { e.preventDefault(); startDownload($("#dl-url").value.trim(), $("#dl-quality").value); });
+    /* while something is downloading, its progress updates every second and a half */
+    setInterval(async () => {
+      if (!token() || dlPolling || $("#app").hidden || document.hidden) return;
+      if (!downloads.some((j) => j.state === "queued" || j.state === "working")) return;
+      dlPolling = true;
+      try { downloads = (await api("/api/admin/downloads")).jobs || []; renderDownloads(); } catch (e) { /* shown on the next load */ } finally { dlPolling = false; }
+    }, 1500);
 
     /* ---------------- sign-in and start-up */
     $("#tabs").addEventListener("click", (e) => { const t = e.target.closest("[data-tab]"); if (t) selectTab(t.dataset.tab); });

@@ -10,6 +10,7 @@ import { createAdminAuth } from "./api/adminAuth.js";
 import { jsonErrors, limiter, securityHeaders } from "./api/security.js";
 import { registerVoiceRoutes } from "./api/voice.js";
 import { registerLectureRoutes } from "./api/lectures.js";
+import { registerVideoRoutes } from "./api/videos.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -260,6 +261,9 @@ registerLectureRoutes(app, {
 });
 
 registerVoiceRoutes(app, { userFromRequest: (req) => (accounts ? accounts.userFromRequest(req) : null) });
+
+/* the Downloads tab on the admin page: YouTube, Facebook and Instagram videos through yt-dlp (bin/, from the deploy) */
+registerVideoRoutes(app, { requireAdmin, binDir: path.join(currentDirectory, "bin") });
 
 app.use((_req, res) => {
   res.status(404).json({ error: "Not found" });
