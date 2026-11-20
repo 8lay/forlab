@@ -204,3 +204,23 @@ signed-in readers: `GET /api/lectures/1904102/<code>/extra`. A quiz file sets `w
 round types are `choice` (multiple choice), `spot` (tap the one wrong word; `wrong` must appear once in `text`),
 `crossword` (the grid is built from `words` in the browser) and `sort` (items into `groups`). Nothing is marked
 until the reader hands in; then the mark, a breakdown per round and every answer with its explanation appear.
+
+## Downloads tab: YouTube, Facebook and Instagram videos
+
+The admin page's **Downloads** tab saves a video from YouTube, Facebook or Instagram in full quality. Paste a link,
+choose **Best quality** (the best video and audio the site has, up to 4K and above, often WebM or MKV) or **Best MP4**
+(plays everywhere; YouTube offers MP4 only up to 1080p), and press Download. The server downloads it with
+[yt-dlp](https://github.com/yt-dlp/yt-dlp), joins the video and audio with ffmpeg, and **Save file** gives it to your
+browser. Files are deleted from the server an hour after they are ready.
+
+- **Programs:** the deploy workflow fetches the standalone Linux yt-dlp and ffmpeg into `bin/` and checks each against
+  its published checksum. On the server, yt-dlp updates itself once a day, because the sites change often.
+- **Routes:** in `api/videos.js`, admin token only. A download runs as a job, so it can take longer than Azure lets one
+  request wait. The file link carries the job's own random key instead of the token.
+- **Limits:** two downloads run at a time and the others wait. A download stops after 45 minutes.
+
+Optional App Service settings:
+
+- `YTDLP_COOKIES`: cookies in Netscape format, exported from a browser that is signed in. Instagram often wants a
+  signed-in account. YouTube sometimes asks servers to prove they are not a robot; the tab says so when that happens.
+- `YTDLP_MAX_SIZE`: the largest file to download (default `4G`). The server's temporary disk must have room for it.

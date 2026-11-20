@@ -10,6 +10,7 @@ import { createAdminAuth } from "/home/user/forlab/api/adminAuth.js";
 import { registerVoiceRoutes } from "/home/user/forlab/api/voice.js";
 import { loadLectures, registerLectureRoutes } from "/home/user/forlab/api/lectures.js";
 import { jsonErrors, securityHeaders } from "/home/user/forlab/api/security.js";
+import { registerVideoRoutes } from "/home/user/forlab/api/videos.js";
 
 export function fakeCollection() {
   const docs = [];
@@ -93,6 +94,8 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
   /* local tests that skip sign-in read the lecture files here */
   const lectureFiles = loadLectures("/home/user/forlab/content");
   app.get(["/debug/lectures/:code", "/debug/lectures/:code/:part"], (req, res) => { const src = loadLectures("/home/user/forlab/content").get("1904102/" + req.params.code + (req.params.part ? "/extra" : "")); if (!src) return res.sendStatus(404); res.type("text/javascript").send(src); });
+  /* the Downloads tab, with a stand-in yt-dlp (YTDLP_PATH) */
+  registerVideoRoutes(app, { requireAdmin, binDir: null, workDir: "/tmp/forlab-fake-downloads" });
   app.post("/debug/voice-reset", (_req, res) => { spoken.length = 0; res.json({ ok: true }); });
   app.use(jsonErrors);
   return app;

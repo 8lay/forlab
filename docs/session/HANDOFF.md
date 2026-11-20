@@ -66,6 +66,15 @@ was built recently, and how to test it locally.
 - **Known, older issue:** lecture 3.1 scrolls sideways by 40px below about 350px wide: a table in section 4 (also on main
   before the openings).
 
+## Admin Downloads tab (`api/videos.js`, `admin/index.html`)
+
+- **What:** YouTube, Facebook and Instagram videos in full quality through yt-dlp. See "Downloads tab" in README.md.
+- **Programs:** yt-dlp (standalone Linux build) and ffmpeg are fetched by the deploy workflow into `bin/`, which git
+  ignores, with checksums checked. If that step fails, the API still deploys.
+- **Local testing:** run the fake API with `YTDLP_PATH` pointing to a stand-in script (it prints `PROG`, `TITLE` and
+  `FILE` lines like the real one).
+- **Not proven yet:** a real download from Azure. YouTube often blocks datacenter addresses until `YTDLP_COOKIES` is set.
+
 ## Other recent work (all merged)
 
 - **Accounts:** roles and badges (Student by default, set by admins only); admin directory and User Actions
