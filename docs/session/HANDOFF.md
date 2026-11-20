@@ -51,6 +51,21 @@ was built recently, and how to test it locally.
 - **Buttons:** "Take the final quiz" links to `../#quiz`. The lecture's `14-landing.js` lands on `#quiz` and
   `#sN` after building.
 
+## Lecture openings (`assets/lecture/09-opening.js` in forlab-interactive)
+
+- **What:** every lecture opens with its own animated title sequence (about 3 s) on a stage above its title, built from
+  the lecture's `words`. One scene per lecture (1.1 `screen` … 4.1 `binary`). A new lecture gets its week's scene.
+  See "The opening" in forlab-interactive's `docs/ENGINE.md`.
+- **Behaviour:**
+  - It plays after the loading screen has gone, and only once the stage is on screen.
+  - It pauses while scrolled away, and replays from its button.
+  - With reduced motion the finished scene is shown, still.
+  - It is hidden from screen readers, Find and the voice.
+- **Title:** split into word spans so that it can rise in; its text and line breaks are unchanged.
+- **Phones:** the stage is 40% as tall as it is wide, at least 190px; its sides are cut on phones.
+- **Known, older issue:** lecture 3.1 scrolls sideways by 40px below about 350px wide: a table in section 4 (also on main
+  before the openings).
+
 ## Other recent work (all merged)
 
 - **Accounts:** roles and badges (Student by default, set by admins only); admin directory and User Actions
@@ -82,6 +97,7 @@ was built recently, and how to test it locally.
    | `theme-colors-test.js` | week colours under every site theme |
    | `quizlink-test.js` | "Take the final quiz" lands on the quiz |
    | `deck-audit.js` | every summary line against its lecture's text (lowest match first) |
+   | `opening-test.js` | every lecture's opening: its scene and words, the title's line breaks, Find, landing on `#sN` / `#quiz`, refresh, replay, pausing, reduced motion |
 
 ## Open ideas, not requested
 

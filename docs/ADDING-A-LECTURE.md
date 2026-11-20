@@ -50,7 +50,7 @@ Keep both repositories side by side (`…/forlab` and `…/forlab-interactive`),
 ```js
 window.LECTURE = {
   code: "4.2", week: 4, short: "…", title: "…", intro: "…",
-  words: [ … ],            // the floating words in the hero
+  words: [ … ],            // up to 8 of the lecture's own words: its opening scene is built from them
   outcomes: [ … ],         // learning outcomes, each starting with a <b>verb</b>
   prev: { href: "../lecture-4-1/", label: "Lecture 4.1" }, next: null,
   scenes: [ … ],           // the sections, in order
@@ -58,6 +58,13 @@ window.LECTURE = {
   refs: [ … ], refsNote: "…"
 };
 ```
+
+**Opening:** every lecture opens with an animated title sequence built from its `words` (about three seconds, on a
+stage above the title). Choose words that are in the lecture: terms, phrases and numbers from the slides.
+- A lecture without a scene of its own gets its week's scene (week 1 `screen`, 2 `flaps`, 3 `install`, 4 `binary`).
+  A word that fits one of that scene's patterns gets a special look: in `binary`, for example, `1011₂` becomes bits
+  and `#FF0000` a colour swatch. The other words get the scene's plain look.
+- To give it a scene of its own, see "The opening" in forlab-interactive's `docs/ENGINE.md`.
 
 **Sections (`scenes`):** each section is `{ nav, kicker, title, blocks: [ … ] }`.
 - `nav` is its name in the contents; the last one must be `"Summary"`.
