@@ -27,20 +27,21 @@ window.LECTURE = {
           { q: "The order, from smallest to largest", a: "<b>1 bit → 1 nibble → 1 byte → 1 KB → 1 MB → 1 GB → 1 TB</b>" },
           { q: "128 GB or 1 TB: which is more?", a: "<b>1 TB is more.</b> 1 TB is 10¹² bytes and 1 GB is 10⁹ bytes, so 1 TB = 1,000 GB, and 128 GB is less." }
         ] },
-        { t: "p", html: "<small><i>The slide gives the units only; these answers come from the units table in the next section.</i></small>" }
+        { t: "p", html: "<small><i>The slide gives the units only; these answers come from the units in the next section.</i></small>" }
       ]
     },
     {
       nav: "Bits, bytes, bigger units", kicker: "Units", title: "Bits, bytes and bigger units",
       blocks: [
-        { t: "table", head: ["Unit", "Size", "Example"], rows: [
-          ["bit (b)", "one binary digit: 0 or 1", "one on/off value"],
-          ["nibble", "4 bits = one hex digit", "<span class='mono'>1011</span> = B"],
-          ["byte (B)", "8 bits", "one character, e.g. <i>A</i>"],
-          ["kilobyte (KB)", "1,000 bytes", "a short text file"],
-          ["megabyte (MB)", "1,000,000 bytes (10⁶)", "a phone photo: a few MB"],
-          ["gigabyte (GB)", "10⁹ bytes", "an HD film: a few GB"],
-          ["terabyte (TB)", "10¹² bytes", "an external drive"]
+        { t: "sub", html: "From a bit to a terabyte", hint: "Each step is a bigger unit. Tap a step to see its size and an example." },
+        { t: "units", by: ["× 4", "× 2", "× 1,000", "× 1,000", "× 1,000", "× 1,000"], items: [
+          { name: "bit (b)", sym: "b", icon: "bit", size: "one binary digit: 0 or 1", ex: "one on/off value" },
+          { name: "nibble", sym: "nibble", icon: "nibble", size: "4 bits = one hex digit", ex: "<span class='mono'>1011</span> = B" },
+          { name: "byte (B)", sym: "B", icon: "byte", size: "8 bits", ex: "one character, e.g. <i>A</i>" },
+          { name: "kilobyte (KB)", sym: "KB", icon: "doc", size: "1,000 bytes", ex: "a short text file" },
+          { name: "megabyte (MB)", sym: "MB", icon: "photo", size: "1,000,000 bytes (10⁶)", ex: "a phone photo: a few MB" },
+          { name: "gigabyte (GB)", sym: "GB", icon: "film", size: "10⁹ bytes", ex: "an HD film: a few GB" },
+          { name: "terabyte (TB)", sym: "TB", icon: "drive", size: "10¹² bytes", ex: "an external drive" }
         ] },
         { t: "callout", tone: "warn", title: "Watch out", list: [
           "<b>b</b> = bit, <b>B</b> = byte: <i>100 Mbps</i> = 100 mega<b>bits</b> per second.",
@@ -63,8 +64,10 @@ window.LECTURE = {
           { icon: "🎨", title: "A colour value", tone: "sun", html: "<span class='mono'><b>#FF0000</b></span>: red = 255, green = 0, blue = 0. Three bytes = one colour: 2²⁴ ≈ <b>16.7 million</b> colours." },
           { icon: "🖧", title: "Part of an address", tone: "sun", html: "An IPv4 address has <b>four bytes</b> (octets): <span class='mono'><b>192.168.1.10</b></span>. Each part is 0–255." }
         ] },
-        { t: "sub", html: "Try it: one byte", hint: "This byte is 01000001: the letter A (65). Tap a bit to switch it and watch the value change." },
-        { t: "bits", start: "01000001" }
+        { t: "sub", html: "Try it: one byte, four meanings", hint: "The same eight bits can be a number, a character, a colour value or part of an address. Tap a bit, or try a ready-made byte, and watch all four change." },
+        { t: "bytelens", start: "01000001", ip: [192, 168, 1], presets: [
+          { label: "A", bits: "01000001" }, { label: "H", bits: "01001000" }, { label: "i", bits: "01101001" },
+          { label: "10", bits: "00001010" }, { label: "255", bits: "11111111" }, { label: "0", bits: "00000000" } ] }
       ]
     },
     {
