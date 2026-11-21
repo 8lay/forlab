@@ -1,5 +1,5 @@
 import { ROLES } from "./accounts.js";
-import { VOICES, makeSpeaker, speechSettings } from "./voice.js";
+import { VOICE_SETS, fixedVoice, makeSpeaker, speechSettings } from "./voice.js";
 /* The owner's routes for accounts: the trace tool's mark seeds, the users list, and blocking.
    requireAdmin: the admin-token middleware. getAccounts: () => what registerAccountRoutes returned.
    guard: what registerGuardRoutes returned. */
@@ -79,15 +79,16 @@ export function registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts,
   app.get("/api/admin/voice", requireAdmin, (_req, res) => {
     const c = speechCfg();
     const configured = !!(c.key && c.region);
+    const now = (g) => (configured ? fixedVoice(c, g) || tester.chosen(g) || VOICE_SETS[g][0] : null);
     return res.json({ configured, keyName: c.keyName, regionName: c.regionName, region: c.region || null,
-      voice: configured ? (c.voice || tester.chosen() || VOICES[0]) : null, fixed: !!c.voice });
+      voice: now("male"), voiceFemale: now("female"), fixed: !!(c.voiceMale || c.voice) });
   });
   // Admins only: say a short sentence with the natural voice, and report Azure's answer for each voice tried
-  app.post("/api/admin/voice/test", requireAdmin, async (_req, res) => {
-    const c = speechCfg();
+  app.post("/api/admin/voice/test", requireAdmin, async (req, res) => {
+    const c = speechCfg(), gender = req.body && req.body.voice === "female" ? "female" : "male";
     if (!(c.key && c.region)) return res.json({ ok: false, configured: false, keyName: c.keyName, regionName: c.regionName });
     try {
-      const out = await tester.speak("Hello! This is the Forlab reader. Binary zero one one, base two, is three. Does this sound natural to you?", "body", 1);
+      const out = await tester.speak("Hello! This is the Forlab reader. Binary zero one one, base two, is three. Does this sound natural to you?", "body", 1, gender);
       return res.json({ ok: true, configured: true, voice: out.voice, region: c.region, tried: out.tried, type: out.type, audio: out.audio.toString("base64") });
     } catch (error) {
       return res.json({ ok: false, configured: true, region: c.region, status: error.status || 0, message: error.message, tried: error.tried || [] });

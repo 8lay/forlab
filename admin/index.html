@@ -635,20 +635,21 @@
         line.classList.toggle("warn", !v.configured);
         line.replaceChildren();
         const text = el("span", null, v.configured
-          ? `Voice reader: natural voice ${v.voice}${v.fixed ? " (set by SPEECH_VOICE)" : ""}, region ${v.region} (from ${v.keyName} and ${v.regionName}).`
+          ? `Voice reader: natural voices ${v.voice} (male, the default) and ${v.voiceFemale} (female)${v.fixed ? " (set by SPEECH_VOICE_MALE / SPEECH_VOICE)" : ""}, region ${v.region} (from ${v.keyName} and ${v.regionName}).`
           : `Voice reader: the natural voice is not set up, so readers hear their device's own voice. ${v.keyName ? "" : "No speech key was found. "}${v.regionName ? "" : "No region was found. "}Add SPEECH_KEY and SPEECH_REGION in Azure (App Service → Settings → Environment variables), then restart the app.`);
         line.append(text);
         if (v.configured) {
-          const b = button("Test the voice", "", testVoice); b.style.marginLeft = "10px"; b.id = "voice-test";
-          line.append(b, el("span", "voice-result", ""));
+          const b = button("Test the male voice", "", () => testVoice("male")); b.style.marginLeft = "10px"; b.className += " voice-test";
+          const f = button("Test the female voice", "", () => testVoice("female")); f.style.marginLeft = "6px"; f.className += " voice-test";
+          line.append(b, f, el("span", "voice-result", ""));
         }
       } catch (error) { line.hidden = true; }
     }
-    async function testVoice() {
-      const out = $(".voice-result"), b = $("#voice-test");
-      b.disabled = true; out.textContent = " Testing…";
+    async function testVoice(who) {
+      const out = $(".voice-result"), bs = document.querySelectorAll(".voice-test");
+      bs.forEach((b) => { b.disabled = true; }); out.textContent = " Testing…";
       try {
-        const r = await api("/api/admin/voice/test", { method: "POST", body: "{}" });
+        const r = await api("/api/admin/voice/test", { method: "POST", body: JSON.stringify({ voice: who }) });
         const skipped = (r.tried || []).map((t) => `${t.voice} (${t.status}${t.message ? ": " + t.message.replace(/^Speech service answered \d+:?\s*/, "").replace(/\.\s*$/, "") : ""})`).join("; ");
         if (r.ok) {
           out.textContent = ` Working: ${r.voice}.${skipped ? " Skipped: " + skipped + "." : ""}`;
@@ -667,7 +668,7 @@
           sfx("warn");
         }
       } catch (error) { out.textContent = " " + error.message; }
-      finally { b.disabled = false; }
+      finally { bs.forEach((b) => { b.disabled = false; }); }
     }
     async function loadSignups() {
       loadVoice();
