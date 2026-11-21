@@ -58,7 +58,7 @@ was built recently, and how to test it locally.
   See "The opening" in forlab-interactive's `docs/ENGINE.md`.
 - **Behaviour:**
   - It plays after the loading screen has gone, and only once the stage is on screen.
-  - It pauses while scrolled away, and replays from its button.
+  - It pauses while scrolled away. It has no button to play it again (removed at the owner's request).
   - With reduced motion the finished scene is shown, still.
   - It is hidden from screen readers, Find and the voice.
 - **Title:** split into word spans so that it can rise in; its text and line breaks are unchanged.
@@ -115,9 +115,8 @@ was built recently, and how to test it locally.
    | `theme-colors-test.js` | week colours under every site theme |
    | `quizlink-test.js` | "Take the final quiz" lands on the quiz |
    | `deck-audit.js` | every summary line against its lecture's text (lowest match first) |
-   | `opening-test.js` | every lecture's opening: its scene and words, the title's line breaks, Find, landing on `#sN` / `#quiz`, refresh, replay, pausing, reduced motion |
+   | `opening-test.js` | every lecture's opening: its scene and words, the title's line breaks, Find, landing on `#sN` / `#quiz`, refresh, no replay button, pausing, reduced motion |
 
 ## Open ideas, not requested
 
-- The summary page could get a "replay the opening" button.
 - The site's own pages could use the same `--t-*` theme tokens more widely.

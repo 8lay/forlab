@@ -1,6 +1,6 @@
 // The lecture openings (forlab-interactive assets/lecture/09-opening.js): every lecture's title sequence plays once
 // its stage is on screen and the loading screen has gone, keeps the title's line breaks, stays out of Find, does not
-// move a reader who lands on a section or the quiz, rests while scrolled away, and plays again from its button.
+// move a reader who lands on a section or the quiz, and rests while scrolled away. There is no button to play it again.
 // Run from this folder with the static server on 8765 and the fake API on 3999 (see HANDOFF.md, "Local testing").
 const { chromium } = require('playwright');
 let pass = 0, fail = 0;
@@ -38,7 +38,7 @@ const setup = () => { window.FORLAB_API = 'http://localhost:3999'; window.FORLAB
         const plain = h1.cloneNode(false); plain.textContent = h1.textContent;
         plain.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;width:' + h1.getBoundingClientRect().width + 'px';
         h1.parentNode.appendChild(plain); const hp = plain.getBoundingClientRect().height; plain.remove();
-        return { scene: op.dataset.scene, week: op.dataset.week, aria: op.getAttribute('aria-hidden'), words, missing: words.filter((w) => shown.indexOf(w.replace(/\s*\+\s*/g, '')) === -1),
+        return { scene: op.dataset.scene, week: op.dataset.week, aria: op.getAttribute('aria-hidden'), words, missing: words.filter((w) => shown.indexOf(w) === -1 && shown.indexOf(w.replace(/\s*\+\s*/g, '')) === -1),
           title: h1.textContent === window.LECTURE.title, h1h: Math.round(h1.getBoundingClientRect().height), hp: Math.round(hp),
           code: shown.indexOf(window.LECTURE.code) !== -1 || !!op.querySelector('.op-sg.on'), first: hero.firstElementChild.className };
       });
@@ -53,7 +53,7 @@ const setup = () => { window.FORLAB_API = 'http://localhost:3999'; window.FORLAB
         const hidden = [...hero.querySelectorAll('.eyebrow, h1 .op-wd > span, .intro, .facts li, .cta .btn')].filter((e) => getComputedStyle(e).opacity !== '1').length;
         return { done: document.querySelector('.op-box').classList.contains('done'), hidden, wait: /op-wait/.test(hero.className), sx: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
       });
-      ok(`${tag}: after it, the title, introduction, facts and buttons are all shown and the replay button is ready`, done.done && done.hidden === 0 && !done.wait, done);
+      ok(`${tag}: after it, the title, introduction, facts and buttons are all shown`, done.done && done.hidden === 0 && !done.wait, done);
     }
     /* Find leaves the stage alone: every match is outside it */
     await p.goto(BASE + 'lecture-1-1/', { waitUntil: 'load' }); await p.waitForSelector('.op.play'); await p.waitForTimeout(3600);
@@ -67,11 +67,8 @@ const setup = () => { window.FORLAB_API = 'http://localhost:3999'; window.FORLAB
     const t = await p.evaluate(() => ({ hits: [...document.querySelectorAll('mark.find-hit')].filter((m) => m.closest('h1')).length }));
     ok(`${vp.width}px: Find still finds words of the title`, t.hits >= 1, t);
     await p.keyboard.press('Escape'); await p.waitForTimeout(200);
-    /* replay */
-    const before = await p.evaluate(() => Math.max(...document.getAnimations().filter((a) => a.animationName === 'op-dolly').map((a) => a.currentTime || 0), 0));
-    await p.click('.op-replay'); await p.waitForTimeout(150);
-    const after = await p.evaluate(() => ({ t: document.getAnimations().filter((a) => a.animationName === 'op-dolly').map((a) => Math.round(a.currentTime || 0)), done: document.querySelector('.op-box').classList.contains('done') }));
-    ok(`${vp.width}px: the replay button plays it again from the start`, after.t.length === 1 && after.t[0] < 400 && !after.done, { before, after });
+    /* no button to play the opening again */
+    ok(`${vp.width}px: there is no button to play the opening again`, await p.evaluate(() => !document.querySelector('.op-replay')));
     /* it rests while scrolled away */
     await p.evaluate(() => window.scrollTo(0, document.getElementById('s5').offsetTop)); await p.waitForTimeout(500);
     const away = await p.evaluate(() => { const o = document.querySelector('.op'); return { away: o.classList.contains('away'), paused: getComputedStyle(o.querySelector('.op-w')).animationPlayState }; });
@@ -100,7 +97,7 @@ const setup = () => { window.FORLAB_API = 'http://localhost:3999'; window.FORLAB
     ok(`${vp.width}px: #quiz lands on the quiz and stays`, q >= 40 && q <= 130 && Math.abs(q2 - q) <= 2, [q, q2]);
     await ctx.close();
   }
-  /* less motion: the finished scene at once, nothing hidden, no animation on the stage, no replay button */
+  /* less motion: the finished scene at once, nothing hidden, no animation on the stage */
   const rctx = await b.newContext({ viewport: { width: 1280, height: 860 }, reducedMotion: 'reduce' });
   await rctx.addInitScript(setup);
   const rp = await rctx.newPage(); rp.on('pageerror', (e) => errs.push('reduced ' + e.message));
@@ -109,10 +106,9 @@ const setup = () => { window.FORLAB_API = 'http://localhost:3999'; window.FORLAB
     const r = await rp.evaluate(() => {
       const op = document.querySelector('.op'), hero = document.querySelector('.hero');
       return { cls: op.className + '|' + hero.className, running: document.getAnimations().filter((a) => a.playState === 'running' && op.contains(a.effect && a.effect.target)).length,
-        hidden: [...hero.querySelectorAll('.eyebrow, h1 .op-wd > span, .intro, .facts li, .cta .btn')].filter((e) => getComputedStyle(e).opacity !== '1').length,
-        replay: getComputedStyle(document.querySelector('.op-replay')).display };
+        hidden: [...hero.querySelectorAll('.eyebrow, h1 .op-wd > span, .intro, .facts li, .cta .btn')].filter((e) => getComputedStyle(e).opacity !== '1').length };
     });
-    ok(`reduced motion ${c}: the finished scene, still, everything shown, no replay`, !/play|op-wait/.test(r.cls) && r.running === 0 && r.hidden === 0 && r.replay === 'none', r);
+    ok(`reduced motion ${c}: the finished scene, still, everything shown`, !/play|op-wait/.test(r.cls) && r.running === 0 && r.hidden === 0, r);
   }
   await rctx.close();
   console.log(errs.length ? 'PAGE ERRORS ' + errs.join(' | ') : 'no page errors');
