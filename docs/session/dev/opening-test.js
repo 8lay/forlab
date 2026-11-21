@@ -6,8 +6,8 @@ const { chromium } = require('playwright');
 let pass = 0, fail = 0;
 const ok = (n, c, x) => { if (c) pass++; else { fail++; console.log('FAIL:', n, x === undefined ? '' : JSON.stringify(x).slice(0, 400)); } };
 const BASE = 'http://localhost:8765/subjects/1904102/';
-const codes = ['1-1', '1-2', '1-3', '2-1', '2-2', '2-3', '3-1', '3-2', '3-3', '4-1'];
-const scenes = { '1-1': 'screen', '1-2': 'keys', '1-3': 'badges', '2-1': 'board', '2-2': 'blueprint', '2-3': 'flaps', '3-1': 'stack', '3-2': 'gui', '3-3': 'install', '4-1': 'binary' };
+const codes = ['1-1', '1-2', '1-3', '2-1', '2-2', '2-3', '3-1', '3-2', '3-3', '4-1', '4-2'];
+const scenes = { '1-1': 'screen', '1-2': 'keys', '1-3': 'badges', '2-1': 'board', '2-2': 'blueprint', '2-3': 'flaps', '3-1': 'stack', '3-2': 'gui', '3-3': 'install', '4-1': 'binary', '4-2': 'byte' };
 const setup = () => { window.FORLAB_API = 'http://localhost:3999'; window.FORLAB_GUARD = false; window.FORLAB_GATE = false; window.FORLAB_LECTURES_FROM = 'http://localhost:3999/debug/lectures/'; };
 (async () => {
   const b = await chromium.launch(); const errs = [];

@@ -12,7 +12,7 @@ window.LECTURE = {
     "<b>Use</b> word parts and sentence patterns to describe number systems."
   ],
   prev: { href: "../lecture-3-3/", label: "Lecture 3.3" },
-  next: null,
+  next: { href: "../lecture-4-2/", label: "Lecture 4.2" },
 
   scenes: [
     {

@@ -75,6 +75,15 @@ was built recently, and how to test it locally.
   `FILE` lines like the real one).
 - **Not proven yet:** a real download from Azure. YouTube often blocks datacenter addresses until `YTDLP_COOKIES` is set.
 
+## Lecture 4.2 (bits, bytes and simple conversions)
+
+- Content: `content/1904102/lecture-4-2.js` and `extra-4-2.js`, all from the lecture PDF. The 18 quiz questions
+  and the extra quiz's final round are new worked problems (no repeats between them, every answer checked by
+  computation, the right answer is never the only long option).
+- Engine (forlab-interactive): the `convlab` block in `assets/lecture/08-blocks-conversions.js`: binary →
+  decimal, decimal → binary, binary ↔ hex, each step animated and said in the lecture's words; the reader can
+  type their own number. Opening scene `byte` in `09-opening.js`.
+
 ## Other recent work (all merged)
 
 - **Accounts:** roles and badges (Student by default, set by admins only); admin directory and User Actions

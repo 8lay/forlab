@@ -167,6 +167,7 @@ Each block is `{ t: "<type>", … }`. Copy a real one from the lecture named in 
 | `gui` | a window with its parts labelled | `items: [{ k, title, html }]`; k is one of `title menu tool text drop check radio btn scroll status dialog` | 3.2 |
 | `bits` | binary place values to switch on and off | `start: "00001011"` | 4.1 |
 | `convert` | decimal → binary → hex, step by step | `start: 200` | 4.1 |
+| `convlab` | a conversion lab: each step animated and said in full sentences; the reader can type their own number | `modes: ["b2d","d2b","b2h","h2b"]` (one or more tabs), `examples: { b2d: ["10110"], d2b: [45], b2h: ["101101"], h2b: ["3A"] }` (the first is shown first); limits: binary 8 bits (12 for hex), decimal 1–255, hex 1–3 digits | 4.2 |
 | `explode` | a word splits into labelled parts, then its meaning appears | `items: [{ word, parts: [["re","prefix","again"],["install","root","…"]], meaning }]`; the parts must spell the word; kinds: `prefix root suffix` | 1.2, 4.1 |
 | `steps` | a process, one step at a time, with Back / Play / Next | `title?`, `steps: [{ icon?, title, html }]`, `ms?` (time per step when playing) | 3.3 |
 | `roles` | job cards that flip over, in a swipeable row | `items: [{ icon, role, does, skills: [..], says }]` | 1.3 |
