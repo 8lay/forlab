@@ -97,8 +97,10 @@ was built recently, and how to test it locally.
   Multilingual), chosen by the reader and kept on the device (`forlab:voice`); reads abbreviations, amounts, bits
   and hex naturally (`forEar` in forlab-interactive's `tools.js`); the admin page tests each voice.
 - **Speaking tutorials**: every step-by-step block (`stepper` in `08-blocks-animations.js`: `convlab`, `steps`,
-  `installer`) says each step the reader moves to; Play waits for the sentence. A tutorial playing by itself when it
-  comes into view stays silent. The voice button there cycles Male → Female → Off (`forlab:tutor-voice`).
+  `installer`) says each step the reader moves to; Play waits for the sentence. A lab that plays by itself when it
+  comes into view speaks too once the reader has tapped or clicked anywhere on the page (browsers allow sound only
+  after that); before it plays silently with "Tap to hear", and the first tap starts the voice. It stays quiet while
+  another voice speaks and stops when scrolled away. The voice button cycles Male → Female → Off (`forlab:tutor-voice`).
 
 ## Local testing
 
