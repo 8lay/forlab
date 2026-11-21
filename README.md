@@ -164,10 +164,15 @@ voice otherwise. To turn the natural voice on:
    0.5 million characters a month; after that, Standard (S0) costs about 15 US dollars per million characters.
 2. Open the resource → **Keys and Endpoint**; copy **Key 1** and the **Location/Region** (for example `westeurope`).
 3. In the App Service `forlab-api-8lay` → **Settings → Environment variables**, add `SPEECH_KEY` (the key) and
-   `SPEECH_REGION` (the region). Optional: `SPEECH_VOICE` (default `en-US-AvaMultilingualNeural`; for example
-   `en-GB-SoniaNeural` for a British voice). Save; the app restarts.
+   `SPEECH_REGION` (the region). Save; the app restarts.
 
-Only signed-in users can use it (`POST /api/voice`), each request is at most 700 characters, each account gets
+Readers choose a **male** voice (the default: `en-US-AndrewMultilingualNeural`, else `en-US-AndrewNeural`, else
+`en-US-GuyNeural`) or a **female** one (`en-US-AvaMultilingualNeural`, else `en-US-AriaNeural`), with the voice
+button in each step-by-step tutorial or the Male/Female button in the lecture's voice bar. Optional settings fix
+one voice for each: `SPEECH_VOICE_MALE` and `SPEECH_VOICE` (female), for example `en-GB-RyanNeural` and
+`en-GB-SoniaNeural` for British voices. The admin page's Users tab can test both.
+
+Only signed-in users can use it (`POST /api/voice`, with `voice: "male"` or `"female"`), each request is at most 700 characters, each account gets
 120,000 characters a day, and finished audio is cached in memory so a paragraph many students hear is paid for once.
 
 ## Security notes

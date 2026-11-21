@@ -93,8 +93,12 @@ was built recently, and how to test it locally.
   - Revoking a false strike lifts the block and restores 2/3.
   - Clear strikes only works while the account is not blocked.
   - Notices inbox plus a live card; Win+Shift+S counts as a strike.
-- **Voice** (`api/voice.js`): Azure Speech with the Ava Multilingual voice; reads abbreviations and amounts
-  naturally; the admin page has a "Test the voice" button.
+- **Voice** (`api/voice.js`): Azure Speech, a male voice (Andrew Multilingual, the default) or a female one (Ava
+  Multilingual), chosen by the reader and kept on the device (`forlab:voice`); reads abbreviations, amounts, bits
+  and hex naturally (`forEar` in forlab-interactive's `tools.js`); the admin page tests each voice.
+- **Speaking tutorials**: every step-by-step block (`stepper` in `08-blocks-animations.js`: `convlab`, `steps`,
+  `installer`) says each step the reader moves to; Play waits for the sentence. A tutorial playing by itself when it
+  comes into view stays silent. The voice button there cycles Male → Female → Off (`forlab:tutor-voice`).
 
 ## Local testing
 

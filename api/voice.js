@@ -7,11 +7,15 @@
      SPEECH_REGION  its region, e.g. "westeurope" (also AZURE_SPEECH_REGION, SPEECH_API_REGION, AZURE_TTS_REGION,
                     VOICE_REGION, TTS_REGION). Written any way: "West Europe", "westeurope", or the resource's
                     endpoint address all work.
-     SPEECH_VOICE   optional: one voice to use. Without it: Ava (en-US-AvaMultilingualNeural), a natural,
-                    conversational voice that every neural region serves and that supports pace, pauses and
-                    phonetic spellings; else Aria (en-US-AriaNeural), with speaking styles. For Azure's HD voice set
-                    SPEECH_VOICE=en-US-Ava:DragonHDLatestNeural and use "Test the voice" on the admin page: HD voices
-                    are served in fewer regions and do not take phonetic spellings.
+   Readers choose a male voice (the default) or a female one:
+     male    Andrew (en-US-AndrewMultilingualNeural), a warm, conversational voice; else en-US-AndrewNeural, else
+             Guy (en-US-GuyNeural)
+     female  Ava (en-US-AvaMultilingualNeural), a natural, conversational voice that every neural region serves and
+             that supports pace, pauses and phonetic spellings; else Aria (en-US-AriaNeural), with speaking styles
+     SPEECH_VOICE_MALE  optional: the one male voice to use instead
+     SPEECH_VOICE       optional: the one female voice to use instead. For Azure's HD voice set
+                        SPEECH_VOICE=en-US-Ava:DragonHDLatestNeural and use "Test the voice" on the admin page: HD
+                        voices are served in fewer regions and do not take phonetic spellings.
    Without a key the route answers 501 and the pages fall back to the browser's own voice. The admin page can test
    the voice and shows Azure's exact answer (GET/POST /api/admin/voice).
 
@@ -22,9 +26,15 @@ import { limiter } from "./security.js";
 
 const MAX_CHARS = 700;
 const DAILY_CHARS = 120000; /* per account: about eight full lectures a day */
-/* the voices tried in order when SPEECH_VOICE is not set; the first one the region serves is kept */
-export const VOICES = ["en-US-AvaMultilingualNeural", "en-US-AriaNeural"];
+/* the voices tried in order for each choice (unless a setting names one); the first one the region serves is kept */
+export const VOICE_SETS = {
+  male: ["en-US-AndrewMultilingualNeural", "en-US-AndrewNeural", "en-US-GuyNeural"],
+  female: ["en-US-AvaMultilingualNeural", "en-US-AriaNeural"]
+};
+export const DEFAULT_GENDER = "male";
+export const VOICES = VOICE_SETS[DEFAULT_GENDER];
 export const DEFAULT_VOICE = VOICES[0];
+export const genderOf = (g) => (g === "female" ? "female" : "male");
 const KEY_NAMES = ["SPEECH_KEY", "AZURE_SPEECH_KEY", "SPEECH_API_KEY", "AZURE_TTS_KEY", "VOICE_KEY", "TTS_KEY", "AZURE_SPEECH_SERVICE_KEY", "SPEECH_SERVICE_KEY"];
 const REGION_NAMES = ["SPEECH_REGION", "AZURE_SPEECH_REGION", "SPEECH_API_REGION", "AZURE_TTS_REGION", "VOICE_REGION", "TTS_REGION", "AZURE_SPEECH_SERVICE_REGION", "SPEECH_SERVICE_REGION"];
 
@@ -38,7 +48,13 @@ export function speechSettings(env = process.env) {
   const host = region.match(/^(?:https?:\/\/)?([a-z0-9-]+)\.(?:api\.cognitive|tts\.speech|stt\.speech|cognitiveservices)/);
   if (host) region = host[1];
   region = region.replace(/[^a-z0-9]/g, ""); /* "West Europe" → westeurope */
-  return { key, region, keyName: keyName || null, regionName: regionName || null, voice: (env.SPEECH_VOICE || "").trim() || null };
+  return { key, region, keyName: keyName || null, regionName: regionName || null, voice: (env.SPEECH_VOICE || "").trim() || null,
+    voiceMale: (env.SPEECH_VOICE_MALE || "").trim() || null };
+}
+
+/* the voice a setting fixes for this choice, if any */
+export function fixedVoice(cfg, gender) {
+  return genderOf(gender) === "female" ? cfg.voice || null : cfg.voiceMale || null;
 }
 
 /* How each kind of text is said: a slightly slower pace for titles and questions, and a pause after each */
@@ -108,15 +124,15 @@ async function azureSynthesize(ssml, { key, region }) {
 /* The voices to try, best first. A voice the region does not serve (or whose features it rejects) is skipped, and
    the first that works is kept for an hour. A wrong key or region stops at once: another voice would not help. */
 export function makeSpeaker({ settings = () => speechSettings(), synthesize = azureSynthesize, now = () => Date.now() } = {}) {
-  let chosen = null, chosenAt = 0;
-  async function speak(text, kind, speed) {
-    const cfg = settings();
-    const list = cfg.voice ? [cfg.voice] : chosen && now() - chosenAt < 60 * 60 * 1000 ? [chosen, ...VOICES.filter((v) => v !== chosen)] : VOICES;
+  const chosen = { male: null, female: null }, chosenAt = { male: 0, female: 0 };
+  async function speak(text, kind, speed, gender = DEFAULT_GENDER) {
+    const g = genderOf(gender), cfg = settings(), fixed = fixedVoice(cfg, g), set = VOICE_SETS[g];
+    const list = fixed ? [fixed] : chosen[g] && now() - chosenAt[g] < 60 * 60 * 1000 ? [chosen[g], ...set.filter((v) => v !== chosen[g])] : set;
     const tried = [];
     for (const voice of list) {
       try {
         const out = await synthesize(buildSsml(text, kind, speed, voice), cfg);
-        if (!cfg.voice && chosen !== voice) { chosen = voice; chosenAt = now(); }
+        if (!fixed && chosen[g] !== voice) { chosen[g] = voice; chosenAt[g] = now(); }
         return { ...out, voice, tried };
       } catch (error) {
         tried.push({ voice, status: error.status || 0, message: error.message });
@@ -127,7 +143,7 @@ export function makeSpeaker({ settings = () => speechSettings(), synthesize = az
     error.status = 400; error.tried = tried;
     throw error;
   }
-  return { speak, chosen: () => chosen };
+  return { speak, chosen: (gender = DEFAULT_GENDER) => chosen[genderOf(gender)] };
 }
 
 export function registerVoiceRoutes(app, {
@@ -148,13 +164,14 @@ export function registerVoiceRoutes(app, {
       if (!configured()) return res.status(501).json({ error: "The natural voice is not set up.", unavailable: true });
       const user = await userFromRequest(req);
       if (!user) return res.status(401).json({ error: "Please sign in to use the voice reader." });
-      const { text, kind = "body", speed = 1 } = req.body ?? {};
+      const { text, kind = "body", speed = 1, voice: who = DEFAULT_GENDER } = req.body ?? {};
       if (typeof text !== "string" || !text.trim() || text.length > MAX_CHARS) return res.status(400).json({ error: `Send between 1 and ${MAX_CHARS} characters.` });
       if (!Object.prototype.hasOwnProperty.call(STYLES, kind)) return res.status(400).json({ error: "Unknown kind of text." });
       const rate = Number(speed);
       if (!(rate >= 0.5 && rate <= 2)) return res.status(400).json({ error: "Speed must be between 0.5 and 2." });
+      if (who !== "male" && who !== "female") return res.status(400).json({ error: "The voice must be male or female." });
 
-      const key = crypto.createHash("sha256").update(JSON.stringify([text.trim(), kind, rate, settings().voice || ""])).digest("base64url");
+      const key = crypto.createHash("sha256").update(JSON.stringify([text.trim(), kind, rate, who, fixedVoice(settings(), who) || ""])).digest("base64url");
       let out = cache.get(key);
       if (out) {
         cache.delete(key);
@@ -165,7 +182,7 @@ export function registerVoiceRoutes(app, {
         const chars = (used && used.day === day ? used.chars : 0) + text.length;
         if (chars > DAILY_CHARS) return res.status(429).json({ error: "You have used today's natural voice. The device voice is used until tomorrow.", quota: true });
         usage.set(id, { day, chars });
-        out = await speaker.speak(text.trim(), kind, rate);
+        out = await speaker.speak(text.trim(), kind, rate, who);
         cache.set(key, out);
         if (cache.size > CACHE_ITEMS) cache.delete(cache.keys().next().value);
       }
