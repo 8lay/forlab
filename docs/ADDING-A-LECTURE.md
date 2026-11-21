@@ -165,7 +165,9 @@ Each block is `{ t: "<type>", … }`. Copy a real one from the lecture named in 
 | `bars` | bars that rearrange for each spec | `items: [names]`, `metrics: [{ name, unit?, values, better, say }]` | 2.3 |
 | `layers` | the layers of software | `items: [{ icon, title, html, tone }]` | 3.1 |
 | `gui` | a window with its parts labelled | `items: [{ k, title, html }]`; k is one of `title menu tool text drop check radio btn scroll status dialog` | 3.2 |
-| `bits` | binary place values to switch on and off | `start: "00001011"` | 4.1 |
+| `bits` | binary place values to switch on and off | `start: "00001011"`, `show?: ["bin","dec","hex","oct"]`, `tags?` (MSB/LSB, default on), `group?` (label under each four bits) | 4.1 |
+| `bytelens` | one byte, four meanings: a number, an ASCII character, a colour value, part of an IPv4 address | `start`, `presets: [{ label, bits }]`, `ip?: [192,168,1]`, `channel?: "r"`, `group?: "nibble"` | 4.2 |
+| `units` | units as a staircase of drawings; tap a step for its size and example | `items: [{ name, sym, size, ex, icon }]` (icon: `bit nibble byte doc photo film drive`), `by: ["× 4", …]` (one fewer than items) | 4.2 |
 | `convert` | decimal → binary → hex, step by step | `start: 200` | 4.1 |
 | `convlab` | a conversion lab: each step animated and said in full sentences; the reader can type their own number | `modes: ["b2d","d2b","b2h","h2b"]` (one or more tabs), `examples: { b2d: ["10110"], d2b: [45], b2h: ["101101"], h2b: ["3A"] }` (the first is shown first); limits: binary 8 bits (12 for hex), decimal 1–255, hex 1–3 digits | 4.2 |
 | `explode` | a word splits into labelled parts, then its meaning appears | `items: [{ word, parts: [["re","prefix","again"],["install","root","…"]], meaning }]`; the parts must spell the word; kinds: `prefix root suffix` | 1.2, 4.1 |
