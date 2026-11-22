@@ -1296,87 +1296,87 @@ window.LECTURE = {
     }
   ],
   "mock": [
-    {
-      "kind": "scenario",
-      "topic": "licences",
-      "stem": "A small non-profit coding club wants to inspect an educational web app's source code, translate its interface into Arabic, and host their modified version on their own server legally.",
-      "q": "Which software licence model permits ALL three actions?",
-      "options": [
-        "Freeware (free to download, closed source)",
-        "Open-source licence (public source code with rights to study, modify, and redistribute)",
-        "Proprietary single-user commercial licence",
-        "30-day closed shareware trial"
-      ],
-      "answer": 1,
-      "why": "Only an open-source licence grants access to the source code plus legal permission to study, modify, and redistribute/host modified versions. Freeware is free of cost, but closed-source."
-    },
-    {
-      "kind": "scenario",
-      "topic": "software-types",
-      "stem": "After reinstalling Windows on a lab PC, the graphics look stretched at low resolution and the dedicated GPU does not appear in rendering tools, even though the card is seated properly.",
-      "q": "Which layer of system software is missing or outdated?",
-      "options": [
-        "The spreadsheet application",
-        "The GPU device driver",
-        "The open-source web browser",
-        "The word processor's spell-checker"
-      ],
-      "answer": 1,
-      "why": "A device driver is system software that translates between the OS and a specific hardware device. Without the GPU driver, the OS falls back to basic display output."
-    },
-    {
-      "kind": "compare",
-      "topic": "licences",
-      "q": "Compare <b>Freeware</b> and <b>Open-source software</b>. Which misconception frequently traps students on exams?",
-      "options": [
-        "Assuming open-source software can never be sold commercially, or assuming freeware lets you edit its source code.",
-        "Assuming freeware costs a monthly subscription fee.",
-        "Assuming open-source software only runs on mobile phones.",
-        "Assuming proprietary software is always free of charge."
-      ],
-      "answer": 0,
-      "why": "Freeware means $0 cost (“free as in price”) with closed source code; open-source means open code and freedom to study/modify (“free as in freedom”) — and open-source software *can* even be sold or supported commercially."
-    },
-    {
-      "kind": "compare",
-      "topic": "classification",
-      "q": "Compare <b>System software</b>, <b>Application software</b>, and <b>Programming software</b>. Which triplet assigns one real example to each category in order?",
-      "options": [
-        "Ubuntu Linux · Moodle · GCC Compiler",
-        "Microsoft Word · Windows 11 · Antivirus utility",
-        "Chrome · Python Interpreter · Printer Driver",
-        "Excel · Photoshop · VS Code"
-      ],
-      "answer": 0,
-      "why": "Ubuntu Linux is system software (OS), Moodle is application software (helps end-users learn), and GCC is programming software (turns source code into machine executables)."
-    },
-    {
-      "kind": "analysis",
-      "topic": "licences",
-      "stem": "A startup chooses a <b>SaaS (Software as a Service) subscription</b> instead of a one-time proprietary licence for 12 remote designers.",
-      "q": "What is the primary operational tradeoff of SaaS compared to a one-time perpetual licence?",
-      "options": [
-        "SaaS requires no internet connection ever, while perpetual licences only work online.",
-        "SaaS provides automatic cloud updates and lower upfront cost, but access stops if recurring payments stop.",
-        "SaaS gives the startup full ownership of the vendor's source code.",
-        "Perpetual licences automatically include unlimited cloud storage forever."
-      ],
-      "answer": 1,
-      "why": "SaaS minimizes upfront cost and keeps teams on the latest cloud version, at the cost of ongoing recurring payments and loss of access upon cancellation."
-    },
-    {
-      "kind": "analysis",
-      "topic": "word-families",
-      "stem": "Read: <i>“Before upgrading, verify that your plugins are ______ with the new server release.”</i>",
-      "q": "Which word-family form completes the sentence accurately?",
-      "options": [
-        "compatibility",
-        "compatible",
-        "compatibly",
-        "compatibilities"
-      ],
-      "answer": 1,
-      "why": "After the linking verb <i>are</i> and before the preposition <i>with</i>, an adjective is required: <i>compatible with</i>."
-    }
+      {
+          "kind": "scenario",
+          "stem": "A student clicks <b>Print</b> inside Moodle in her browser to print a worksheet on a USB printer. A week later, after an OS update, the same printer outputs garbled symbols from every application.",
+          "q": "According to Lecture 3.1, what is the chain of software layers from top to bottom when printing, and which layer caused the garbled symbols?",
+          "options": [
+              "Chain: Moodle → printer driver → firmware → OS; the corrupted layer is the Moodle web application.",
+              "Chain: OS → Moodle → CPU cache → printer; the corrupted layer is the motherboard UEFI firmware.",
+              "Chain: Moodle → OS → printer driver → printer; the corrupted layer is the printer device driver.",
+              "Chain: Printer driver → Moodle → OS → printer; the corrupted layer is the office word processor."
+          ],
+          "answer": 2,
+          "why": "In Lecture 3.1, requests travel from Application (Moodle) → Operating system → Device driver → Hardware (printer), with firmware living closest to the hardware on chips; when all apps print garbled output after an OS update, the printer driver is at fault.",
+          "topic": "software-layers"
+      },
+      {
+          "kind": "scenario",
+          "stem": "Compare two events on a development team:<br>• <b>Event A:</b> The vendor releases version <code>2.1.1</code> purely to close one security vulnerability in version <code>2.1</code>.<br>• <b>Event B:</b> A developer pushes her Python source code to a tool that tracks every change and lets the team revert to yesterday's snapshot.",
+          "q": "Using the terminology of Lecture 3.1, what is version <code>2.1.1</code> in Event A, and what programming software is used in Event B?",
+          "options": [
+              "Event A is a major upgrade; Event B is a compiler that translates the whole program at once.",
+              "Event A is a small patch; Event B is a version control system (such as Git) tracking changes.",
+              "Event A is chip firmware; Event B is an interpreter that executes the Python file line by line.",
+              "Event A is a device driver; Event B is a disk backup utility inside the operating system."
+          ],
+          "answer": 1,
+          "why": "In Lecture 3.1, a small release (like 2.1.1) that fixes a specific bug or security hole is a patch, while a tool that records every code change and lets developers roll back is version control (e.g. Git).",
+          "topic": "patches-vcs"
+      },
+      {
+          "kind": "compare",
+          "q": "Compare the software licence models in Lecture 3.1. Why is a student wrong if she says: <i>“Adobe Acrobat Reader is free to download, so it is open-source software, just like a freemium photo app”</i>?",
+          "options": [
+              "Open-source apps always charge a monthly fee, whereas freeware lets anyone edit and resell the source code.",
+              "Acrobat Reader is a 30-day free trial that expires, whereas open-source apps only run on Ubuntu Linux PCs.",
+              "Freeware, freemium, and open-source are three synonyms for any program downloaded without a credit card.",
+              "Acrobat Reader is freeware (free, closed code), open source shares modifiable code, and freemium sells extras."
+          ],
+          "answer": 3,
+          "why": "Lecture 3.1 emphasizes 'Free is not open': freeware (Adobe Acrobat Reader) costs nothing but keeps its source code closed; open source (Linux, LibreOffice, Python) lets anyone study, change, and share the code; freemium provides a basic version free and charges for extra tools/cloud backup.",
+          "topic": "licences"
+      },
+      {
+          "kind": "compare",
+          "q": "Compare <b>compilers</b>, <b>interpreters</b>, and <b>IDEs</b> in Lecture 3.1. Which statement describes all three accurately?",
+          "options": [
+              "A compiler translates the whole program first; an interpreter runs it line by line; an IDE combines editor, debugger, and run tools.",
+              "A compiler runs code line by line; an interpreter translates the whole program first; an IDE is a type of hardware device driver.",
+              "Both compilers and interpreters are office application software, whereas an IDE is firmware stored permanently on a motherboard chip.",
+              "A compiler fixes syntax bugs automatically; an interpreter records team version history like Git; an IDE is a web browser plugin."
+          ],
+          "answer": 0,
+          "why": "In Lecture 3.1, a compiler translates the entire source program into machine/executable code first, an interpreter translates and executes line by line, and an IDE combines a code editor, a debugger, and tools to build/run code.",
+          "topic": "compilers-ides"
+      },
+      {
+          "kind": "analysis",
+          "stem": "Examine these four classification sentences from a student's essay:<br>1. <i>A device driver is a type of system software.</i><br>2. <i>System software includes the operating system, device drivers, and utilities.</i><br>3. <i>Software can be divided into three main types, such as e.g. system and application software.</i><br>4. <i>An operating system is a kind of system software that manages hardware.</i>",
+          "q": "Which sentence violates a usage rule explicitly taught in Lecture 3.1, and why?",
+          "options": [
+              "Sentence 1, because 'is a type of' must move from a general category to a specific member.",
+              "Sentence 2, because 'includes' can only introduce one single item rather than three members.",
+              "Sentence 3, because 'such as' and 'e.g.' cannot be combined, and 'e.g.' belongs in notes/tables.",
+              "Sentence 4, because 'is a kind of' cannot be followed by a defining relative clause with 'that'."
+          ],
+          "answer": 2,
+          "why": "Lecture 3.1 warns against writing 'such as e.g.' (double example marker) and notes that 'such as' belongs in full formal sentences while 'e.g.' is reserved for notes and tables.",
+          "topic": "classification"
+      },
+      {
+          "kind": "analysis",
+          "stem": "Complete this technical log using the word family of <b>install</b> and standard collocations from Lecture 3.1:<br><i>“First, ___ the ___ that you downloaded, ___ the licence agreement, and wait five minutes for the ___ to finish.”</i>",
+          "q": "Which sequence of four words fits the grammar and collocations of Lecture 3.1?",
+          "options": [
+              "do · install · agree · installer",
+              "run · installer · accept · installation",
+              "make · installation · accept to · install",
+              "open · installed · agree with · installing"
+          ],
+          "answer": 1,
+          "why": "In Lecture 3.1, you 'run the installer' (the program that installs software), 'accept the licence agreement' (no preposition), and wait for 'the installation' (the process noun) to finish.",
+          "topic": "word-families"
+      }
   ]
 };

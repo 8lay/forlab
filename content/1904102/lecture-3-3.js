@@ -1392,86 +1392,88 @@ window.LECTURE = {
     }
   ],
   "mock": [
-    {
-      "kind": "scenario",
-      "topic": "requirements",
-      "stem": "A video editor lists: <i>Minimum: 8 GB RAM, 4 GB free storage, Windows 10. Recommended: 16 GB RAM, SSD, 10 GB free storage.</i> Omar's laptop has Windows 11, 8 GB RAM, and 2.5 GB free storage.",
-      "q": "Does Omar's laptop meet the minimum system requirements, and why?",
-      "options": [
-        "Yes, because Windows 11 is newer than Windows 10 and compensates for storage.",
-        "No, because 2.5 GB free storage is below the 4 GB minimum requirement.",
-        "Yes, because 8 GB RAM equals the recommended specification.",
-        "No, because Windows 11 cannot run any software built for Windows 10."
-      ],
-      "answer": 1,
-      "why": "Every single minimum criterion must be met. Omar meets OS and RAM, but 2.5 GB free storage falls short of the 4 GB minimum."
-    },
-    {
-      "kind": "scenario",
-      "topic": "function-feature-req",
-      "stem": "A software sheet lists three items for a note-taking app: (1) <i>Lets users organize lecture notes</i>; (2) <i>Built-in dark mode & PDF export</i>; (3) <i>Requires Android 12 or later</i>.",
-      "q": "Which sequence correctly labels (1), (2), and (3)?",
-      "options": [
-        "Feature · Requirement · Function",
-        "Function · Feature · System requirement",
-        "System requirement · Function · Feature",
-        "Licence · Function · Feature"
-      ],
-      "answer": 1,
-      "why": "Function = main action/purpose (“lets users organize notes”); Feature = specific tool/capability (“dark mode, PDF export”); Requirement = minimum environment needed (“Android 12+”)."
-    },
-    {
-      "kind": "compare",
-      "topic": "passive-voice",
-      "q": "Compare these two installation descriptions. Which one uses the technical passive accurately?",
-      "options": [
-        "First, the package downloads, and then the files copied into the Applications folder.",
-        "First, the package is downloaded, and then the files are copied into the Applications folder.",
-        "First, the package is download, and then the files are copying into the Applications folder.",
-        "First, the package be downloaded, and then the files been copied into the Applications folder."
-      ],
-      "answer": 1,
-      "why": "Present simple passive requires <i>is / are + past participle</i> (“is downloaded”, “are copied”). Option A drops <i>are</i>; C & D corrupt the verb forms."
-    },
-    {
-      "kind": "compare",
-      "topic": "grammar-verbs",
-      "q": "Compare the grammar of <b>allows</b> and <b>lets</b> in software descriptions. Which pair is 100% accurate?",
-      "options": [
-        "It allows users to export PDFs. / It lets users export PDFs.",
-        "It allows users export PDFs. / It lets users to export PDFs.",
-        "It allows to export PDFs. / It lets exporting PDFs.",
-        "It allows users exporting PDFs. / It lets users for exporting PDFs."
-      ],
-      "answer": 0,
-      "why": "<i>allow / enable + object + <b>to</b> + base verb</i>, whereas <i>let + object + base verb (NO ‘to’)</i>."
-    },
-    {
-      "kind": "analysis",
-      "topic": "passive-error",
-      "stem": "Spot the subtle meaning error in: <i>“After restarting, the security patches installed automatically.”</i>",
-      "q": "Why does a strict technical editor change <i>“installed”</i> to <i>“are installed”</i> (or <i>“were installed”</i>)?",
-      "options": [
-        "Because ‘patches’ is uncountable and cannot take a verb.",
-        "Because missing the auxiliary ‘be’ makes it sound grammatically as if the patches themselves acted on something else instead of receiving the installation.",
-        "Because passive voice is forbidden after the word ‘automatically’.",
-        "Because ‘install’ has no past participle in English."
-      ],
-      "answer": 1,
-      "why": "Without <i>be</i>, “the patches installed” reads like an active verb missing its object; passive “are/were installed” clearly shows the OS installs the patches."
-    },
-    {
-      "kind": "analysis",
-      "topic": "install-flow",
-      "q": "Why do mobile app stores feel like a single tap compared to traditional desktop installers?",
-      "options": [
-        "Mobile apps do not need executable files or permissions.",
-        "The app store automates downloading, signature verification, extracting files, and placing the launcher icon in one unified flow.",
-        "Desktop computers lack operating systems to manage files.",
-        "Mobile apps run only inside printed PDF manuals."
-      ],
-      "answer": 1,
-      "why": "Desktop installers expose discrete wizard steps (download → verify → accept licence → choose path → copy files → finish), while mobile stores bundle and automate those steps."
-    }
+      {
+          "kind": "scenario",
+          "stem": "Review the system requirements for <b>Lumen Photo Studio</b>:<br>• <b>Minimum:</b> Windows 10 (64-bit), 4-core CPU, 8 GB RAM, 4 GB free disk space<br>• <b>Recommended:</b> Windows 11 (64-bit), 8-core CPU, 16 GB RAM, NVMe SSD with 10 GB free space, dedicated GPU<br>Tariq's laptop has Windows 11 (64-bit), a 6-core CPU, 8 GB RAM, integrated graphics, and an SSD with 2.5 GB free space.",
+          "q": "Can Tariq install and run Lumen Photo Studio right now, and what happens once he frees 6 GB of disk space?",
+          "options": [
+              "Yes, it installs right now because Windows 11 and 6 cores compensate for having only 2.5 GB of free disk space.",
+              "No, even after freeing 6 GB it will never launch because his laptop lacks 16 GB RAM and a dedicated GPU card.",
+              "Yes, it runs at full recommended speed right now because 8 GB RAM and 2.5 GB free space meet every target.",
+              "No, 2.5 GB is below the 4 GB minimum; freeing 6 GB lets it run, though heavy tasks run slower than recommended."
+          ],
+          "answer": 3,
+          "why": "In Lecture 3.3, a computer must meet EVERY minimum requirement to install and run the software at all (2.5 GB < 4 GB minimum blocks installation); once minimum disk space is met, it runs, while recommended specs determine how smoothly heavy tasks perform.",
+          "topic": "requirements"
+      },
+      {
+          "kind": "scenario",
+          "stem": "In the Lecture 3.3 model description of <b>PageNest</b> (a cloud note-taking app with offline mode), a student edits a lecture notebook on her laptop during a bus ride with no Wi-Fi, then immediately checks the PageNest app on her phone, which also has mobile data turned off.",
+          "q": "Will her new laptop edits appear on her phone right away, and which category of software description does <i>“synchronises notebooks across devices”</i> belong to?",
+          "options": [
+              "Not yet: offline edits sync only after both devices reconnect; 'synchronises notebooks' is a function.",
+              "Yes: PageNest copies notes via UEFI firmware without Internet; 'synchronises notebooks' is a requirement.",
+              "No: PageNest deletes any note typed offline when the lid closes; 'synchronises notebooks' is a licence.",
+              "Yes, as a read-only PDF file on the phone; 'synchronises notebooks' is the operating system platform."
+          ],
+          "answer": 0,
+          "why": "In the Lecture 3.3 PageNest reading, users can edit offline and changes are synchronised to the cloud once an Internet connection returns; an action that the software performs is a function.",
+          "topic": "offline-sync"
+      },
+      {
+          "kind": "compare",
+          "q": "Compare the four software-function patterns in Lecture 3.3. Which sentence is 100% grammatically accurate?",
+          "options": [
+              "PageNest lets users to record audio, allows teams edit the same notebook, and supports to export PDFs.",
+              "PageNest lets users record audio, allows teams to edit the same notebook, and supports PDF export.",
+              "PageNest lets users recording audio, allows to edit the same notebook, and supports for PDF files.",
+              "PageNest is a note-taking app who store notes in the cloud and lets to organise lecture folders."
+          ],
+          "answer": 1,
+          "why": "Lecture 3.3 contrasts the exact complement structures: 'lets + object + base verb' (lets users record), 'allows/enables + object + to + base verb' (allows teams to edit), and 'supports + noun phrase' (supports PDF export).",
+          "topic": "function-grammar"
+      },
+      {
+          "kind": "compare",
+          "stem": "Compare the information categories in a software overview from Lecture 3.3 for <b>Lumen Photo</b>:<br>(1) <i>Removes red-eye from portraits</i> · (2) <i>Includes more than 40 colour filters</i> · (3) <i>Runs on Windows and macOS</i> · (4) <i>Requires 8 GB of RAM</i>",
+          "q": "Which row labels statements (1), (2), (3), and (4) in exact order?",
+          "options": [
+              "(1) Feature · (2) Function · (3) Requirement · (4) Platform",
+              "(1) Requirement · (2) Platform · (3) Feature · (4) Function",
+              "(1) Function · (2) Feature · (3) Platform · (4) Requirement",
+              "(1) Platform · (2) Licence · (3) Function · (4) Feature"
+          ],
+          "answer": 2,
+          "why": "In Lecture 3.3: what the software does is a function (1), a built-in tool/property it has is a feature (2), the operating systems it runs on are its platform (3), and the hardware/OS it needs is a requirement (4).",
+          "topic": "software-categories"
+      },
+      {
+          "kind": "analysis",
+          "stem": "A student writes an installation description:<br><i>“First, the installer downloads from the website. Next, the licence agreement accepted, and the program files copied into the Applications folder. Finally, the computer must restarted.”</i>",
+          "q": "What does <i>“the program files copied”</i> mistakenly say, and how should all four verbs be corrected in the passive?",
+          "options": [
+              "It means the file copy failed partway; fix to: was download · was accept · were copy · must restarted.",
+              "It means a technician copied them manually; fix to: downloads · accepts · copies · must restarts.",
+              "It is already valid technical passive; fix only the last verb to: must is restarted after setup.",
+              "It says the files copied themselves; fix to: is downloaded · is accepted · are copied · must be restarted."
+          ],
+          "answer": 3,
+          "why": "Lecture 3.3 teaches that omitting 'are' in 'the files copied' turns it into an active clause meaning the files performed the action themselves, and process descriptions require present/modal passive: is downloaded, is accepted, are copied, must be restarted.",
+          "topic": "passive-install"
+      },
+      {
+          "kind": "analysis",
+          "stem": "Compare installing a desktop program from a website with installing a mobile app from an app store, and review how a 100–130 word software description is organised in Lecture 3.3.",
+          "q": "Why does an app store installation feel like one tap compared with the 8-step desktop process, and how should a written software description begin?",
+          "options": [
+              "The app store automates steps 2–6 behind one tap; start a written description with the definition and main function.",
+              "Mobile apps have no files, requirements, or updates; start a written description with the 8 installation imperatives.",
+              "Desktop PCs cannot check system requirements; start a written description with the monthly price and end with the name.",
+              "The app store runs every mobile app inside a PDF; start a written description by removing all sequence linkers."
+          ],
+          "answer": 0,
+          "why": "In Lecture 3.3, the 8-step installation flow still happens on mobile, but the app store automates steps 2–6 behind a single tap; when writing a software description, you start with the definition and main function before features, platform/requirements, and licence.",
+          "topic": "description-structure"
+      }
   ]
 };
