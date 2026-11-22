@@ -1349,87 +1349,87 @@ window.LECTURE = {
     }
   ],
   "mock": [
-    {
-      "kind": "scenario",
-      "topic": "messages",
-      "stem": "A junior analyst runs a deployment script and sees: <i>“Permission denied: cannot write to /var/www. Run with elevated privileges or check directory ownership.”</i>",
-      "q": "Based on the message, what is the most accurate immediate diagnosis?",
-      "options": [
-        "The server's hard drive is completely full and needs more storage.",
-        "The current user account lacks write authorization on that target folder.",
-        "The deployment script contains a Python syntax error on line 1.",
-        "The network cable between the laptop and server is unplugged."
-      ],
-      "answer": 1,
-      "why": "“Permission denied” and “directory ownership” point directly to access rights/privileges on `/var/www`, not disk space, syntax, or network cabling."
-    },
-    {
-      "kind": "scenario",
-      "topic": "verbs",
-      "stem": "You are writing a short guide for first-year students onboarding to the university portal.",
-      "q": "Which sentence uses the computing verb/noun distinction with zero grammatical errors?",
-      "options": [
-        "Open the log in page and login with your university ID.",
-        "Open the login page and log in with your university ID.",
-        "Open the log-in and click log into your university ID.",
-        "Open the logging in page and setup your login password."
-      ],
-      "answer": 1,
-      "why": "“login” (one word) is the noun/modifier (“login page”), while “log in” (two words) is the phrasal verb (“log in with your ID”)."
-    },
-    {
-      "kind": "compare",
-      "topic": "roles-of-english",
-      "q": "Compare reading an official API README with reading a marketing brochure for the same tool. Which difference matters most for an IT engineer?",
-      "options": [
-        "The brochure lists exact error codes, whereas the README avoids technical terms.",
-        "The README specifies exact inputs, constraints, and failure states, whereas the brochure highlights broad benefits.",
-        "The brochure is always written in binary, whereas the README is written in prose.",
-        "There is no difference; both documents serve the exact same troubleshooting role."
-      ],
-      "answer": 1,
-      "why": "Technical documentation (READMEs, manuals) gives actionable, verifiable constraints and error behavior; marketing copy focuses on high-level persuasion."
-    },
-    {
-      "kind": "compare",
-      "topic": "verbs",
-      "q": "Compare the pairs <i>set up / setup</i> and <i>back up / backup</i>. Which sentence treats BOTH pairs correctly?",
-      "options": [
-        "We need to setup a nightly back up before the server migration.",
-        "We need to set up a nightly backup before the server migration.",
-        "The set up finished after we made a quick back up.",
-        "Please backup your files during the initial set up."
-      ],
-      "answer": 1,
-      "why": "Two words = verb (“set up”, “back up”); one word = noun (“backup”, “setup”). Only option B gets both right."
-    },
-    {
-      "kind": "analysis",
-      "topic": "communication",
-      "stem": "A user sends IT Support this message: <i>“The portal is broken and nothing works, fix it now.”</i>",
-      "q": "Why does this message slow down troubleshooting compared to an effective technical report?",
-      "options": [
-        "It uses too many specialized acronyms for a help-desk technician to parse.",
-        "It omits the exact action attempted, the observed error text, and the environment needed to reproduce the fault.",
-        "It fails to include the full textbook definition of a web browser.",
-        "It is written in active voice instead of passive voice."
-      ],
-      "answer": 1,
-      "why": "Actionable IT communication requires reproducible facts: what the user clicked, what actually happened (exact error text), and on which device/browser."
-    },
-    {
-      "kind": "analysis",
-      "topic": "code",
-      "stem": "Look at this snippet: <code>if (attempts &gt;= 3) { lockAccount(); } else { retryLogin(); }</code>",
-      "q": "A student enters their wrong password for the <b>third</b> time (<code>attempts</code> becomes 3). What executes, and why?",
-      "options": [
-        "<code>retryLogin()</code> runs because 3 is not strictly greater than 3.",
-        "<code>lockAccount()</code> runs because <code>&gt;=</code> includes equality (3 is greater than or equal to 3).",
-        "Both functions run simultaneously because there is no stop symbol.",
-        "Nothing runs because <code>else</code> cancels the <code>if</code> branch."
-      ],
-      "answer": 1,
-      "why": "The operator <code>&gt;=</code> means “greater than or equal to”, so when <code>attempts</code> hits 3, the condition is true and <code>lockAccount()</code> executes."
-    }
+      {
+          "kind": "scenario",
+          "stem": "A student is completing a Moodle quiz on campus Wi-Fi when a dialog box appears: <i>“Session expired. Please log in again.”</i>",
+          "q": "Based on Lecture 1.1, what caused this message and how is its first sentence structured?",
+          "options": [
+              "The server ended an inactive login; it is a short form omitting 'Your' and 'has'.",
+              "The student typed a wrong password; it is an imperative giving a direct command.",
+              "The campus firewall blocked the ID; it is a full passive clause with a clear agent.",
+              "The browser ran out of disk space; it is a short yes/no question asking to decide."
+          ],
+          "answer": 0,
+          "why": "In Lecture 1.1, 'Session expired' appears when the system ends a login after a period of inactivity, and its grammar is a short form (ellipsis) of 'Your session has expired.'",
+          "topic": "messages"
+      },
+      {
+          "kind": "scenario",
+          "stem": "While testing the student portal, a junior developer finds that submitting an empty password field triggers an HTTP 500 server error (Ticket #482).",
+          "q": "How should this issue be communicated to the backend developer versus the student user?",
+          "options": [
+              "Give both readers the HTTP 500 code and ticket #482 so neither misses any technical detail.",
+              "Send the developer the HTTP 500 details and ticket #482; give the user one clear action.",
+              "Send the developer a polite apology in plain words; give the user the steps to reproduce.",
+              "Give both readers a short everyday notice without error codes or any reproduction steps."
+          ],
+          "answer": 1,
+          "why": "Lecture 1.1 contrasts audience register: developers need exact technical details (HTTP 500, reproduction steps, ticket #482), whereas end users need polite everyday language and one clear action.",
+          "topic": "audience"
+      },
+      {
+          "kind": "compare",
+          "q": "Compare the two-word verb phrases and one-word nouns in these four sentences. Which sentence uses every form accurately?",
+          "options": [
+              "Please login to the portal, finish the set up, and keep a back up on your external drive.",
+              "Please log in to the portal, finish the setup, and keep a backup on your external drive.",
+              "Please log in to the portal, finish the set up, and backup your coursework every Friday.",
+              "Please login to the portal, set up your profile, and back up the setup folder every week."
+          ],
+          "answer": 1,
+          "why": "In Lecture 1.1, actions take the two-word phrasal verbs ('log in', 'set up', 'back up'), whereas nouns and noun modifiers take the single-word forms ('login', 'setup', 'backup').",
+          "topic": "verbs"
+      },
+      {
+          "kind": "compare",
+          "q": "Compare these four on-screen messages with their grammatical categories from Lecture 1.1. Which pairing is completely accurate?",
+          "options": [
+              "“Check your network settings.” — Passive voice stating what happened to the campus network",
+              "“Your changes have been saved.” — Imperative verb telling the user which action to perform",
+              "“File not found.” — Short form leaving out small words from “The file was not found”",
+              "“Restart now?” — Passive statement reporting that the device has already been restarted"
+          ],
+          "answer": 2,
+          "why": "Lecture 1.1 classifies on-screen messages into four patterns: imperatives ('Check...'), short forms omitting auxiliary/article words ('File not found'), passives ('Your changes have been saved'), and short questions ('Restart now?').",
+          "topic": "messages"
+      },
+      {
+          "kind": "analysis",
+          "stem": "A student's phone displays: <i>“Storage almost full. Delete files you no longer need.”</i> The student needs every photo for a class project.",
+          "q": "Which response resolves the warning without losing any project files, and uses the right interface verbs?",
+          "options": [
+              "Download the photos from the phone to a cloud folder, then reinstall the phone camera app.",
+              "Upload the photos to cloud storage, then delete the local copies from the phone storage.",
+              "Update the phone's operating system, then log out and log in to the student cloud account.",
+              "Back up the operating system settings, then click the warning box to clear the phone RAM."
+          ],
+          "answer": 1,
+          "why": "Sending files from a local device to a remote server is 'uploading' (storing in the cloud); once safely uploaded, local copies can be removed to free space.",
+          "topic": "verbs"
+      },
+      {
+          "kind": "analysis",
+          "stem": "Review this draft entry in a student's personal computing glossary:<br><code>backup (verb) — a copy of files kept in case the original is lost. Example: Make a backup every week.</code>",
+          "q": "What single correction makes this glossary entry accurate according to Lecture 1.1?",
+          "options": [
+              "Change 'Make a backup' to 'Make a back up', since the noun form must always be two words.",
+              "Change the headword to 'back up (noun)', since all computing nouns use two separate words.",
+              "Remove the example sentence completely, since a personal glossary only lists definitions.",
+              "Change the part of speech from (verb) to (noun), since one-word 'backup' is a noun form."
+          ],
+          "answer": 3,
+          "why": "The definition ('a copy of files...') and example ('Make a backup') both use the one-word noun 'backup', so the part-of-speech label must be (noun), not (verb).",
+          "topic": "glossary"
+      }
   ]
 };

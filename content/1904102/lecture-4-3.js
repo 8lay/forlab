@@ -1339,86 +1339,87 @@ window.LECTURE = {
     }
   ],
   "mock": [
-    {
-      "kind": "scenario",
-      "topic": "tracing",
-      "stem": "Trace this pseudocode with input <code>x = 12</code>:<br><code>SET count = 0</code><br><code>WHILE x &gt; 3: SET x = x - 4; SET count = count + 1</code><br><code>OUTPUT count, x</code>",
-      "q": "What exact values are output when the loop finishes?",
-      "options": [
-        "count = 2, x = 4",
-        "count = 3, x = 0",
-        "count = 4, x = -4",
-        "Infinite loop — it never stops"
-      ],
-      "answer": 1,
-      "why": "Pass 1: 12>3 → x=8, count=1. Pass 2: 8>3 → x=4, count=2. Pass 3: 4>3 → x=0, count=3. Now 0>3 is False → loop ends and outputs <b>count = 3, x = 0</b>."
-    },
-    {
-      "kind": "scenario",
-      "topic": "bugs",
-      "stem": "A student writes a password-retry flowchart: <code>SET tries = 1 → WHILE tries &lt;= 3 → INPUT pin → IF pin == '1234' THEN OUTPUT 'OK' AND STOP → ELSE OUTPUT 'Wrong' (arrow returns to WHILE)</code>.",
-      "q": "What critical algorithmic bug occurs if the user enters the wrong PIN?",
-      "options": [
-        "The flowchart is missing a Start oval only.",
-        "Infinite loop: <code>tries</code> is never incremented inside the loop, so <code>tries &lt;= 3</code> stays True forever.",
-        "The algorithm skips the input step on the first run.",
-        "Selection cannot be placed inside an iteration loop."
-      ],
-      "answer": 1,
-      "why": "Every loop must update its control variable (<code>tries = tries + 1</code>) toward the exit condition; otherwise it violates finiteness and loops infinitely."
-    },
-    {
-      "kind": "compare",
-      "topic": "structures",
-      "q": "Compare <b>Selection</b> (if/else) and <b>Iteration</b> (while/for loop) in a flowchart. How can you recognize Iteration visually in one glance?",
-      "options": [
-        "Iteration uses a parallelogram, whereas Selection uses an oval.",
-        "Iteration has a flowline arrow looping backward to an earlier step or decision, whereas Selection branches forward and rejoins without looping back.",
-        "Iteration never uses a diamond decision symbol.",
-        "Selection always executes at least 10 times."
-      ],
-      "answer": 1,
-      "why": "Both use a diamond decision, but Selection only flows forward down one branch, while Iteration contains a return arrow that repeats earlier steps until a condition stops it."
-    },
-    {
-      "kind": "compare",
-      "topic": "symbols",
-      "q": "Compare the flowchart shapes <b>Rectangle</b>, <b>Parallelogram</b>, and <b>Diamond</b>. Which mapping of three actions is 100% standard?",
-      "options": [
-        "Rectangle: <code>total = price * qty</code> · Parallelogram: <code>READ price</code> · Diamond: <code>total &gt; 100?</code>",
-        "Rectangle: <code>READ price</code> · Parallelogram: <code>total &gt; 100?</code> · Diamond: <code>total = price * qty</code>",
-        "Rectangle: <code>START</code> · Parallelogram: <code>total = price * qty</code> · Diamond: <code>PRINT total</code>",
-        "Rectangle: <code>total &gt; 100?</code> · Parallelogram: <code>END</code> · Diamond: <code>READ price</code>"
-      ],
-      "answer": 0,
-      "why": "Rectangle = Process/calculation; Parallelogram = Input/Output (READ/PRINT); Diamond = Decision (Yes/No test)."
-    },
-    {
-      "kind": "analysis",
-      "topic": "properties",
-      "q": "Why does the instruction <i>“Cook the pasta until it tastes nice”</i> fail the strict computer-science definition of an algorithm?",
-      "options": [
-        "Because algorithms can only work on numbers, never real-world tasks.",
-        "Because ‘tastes nice’ is ambiguous rather than clear/unambiguous, so two executors may interpret it differently.",
-        "Because it contains fewer than five steps.",
-        "Because it is written in English instead of hexadecimal."
-      ],
-      "answer": 1,
-      "why": "Algorithms require clear, unambiguous, testable steps (e.g., “boil for 9 minutes”) and guaranteed termination (finiteness)."
-    },
-    {
-      "kind": "analysis",
-      "topic": "edge-case",
-      "stem": "An exam grading algorithm checks: <code>IF score &gt;= 90 THEN 'A' ELSE IF score &gt;= 50 THEN 'Pass' ELSE 'Fail'</code>.",
-      "q": "What happens if a student accidentally reverses the first two conditions to <code>IF score &gt;= 50 THEN 'Pass' ELSE IF score &gt;= 90 THEN 'A'</code> and inputs <code>score = 95</code>?",
-      "options": [
-        "It still outputs ‘A’ because 95 is greater than 90.",
-        "It outputs ‘Pass’ instead of ‘A’ because the first branch (95 >= 50) matches immediately and skips the ELSE IF.",
-        "It outputs both ‘Pass’ and ‘A’.",
-        "It crashes with a division-by-zero error."
-      ],
-      "answer": 1,
-      "why": "In chained `IF / ELSE IF` selection, conditions are evaluated top-down and only the **first** true branch runs — placing the broader `>= 50` before `>= 90` makes `'A'` unreachable!"
-    }
+      {
+          "kind": "scenario",
+          "stem": "Trace the two worked loops from Lecture 4.3:<br>• <b>Loop A (bell loop):</b> <code>count ← 1</code>; while <code>count ≤ 3</code>, ring the bell and set <code>count ← count + 1</code>.<br>• <b>Loop B (five-mark average):</b> <code>SET total TO 0</code>, <code>SET count TO 0</code>; repeat <code>INPUT mark</code>, <code>total ← total + mark</code>, <code>count ← count + 1</code> <code>UNTIL count = 5</code>; <code>average ← total / 5</code> with inputs <code>60, 70, 80, 90, 100</code>.",
+          "q": "What is the value of <code>count</code> when Loop A ends, how many marks does Loop B read, and what value is stored in <code>average</code>?",
+          "options": [
+              "Loop A ends with count = 3 (after 3 rings); Loop B reads 4 marks and stores 75 in average (300 ÷ 4).",
+              "Loop A ends with count = 2 (before the 3rd ring); Loop B reads 6 marks and stores 85 in average.",
+              "Loop A ends with count = 0 (auto-reset); Loop B runs forever because total and count are constants.",
+              "Loop A ends with count = 4 (when 4 ≤ 3 is false); Loop B reads 5 marks and stores 80 in average."
+          ],
+          "answer": 3,
+          "why": "In Lecture 4.3, the bell loop rings for count = 1, 2, 3 and increments count to 4, at which point count ≤ 3 is false so the loop ends with count = 4; in the five-mark average, starting at count = 0 and incrementing after each input until count = 5 reads five marks summing to 400, giving average = 80.",
+          "topic": "loop-tracing"
+      },
+      {
+          "kind": "scenario",
+          "stem": "In the Lecture 4.3 <b>student portal login flowchart</b>, <code>attempts</code> is set to <code>0</code> at the start. Each time the user enters a username and password, <code>attempts</code> increases by <code>1</code>. If the password is wrong, a decision diamond checks whether <code>attempts = 3</code>.",
+          "q": "What happens right after a user enters a <b>second</b> wrong password, and what happens if a student redraws the loop without the step <code>attempts ← attempts + 1</code>?",
+          "options": [
+              "It locks the account for 15 minutes right away; omitting the increment opens the dashboard on try 1.",
+              "It loops back to the input parallelogram; omitting the increment causes an infinite loop that never ends.",
+              "It resets the attempts counter to zero; omitting the increment turns the diamond into a connector circle.",
+              "It jumps straight to the End terminator oval; omitting the increment skips the password input step."
+          ],
+          "answer": 1,
+          "why": "On attempt 2, attempts = 3 is false (No), so the flowline loops back to repeat the input step (and only locks for 15 minutes after the 3rd wrong attempt); if the counter never increments, attempts = 3 is never reached, creating an infinite loop.",
+          "topic": "login-flowchart"
+      },
+      {
+          "kind": "compare",
+          "q": "Compare the seven standard flowchart symbols taught in Lecture 4.3. Which mapping of five symbols to their exact purposes is 100% accurate?",
+          "options": [
+              "Parallelogram: calculation · Rectangle: input/output · Circle: decision · Diamond: page connector · Wavy box: start/end",
+              "Oval: calculation · Diamond: input/output · Rectangle: decision · Side-bar box: page connector · Circle: printed document",
+              "Rectangle: calculation · Parallelogram: input/output · Diamond: decision · Circle: connector · Side-bar box: sub-process",
+              "Rectangle: start/end · Wavy box: input/output · Parallelogram: decision · Oval: sub-process · Diamond: calculation step"
+          ],
+          "answer": 2,
+          "why": "Lecture 4.3 defines all seven shapes: Oval (terminator: start/end), Rectangle (process/calculation), Parallelogram (input/output), Diamond (decision: yes/no test), Circle (connector joining flowchart parts across pages), Rectangle with vertical side bars (predefined process defined elsewhere), and Wavy-bottom rectangle (printed document/report).",
+          "topic": "flowchart-symbols"
+      },
+      {
+          "kind": "compare",
+          "q": "Compare <b>while</b> versus <b>until</b>, and compare <b>pseudocode</b> versus a <b>written English description</b> of an algorithm in Lecture 4.3.",
+          "options": [
+              "“While” keeps a loop running and “until” stops it; pseudocode uses CAPITAL keywords and ←, while descriptions use present simple and passive.",
+              "“While” stops a loop and “until” keeps it running; pseudocode uses long passive paragraphs, while descriptions require CAPITAL variable names.",
+              "“While” and “until” mean the exact same thing in loops; pseudocode only shows sequence, while descriptions only show selection and loops.",
+              "“While” is only for selection diamonds and “until” is for rectangles; neither pseudocode nor prose descriptions can mention variables."
+          ],
+          "answer": 0,
+          "why": "Lecture 4.3 explicitly contrasts 'while' (the condition that keeps the loop running: while count ≤ 3) with 'until' (the condition that ends the loop: repeat input until the PIN is right), and contrasts pseudocode (short commands, CAPITAL keywords like SET/TO/IF/UNTIL, and ←) with prose descriptions (present simple and passive: 'The counter is set to 0').",
+          "topic": "while-until-pseudocode"
+      },
+      {
+          "kind": "analysis",
+          "stem": "Review the Lecture 4.3 reading text on <b>al-Khwarizmi</b> and the properties of a valid algorithm, then test this everyday instruction: <i>“Heat the soup for a while until it tastes nice.”</i>",
+          "q": "Why does that soup instruction fail the computer-science definition of an algorithm, and why do developers draw flowcharts or write pseudocode <b>before</b> writing program code?",
+          "options": [
+              "Algorithms only work on binary integers; compilers execute flowchart drawings directly without source code.",
+              "It has fewer than ten steps; pseudocode makes the compiled machine code run at a higher GHz clock speed.",
+              "Algorithms may run forever if drawn with ISO shapes; flowcharts translate Hindu–Arabic numerals into Latin.",
+              "Its steps are ambiguous, not exact; planning first checks logic, catches errors early, and helps non-coders."
+          ],
+          "answer": 3,
+          "why": "In the Lecture 4.3 reading, every step of an algorithm must be unambiguous (only one possible meaning) and the process must be finite (end after a limited number of steps); developers plan with flowcharts or pseudocode before coding to discuss logic, spot errors early, and communicate with non-coders.",
+          "topic": "algorithm-properties"
+      },
+      {
+          "kind": "analysis",
+          "stem": "Match these three algorithm extracts to their control structures, and check the grammar of the variable sentence:<br>• <b>Extract 1:</b> <i>First, read the price. Next, add the tax. Finally, print the receipt.</i><br>• <b>Extract 2:</b> <i>If the mark ≥ 50, output ‘Pass’; otherwise, output ‘Fail’.</i><br>• <b>Extract 3:</b> <i>For each item in the basket, check the stock level.</i><br>• <b>Variable line:</b> <i>Before the loop begins, the counter ___ to 0 and the total ___ in memory.</i>",
+          "q": "Which option classifies Extracts 1, 2, and 3 and completes the variable line accurately?",
+          "options": [
+              "1: Iteration · 2: Sequence · 3: Selection (decision); complete with “is setting · stores”.",
+              "1: Sequence · 2: Selection · 3: Iteration (for each); complete with “is set · is stored”.",
+              "1: Selection · 2: Iteration · 3: Sequence; complete with “sets · is storing” in the active.",
+              "1: Sequence · 2: Iteration · 3: Assignment; complete with “was setted · stored” in the past."
+          ],
+          "answer": 1,
+          "why": "In Lecture 4.3: running steps in order (First, Next, Finally) is sequence; choosing between two paths based on a true/false condition (If … otherwise …) is selection; repeating a step 'for each item' is iteration; and variable initialization/storage in descriptions uses the present passive ('is set to 0', 'is stored in memory').",
+          "topic": "control-structures"
+      }
   ]
 };

@@ -1158,87 +1158,87 @@ window.LECTURE = {
     }
   ],
   "mock": [
-    {
-      "kind": "scenario",
-      "topic": "roles",
-      "stem": "A university's student registration database suddenly drops from 0.2s queries to 18s timeouts during enrolment week, even though the web interface code hasn't changed.",
-      "q": "Which specialist is primarily responsible for diagnosing slow queries, indexing tables, and protecting data integrity?",
-      "options": [
-        "UI/UX Designer",
-        "Database Administrator (DBA)",
-        "Front-end Illustrator",
-        "Hardware Assembly Technician"
-      ],
-      "answer": 1,
-      "why": "Database Administrators manage schemas, query performance, indexes, backups, and data integrity."
-    },
-    {
-      "kind": "scenario",
-      "topic": "roles",
-      "stem": "An employee clicks a fake invoice link and notices unknown processes running on their laptop at midnight.",
-      "q": "Which IT role leads the investigation into the compromise, checks intrusion logs, and designs controls to block future phishing attacks?",
-      "options": [
-        "Cybersecurity Analyst",
-        "Game Level Designer",
-        "Technical Sales Representative",
-        "Data Entry Clerk"
-      ],
-      "answer": 0,
-      "why": "Cybersecurity Analysts monitor threats, investigate security incidents/logs, and implement defensive controls."
-    },
-    {
-      "kind": "compare",
-      "topic": "roles",
-      "q": "Compare a <b>Software Developer</b> and a <b>Systems Administrator</b> on the same enterprise product. How do their core responsibilities differ?",
-      "options": [
-        "Developers manage server racks and user accounts; Systems Administrators write application source code.",
-        "Developers design, code, and test software features; Systems Administrators deploy, maintain, back up, and keep the infrastructure running reliably.",
-        "Developers only work with hardware; Systems Administrators only work with spreadsheets.",
-        "Both roles perform identical daily duties under different job titles."
-      ],
-      "answer": 1,
-      "why": "Software Developers build and test applications; Systems Administrators keep servers, networks, permissions, and backups operational."
-    },
-    {
-      "kind": "compare",
-      "topic": "skills",
-      "q": "Compare <b>technical (hard) skills</b> with <b>soft skills</b> in an IT career profile. Which pair correctly lists ONE of each?",
-      "options": [
-        "Python programming (hard) + clear troubleshooting communication (soft)",
-        "SQL queries (soft) + teamwork under deadlines (hard)",
-        "Linux administration (hard) + TCP/IP networking (soft)",
-        "Time management (hard) + active listening (soft)"
-      ],
-      "answer": 0,
-      "why": "Python programming is a verifiable technical skill, while explaining fixes clearly to users or teammates is a soft skill."
-    },
-    {
-      "kind": "analysis",
-      "topic": "language",
-      "stem": "Compare two resume lines: (1) <i>“I am responsible for maintaining campus servers.”</i> vs (2) <i>“I am responsible to maintain campus servers.”</i>",
-      "q": "Which evaluation is grammatically accurate for professional IT English?",
-      "options": [
-        "Sentence 2 is preferred because ‘responsible’ always takes an infinitive.",
-        "Sentence 1 is accurate because ‘responsible for’ takes a gerund (-ing) or noun phrase.",
-        "Both sentences are wrong; it must be ‘responsible of maintaining’.",
-        "Sentence 1 is past tense while Sentence 2 is future tense."
-      ],
-      "answer": 1,
-      "why": "The standard job-description pattern is <i>be responsible for + verb-ing / noun</i> (never <i>responsible to + verb</i> for duties)."
-    },
-    {
-      "kind": "analysis",
-      "topic": "communication",
-      "stem": "During a careers-day Q&A, an engineer mentions a term you didn't catch clearly: <i>“We rely heavily on CI/CD pipelines.”</i>",
-      "q": "Which clarification question sounds most natural and professional in a technical conversation?",
-      "options": [
-        "Stop talking, I don't know that word.",
-        "Could you briefly explain what CI/CD involves in your daily workflow?",
-        "Why do you use words that students have not studied yet?",
-        "Repeat the whole presentation from the beginning."
-      ],
-      "answer": 1,
-      "why": "Polite, targeted clarification questions (“Could you briefly explain…?”) show engagement and elicit concrete workflow details."
-    }
+      {
+          "kind": "scenario",
+          "stem": "During enrolment week at university, two issues happen at once: (1) power cuts corrupt a student records table and yesterday's backup must be restored; (2) a newly hired lecturer needs a staff account and email password set up.",
+          "q": "Which two IT professionals from Lecture 1.3 handle issue (1) and issue (2), in order?",
+          "options": [
+              "Systems analyst for issue (1) · Senior web developer for issue (2)",
+              "Network administrator for (1) · QA analyst / software tester for (2)",
+              "Database administrator for (1) · IT support specialist for (2)",
+              "Security analyst for issue (1) · Full-stack software developer for (2)"
+          ],
+          "answer": 2,
+          "why": "In Lecture 1.3, a database administrator (DBA) manages databases, backups, and data integrity, while an IT support specialist sets up new user accounts and helps staff resolve day-to-day issues.",
+          "topic": "roles"
+      },
+      {
+          "kind": "scenario",
+          "stem": "At a university careers day, Rana (a security analyst) tells Omar: <i>“In my team, we run pen tests on our client networks every month.”</i> Omar does not know what <i>pen tests</i> means.",
+          "q": "Which response uses the exact clarification and confirmation language taught in Lecture 1.3?",
+          "options": [
+              "“What does a typical day look like in your team, and what university degree do I need to apply?”",
+              "“I'm good at SQL and teamwork, so I'd like to work as a network administrator after my degree.”",
+              "“Why do you use difficult abbreviations in a talk? Please repeat your presentation from the start.”",
+              "“Sorry, what do you mean by ‘pen tests’? So you mean that you test systems by trying to break in?”"
+          ],
+          "answer": 3,
+          "why": "Lecture 1.3 teaches asking for clarification with 'Sorry, what do you mean by…?' or 'Could you explain what … means?' and checking understanding with 'So you mean that…?'.",
+          "topic": "clarification"
+      },
+      {
+          "kind": "compare",
+          "q": "Compare the job-description grammar in these four profile lines. Which sentence follows every pattern in Lecture 1.3 without error?",
+          "options": [
+              "A QA tester is responsible to test new releases, and her main job is report software bugs.",
+              "A QA tester is responsible for testing new releases, and her main job is to report bugs.",
+              "A QA tester is responsible of testing new releases, and she work as QA tester on the team.",
+              "A QA tester responsible for test new releases, and her main job is reporting of new bugs."
+          ],
+          "answer": 1,
+          "why": "Lecture 1.3 teaches three core job-duty structures: 'is responsible for + -ing', 'His/Her main job is to + base verb', and 'works as a/an + job title'.",
+          "topic": "job-grammar"
+      },
+      {
+          "kind": "compare",
+          "q": "Compare how the third-person singular <b>-s</b> ending is pronounced in present-simple job descriptions. Which group matches <b>/s/ · /z/ · /ɪz/</b> in exact order?",
+          "options": [
+              "checks · designs · manages",
+              "manages · checks · configures",
+              "designs · supports · fixes",
+              "supports · fixes · builds"
+          ],
+          "answer": 0,
+          "why": "In Lecture 1.3, -s is pronounced /s/ after voiceless sounds (checks, supports), /z/ after voiced sounds (designs, builds, configures), and /ɪz/ after sibilant sounds (manages, fixes).",
+          "topic": "pronunciation"
+      },
+      {
+          "kind": "analysis",
+          "stem": "A first-year student categorizes six items on her CV:<br>• <b>Group A:</b> <code>SQL, Python, Linux</code><br>• <b>Group B:</b> <code>teamwork, time management, communication</code><br>• <b>Group C:</b> <code>patient, detail-oriented, analytical</code>",
+          "q": "How does Lecture 1.3 classify Group A, Group B, and Group C, and which grammar pattern fits Group C?",
+          "options": [
+              "A: soft skills · B: hard skills · C: job titles (used after the phrase 'I work as a…')",
+              "A: personal qualities · B: hard skills · C: soft skills (used after 'I am good at…')",
+              "A: technical skills · B: soft skills · C: personal qualities (adjectives after 'I am…')",
+              "A: degree modules · B: personal qualities · C: technical skills (used after 'I can…')"
+          ],
+          "answer": 2,
+          "why": "Lecture 1.3 separates technical/hard skills (SQL, Python), soft/professional skills (teamwork, time management, communication — nouns used with 'good at'), and personal qualities (patient, detail-oriented, analytical — adjectives used with 'I am').",
+          "topic": "skills"
+      },
+      {
+          "kind": "analysis",
+          "stem": "Read four self-introduction sentences written for the 30-second careers-day role-play:<br>1. <i>I'm a first-year student in the Department of Computer Science.</i><br>2. <i>I'm good at finding bugs and I'm able to write clear test reports.</i><br>3. <i>I'm good to solve problems and I can to configure Linux servers.</i><br>4. <i>After my degree, I'd like to work as a systems analyst.</i>",
+          "q": "Which sentence breaks the skill-expression rules taught in Lecture 1.3, and why?",
+          "options": [
+              "Sentence 1, because 'Department of' must be followed by a job title rather than an academic field.",
+              "Sentence 2, because 'good at' can only be followed by a base verb, never by a gerund (-ing) form.",
+              "Sentence 3, because 'good' requires 'at + -ing/noun' and modal 'can' takes a base verb without 'to'.",
+              "Sentence 4, because 'work as a' is ungrammatical in English and must be replaced with 'work like a'."
+          ],
+          "answer": 2,
+          "why": "In Lecture 1.3, skills use 'good at + -ing / noun' ('good at solving problems'), and modal 'can' takes a base verb without 'to' ('I can configure', or 'I am able to configure').",
+          "topic": "self-intro"
+      }
   ]
 };

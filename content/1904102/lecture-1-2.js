@@ -1734,86 +1734,87 @@ window.LECTURE = {
     }
   ],
   "mock": [
-    {
-      "kind": "scenario",
-      "topic": "countability",
-      "stem": "A student submits a lab report containing: <i>“We downloaded two new softwares and checked several informations about the equipments.”</i>",
-      "q": "How many uncountable-noun errors appear in that single sentence?",
-      "options": [
-        "One (only ‘softwares’)",
-        "Two (‘softwares’ and ‘informations’)",
-        "Three (‘softwares’, ‘informations’, and ‘equipments’)",
-        "Zero — all three plural forms are standard in technical English"
-      ],
-      "answer": 2,
-      "why": "In English, <i>software</i>, <i>information</i>, and <i>equipment</i> are all uncountable nouns — they never take plural <i>-s</i> (use <i>two programs / pieces of information / items of equipment</i>)."
-    },
-    {
-      "kind": "scenario",
-      "topic": "abbreviations",
-      "stem": "During a technical interview, you read aloud: <i>“The API fetches JSON over HTTPS and caches it in RAM.”</i>",
-      "q": "Which items in that sentence are pronounced as <b>initialisms</b> (letter by letter) rather than spoken as words?",
-      "options": [
-        "API and HTTPS only",
-        "RAM and JSON only",
-        "API, JSON, HTTPS, and RAM",
-        "HTTPS and RAM only"
-      ],
-      "answer": 0,
-      "why": "<i>API</i> (A-P-I) and <i>HTTPS</i> (H-T-T-P-S) are spelled out letter by letter (initialisms), while <i>RAM</i> (/ræm/) and <i>JSON</i> (/ˈdʒeɪsən/) are pronounced as words (acronyms)."
-    },
-    {
-      "kind": "compare",
-      "topic": "word-formation",
-      "q": "Compare adding a <b>prefix</b> (e.g., <i>connect → disconnect</i>) with adding a <b>suffix</b> (e.g., <i>connect → connection</i>). What is the core grammatical difference?",
-      "options": [
-        "Prefixes usually change the meaning while keeping the word class; suffixes typically change the word class.",
-        "Prefixes always turn verbs into nouns; suffixes always make words negative.",
-        "Prefixes are only used in hardware terms; suffixes are only used in software terms.",
-        "Prefixes shorten abbreviations; suffixes expand them into full phrases."
-      ],
-      "answer": 0,
-      "why": "<i>connect</i> and <i>disconnect</i> are both verbs (meaning reversed), whereas <i>-ion</i> changes the verb <i>connect</i> into the noun <i>connection</i>."
-    },
-    {
-      "kind": "compare",
-      "topic": "collocations",
-      "q": "Compare the verb collocations below. Which option contains ONLY natural, standard IT collocations?",
-      "options": [
-        "do a program · open a reboot · make a crash",
-        "run a program · install an update · fix a bug",
-        "say an error · build a click · take a download",
-        "write a hardware · press a software · close a bandwidth"
-      ],
-      "answer": 1,
-      "why": "Standard computing collocations pair <i>run + program</i>, <i>install + update</i>, and <i>fix + bug</i>."
-    },
-    {
-      "kind": "analysis",
-      "topic": "word-families",
-      "stem": "Complete the technical sentence with the exact word-class form of <i>configure</i>: <i>“The router failed to connect because its network ______ was overwritten during the reset.”</i>",
-      "q": "Which form fits the syntactic slot after the possessive pronoun <i>its</i> and modifier <i>network</i>?",
-      "options": [
-        "reconfigure",
-        "configurable",
-        "configuration",
-        "configuring"
-      ],
-      "answer": 2,
-      "why": "The slot <i>its network [___] was</i> requires a singular noun subject: <i>configuration</i>."
-    },
-    {
-      "kind": "analysis",
-      "topic": "abbreviations",
-      "q": "Why is writing <i>“an LCD display”</i> or <i>“the PIN number”</i> flagged as redundant in strict technical editing?",
-      "options": [
-        "Because LCD and PIN are uncountable nouns that cannot take articles.",
-        "Because the final letter of each abbreviation already stands for the repeated word (‘Display’ and ‘Number’).",
-        "Because abbreviations can never be placed before a noun.",
-        "Because both terms are obsolete and replaced by binary codes."
-      ],
-      "answer": 1,
-      "why": "LCD = Liquid Crystal <b>Display</b> and PIN = Personal Identification <b>Number</b> — adding the word again duplicates what the acronym already encodes."
-    }
+      {
+          "kind": "scenario",
+          "stem": "A greenhouse sensor records <code>24.1, 24.8, 25.6</code> every minute in RAM. The CPU fetches the values, compares them against a limit, and displays: <i>“Warning: room warming — fan switched on.”</i>",
+          "q": "How does Lecture 1.2 distinguish the raw numbers <code>24.1, 24.8, 25.6</code> from the message shown on screen?",
+          "options": [
+              "The raw numbers are information in storage; the warning message is unprocessed input data.",
+              "The raw numbers are input data; the processed warning with meaning is output information.",
+              "Both the raw numbers and the warning message are uncountable hardware specifications.",
+              "The raw numbers are output files; the warning message is a folder fetched from the cloud."
+          ],
+          "answer": 1,
+          "why": "Lecture 1.2 defines data as raw facts or figures entered into the computer, and information as data that has been processed so that it carries useful meaning.",
+          "topic": "data"
+      },
+      {
+          "kind": "scenario",
+          "stem": "A student drafts an email to the university helpdesk: <i>“Hello, I bought a new hardware and installed two new softwares, but I need an information about the Wi-Fi setup.”</i>",
+          "q": "Why are all three noun phrases (<i>a new hardware</i>, <i>two new softwares</i>, <i>an information</i>) grammatically wrong?",
+          "options": [
+              "Hardware, software, and information are plural nouns that require plural verbs without articles.",
+              "Hardware, software, and information are uncountable nouns that never take 'a/an' or a plural '-s'.",
+              "Hardware and software are countable nouns, whereas information must always be written in capitals.",
+              "Hardware, software, and information are clippings that can only be counted with the prefix 'multi-'."
+          ],
+          "answer": 1,
+          "why": "In Lecture 1.2, hardware, software, data, information, and equipment are uncountable nouns: they never take a/an or a plural -s, and are counted using phrases like 'two pieces of software' or 'some information'.",
+          "topic": "countability"
+      },
+      {
+          "kind": "compare",
+          "q": "Compare the four types of abbreviations taught in Lecture 1.2. Which row classifies all four examples in the exact order: <b>initialism · acronym · clipping · blend</b>?",
+          "options": [
+              "GUI · USB · malware · app",
+              "HTML · URL · bit · info",
+              "CPU · RAM · spec · malware",
+              "PIN · ROM · netiquette · tech"
+          ],
+          "answer": 2,
+          "why": "CPU is an initialism (spoken letter by letter), RAM is an acronym (spoken as one word), spec is a clipping (shortened from specification), and malware is a blend (malicious + software).",
+          "topic": "abbreviations"
+      },
+      {
+          "kind": "compare",
+          "q": "Compare the initial spoken sounds of these abbreviations. Which sequence fills the four blanks accurately: <i>“___ HTML file, ___ USB cable, ___ FAQ page, and ___ SSD drive”</i>?",
+          "options": [
+              "a · an · a · a",
+              "an · a · a · an",
+              "a · an · an · a",
+              "an · a · an · an"
+          ],
+          "answer": 3,
+          "why": "Article choice follows the first spoken sound: H (/eɪtʃ/), F (/ef/), and S (/es/) begin with vowel sounds and take 'an', whereas U (/juː/) begins with a consonant sound and takes 'a'.",
+          "topic": "articles"
+      },
+      {
+          "kind": "analysis",
+          "stem": "Look at these four sentences containing word-family forms and compound modifiers:<br>1. <i>The technician had to reconfigure the router after the power cut.</i><br>2. <i>We downloaded a user-friendly app that is fully compatible with Android.</i><br>3. <i>The data analyst completed her analyse and sent the configuration file.</i><br>4. <i>Windows came preinstalled, so the installation took only a few minutes.</i>",
+          "q": "Which sentence contains a word-family error, and how must it be corrected?",
+          "options": [
+              "Sentence 1: change the verb 'reconfigure' to the noun 'reconfiguration' after 'had to'.",
+              "Sentence 2: remove the hyphen in 'user-friendly' because it stands right before a noun.",
+              "Sentence 3: change the verb 'analyse' to the noun 'analysis' after the possessive 'her'.",
+              "Sentence 4: change 'preinstalled' to 'uninstalled' because prefixes must change word class."
+          ],
+          "answer": 2,
+          "why": "After the possessive pronoun 'her', a noun is required: 'analyse' is the verb, 'analyst' is the person, and 'analysis' is the noun ('completed her analysis').",
+          "topic": "word-families"
+      },
+      {
+          "kind": "analysis",
+          "stem": "A student writes: <i>“Adding the prefix <b>un-</b> to the verb <b>install</b> creates the adjective <b>uninstall</b>, whereas adding the suffix <b>-er</b> creates the adverb <b>installer</b>.”</i>",
+          "q": "How does Lecture 1.2 explain the real grammatical roles of prefixes and suffixes here?",
+          "options": [
+              "Prefixes like 'un-' reverse meaning without changing word class; suffixes like '-er' change the verb into a noun.",
+              "Prefixes like 'un-' always turn verbs into nouns; suffixes like '-er' reverse meaning without changing word class.",
+              "Both 'un-' and '-er' change the verb 'install' into uncountable adjectives that must always take a hyphen before nouns.",
+              "Neither prefixes nor suffixes can attach to computing verbs unless the root word is first shortened into an acronym."
+          ],
+          "answer": 0,
+          "why": "In Lecture 1.2, prefixes (re-, un-, pre-, de-, mis-) change a word's meaning while keeping the same word class (install → uninstall, both verbs), whereas suffixes (-er, -tion, -able) change the word class (install → installer, noun).",
+          "topic": "affixes"
+      }
   ]
 };

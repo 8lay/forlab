@@ -60,7 +60,25 @@ try {
   const admData = await rAdm.json();
   assert.equal(admData.questions.length, 72);
 
-  console.log("test-mock-bank.mjs: all 4 mock exam bank & gating checks passed (72 verified questions).");
+  // 5. Psychometric quality guard: option lengths must be balanced (no "longest answer is right" bias)
+  let strictlyLongestCorrect = 0;
+  for (const q of paidData.questions) {
+    assert.equal(q.options.length, 4, `Question ${q.id} must have 4 options`);
+    const lens = q.options.map((o) => o.length);
+    const maxLen = Math.max(...lens);
+    const minLen = Math.min(...lens);
+    const ratio = maxLen / Math.max(1, minLen);
+    assert.ok(ratio <= 1.35, `Option length imbalance in ${q.id}: lengths=${JSON.stringify(lens)} ratio=${ratio.toFixed(2)}`);
+    if (lens[q.answer] === maxLen && lens.filter((l) => l === maxLen).length === 1) {
+      strictlyLongestCorrect++;
+    }
+  }
+  assert.ok(
+    strictlyLongestCorrect <= 18,
+    `Longest-answer bias detected: ${strictlyLongestCorrect}/72 (>25%) have the strictly longest option as the answer.`
+  );
+
+  console.log(`test-mock-bank.mjs: all 5 mock exam bank, gating & psychometric balance checks passed (72 verified questions, longest-is-correct=${strictlyLongestCorrect}/72).`);
 } finally {
   server.close();
 }
