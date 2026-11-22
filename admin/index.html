@@ -250,22 +250,39 @@
     .confirm .opt { display: flex; gap: 10px; align-items: center; margin: 0 0 8px; font-size: .86rem; }
     .confirm .row-end { display: flex; justify-content: flex-end; gap: 8px; }
     .restore { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .srec { margin-top: 14px; }
+    .srec { margin-top: 14px; display: grid; gap: 10px; }
     .srec:empty { display: none; }
-    .srec h4 { margin: 0 0 8px; font-size: .74rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .srec-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--sunk); }
+    .srec-meter { display: flex; align-items: center; gap: 10px; font-size: .84rem; font-weight: 600; }
+    .srec-dots { display: inline-flex; gap: 4px; }
+    .srec-dots i { width: 18px; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 28%, transparent); }
+    .srec-dots i.on { background: var(--bad); }
+    .srec-bar .btn { padding: 4px 10px; font-size: .78rem; }
+    .srec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .srec h4 { margin: 0; font-size: .73rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
     .srec-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
     .srec-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--line); background: var(--surface); }
     .srec-item:first-child { border-top: 0; }
-    .srec-item.gone .srec-main { opacity: .6; }
+    .srec-item.gone .srec-main { opacity: .68; }
     .srec-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; font-size: .84rem; }
     .srec-main b { font-weight: 600; }
     .srec-main span { color: var(--text); overflow-wrap: anywhere; }
-    .srec-main time { width: 100%; color: var(--muted); font-size: .76rem; }
+    .srec-main time { width: 100%; color: var(--muted); font-size: .76rem; direction: ltr; unicode-bidi: isolate; }
     .srec-side { display: flex; align-items: center; gap: 8px; flex: none; }
-    .srec-st { padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); font-size: .72rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+    .srec-st { padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); font-size: .72rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
     .srec-st.bad { color: var(--bad); background: var(--bad-soft); border-color: transparent; }
     .srec-st.ok { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
-    .srec-side .btn { padding: 4px 9px; font-size: .78rem; }
+    .srec-side .btn { padding: 4px 10px; font-size: .78rem; }
+    .srec-hist { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
+    .srec-hist summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 9px 12px; cursor: pointer; font-size: .82rem; font-weight: 600; color: var(--muted); }
+    .srec-hist summary::-webkit-details-marker { display: none; }
+    .srec-hist summary:hover { color: var(--text); background: color-mix(in srgb, var(--sunk) 50%, var(--surface)); }
+    .srec-hist summary .chev { width: 13px; height: 13px; flex: none; transition: transform .16s ease; transform: rotate(-90deg); }
+    .srec-hist[open] summary .chev { transform: none; }
+    .srec-hist[open] summary { border-bottom: 1px solid var(--line); }
+    .srec-hist-foot { display: flex; justify-content: flex-end; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--sunk); }
+    .srec-hist-foot .btn { padding: 4px 10px; font-size: .76rem; }
+    .srec-hist .srec-list { border: 0; border-radius: 0; }
     .restore .btn { padding: 5px 10px; font-size: .82rem; }
     .um-err { margin: 10px 0 0; min-height: 0; }
 
@@ -665,7 +682,7 @@
     const token = () => sessionStorage.getItem(tokenKey);
     let tab = "inbox", users = [], blocks = [], messages = [], polling = false;
 
-    const when = (ms) => new Date(ms).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+    const when = (ms) => new Date(ms).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
     const blockText = (b) => (b.permanent ? "permanently" : `until ${when(b.until)}`);
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const button = (label, cls, fn) => { const b = el("button", "btn " + (cls || ""), label); b.type = "button"; b.addEventListener("click", fn); return b; };
@@ -1156,40 +1173,99 @@
       if (!self) {
         if (u.block) restore.append(button(u.block.permanent ? "Lift ban" : "Unblock account", "", () => act(() => api(`/api/admin/users/${u.id}/unblock`, { method: "POST", body: JSON.stringify({ account: true }) }), "Account unblocked")));
         if (u.network) restore.append(button("Unblock network", "", () => act(() => api(`/api/admin/users/${u.id}/unblock`, { method: "POST", body: JSON.stringify({ network: true }) }), "Network unblocked")));
-        /* only while not blocked: a block has already used the strikes up */
-        if (u.strikes && !u.block) restore.append(button("Clear strikes", "", () => act(() => api(`/api/admin/users/${u.id}/strikes/clear`, { method: "POST", body: "{}" }), "Strikes cleared")));
         const h = u.history;
         if (u.network || (h && (h.bans || h.strikes))) restore.append(button("Reset network history", "", () => act(() => api(`/api/admin/users/${u.id}/reset`, { method: "POST", body: "{}" }), "Network history reset")));
       }
       restore.hidden = !restore.children.length;
       drawRecord(u);
     }
-    /* every strike: when, from whom, why, and what became of it; an active strike, or one used up by a block, can be
-       revoked (one that caused a block lifts it, and the strikes that block used count again) */
-    const STATUS = { active: ["Active", "bad"], spent: ["Used by a block", ""], cleared: ["Cleared", ""], revoked: ["Revoked", "ok"] };
-    const SHORTCUT = { devtools: "developer tools", source: "view source", save: "save", print: "print", screenshot: "screenshot keys", printscreen: "Print Screen (3 strikes)" };
+    /* Strike record: clean separation between active/current-block strikes (actionable) and collapsible past history. */
+    const STATUS = { active: ["Active", "bad"], spent: ["Ended block", ""], cleared: ["Cleared", ""], revoked: ["Revoked", "ok"] };
+    const SHORTCUT = { devtools: "Developer tools", source: "View source", save: "Save page", print: "Print page", screenshot: "Screenshot keys", printscreen: "Print Screen (3 strikes)" };
+    let histOpenUser = null;
+    function strikeRow(u, x, actionable) {
+      const li = el("li", "srec-item" + (actionable ? "" : " gone"));
+      const main = el("div", "srec-main");
+      const who = x.source === "shortcut" ? `Shortcut · ${SHORTCUT[x.kind] || "Blocked shortcut"}` : "Admin strike";
+      main.append(el("b", null, who));
+      if (x.reason) main.append(el("span", null, `“${x.reason}”`));
+      main.append(el("time", null, x.at ? when(x.at) : "Earlier"));
+      const [label, cls] = x.blockOn ? ["Current block", "bad"] : (STATUS[x.status] || [x.status, ""]);
+      const side = el("div", "srec-side");
+      side.append(el("span", "srec-st " + cls, label));
+      if (!u.you && actionable) {
+        const revBtn = button(x.blockOn ? "Revoke & lift" : "Revoke", "", () => act(
+          () => api(`/api/admin/users/${u.id}/strikes/${encodeURIComponent(x.id)}/revoke`, { method: "POST", body: "{}" })
+            .then((r) => { if (r.lifted) toast("Block lifted", `${u.username} is back to ${r.strikes} of ${u.strikeLimit || 3}.`); return r; }),
+          "Strike revoked"
+        ));
+        revBtn.disabled = busy;
+        side.append(revBtn);
+      }
+      li.append(main, side);
+      return li;
+    }
     function drawRecord(u) {
       const box = $("#um-record");
       box.replaceChildren();
       const rec = u.strikeRecord || [];
       if (!rec.length) return;
-      box.append(el("h4", null, "Strike record"));
-      const list = el("ul", "srec-list");
-      for (const x of rec) {
-        const li = el("li", "srec-item" + (x.status === "revoked" || x.status === "cleared" ? " gone" : ""));
-        const main = el("div", "srec-main");
-        const who = x.source === "shortcut" ? `Shortcut: ${SHORTCUT[x.kind] || "blocked shortcut"}` : "Admin";
-        main.append(el("b", null, who), el("span", null, x.reason ? `“${x.reason}”` : ""), el("time", null, x.at ? when(x.at) : "Earlier"));
-        const [label, cls] = STATUS[x.status] || [x.status, ""];
-        const side = el("div", "srec-side");
-        side.append(el("span", "srec-st " + cls, label));
-        if (!u.you && (x.status === "active" || x.status === "spent")) {
-          side.append(button("Revoke", "", () => act(() => api(`/api/admin/users/${u.id}/strikes/${encodeURIComponent(x.id)}/revoke`, { method: "POST", body: "{}" }).then((r) => { if (r.lifted) toast("Block lifted", `${u.username} is back to ${r.strikes} of ${u.strikeLimit || 3}.`); return r; }), "Strike revoked")));
-        }
-        li.append(main, side);
-        list.append(li);
+
+      const limit = u.strikeLimit || 3;
+      const count = u.strikes || 0;
+      const actionable = rec.filter((x) => x.canRevoke === true || x.status === "active" || x.blockOn);
+      const history = rec.filter((x) => !actionable.includes(x));
+
+      /* summary bar with 3-slot meter + inline Clear active button */
+      const bar = el("div", "srec-bar");
+      const meter = el("div", "srec-meter");
+      const dots = el("span", "srec-dots");
+      dots.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < limit; i++) dots.append(el("i", i < count ? "on" : ""));
+      const labelTxt = u.block && u.block.reason === "strikes"
+        ? "Blocked by strikes"
+        : `${count} of ${limit} active strike${count === 1 ? "" : "s"}`;
+      meter.append(dots, el("span", null, labelTxt));
+      bar.append(meter);
+      if (!u.you && count > 0 && !u.block) {
+        const clr = button("Clear active", "", () => act(() => api(`/api/admin/users/${u.id}/strikes/clear`, { method: "POST", body: "{}" }), "Active strikes cleared"));
+        clr.disabled = busy;
+        bar.append(clr);
       }
-      box.append(list);
+      box.append(bar);
+
+      /* actionable strikes (active, or strikes that caused a currently active block) */
+      if (actionable.length) {
+        const head = el("div", "srec-head");
+        head.append(el("h4", null, actionable.some((x) => x.blockOn) ? "Current block strikes" : "Active strikes"));
+        const list = el("ul", "srec-list");
+        for (const x of actionable) list.append(strikeRow(u, x, true));
+        box.append(head, list);
+      }
+
+      /* past resolved history, cleanly collapsed by default */
+      if (history.length) {
+        const det = el("details", "srec-hist");
+        if (histOpenUser === u.id) det.open = true;
+        det.addEventListener("toggle", () => { histOpenUser = det.open ? u.id : null; });
+        const sum = el("summary");
+        sum.innerHTML = "<svg class='chev' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 9l6 6 6-6'/></svg>";
+        sum.append(el("span", null, `Past strike history (${history.length})`));
+        const list = el("ul", "srec-list");
+        for (const x of history) list.append(strikeRow(u, x, false));
+        det.append(sum, list);
+        if (!u.you) {
+          const foot = el("div", "srec-hist-foot");
+          const ch = button("Clear past history", "danger", () => act(
+            () => api(`/api/admin/users/${u.id}/strikes/clear-history`, { method: "POST", body: "{}" }),
+            "Past strike history cleared"
+          ));
+          ch.disabled = busy;
+          foot.append(ch);
+          det.append(foot);
+        }
+        box.append(det);
+      }
     }
 
     /* the poll brings new data: redraw the dialog, unless a confirmation is open */
