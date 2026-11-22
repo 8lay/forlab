@@ -202,30 +202,30 @@ window.LECTURE = {
                 "why": "Names the class (<i>component</i>) and defines its distinguishing technical action (<i>converts AC into DC</i>)."
               },
               "after": {
-                "tag": "Location + 'responsible for + -ing'",
+                "tag": "Pattern 4: The function of X is to + verb",
                 "tokens": [
                   {
-                    "text": "It is mounted inside",
+                    "text": "The function of",
                     "role": "aux",
-                    "note": "location passive"
+                    "note": "noun phrase"
                   },
                   {
-                    "text": "the case and is responsible for",
+                    "text": "the PSU",
                     "role": "subj",
-                    "note": "+ -ing form"
+                    "note": "component"
                   },
                   {
-                    "text": "supplying",
+                    "text": "is to supply",
                     "role": "verb",
-                    "note": "gerund (-ing)"
+                    "note": "is to + base verb"
                   },
                   {
-                    "text": "regulated power.",
+                    "text": "DC power to the motherboard.",
                     "role": "obj",
-                    "note": "function"
+                    "note": "purpose"
                   }
                 ],
-                "why": "<i>responsible for</i> is always followed by a <b>verb + -ing</b> (<i>supplying</i>) or a noun — never an infinitive."
+                "why": "<i>The function of X is to</i> is always followed by a <b>base verb</b> (<i>to supply</i>, <i>to convert</i>) — never an <i>-ing</i> form."
               }
             }
           ]

@@ -168,23 +168,23 @@ window.LECTURE = {
           "nodes": [
             {
               "tag": "SUPPORT",
-              "label": "Help Desk",
-              "sub": "Triage & users"
+              "label": "IT Support Specialist",
+              "sub": "Users & accounts"
             },
             {
               "tag": "SECURITY",
-              "label": "Cyber Analyst",
-              "sub": "Threats & logs"
+              "label": "Information Security Analyst",
+              "sub": "Protection & pen tests"
             },
             {
               "tag": "DEV",
-              "label": "Software Dev",
-              "sub": "Code & patches"
+              "label": "Software Developer",
+              "sub": "Designs & builds"
             },
             {
-              "tag": "SYSADMIN",
-              "label": "Systems Admin",
-              "sub": "Servers & uptime"
+              "tag": "ADMIN",
+              "label": "Network & Systems Admin",
+              "sub": "Systems & networks"
             }
           ],
           "scenarios": [
@@ -196,28 +196,28 @@ window.LECTURE = {
                   "from": 0,
                   "tone": "ok",
                   "badge": "FIRST CONTACT",
-                  "say": "<b>IT Support Specialist</b> receives locked-account calls from students, logs the symptoms, and escalates the unusual pattern."
+                  "say": "<b>IT Support Specialist</b> helps locked-out users, records the technical problem, and reports the pattern."
                 },
                 {
                   "at": 1,
                   "from": 0,
                   "tone": "bad",
-                  "badge": "THREAT DETECTED",
-                  "say": "<b>Cybersecurity Analyst</b> inspects authentication logs, identifies a credential-stuffing attack, and recommends rate-limiting."
+                  "badge": "SECURITY CHECK",
+                  "say": "<b>Information Security Analyst</b> monitors the network for attacks, runs a penetration test, and plans protection measures."
                 },
                 {
                   "at": 2,
                   "from": 1,
                   "tone": "ok",
-                  "badge": "PATCH BUILT",
-                  "say": "<b>Software Developer</b> writes and tests a stricter login rate-limiter and ships the security fix."
+                  "badge": "UPDATE BUILT",
+                  "say": "<b>Software Developer</b> designs and builds the login update to close the security weakness."
                 },
                 {
                   "at": 3,
                   "from": 2,
                   "tone": "ok",
-                  "badge": "DEPLOYED",
-                  "say": "<b>Systems Administrator</b> rolls the update out to production servers, updates firewall rules, and monitors uptime."
+                  "badge": "CONFIGURED",
+                  "say": "<b>Network &amp; Systems Administrator</b> installs, configures, and maintains the updated servers and network."
                 }
               ]
             },
@@ -229,28 +229,28 @@ window.LECTURE = {
                   "from": 2,
                   "tone": "ok",
                   "badge": "BUILD",
-                  "say": "<b>Software Developer</b> designs and codes the new grade-export feature and verifies it with automated tests."
+                  "say": "<b>Software Developer</b> designs and builds the new student portal feature."
                 },
                 {
                   "at": 1,
                   "from": 2,
                   "tone": "ok",
-                  "badge": "AUDIT",
-                  "say": "<b>Cybersecurity Analyst</b> reviews access controls to verify students can only export their own records."
+                  "badge": "PROTECT",
+                  "say": "<b>Information Security Analyst</b> checks security measures so students can only access their own records."
                 },
                 {
                   "at": 3,
                   "from": 1,
                   "tone": "ok",
-                  "badge": "OPERATE",
-                  "say": "<b>Systems Administrator</b> deploys the service, schedules database backups, and checks server load."
+                  "badge": "CONFIGURE",
+                  "say": "<b>Network &amp; Systems Administrator</b> sets up, configures, and maintains the campus servers running the feature."
                 },
                 {
                   "at": 0,
                   "from": 3,
                   "tone": "ok",
                   "badge": "ASSIST",
-                  "say": "<b>IT Support Specialist</b> writes the quick-start guide and helps users who have questions on launch day."
+                  "say": "<b>IT Support Specialist</b> sets up new staff accounts and helps computer users who have questions."
                 }
               ]
             }
@@ -1163,10 +1163,10 @@ window.LECTURE = {
           "stem": "During enrolment week at university, two issues happen at once: (1) power cuts corrupt a student records table and yesterday's backup must be restored; (2) a newly hired lecturer needs a staff account and email password set up.",
           "q": "Which two IT professionals from Lecture 1.3 handle issue (1) and issue (2), in order?",
           "options": [
-              "Systems analyst for issue (1) · Senior web developer for issue (2)",
-              "Network administrator for (1) · QA analyst / software tester for (2)",
+              "Systems analyst for (1) · Web developer for issue (2)",
+              "Network administrator for (1) · QA analyst / tester for (2)",
               "Database administrator for (1) · IT support specialist for (2)",
-              "Security analyst for issue (1) · Full-stack software developer for (2)"
+              "Information security analyst for (1) · Software developer for (2)"
           ],
           "answer": 2,
           "why": "In Lecture 1.3, a database administrator (DBA) manages databases, backups, and data integrity, while an IT support specialist sets up new user accounts and helps staff resolve day-to-day issues.",
@@ -1174,7 +1174,7 @@ window.LECTURE = {
       },
       {
           "kind": "scenario",
-          "stem": "At a university careers day, Rana (a security analyst) tells Omar: <i>“In my team, we run pen tests on our client networks every month.”</i> Omar does not know what <i>pen tests</i> means.",
+          "stem": "At a university careers day, Rana (an information security analyst) tells Omar: <i>“In my team, we run pen tests on our client networks every month.”</i> Omar does not know what <i>pen tests</i> means.",
           "q": "Which response uses the exact clarification and confirmation language taught in Lecture 1.3?",
           "options": [
               "“What does a typical day look like in your team, and what university degree do I need to apply?”",

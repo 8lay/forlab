@@ -986,7 +986,7 @@ window.LECTURE = {
         {
           "t": "callout",
           "tone": "tip",
-          "title": "Tips (Professional English in Use ICT, Unit 0)",
+          "title": "Tips for your personal glossary",
           "list": [
             "Guess the meaning from context first, then check.",
             "Organize words by topic and by word family.",

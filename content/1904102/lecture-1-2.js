@@ -721,45 +721,45 @@ window.LECTURE = {
               }
             },
             {
-              "label": "encrypt → decrypt / encryption",
+              "label": "compress → decompress / compression",
               "goLabel": "Switch to noun form ⇄",
               "backLabel": "← Back to verb forms",
               "before": {
-                "tag": "Prefix flips security direction",
+                "tag": "Prefix de- reverses the action",
                 "tokens": [
                   {
-                    "text": "en- / de-",
+                    "text": "de-",
                     "role": "aux",
-                    "note": "opposite prefixes"
+                    "note": "prefix · reverse action"
                   },
                   {
-                    "text": "crypt",
+                    "text": "compress",
                     "role": "verb",
-                    "note": "verb · lock vs unlock data"
+                    "note": "verb · stays a verb"
                   }
                 ],
-                "why": "<i>encrypt</i> turns plaintext into ciphertext; <i>decrypt</i> reverses it back to readable data. Both remain verbs."
+                "why": "<i>compress</i> makes a ZIP file smaller; <i>decompress</i> returns it to full size. Both remain verbs."
               },
               "after": {
-                "tag": "Suffix creates the technical concept",
+                "tag": "Suffix -ion creates the process noun",
                 "tokens": [
                   {
-                    "text": "encrypt",
+                    "text": "compress",
                     "role": "verb",
                     "note": "action verb"
                   },
                   {
                     "text": "-ion",
                     "role": "obj",
-                    "note": "uncountable noun"
+                    "note": "noun suffix · process"
                   },
                   {
-                    "text": "→ encryption",
+                    "text": "→ compression",
                     "role": "subj",
-                    "note": "used without 'a/an'"
+                    "note": "process noun"
                   }
                 ],
-                "why": "Suffix <i>-ion</i> shifts the verb into an uncountable technical noun: <i>“The app uses end-to-end encryption.”</i>"
+                "why": "Suffix <i>-ion</i> changes the verb into a noun naming the process: <i>file compression</i>."
               }
             },
             {
@@ -880,8 +880,7 @@ window.LECTURE = {
           "title": "Notes",
           "list": [
             "A prefix changes the <b>meaning</b>, not the word class: <i>install</i> (verb) → <i>uninstall</i> (verb).",
-            "Hyphen or not? <i>email</i> (usual), <i>e-commerce</i>, <i>e-learning</i>. Check a dictionary.",
-            "PEU ICT Unit 33 (p. 76): common prefixes, verb prefixes, <i>e-</i> and <i>cyber-</i>."
+            "Hyphen or not? <i>email</i> (usual), <i>e-commerce</i>, <i>e-learning</i>. Check a dictionary."
           ]
         },
         {
@@ -1035,8 +1034,7 @@ window.LECTURE = {
           "title": "Notes",
           "list": [
             "<i>-ize</i> (US) and <i>-ise</i> (UK) are both correct. Choose one and be consistent.",
-            "<i>-ware</i> nouns are uncountable: <i>some malware</i>, not <span class='bad'>a malware</span>.",
-            "PEU ICT Unit 34 (p. 78): common suffixes, word families, and “We love ‘wares’”."
+            "<i>-ware</i> nouns are uncountable: <i>some malware</i>, not <span class='bad'>a malware</span>."
           ]
         }
       ]
