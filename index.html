@@ -1934,10 +1934,11 @@
       var navXpVal = document.getElementById("navXpVal");
 
       function paintState() {
-        /* 1. XP lives cleanly in the navbar — never crammed into the Continue sentence */
-        var xp = window.ForlabXP && window.ForlabXP.get();
+        var signed = !!(window.ForlabAccount && window.ForlabAccount.user && window.ForlabAccount.user());
+        /* 1. XP lives cleanly in the navbar — only shown when signed in */
+        var xp = signed && window.ForlabXP && window.ForlabXP.get();
         if (navXp && navXpLv && navXpVal) {
-          if (xp && xp.xp > 0) {
+          if (signed && xp && xp.xp > 0) {
             navXpLv.textContent = "LVL " + xp.level;
             navXpVal.textContent = xp.xp + " XP";
             navXp.title = xp.rank + " · " + xp.current + " / " + xp.need + " XP to Level " + (xp.level + 1);
@@ -1946,10 +1947,10 @@
             navXp.hidden = true;
           }
         }
-        /* 2. Continue Reading ribbon shows ONLY the last lecture cleanly on one line */
-        var last = window.ForlabCookies && window.ForlabCookies.getLast();
+        /* 2. Continue Reading ribbon shows ONLY the last lecture cleanly on one line when signed in */
+        var last = signed && window.ForlabCookies && window.ForlabCookies.getLast();
         if (wrap && badge && text && link) {
-          if (last) {
+          if (signed && last) {
             badge.textContent = "Lecture " + last.code;
             var cleanShort = last.short ? last.short.replace(/[<>&]/g, "") : "Lecture " + last.code;
             var sec = last.section ? " · Section " + (last.section + 1) + (last.total ? "/" + last.total : "") : "";
@@ -1964,6 +1965,7 @@
       paintState();
       window.addEventListener("forlab:xp", paintState);
       window.addEventListener("forlab:progress", paintState);
+      window.addEventListener("forlab:account", paintState);
     })();
 
     /* ---- 8. Interactive Mini-Labs ---- */
