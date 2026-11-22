@@ -304,6 +304,29 @@ export function registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts,
     }
   });
 
+  /* reset progress & XP for one specific user (including own account if admin wants a clean slate) */
+  app.post("/api/admin/users/:id/reset-progress", requireAdmin, async (req, res) => {
+    try {
+      const result = accounts() ? await accounts().resetUserProgress(req.params.id) : null;
+      if (!result) return res.status(404).json({ error: "No such account" });
+      return res.json({ ok: true, ...result });
+    } catch (error) {
+      console.error("Failed to reset user progress", error);
+      return res.status(500).json({ error: "Unable to reset progress" });
+    }
+  });
+
+  /* reset progress & XP for every user account in the database */
+  app.post("/api/admin/progress/reset-all", requireAdmin, async (_req, res) => {
+    try {
+      const result = accounts() ? await accounts().resetAllProgress() : { resetCount: 0, progressResetAt: Date.now() };
+      return res.json({ ok: true, ...result });
+    } catch (error) {
+      console.error("Failed to reset all progress", error);
+      return res.status(500).json({ error: "Unable to reset all progress" });
+    }
+  });
+
   /* reset an account's network: lift its block and start its block ladder again from the first step */
   app.post("/api/admin/users/:id/reset", requireAdmin, async (req, res) => {
     try {

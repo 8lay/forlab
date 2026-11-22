@@ -429,6 +429,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
       username: user.username,
       role: roleOf(user),
       data: parseData(user.data),
+      progressResetAt: Number(user.progressResetAt) || 0,
       updatedAt: user.updatedAt ?? null
     };
   }
@@ -580,7 +581,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
 
   app.get("/api/account", dataLimiter, authed(async (req, res, collection, user) => {
     await touch(collection, user, req);
-    return res.json({ username: user.username, role: roleOf(user), mark: markFor(user), ref: refFor(user), data: parseData(user.data), updatedAt: user.updatedAt ?? null });
+    return res.json({ username: user.username, role: roleOf(user), mark: markFor(user), ref: refFor(user), data: parseData(user.data), progressResetAt: Number(user.progressResetAt) || 0, updatedAt: user.updatedAt ?? null });
   }));
 
   app.put("/api/account/data", dataLimiter, authed(async (req, res, collection, user) => {
@@ -812,7 +813,39 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     return !!(r && r.user);
   }
 
-  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, setAdmin, setRole, roleOf, addStrike, shortcutStrike, revokeStrike, clearStrikes, clearStrikeHistory, noteInfraction, addNotice };
+  async function resetUserProgress(id) {
+    const collection = await users();
+    const user = await findUser(id);
+    if (!collection || !user) return null;
+    const now = Date.now();
+    const cur = parseData(user.data);
+    const cleaned = JSON.stringify({ prefs: cur.prefs || {}, progress: {} });
+    await collection.updateOne(
+      { _id: user._id },
+      { $set: { data: cleaned, progressResetAt: now, updatedAt: new Date(now), rev: (user.rev ?? 0) + 1 } }
+    );
+    return { username: user.username, progressResetAt: now };
+  }
+
+  async function resetAllProgress() {
+    const collection = await users();
+    if (!collection) return { resetCount: 0, progressResetAt: Date.now() };
+    const now = Date.now();
+    const all = await collection.find({}, { projection: { _id: 1, data: 1, rev: 1 } }).toArray();
+    let resetCount = 0;
+    for (const u of all) {
+      const cur = parseData(u.data);
+      const cleaned = JSON.stringify({ prefs: cur.prefs || {}, progress: {} });
+      await collection.updateOne(
+        { _id: u._id },
+        { $set: { data: cleaned, progressResetAt: now, updatedAt: new Date(now), rev: (u.rev ?? 0) + 1 } }
+      );
+      resetCount++;
+    }
+    return { resetCount, progressResetAt: now };
+  }
+
+  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, resetUserProgress, resetAllProgress, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, setAdmin, setRole, roleOf, addStrike, shortcutStrike, revokeStrike, clearStrikes, clearStrikeHistory, noteInfraction, addNotice };
 }
 
 export const accountBodyParser = express.json({ limit: "100kb" });

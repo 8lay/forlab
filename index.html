@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Forlab is an interactive learning studio that turns complex computing concepts into living, tactile lessons.">
+  <meta name="description" content="ForLab is an interactive learning studio that turns complex computing concepts into living, tactile lessons.">
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="/fonts/fonts.css">
   <script src="/theme.js"></script>
@@ -15,7 +15,7 @@
       --paper: #f6f7fb;
       --card: #ffffff;
       --sunk: #edf0f6;
-      --line: rgba(15, 23, 42, .11);
+      --line: rgba(15, 23, 42, .10);
       --blue: #0038d1;
       --accent: #0038d1;
       --accent-ink: #0038d1;
@@ -23,23 +23,22 @@
       --spark: #ff4f1f;
       --blush: #ffb4c8;
       --mint: #129e7e;
-      --shadow: 0 24px 60px rgba(15, 23, 42, .08);
+      --shadow: 0 20px 50px rgba(15, 23, 42, .07);
       --ease: cubic-bezier(.22, 1, .36, 1);
       --spring: cubic-bezier(.34, 1.56, .64, 1);
       --sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-      /* Dynamic hero field & adaptive high-contrast spark */
       --stage-bg: var(--t-accent, var(--accent, #0038d1));
       --stage-ink: var(--t-on-accent, var(--on-accent, #ffffff));
       --stage-spark: var(--t-spark, var(--spark));
-      --stage-spark-glow: var(--t-spark-glow, rgba(255, 79, 31, .48));
+      --stage-spark-glow: var(--t-spark-glow, rgba(255, 79, 31, .45));
       --stage-word: color-mix(in srgb, var(--blush) 72%, var(--stage-ink));
     }
     html[data-themed="dark"], html[data-themed="midnight"] {
-      --shadow: 0 28px 70px rgba(0, 0, 0, .42);
+      --shadow: 0 24px 60px rgba(0, 0, 0, .38);
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; overflow-x: clip; }
+    html { overflow-x: clip; }
     body {
       margin: 0;
       color: var(--t-text, var(--ink));
@@ -49,87 +48,18 @@
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; text-decoration: none; }
-    .wrap { width: min(1180px, calc(100% - 40px)); margin: auto; }
-
-    /* ---- Dynamic Scroll-Reactive Background Atmosphere (shifts smoothly as you scroll) ---- */
-    .scroll-atmos {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-      background: var(--t-bg, var(--paper));
-      transition: background-color .75s var(--ease);
-    }
-    .scroll-atmos::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      transition: opacity .75s var(--ease), background .75s var(--ease);
-    }
-    .scroll-atmos[data-chapter="hero"]::after {
-      opacity: 1;
-      background:
-        radial-gradient(62% 48% at 15% 12%, color-mix(in srgb, var(--stage-bg) 11%, transparent), transparent 68%),
-        radial-gradient(50% 44% at 86% 24%, color-mix(in srgb, var(--stage-spark) 9%, transparent), transparent 70%);
-    }
-    .scroll-atmos[data-chapter="takeover"]::after {
-      opacity: 1;
-      background:
-        radial-gradient(70% 60% at 50% 50%, color-mix(in srgb, var(--stage-bg) 28%, #070b18), #070b18 78%);
-    }
-    .scroll-atmos[data-chapter="why"]::after {
-      opacity: 1;
-      background:
-        radial-gradient(58% 52% at 8% 45%, color-mix(in srgb, var(--stage-bg) 15%, transparent), transparent 66%),
-        radial-gradient(52% 48% at 92% 70%, color-mix(in srgb, var(--stage-spark) 12%, transparent), transparent 68%);
-    }
-    .scroll-atmos[data-chapter="path"]::after {
-      opacity: 1;
-      background:
-        radial-gradient(64% 58% at 50% 42%, color-mix(in srgb, var(--stage-bg) 18%, transparent), transparent 70%),
-        radial-gradient(45% 40% at 85% 85%, color-mix(in srgb, var(--stage-spark) 11%, transparent), transparent 68%);
-    }
-    .scroll-atmos[data-chapter="contact"]::after {
-      opacity: 1;
-      background:
-        radial-gradient(56% 48% at 50% 100%, color-mix(in srgb, var(--stage-bg) 12%, transparent), transparent 68%);
-    }
-    .atmos-orb {
-      position: absolute;
-      width: clamp(320px, 44vw, 620px);
-      height: clamp(320px, 44vw, 620px);
-      border-radius: 50%;
-      filter: blur(88px);
-      opacity: .22;
-      will-change: transform;
-      transition: background .6s ease;
-    }
-    .atmos-orb.a {
-      left: -10vw;
-      top: -8vh;
-      background: var(--stage-bg);
-    }
-    .atmos-orb.b {
-      right: -12vw;
-      bottom: -14vh;
-      background: var(--stage-spark);
-      opacity: .16;
-    }
-
-    main, footer { position: relative; z-index: 1; }
+    .wrap { width: min(1160px, calc(100% - 40px)); margin: auto; }
     main { overflow-x: clip; }
 
-    /* ---- Home-only top announcement bar (Extra Quiz game notice, cookie-dismissible) ---- */
+    /* ---- Sleek Home-only Extra Quiz Announcement Bar (cookie-dismissible) ---- */
     .top-bar {
       position: relative;
       z-index: 25;
-      background: var(--t-panel, #0d1324);
+      background: var(--t-panel, #0f172a);
       color: #f8fafc;
-      border-bottom: 1px solid rgba(255, 255, 255, .1);
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
       overflow: hidden;
-      transition: max-height .32s var(--ease), opacity .26s ease;
+      transition: max-height .28s var(--ease), opacity .22s ease;
     }
     .top-bar[hidden] { display: none; }
     .top-bar.is-out { max-height: 0 !important; opacity: 0; border-bottom-width: 0; }
@@ -138,89 +68,83 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      padding: 10px 0;
-      font-size: .88rem;
-      line-height: 1.4;
+      padding: 8px 0;
+      font-size: .84rem;
+      line-height: 1.35;
     }
     .top-bar-msg {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
       min-width: 0;
       flex: 1;
     }
-    .top-bar-ic {
-      flex: none;
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      display: grid;
-      place-items: center;
-      background: color-mix(in srgb, var(--t-accent, var(--accent, #2878f0)) 28%, rgba(255,255,255,.1));
-      color: #ffffff;
-    }
-    .top-bar-ic svg { width: 17px; height: 17px; }
     .top-bar-tag {
       flex: none;
-      padding: 2px 8px;
-      border-radius: 999px;
+      padding: 2px 7px;
+      border-radius: 4px;
       background: var(--spark);
       color: #ffffff;
-      font: 700 .68rem/1.4 var(--mono);
+      font: 700 .66rem/1.4 var(--mono);
       letter-spacing: .06em;
       text-transform: uppercase;
     }
-    .top-bar-copy { color: rgba(248, 250, 252, .86); min-width: 0; }
-    .top-bar-copy b { color: #ffffff; font-weight: 700; }
-    .top-bar-acts { display: flex; align-items: center; gap: 8px; flex: none; }
+    .top-bar-copy {
+      color: rgba(248, 250, 252, .82);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .top-bar-copy b { color: #ffffff; font-weight: 600; }
+    .top-bar-acts { display: flex; align-items: center; gap: 10px; flex: none; }
     .top-bar-cta {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: var(--t-accent, var(--accent, #2878f0));
-      color: var(--t-on-accent, var(--on-accent, #ffffff));
-      font-size: .8rem;
+      gap: 4px;
+      font-size: .82rem;
       font-weight: 700;
+      color: #ffffff;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .12);
       white-space: nowrap;
-      transition: transform .2s var(--ease), filter .2s ease;
+      transition: background .18s ease;
     }
-    .top-bar-cta:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .top-bar-cta:hover { background: rgba(255, 255, 255, .22); }
     .top-bar-x {
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       border: 0;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, .08);
-      color: rgba(255, 255, 255, .78);
-      font-size: 18px;
+      border-radius: 6px;
+      background: transparent;
+      color: rgba(255, 255, 255, .64);
+      font-size: 16px;
       line-height: 1;
       cursor: pointer;
       display: grid;
       place-items: center;
-      transition: background .18s, color .18s;
+      transition: background .16s, color .16s;
     }
-    .top-bar-x:hover { background: rgba(255, 255, 255, .18); color: #ffffff; }
+    .top-bar-x:hover { background: rgba(255, 255, 255, .14); color: #ffffff; }
 
-    /* ---- Navigation + Kinetic Scroll Progress Spark Rail ---- */
+    /* ---- Clean Editorial Navigation + Subtle Progress Rail ---- */
     .nav {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: var(--t-bar, rgba(246, 247, 251, .84));
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: var(--t-bar, rgba(246, 247, 251, .88));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--t-line, var(--line));
     }
-    .nav-inner { min-height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+    .nav-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
     .scroll-rail {
       position: absolute;
       left: 0;
       right: 0;
       bottom: -1px;
-      height: 2.5px;
-      background: transparent;
+      height: 2px;
       pointer-events: none;
       overflow: hidden;
     }
@@ -230,15 +154,14 @@
       height: 100%;
       transform-origin: left center;
       transform: scaleX(0);
-      background: linear-gradient(90deg, var(--stage-bg), var(--stage-spark));
-      box-shadow: 0 0 12px var(--stage-spark-glow);
+      background: var(--stage-bg);
       will-change: transform;
     }
-    .logo { font-size: 1.3rem; font-weight: 700; letter-spacing: -.03em; display: inline-flex; align-items: baseline; }
+    .logo { font-size: 1.26rem; font-weight: 700; letter-spacing: -.03em; display: inline-flex; align-items: baseline; flex: none; }
     .logo i { color: var(--t-accent-text, var(--accent-ink, var(--blue))); font-style: normal; }
     .logo .dot {
       display: inline-block;
-      width: 8px;
+      width: 7.5px;
       height: 4.5px;
       border-radius: 999px;
       background: var(--spark);
@@ -246,138 +169,161 @@
       transform: translateY(-1px) rotate(-22deg);
       transition: transform .3s var(--spring);
     }
-    .logo:hover .dot { transform: translateY(-4px) rotate(12deg) scale(1.2); }
-    .nav-links { display: flex; gap: 28px; color: var(--t-muted, var(--muted)); font-size: .92rem; font-weight: 500; }
+    .logo:hover .dot { transform: translateY(-4px) rotate(12deg); }
+    .nav-links { display: flex; gap: 26px; color: var(--t-muted, var(--muted)); font-size: .9rem; font-weight: 500; }
     .nav-links a { white-space: nowrap; transition: color .18s; }
     .nav-links a:hover { color: var(--t-text, var(--ink)); }
-    .nav .logo, .nav .pill { flex: none; }
+    .nav-xp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--t-line, var(--line));
+      background: var(--t-surface, var(--card));
+      font: 600 .74rem/1 var(--mono);
+      color: var(--t-muted, var(--muted));
+      white-space: nowrap;
+      flex: none;
+    }
+    .nav-xp[hidden] { display: none; }
+    .nav-xp b {
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: var(--t-accent, var(--accent, var(--blue)));
+      color: var(--t-on-accent, var(--on-accent, #ffffff));
+      font-size: .68rem;
+      letter-spacing: .02em;
+    }
+    .nav-xp span { color: var(--t-text, var(--ink)); }
+    .nav .pill { flex: none; }
     @media (max-width: 1040px) { .nav-links { display: none; } }
+    @media (max-width: 720px) { .nav-xp { display: none; } }
 
     .pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 11px 19px;
+      gap: 7px;
+      padding: 10px 18px;
       border-radius: 999px;
       border: 1px solid transparent;
       background: var(--t-accent, var(--accent, var(--blue)));
       color: var(--t-on-accent, var(--on-accent, #ffffff));
       font-weight: 700;
-      font-size: .92rem;
+      font-size: .9rem;
       white-space: nowrap;
       cursor: pointer;
-      transition: transform .28s var(--ease), box-shadow .28s ease, filter .2s ease;
+      transition: transform .24s var(--ease), box-shadow .24s ease, filter .2s ease;
     }
-    .pill:hover { transform: translateY(-2px); box-shadow: 0 14px 30px color-mix(in srgb, var(--t-accent, var(--accent, var(--blue))) 28%, transparent); }
+    .pill:hover { transform: translateY(-1px); filter: brightness(1.04); }
     .pill.light {
       background: var(--t-surface, var(--card));
       color: var(--t-text, var(--ink));
       border-color: var(--t-line, var(--line));
       box-shadow: none;
     }
-    .pill.light:hover { border-color: var(--t-accent, var(--accent, var(--blue))); box-shadow: 0 10px 24px rgba(15, 23, 42, .08); }
+    .pill.light:hover { border-color: var(--t-accent, var(--accent, var(--blue))); }
     .pill.on-stage {
       background: #ffffff;
       color: #0f172a;
       border-color: transparent;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, .18);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, .14);
     }
-    .pill.on-stage:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 20px 38px rgba(0, 0, 0, .24); }
+    .pill.on-stage:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(0, 0, 0, .2); }
     .pill.stage-ghost {
-      background: color-mix(in srgb, var(--stage-ink) 12%, transparent);
+      background: color-mix(in srgb, var(--stage-ink) 11%, transparent);
       color: var(--stage-ink);
-      border-color: color-mix(in srgb, var(--stage-ink) 28%, transparent);
+      border-color: color-mix(in srgb, var(--stage-ink) 26%, transparent);
       box-shadow: none;
     }
-    .pill.stage-ghost:hover { background: color-mix(in srgb, var(--stage-ink) 20%, transparent); }
+    .pill.stage-ghost:hover { background: color-mix(in srgb, var(--stage-ink) 18%, transparent); }
 
-    /* ---- Cookie-powered Continue Where You Left Off strip ---- */
-    .resume-wrap { padding-top: 22px; }
-    .resume-wrap[hidden] { display: none; }
-    .resume-strip {
+    /* ---- Minimal Single-Line Continue Reading Ribbon (clean, never wraps awkwardly) ---- */
+    .resume-ribbon {
+      border-bottom: 1px solid var(--t-line, var(--line));
+      background: var(--t-surface, var(--card));
+    }
+    .resume-ribbon[hidden] { display: none; }
+    .resume-in {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-      padding: 13px 18px;
-      border-radius: 18px;
-      border: 1px solid var(--t-line, var(--line));
-      background: var(--t-surface, var(--card));
-      box-shadow: var(--shadow);
+      gap: 16px;
+      padding: 10px 0;
+      min-height: 46px;
     }
-    .resume-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .resume-badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--t-accent, var(--accent, var(--blue))) 14%, transparent);
-      color: var(--t-accent-text, var(--accent-ink, var(--blue)));
-      font: 700 .74rem/1.4 var(--mono);
+    .resume-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      font-size: .88rem;
+      color: var(--t-muted, var(--muted));
+    }
+    .resume-dot {
+      flex: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--t-accent, var(--accent, var(--blue)));
+    }
+    .resume-code {
+      flex: none;
+      font: 700 .74rem/1 var(--mono);
       letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--t-accent-text, var(--accent-ink, var(--blue)));
+    }
+    .resume-title {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .resume-text { font-size: .93rem; color: var(--t-muted, var(--muted)); }
-    .resume-text b { color: var(--t-text, var(--ink)); font-weight: 700; }
-    .xp-inline {
+    .resume-title b { color: var(--t-text, var(--ink)); font-weight: 600; }
+    .resume-go {
+      flex: none;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 5px 12px 5px 6px;
+      gap: 5px;
+      font-size: .84rem;
+      font-weight: 700;
+      color: var(--t-accent-text, var(--accent-ink, var(--blue)));
+      padding: 5px 12px;
       border-radius: 999px;
-      border: 1px solid var(--t-line, var(--line));
-      background: var(--t-sunk, var(--sunk));
-      font: 600 .78rem/1 var(--mono);
-      color: var(--t-text, var(--ink));
+      background: color-mix(in srgb, var(--t-accent, var(--accent, var(--blue))) 11%, transparent);
       white-space: nowrap;
+      transition: background .18s ease, transform .2s var(--ease);
     }
-    .xp-inline b {
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: var(--t-accent, var(--accent, var(--blue)));
-      color: var(--t-on-accent, var(--on-accent, #ffffff));
-      font-size: .72rem;
+    .resume-go:hover {
+      background: color-mix(in srgb, var(--t-accent, var(--accent, var(--blue))) 18%, transparent);
+      transform: translateX(2px);
     }
-    .xp-inline .xp-sk { color: var(--spark); }
 
-    /* ---- Kinetic Editorial Hero Stage with Living Jumping Spark Protagonist ---- */
-    .hero-sec { padding: 24px 0 46px; }
+    /* ---- Crisp Editorial Hero Stage (human-md.ai inspired studio geometry) ---- */
+    .hero-sec { padding: 24px 0 38px; }
     .stage {
       position: relative;
-      border-radius: 30px;
+      border-radius: 28px;
       background: var(--stage-bg);
       color: var(--stage-ink);
-      padding: clamp(28px, 4.4vw, 54px) clamp(24px, 4.4vw, 54px) 0;
+      padding: clamp(28px, 4.2vw, 52px) clamp(24px, 4.2vw, 52px) 0;
       overflow: hidden;
-      box-shadow: 0 32px 84px color-mix(in srgb, var(--stage-bg) 34%, rgba(10, 18, 40, .28));
+      box-shadow: 0 28px 72px color-mix(in srgb, var(--stage-bg) 26%, rgba(10, 18, 40, .2));
       isolation: isolate;
       --mx: 50%;
-      --my: 28%;
+      --my: 24%;
     }
-    /* Pointer-reactive studio glow + subtle kinetic engineering grid */
     .stage::before {
       content: "";
       position: absolute;
       inset: 0;
-      z-index: -2;
-      background:
-        radial-gradient(560px circle at var(--mx) var(--my), rgba(255, 255, 255, .18), transparent 62%),
-        radial-gradient(ellipse 68% 58% at 14% 8%, rgba(255, 255, 255, .14), transparent 62%),
-        radial-gradient(ellipse 55% 50% at 90% 82%, rgba(0, 0, 0, .18), transparent 65%);
-      pointer-events: none;
-    }
-    .stage::after {
-      content: "";
-      position: absolute;
-      inset: 0;
       z-index: -1;
-      opacity: .12;
-      background-image:
-        linear-gradient(to right, currentColor 1px, transparent 1px),
-        linear-gradient(to bottom, currentColor 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(ellipse 85% 75% at 50% 42%, #000 18%, transparent 82%);
-      -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 42%, #000 18%, transparent 82%);
+      background:
+        radial-gradient(520px circle at var(--mx) var(--my), rgba(255, 255, 255, .14), transparent 62%),
+        linear-gradient(160deg, rgba(255, 255, 255, .08) 0%, transparent 45%, rgba(0, 0, 0, .12) 100%);
       pointer-events: none;
     }
     .stage-meta {
@@ -386,25 +332,10 @@
       justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
-      font: 500 .8rem/1.4 var(--mono);
-      letter-spacing: .02em;
-      opacity: .84;
-      margin-bottom: clamp(24px, 3.6vw, 42px);
-    }
-    .stage-meta .tag-hash { opacity: .68; margin-right: 4px; }
-    .stage-hint {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .stage-hint i {
-      width: 11px;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--stage-spark);
-      transform: rotate(-22deg);
-      display: inline-block;
-      box-shadow: 0 0 10px var(--stage-spark-glow);
+      font: 500 .78rem/1.4 var(--mono);
+      letter-spacing: .03em;
+      opacity: .76;
+      margin-bottom: clamp(22px, 3.4vw, 38px);
     }
     .stage-grid {
       display: grid;
@@ -415,9 +346,9 @@
     .stage h1 {
       position: relative;
       margin: 0;
-      font-size: clamp(2.6rem, 5.7vw, 4.9rem);
+      font-size: clamp(2.6rem, 5.6vw, 4.85rem);
       font-weight: 600;
-      line-height: 1.12;
+      line-height: 1.1;
       letter-spacing: -.038em;
       max-width: 12.5ch;
       padding-top: .16em;
@@ -427,23 +358,16 @@
       position: relative;
       cursor: pointer;
       transform-origin: center 75%;
-      transition: transform .42s var(--spring), text-shadow .28s ease;
+      transition: transform .38s var(--spring);
     }
-    .hw:hover { transform: translateY(-2px); }
-    .hw.is-hit {
-      animation: word-boing .52s var(--spring);
-    }
+    .hw.is-hit { animation: word-boing .48s var(--spring); }
     @keyframes word-boing {
       0% { transform: translateY(0) scale(1, 1); }
-      24% { transform: translateY(5px) scale(1.06, .91); text-shadow: 0 0 24px var(--stage-spark-glow); }
-      58% { transform: translateY(-4px) scale(.98, 1.04); }
+      26% { transform: translateY(4px) scale(1.05, .92); }
+      60% { transform: translateY(-3px) scale(.98, 1.03); }
       100% { transform: translateY(0) scale(1, 1); }
     }
-    /* Signature tilted line-dot (CSS fallback when JS/reduced-motion is active; hidden once live jumper mounts) */
-    .kin-i {
-      position: relative;
-      display: inline-block;
-    }
+    .kin-i { position: relative; display: inline-block; }
     .kin-i::after {
       content: "";
       position: absolute;
@@ -454,18 +378,17 @@
       border-radius: 999px;
       background: var(--stage-spark);
       transform: translateX(-45%) rotate(-22deg);
-      box-shadow: 0 3px 12px var(--stage-spark-glow);
+      box-shadow: 0 3px 10px var(--stage-spark-glow);
       animation: spark-bob 3.4s var(--ease) infinite;
       transition: opacity .2s ease;
     }
     #heroTitle.is-alive .kin-i::after { opacity: 0; animation: none; }
     @keyframes spark-bob {
       0%, 100% { transform: translate(-45%, 0) rotate(-22deg) scale(1); }
-      45% { transform: translate(-36%, -.1em) rotate(-10deg) scale(1.1); }
+      45% { transform: translate(-36%, -.1em) rotate(-10deg) scale(1.08); }
       70% { transform: translate(-50%, .02em) rotate(-26deg) scale(.96); }
     }
-
-    /* Living physics-animated jumping spark dot + glowing afterimage trail */
+    /* Crisp vector-sharp jumping spark pill (never scaled up massively -> always razor sharp!) */
     .hero-spark, .hero-spark-trail {
       position: absolute;
       left: 0;
@@ -476,39 +399,16 @@
       border-radius: 999px;
       background: var(--stage-spark);
       pointer-events: none;
-      will-change: transform, opacity;
       z-index: 4;
       opacity: 0;
     }
-    .hero-spark {
-      box-shadow: 0 4px 16px var(--stage-spark-glow), 0 0 0 1.5px rgba(255, 255, 255, .22);
-    }
-    .hero-spark-trail {
-      z-index: 3;
-      filter: blur(1.5px);
-    }
-    .spark-pop {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 6px;
-      height: 6px;
-      margin: -3px 0 0 -3px;
-      border-radius: 999px;
-      background: var(--stage-spark);
-      pointer-events: none;
-      z-index: 5;
-      animation: pop-burst .55s var(--ease) forwards;
-    }
-    @keyframes pop-burst {
-      0% { opacity: 1; transform: translate3d(var(--x), var(--y), 0) scale(1); }
-      100% { opacity: 0; transform: translate3d(calc(var(--x) + var(--dx)), calc(var(--y) + var(--dy)), 0) scale(.1); }
-    }
+    .hero-spark { box-shadow: 0 3px 12px var(--stage-spark-glow); }
+    .hero-spark-trail { z-index: 3; }
 
     .stage-copy {
       margin: 20px 0 0;
-      max-width: 48ch;
-      font-size: clamp(1.02rem, 1.4vw, 1.16rem);
+      max-width: 46ch;
+      font-size: clamp(1.02rem, 1.38vw, 1.14rem);
       line-height: 1.58;
       opacity: .88;
     }
@@ -516,23 +416,16 @@
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      margin-top: 28px;
+      margin-top: 26px;
     }
 
-    /* Live Interactive 5-Second Demo Card inside the Hero */
+    /* Live Interactive 4-Bit Binary Mini-Lab */
     .mini-lab {
       position: relative;
       padding: 20px;
-      border-radius: 22px;
-      background: rgba(10, 15, 30, .24);
-      border: 1px solid color-mix(in srgb, var(--stage-ink) 22%, transparent);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      transition: transform .35s var(--ease), box-shadow .35s ease;
-    }
-    .mini-lab:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 22px 46px rgba(0, 0, 0, .2);
+      border-radius: 20px;
+      background: rgba(10, 15, 30, .22);
+      border: 1px solid color-mix(in srgb, var(--stage-ink) 20%, transparent);
     }
     .ml-head {
       display: flex;
@@ -540,35 +433,25 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 14px;
-      font: 600 .74rem/1.3 var(--mono);
+      font: 600 .72rem/1.3 var(--mono);
       letter-spacing: .04em;
       text-transform: uppercase;
-      opacity: .88;
+      opacity: .86;
     }
     .ml-live { display: inline-flex; align-items: center; gap: 7px; }
     .ml-live i {
       width: 9px;
-      height: 5.5px;
+      height: 5px;
       border-radius: 999px;
       background: var(--stage-spark);
       transform: rotate(-22deg);
       display: inline-block;
-      box-shadow: 0 0 10px var(--stage-spark-glow);
-      animation: live-pulse 2s ease-in-out infinite;
     }
-    @keyframes live-pulse {
-      0%, 100% { transform: rotate(-22deg) scale(1); opacity: 1; }
-      50% { transform: rotate(-10deg) scale(1.25); opacity: .78; }
-    }
-    .ml-bits {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 9px;
-    }
+    .ml-bits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
     .ml-bit {
       appearance: none;
-      border: 1px solid color-mix(in srgb, var(--stage-ink) 26%, transparent);
-      border-radius: 14px;
+      border: 1px solid color-mix(in srgb, var(--stage-ink) 24%, transparent);
+      border-radius: 13px;
       background: color-mix(in srgb, var(--stage-ink) 8%, transparent);
       color: var(--stage-ink);
       padding: 12px 6px;
@@ -578,24 +461,23 @@
       align-items: center;
       gap: 3px;
       font-family: var(--mono);
-      transition: transform .28s var(--spring), background .2s, border-color .2s, color .2s, box-shadow .25s;
+      transition: transform .22s var(--spring), background .18s, border-color .18s, color .18s;
     }
-    .ml-bit:hover { transform: translateY(-3px); background: color-mix(in srgb, var(--stage-ink) 16%, transparent); }
-    .ml-bit:active { transform: scale(.92); }
-    .ml-bit b { font-size: 1.4rem; line-height: 1.1; }
+    .ml-bit:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--stage-ink) 15%, transparent); }
+    .ml-bit:active { transform: scale(.94); }
+    .ml-bit b { font-size: 1.38rem; line-height: 1.1; }
     .ml-bit span { font-size: .7rem; opacity: .72; }
     .ml-bit.on {
       background: #ffffff;
       color: #0f172a;
       border-color: #ffffff;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, .2);
-      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .16);
     }
     .ml-bit.on span { opacity: .66; }
     .ml-out {
       margin-top: 14px;
-      padding-top: 13px;
-      border-top: 1px solid color-mix(in srgb, var(--stage-ink) 18%, transparent);
+      padding-top: 12px;
+      border-top: 1px solid color-mix(in srgb, var(--stage-ink) 16%, transparent);
       display: flex;
       align-items: baseline;
       justify-content: space-between;
@@ -603,51 +485,46 @@
       font-family: var(--mono);
     }
     .ml-out small { font-size: .78rem; opacity: .78; }
-    .ml-out strong { font-size: 1.45rem; letter-spacing: -.02em; transition: transform .25s var(--spring); display: inline-block; }
-    .ml-out strong.bump { transform: scale(1.18); }
+    .ml-out strong { font-size: 1.4rem; letter-spacing: -.02em; transition: transform .22s var(--spring); display: inline-block; }
+    .ml-out strong.bump { transform: scale(1.14); }
 
-    /* Giant Architectural Kinetic Baseline Typography — "ForLab." */
+    /* Giant Baseline Wordmark — "ForLab." */
     .baseline-floor {
       position: relative;
-      margin-top: clamp(30px, 5vw, 56px);
-      padding-bottom: clamp(18px, 2.8vw, 30px);
+      margin-top: clamp(28px, 4.6vw, 52px);
+      padding-bottom: clamp(16px, 2.6vw, 28px);
     }
     .baseline-row {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
       gap: 16px;
-      border-bottom: 1.5px solid color-mix(in srgb, var(--stage-ink) 32%, transparent);
-      padding-bottom: 0;
+      border-bottom: 1.5px solid color-mix(in srgb, var(--stage-ink) 30%, transparent);
       overflow: hidden;
     }
     .kin-word {
       display: flex;
       align-items: flex-end;
       font-weight: 700;
-      font-size: clamp(4.2rem, 15.2vw, 13.4rem);
+      font-size: clamp(4.2rem, 15vw, 13.2rem);
       line-height: .82;
       letter-spacing: -.055em;
       color: var(--stage-word);
       user-select: none;
-      padding-top: .1em;
+      padding-top: .09em;
     }
     .kin-ch {
       display: inline-block;
       transform-origin: bottom center;
-      transition: transform .32s var(--spring), color .24s ease;
-      animation: kin-rise .78s var(--ease) both;
-      animation-delay: calc(var(--i) * 55ms);
+      transition: transform .3s var(--spring), color .22s ease;
+      animation: kin-rise .72s var(--ease) both;
+      animation-delay: calc(var(--i) * 50ms);
       cursor: default;
-      will-change: transform;
     }
-    .kin-ch.is-dot {
-      color: var(--stage-spark);
-      text-shadow: 0 6px 24px var(--stage-spark-glow);
-    }
+    .kin-ch.is-dot { color: var(--stage-spark); }
     @keyframes kin-rise {
-      from { opacity: 0; transform: translateY(68%) scaleY(.82); }
-      to { opacity: 1; transform: translateY(0) scaleY(1); }
+      from { opacity: 0; transform: translateY(65%); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .baseline-note {
       flex: none;
@@ -659,172 +536,123 @@
     }
 
     /* =========================================================================
-       SCROLL-DRIVEN FULL-SCREEN SPARK TAKEOVER STAGE (#takeover)
-       Scroll down -> tilted spark pill grows to swallow the whole screen ->
-       opposing kinetic type + live self-drawing SVG engine -> monumental ForLab.
+       CRISP VECTOR ELASTIC SHOWCASE (#showcase) — Inspired by human-md.ai
+       Zero raster scaling, zero pixelation at any zoom level (25% -> 400%),
+       zero sudden black background flashes behind the hero!
+       Uses pure vector SVG + CSS clip-path: inset(...) studio curtain wipe.
        ========================================================================= */
-    .takeover {
+    .showcase {
       position: relative;
-      height: 235vh;
-      margin: 18px 0 12px;
+      height: 225vh;
+      margin: 8px 0 18px;
     }
-    .takeover-sticky {
+    .showcase-sticky {
       position: sticky;
-      top: 0;
-      height: 100vh;
-      height: 100dvh;
+      top: 68px;
+      height: calc(100vh - 68px);
+      height: calc(100dvh - 68px);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    /* Crisp vector studio curtain: starts cleanly inset inside page margins and wipes edge-to-edge */
+    .sc-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--t-panel, #0d1428);
+      color: #f8fafc;
+      clip-path: inset(4% 4% 4% 4% round 28px);
       overflow: hidden;
       display: grid;
       place-items: center;
       isolation: isolate;
     }
-    /* Expanding spark pill portal */
-    .tk-portal {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 68px;
-      height: 36px;
-      margin: -18px 0 0 -34px;
-      border-radius: 999px;
-      background: var(--stage-spark);
-      box-shadow: 0 12px 44px var(--stage-spark-glow);
-      transform: rotate(-22deg) scale(1);
-      will-change: transform, opacity;
-      z-index: 1;
-      pointer-events: none;
-    }
-    /* Deep dynamic kinetic nebula that takes over once the spark fills the screen */
-    .tk-nebula {
+    /* Subtle cohesive accent architectural wash (stays inside .sc-frame — never flashes page bg!) */
+    .sc-frame::before {
+      content: "";
       position: absolute;
       inset: 0;
-      z-index: 2;
-      opacity: 0;
-      pointer-events: none;
+      z-index: 0;
       background:
-        radial-gradient(62% 56% at 20% 24%, color-mix(in srgb, var(--stage-bg) 54%, transparent), transparent 66%),
-        radial-gradient(54% 50% at 82% 76%, color-mix(in srgb, var(--stage-spark) 42%, transparent), transparent 68%),
-        linear-gradient(155deg, #060a16 0%, #0d152a 52%, #070b17 100%);
-      will-change: opacity;
-    }
-    /* Opposing kinetic marquee tracks scrubbed directly by scroll */
-    .tk-marquees {
-      position: absolute;
-      inset: 0;
-      z-index: 3;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 88px 0 74px;
+        linear-gradient(135deg, color-mix(in srgb, var(--stage-bg) 36%, transparent) 0%, transparent 55%),
+        radial-gradient(ellipse 65% 55% at 88% 85%, color-mix(in srgb, var(--stage-spark) 18%, transparent), transparent 65%);
       pointer-events: none;
-      opacity: 0;
-      will-change: opacity;
     }
-    .tk-track {
-      white-space: nowrap;
-      font: 700 clamp(2.6rem, 7vw, 6.2rem)/1 var(--sans);
-      letter-spacing: -.045em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, .055);
-      will-change: transform;
-      user-select: none;
-    }
-    .tk-core {
+    .sc-inner {
       position: relative;
-      z-index: 4;
-      width: min(1120px, calc(100% - 40px));
+      z-index: 2;
+      width: min(1120px, calc(100% - 48px));
       height: 100%;
       display: grid;
       place-items: center;
     }
 
-    /* Beat 1: Scroll cue before the spark explodes */
-    .tk-intro {
+    /* Beat 1: Elastic Geometric Stretching Letterforms (human-md.ai inspired, 100% crisp SVG!) */
+    .sc-elastic {
       position: absolute;
       inset: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: clamp(16px, 3vh, 28px);
       text-align: center;
-      gap: 92px;
-      pointer-events: none;
-      will-change: transform, opacity;
     }
-    .tk-intro-tag {
-      font: 700 .78rem/1 var(--mono);
-      letter-spacing: .12em;
+    .sc-tag {
+      font: 600 .74rem/1.3 var(--mono);
+      letter-spacing: .1em;
       text-transform: uppercase;
-      color: var(--t-muted, var(--muted));
+      color: var(--blush);
     }
-    .tk-intro-sub {
-      font: 600 clamp(1.15rem, 2.3vw, 1.65rem)/1.3 var(--sans);
-      letter-spacing: -.025em;
-      color: var(--t-text, var(--ink));
-      max-width: 28ch;
+    .elastic-svg {
+      width: min(920px, 100%);
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+    .sc-el-cap {
+      margin: 0;
+      font-size: clamp(1.05rem, 1.9vw, 1.36rem);
+      color: rgba(248, 250, 252, .78);
+      max-width: 44ch;
     }
 
-    /* Beat 2: Live Self-Drawing Flowchart & Bits Engine inside the taken-over screen */
-    .tk-engine {
+    /* Beat 2: Crisp Self-Drawing Computing Pipeline */
+    .sc-engine {
       position: absolute;
       width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      color: #f8fafc;
       opacity: 0;
-      transform: translateY(36px) scale(.92);
-      will-change: transform, opacity;
+      transform: translateY(28px);
       pointer-events: none;
     }
-    .tk-kicker {
-      font: 600 .76rem/1.3 var(--mono);
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      color: var(--blush);
-      margin-bottom: 10px;
-    }
-    .tk-h2 {
-      margin: 0 0 clamp(18px, 3vh, 30px);
-      font-size: clamp(2rem, 5vw, 3.9rem);
+    .sc-h2 {
+      margin: 8px 0 clamp(18px, 3vh, 28px);
+      font-size: clamp(1.9rem, 4.6vw, 3.6rem);
       font-weight: 700;
-      line-height: 1.02;
-      letter-spacing: -.038em;
+      line-height: 1.04;
+      letter-spacing: -.036em;
       max-width: 17ch;
     }
-    .tk-h2 .tk-em {
-      color: transparent;
-      background: linear-gradient(95deg, #ffffff 10%, var(--blush) 55%, var(--stage-spark) 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-    }
-    .tk-canvas {
+    .sc-h2 em { font-style: normal; color: var(--blush); }
+    .sc-canvas {
       width: min(860px, 100%);
-      padding: clamp(16px, 2.4vw, 28px);
-      border-radius: 26px;
-      background: rgba(255, 255, 255, .055);
+      padding: clamp(16px, 2.4vw, 26px);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, .05);
       border: 1px solid rgba(255, 255, 255, .14);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 28px 80px rgba(0, 0, 0, .42);
     }
-    .tk-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      overflow: visible;
-    }
-    .tk-node {
-      transition: opacity .3s ease, transform .35s var(--spring);
-      transform-box: fill-box;
-      transform-origin: center;
-    }
-    .tk-node.is-lit rect, .tk-node.is-lit polygon {
+    .sc-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .sc-node rect, .sc-node polygon { transition: stroke .25s ease, fill .25s ease; }
+    .sc-node.is-lit rect, .sc-node.is-lit polygon {
       stroke: var(--stage-spark);
-      filter: drop-shadow(0 0 12px var(--stage-spark-glow));
+      fill: rgba(255, 255, 255, .11);
     }
-    .tk-telemetry {
+    .sc-telemetry {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -833,28 +661,13 @@
       margin-top: 14px;
       padding-top: 12px;
       border-top: 1px solid rgba(255, 255, 255, .12);
-      font: 600 .76rem/1.3 var(--mono);
-      color: rgba(248, 250, 252, .74);
+      font: 600 .74rem/1.3 var(--mono);
+      color: rgba(248, 250, 252, .72);
     }
-    .tk-bits-live { color: #ffffff; letter-spacing: .06em; }
-    .tk-chips {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 9px;
-      margin-top: clamp(14px, 2.4vh, 22px);
-    }
-    .tk-chips span {
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, .08);
-      border: 1px solid rgba(255, 255, 255, .15);
-      color: rgba(248, 250, 252, .9);
-      font: 600 .76rem/1.2 var(--mono);
-    }
+    .sc-telemetry b { color: #ffffff; }
 
-    /* Beat 3: Monumental Kinetic "ForLab." Full-Viewport Reveal */
-    .tk-finale {
+    /* Beat 3: Clean Monumental "ForLab." Elastic Lockup */
+    .sc-finale {
       position: absolute;
       inset: 0;
       display: flex;
@@ -862,100 +675,70 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      color: #ffffff;
       opacity: 0;
-      transform: scale(.86);
-      will-change: transform, opacity;
       pointer-events: none;
     }
-    .tk-word {
+    .sc-word {
       display: inline-flex;
       align-items: baseline;
       font-weight: 700;
-      font-size: clamp(4.2rem, 18vw, 14.8rem);
+      font-size: clamp(4rem, 16vw, 13.6rem);
       line-height: .88;
       letter-spacing: -.055em;
       color: #ffffff;
-      will-change: letter-spacing, transform;
     }
-    .tk-word .tk-accent {
-      color: var(--blush);
-    }
-    .tk-word .tk-dot {
+    .sc-word .sc-lab { color: var(--blush); }
+    .sc-word .sc-dot {
       display: inline-block;
-      width: .17em;
-      height: .105em;
+      width: .165em;
+      height: .10em;
       border-radius: 999px;
       background: var(--stage-spark);
       margin-left: .04em;
       transform: translateY(-.04em) rotate(-22deg);
-      box-shadow: 0 0 28px var(--stage-spark-glow);
     }
-    .tk-sub {
-      margin: 18px 0 0;
-      font: 500 clamp(1rem, 1.8vw, 1.3rem)/1.4 var(--sans);
-      color: rgba(248, 250, 252, .78);
+    .sc-sub {
+      margin: 16px 0 0;
+      font-size: clamp(1rem, 1.7vw, 1.24rem);
+      color: rgba(248, 250, 252, .76);
     }
 
-    /* Bottom HUD progress indicator inside sticky takeover */
-    .tk-hud {
+    /* Clean bottom chapter indicator inside showcase */
+    .sc-hud {
       position: absolute;
       left: 50%;
-      bottom: 24px;
+      bottom: 22px;
       transform: translateX(-50%);
-      z-index: 5;
+      z-index: 4;
       display: inline-flex;
       align-items: center;
       gap: 12px;
-      padding: 8px 16px;
+      padding: 7px 14px;
       border-radius: 999px;
-      background: rgba(9, 13, 26, .62);
+      background: rgba(8, 12, 24, .58);
       border: 1px solid rgba(255, 255, 255, .14);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      font: 600 .7rem/1 var(--mono);
+      font: 600 .68rem/1 var(--mono);
       letter-spacing: .06em;
       text-transform: uppercase;
-      color: rgba(248, 250, 252, .52);
+      color: rgba(248, 250, 252, .5);
       white-space: nowrap;
     }
-    .tk-step.on { color: #ffffff; }
-    .tk-bar {
-      width: 58px;
-      height: 4px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, .16);
-      overflow: hidden;
-    }
-    .tk-bar i {
-      display: block;
-      width: 100%;
-      height: 100%;
-      transform-origin: left center;
-      transform: scaleX(0);
-      background: var(--stage-spark);
-      will-change: transform;
-    }
+    .sc-step.on { color: #ffffff; }
+    .sc-bar { width: 54px; height: 3.5px; border-radius: 99px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+    .sc-bar i { display: block; width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0); background: var(--stage-spark); }
 
-    /* ---- Scroll Reveal Motion ---- */
-    .reveal {
-      opacity: 0;
-      transform: translateY(28px);
-      transition: opacity .7s var(--ease), transform .75s var(--ease);
-    }
-    .reveal.in {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    /* ---- Scroll Reveal ---- */
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .62s var(--ease), transform .68s var(--ease); }
+    .reveal.in { opacity: 1; transform: none; }
 
     /* ---- Section rhythm ---- */
-    section.band { padding: clamp(56px, 7vw, 96px) 0; }
+    section.band { padding: clamp(54px, 6.8vw, 92px) 0; }
     .eyebrow {
-      font: 600 .78rem/1.4 var(--mono);
+      font: 600 .76rem/1.4 var(--mono);
       letter-spacing: .08em;
       text-transform: uppercase;
       color: var(--t-accent-text, var(--accent-ink, var(--blue)));
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .sec-head {
       display: flex;
@@ -963,70 +746,53 @@
       justify-content: space-between;
       gap: 24px;
       flex-wrap: wrap;
-      margin-bottom: 34px;
+      margin-bottom: 32px;
     }
     .sec-head h2 {
       margin: 0;
-      font-size: clamp(2.1rem, 4.6vw, 3.7rem);
+      font-size: clamp(2.1rem, 4.4vw, 3.5rem);
       font-weight: 700;
-      line-height: .98;
+      line-height: 1;
       letter-spacing: -.036em;
       max-width: 14ch;
     }
-    .sec-head p {
-      margin: 0;
-      max-width: 44ch;
-      color: var(--t-muted, var(--muted));
-      font-size: 1.05rem;
-    }
+    .sec-head p { margin: 0; max-width: 44ch; color: var(--t-muted, var(--muted)); font-size: 1.02rem; }
 
     /* ---- Living Interactive Method Pillars ---- */
-    .method-grid {
-      display: grid;
-      grid-template-columns: 1.18fr 1fr 1fr;
-      gap: 18px;
-    }
+    .method-grid { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 18px; }
     .pillar {
       position: relative;
-      padding: 28px;
-      border-radius: 24px;
+      padding: 26px;
+      border-radius: 22px;
       border: 1px solid var(--t-line, var(--line));
       background: var(--t-surface, var(--card));
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 24px;
-      transform-style: preserve-3d;
-      will-change: transform;
-      transition: transform .32s var(--ease), border-color .25s ease, box-shadow .32s ease;
+      gap: 22px;
+      transition: transform .28s var(--ease), border-color .22s ease;
     }
     .pillar:hover {
-      border-color: color-mix(in srgb, var(--t-accent, var(--accent, var(--blue))) 48%, var(--t-line, var(--line)));
-      box-shadow: 0 28px 66px color-mix(in srgb, var(--stage-bg) 16%, rgba(15, 23, 42, .12));
+      transform: translateY(-4px);
+      border-color: color-mix(in srgb, var(--t-accent, var(--accent, var(--blue))) 45%, var(--t-line, var(--line)));
     }
     .pillar-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .pillar-num {
-      font: 700 .8rem/1 var(--mono);
+      font: 700 .78rem/1 var(--mono);
       color: var(--t-accent-text, var(--accent-ink, var(--blue)));
       padding: 5px 10px;
       border-radius: 999px;
       background: color-mix(in srgb, var(--t-accent, var(--accent, var(--blue))) 11%, transparent);
     }
-    .pillar-tag {
-      font: 600 .7rem/1 var(--mono);
-      text-transform: uppercase;
-      letter-spacing: .06em;
-      color: var(--t-muted, var(--muted));
-    }
-    .pillar h3 { margin: 0 0 8px; font-size: 1.38rem; letter-spacing: -.02em; }
-    .pillar p { margin: 0; color: var(--t-muted, var(--muted)); font-size: .96rem; }
+    .pillar-tag { font: 600 .68rem/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--t-muted, var(--muted)); }
+    .pillar h3 { margin: 0 0 8px; font-size: 1.34rem; letter-spacing: -.02em; }
+    .pillar p { margin: 0; color: var(--t-muted, var(--muted)); font-size: .95rem; }
 
-    /* Live interactive micro-visuals inside each pillar */
     .p-vis {
       position: relative;
-      height: 82px;
-      border-radius: 16px;
+      height: 78px;
+      border-radius: 14px;
       background: var(--t-sunk, var(--sunk));
       border: 1px solid var(--t-line, var(--line));
       display: flex;
@@ -1036,11 +802,10 @@
       padding: 0 14px;
       overflow: hidden;
     }
-    /* Card 01: Live travelling signal pipeline */
-    .p-pipe { position: relative; display: flex; align-items: center; gap: 9px; z-index: 1; }
+    .p-pipe { position: relative; display: flex; align-items: center; gap: 8px; z-index: 1; }
     .p-node {
-      padding: 7px 11px;
-      border-radius: 10px;
+      padding: 6px 10px;
+      border-radius: 9px;
       background: var(--t-surface, var(--card));
       border: 1px solid var(--t-line, var(--line));
       font: 700 .72rem/1 var(--mono);
@@ -1050,43 +815,11 @@
     .p-node.n2 { animation-delay: 1.2s; }
     .p-node.n3 { animation-delay: 2.4s; }
     @keyframes node-cycle {
-      0%, 28%, 100% {
-        background: var(--t-surface, var(--card));
-        color: var(--t-text, var(--ink));
-        border-color: var(--t-line, var(--line));
-        transform: scale(1);
-      }
-      10%, 22% {
-        background: var(--t-accent, var(--accent, var(--blue)));
-        color: var(--t-on-accent, var(--on-accent, #ffffff));
-        border-color: transparent;
-        transform: scale(1.07);
-        box-shadow: 0 8px 20px color-mix(in srgb, var(--stage-bg) 36%, transparent);
-      }
+      0%, 28%, 100% { background: var(--t-surface, var(--card)); color: var(--t-text, var(--ink)); border-color: var(--t-line, var(--line)); }
+      10%, 22% { background: var(--t-accent, var(--accent, var(--blue))); color: var(--t-on-accent, var(--on-accent, #ffffff)); border-color: transparent; }
     }
     .p-arr { font-family: var(--mono); color: var(--t-muted, var(--muted)); font-weight: 700; }
-    .p-packet {
-      position: absolute;
-      left: 14%;
-      top: 50%;
-      width: 12px;
-      height: 6px;
-      margin-top: -3px;
-      border-radius: 999px;
-      background: var(--stage-spark);
-      box-shadow: 0 0 12px var(--stage-spark-glow);
-      animation: packet-zip 3.6s cubic-bezier(.45, 0, .55, 1) infinite;
-      pointer-events: none;
-    }
-    @keyframes packet-zip {
-      0% { transform: translateX(0) scale(.6); opacity: 0; }
-      10% { opacity: 1; transform: translateX(12px) scale(1); }
-      50% { transform: translateX(96px) scale(1.1); opacity: 1; }
-      90% { transform: translateX(180px) scale(1); opacity: 1; }
-      100% { transform: translateX(194px) scale(.5); opacity: 0; }
-    }
 
-    /* Card 02: Real interactive Active Recall Blur & Tap */
     .p-switch {
       display: inline-flex;
       align-items: center;
@@ -1098,60 +831,51 @@
       font: 700 .76rem/1 var(--mono);
       cursor: pointer;
       color: var(--t-text, var(--ink));
-      transition: background .2s, color .2s, border-color .2s, transform .2s var(--spring);
+      transition: background .18s, color .18s, border-color .18s;
     }
-    .p-switch:active { transform: scale(.94); }
-    .p-switch.on {
-      background: var(--t-accent, var(--accent, var(--blue)));
-      color: var(--t-on-accent, var(--on-accent, #ffffff));
-      border-color: transparent;
-    }
+    .p-switch.on { background: var(--t-accent, var(--accent, var(--blue))); color: var(--t-on-accent, var(--on-accent, #ffffff)); border-color: transparent; }
     .p-blur-chip {
       appearance: none;
       border: 1px dashed color-mix(in srgb, var(--t-accent, var(--accent, var(--blue))) 50%, var(--t-line, var(--line)));
-      border-radius: 10px;
+      border-radius: 9px;
       padding: 7px 12px;
       background: var(--t-surface, var(--card));
       color: var(--t-text, var(--ink));
-      font: 700 .8rem/1 var(--mono);
+      font: 700 .78rem/1 var(--mono);
       cursor: pointer;
-      transition: filter .26s var(--ease), transform .24s var(--spring), border-style .2s;
     }
-    .p-blur-chip.is-blurred span { filter: blur(5.5px); user-select: none; }
-    .p-blur-chip:hover { transform: translateY(-1px); }
+    .p-blur-chip.is-blurred span { filter: blur(5px); user-select: none; }
 
-    /* Card 03: Real interactive +25 XP mastery button */
     .p-xp-btn {
-      position: relative;
       appearance: none;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 9px 15px;
+      padding: 8px 14px;
       border: 1px solid color-mix(in srgb, var(--mint) 36%, transparent);
       border-radius: 999px;
-      background: color-mix(in srgb, var(--mint) 15%, var(--t-surface, var(--card)));
+      background: color-mix(in srgb, var(--mint) 14%, var(--t-surface, var(--card)));
       color: var(--t-ok, #127355);
-      font: 700 .8rem/1 var(--mono);
+      font: 700 .78rem/1 var(--mono);
       cursor: pointer;
-      transition: transform .26s var(--spring), box-shadow .25s ease;
+      transition: transform .22s var(--spring);
     }
-    .p-xp-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(18, 158, 126, .2); }
-    .p-xp-btn:active { transform: scale(.93); }
+    .p-xp-btn:hover { transform: translateY(-1px); }
+    .p-xp-btn:active { transform: scale(.95); }
     .p-xp-pill {
       padding: 3px 7px;
       border-radius: 999px;
       background: var(--t-accent, var(--accent, var(--blue)));
       color: var(--t-on-accent, var(--on-accent, #ffffff));
-      font-size: .7rem;
+      font-size: .68rem;
     }
 
     /* ---- Path & Live Course Spotlight ---- */
     .path-box {
-      border-radius: 30px;
+      border-radius: 28px;
       background: var(--t-panel, #0f172a);
       color: #f8fafc;
-      padding: clamp(28px, 4.2vw, 48px);
+      padding: clamp(28px, 4.2vw, 46px);
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
       gap: clamp(24px, 4vw, 44px);
@@ -1159,121 +883,65 @@
       position: relative;
       overflow: hidden;
     }
-    .path-box::before {
-      content: "";
-      position: absolute;
-      width: 440px;
-      height: 440px;
-      right: -130px;
-      bottom: -170px;
-      border-radius: 50%;
-      border: 1px dashed rgba(255, 255, 255, .14);
-      animation: orbit-spin 28s linear infinite;
-      pointer-events: none;
-    }
-    @keyframes orbit-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    .path-box::after {
-      content: "";
-      position: absolute;
-      width: 360px;
-      height: 360px;
-      right: -90px;
-      top: -120px;
-      border-radius: 50%;
-      background: var(--t-accent, var(--accent, var(--blue)));
-      opacity: .28;
-      filter: blur(54px);
-      pointer-events: none;
-    }
-    .path-box h2 {
-      margin: 0 0 12px;
-      font-size: clamp(2rem, 4.4vw, 3.4rem);
-      line-height: 1;
-      letter-spacing: -.035em;
-    }
-    .path-box .p-lead { margin: 0; color: rgba(248, 250, 252, .74); font-size: 1.04rem; max-width: 48ch; }
-    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 26px 0 28px; }
+    .path-box h2 { margin: 0 0 12px; font-size: clamp(2rem, 4.2vw, 3.2rem); line-height: 1.02; letter-spacing: -.035em; }
+    .path-box .p-lead { margin: 0; color: rgba(248, 250, 252, .74); font-size: 1.02rem; max-width: 48ch; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 24px 0 26px; }
     .step {
       padding: 14px 16px;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, .12);
       background: rgba(255, 255, 255, .05);
       font-size: .88rem;
       color: rgba(248, 250, 252, .76);
-      transition: transform .25s var(--ease), border-color .25s ease;
     }
-    .step:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, .3); }
-    .step strong { display: block; color: #ffffff; font: 700 1.25rem/1.2 var(--mono); margin-bottom: 4px; }
+    .step strong { display: block; color: #ffffff; font: 700 1.2rem/1.2 var(--mono); margin-bottom: 4px; }
     .course-spot {
       position: relative;
       z-index: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 20px;
+      gap: 18px;
       padding: 26px;
-      border-radius: 24px;
+      border-radius: 22px;
       background: var(--t-accent, var(--accent, var(--blue)));
       color: var(--t-on-accent, var(--on-accent, #ffffff));
-      box-shadow: 0 24px 56px rgba(0, 0, 0, .28);
-      will-change: transform;
-      transition: transform .32s var(--ease), box-shadow .32s ease;
+      transition: transform .28s var(--ease);
     }
-    .course-spot:hover { transform: translateY(-6px); box-shadow: 0 34px 72px rgba(0, 0, 0, .38); }
-    .cs-code {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font: 700 .75rem/1 var(--mono);
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      opacity: .9;
-    }
-    .cs-code i {
-      width: 9px;
-      height: 5.5px;
-      border-radius: 999px;
-      background: var(--stage-spark);
-      transform: rotate(-22deg);
-      display: inline-block;
-      box-shadow: 0 0 10px var(--stage-spark-glow);
-    }
-    .course-spot h3 { margin: 6px 0 6px; font-size: 1.6rem; line-height: 1.15; letter-spacing: -.025em; }
+    .course-spot:hover { transform: translateY(-4px); }
+    .cs-code { display: inline-flex; align-items: center; gap: 7px; font: 700 .74rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; opacity: .88; }
+    .cs-code i { width: 9px; height: 5px; border-radius: 999px; background: var(--stage-spark); transform: rotate(-22deg); display: inline-block; }
+    .course-spot h3 { margin: 6px 0 6px; font-size: 1.56rem; line-height: 1.15; letter-spacing: -.025em; }
     .course-spot p { margin: 0; opacity: .88; font-size: .95rem; }
     .cs-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .cs-chips span {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--t-on-accent, var(--on-accent, #ffffff)) 15%, transparent);
-      font: 600 .74rem/1.3 var(--mono);
-    }
-    .cs-go { font-weight: 700; font-size: .95rem; display: inline-flex; align-items: center; gap: 6px; }
+    .cs-chips span { padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--t-on-accent, var(--on-accent, #ffffff)) 15%, transparent); font: 600 .73rem/1.3 var(--mono); }
+    .cs-go { font-weight: 700; font-size: .94rem; display: inline-flex; align-items: center; gap: 6px; }
 
     /* ---- Contact Studio ---- */
     .contact {
-      width: min(780px, 100%);
+      width: min(760px, 100%);
       margin: 0 auto;
-      padding: clamp(26px, 4vw, 44px);
+      padding: clamp(26px, 4vw, 42px);
       border: 1px solid var(--t-line, var(--line));
-      border-radius: 28px;
+      border-radius: 26px;
       background: var(--t-surface, var(--card));
       box-shadow: var(--shadow);
     }
-    .contact h2 { margin: 0 0 8px; font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: .98; letter-spacing: -.035em; }
+    .contact h2 { margin: 0 0 8px; font-size: clamp(2rem, 4.2vw, 3.2rem); line-height: 1; letter-spacing: -.035em; }
     .contact > p { margin: 0; color: var(--t-muted, var(--muted)); }
-    .contact-form { margin-top: 26px; }
-    .contact-form label { display: block; margin: 15px 0 7px; font-weight: 700; font-size: .94rem; }
+    .contact-form { margin-top: 24px; }
+    .contact-form label { display: block; margin: 15px 0 7px; font-weight: 700; font-size: .92rem; }
     .contact-form input, .contact-form textarea {
       width: 100%;
-      padding: 13px 15px;
+      padding: 12px 14px;
       border: 1px solid var(--t-line, var(--line));
-      border-radius: 14px;
+      border-radius: 12px;
       color: var(--t-text, var(--ink));
       background: var(--t-sunk, var(--sunk));
       font: inherit;
       transition: border-color .18s, box-shadow .18s;
     }
-    .contact-form textarea { min-height: 140px; resize: vertical; }
+    .contact-form textarea { min-height: 136px; resize: vertical; }
     .contact-form input:focus, .contact-form textarea:focus {
       outline: none;
       border-color: var(--t-accent, var(--accent, var(--blue)));
@@ -1282,31 +950,30 @@
     .contact-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
     .email-choice { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--t-muted, var(--muted)); font-size: .92rem; }
     .email-choice input { width: auto; accent-color: var(--t-accent, var(--accent, var(--blue))); }
-    .optional-email { max-height: 0; overflow: hidden; opacity: 0; transform: translateY(-8px); transition: max-height .35s ease, opacity .35s ease, transform .35s ease; }
+    .optional-email { max-height: 0; overflow: hidden; opacity: 0; transform: translateY(-8px); transition: max-height .32s ease, opacity .32s ease, transform .32s ease; }
     .optional-email.is-visible { max-height: 110px; opacity: 1; transform: translateY(0); }
     .message-meta { display: flex; justify-content: space-between; gap: 12px; color: var(--t-muted, var(--muted)); font-size: .82rem; margin: 6px 0 18px; }
     .form-status { min-height: 1.6em; margin: 14px 0 0; font-weight: 500; }
 
     footer {
-      padding: 28px 0 48px;
+      padding: 26px 0 44px;
       border-top: 1px solid var(--t-line, var(--line));
       color: var(--t-muted, var(--muted));
       font-size: .88rem;
     }
     .foot-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
-    /* ---- Reduced Motion: graceful static editorial view ---- */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
       .reveal { opacity: 1 !important; transform: none !important; }
       .hero-spark, .hero-spark-trail { display: none !important; }
       #heroTitle.is-alive .kin-i::after { opacity: 1 !important; }
-      .takeover { height: auto !important; padding: 48px 0; }
-      .takeover-sticky { position: relative !important; height: auto !important; padding: 56px 0; border-radius: 28px; width: min(1180px, calc(100% - 40px)); margin: auto; }
-      .tk-portal, .tk-intro, .tk-marquees, .tk-hud { display: none !important; }
-      .tk-nebula { opacity: 1 !important; }
-      .tk-engine, .tk-finale { position: relative !important; opacity: 1 !important; transform: none !important; }
-      .tk-finale { margin-top: 32px; }
+      .showcase { height: auto !important; padding: 32px 0; }
+      .showcase-sticky { position: relative !important; top: 0 !important; height: auto !important; }
+      .sc-frame { clip-path: none !important; border-radius: 26px; width: min(1160px, calc(100% - 40px)); margin: auto; padding: 48px 0; }
+      .sc-elastic, .sc-engine, .sc-finale { position: relative !important; opacity: 1 !important; transform: none !important; }
+      .sc-engine, .sc-finale { margin-top: 32px; }
+      .sc-hud { display: none !important; }
     }
 
     @media (max-width: 900px) {
@@ -1315,79 +982,71 @@
     }
     @media (max-width: 640px) {
       .wrap { width: calc(100% - 28px); }
-      .top-bar-in { flex-wrap: wrap; gap: 8px 12px; }
-      .top-bar-acts { width: 100%; justify-content: space-between; }
+      .top-bar-copy { white-space: normal; }
       .steps { grid-template-columns: 1fr; }
-      .stage { border-radius: 24px; }
-      .kin-word { font-size: clamp(3.4rem, 18vw, 6.2rem); }
-      .takeover { height: 215vh; }
-      .tk-hud { gap: 8px; padding: 7px 12px; font-size: .64rem; }
-      .tk-bar { width: 38px; }
-      .tk-word { font-size: clamp(3.4rem, 18vw, 6.8rem); }
+      .stage { border-radius: 22px; }
+      .kin-word { font-size: clamp(3.3rem, 18vw, 6rem); }
+      .showcase { height: 200vh; }
+      .sc-word { font-size: clamp(3.4rem, 18vw, 6.4rem); }
+      .sc-hud { gap: 8px; padding: 6px 11px; font-size: .62rem; }
+      .sc-bar { width: 34px; }
     }
     @media (max-width: 380px) {
       .nav-inner { gap: 10px; }
-      .nav .pill { padding: 9px 13px; gap: 6px; font-size: .86rem; }
+      .nav .pill { padding: 8px 12px; font-size: .85rem; }
     }
   </style>
 </head>
 <body>
-  <!-- Dynamic Scroll-Reactive Background Atmosphere -->
-  <div class="scroll-atmos" id="scrollAtmos" data-chapter="hero" aria-hidden="true">
-    <span class="atmos-orb a" id="atmosOrbA"></span>
-    <span class="atmos-orb b" id="atmosOrbB"></span>
-  </div>
-
-  <!-- Home-only top announcement bar for the Extra Quiz game (cookie-dismissible) -->
+  <!-- Sleek Home-only Extra Quiz Announcement Bar (cookie-dismissible) -->
   <div class="top-bar" id="homeNoticeBar" role="region" aria-label="Announcement" hidden>
     <div class="wrap top-bar-in">
       <div class="top-bar-msg">
-        <span class="top-bar-ic" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11a4 4 0 0 1 3.9 4.9l-.9 4a2.4 2.4 0 0 1-4.2 1l-1.8-2.4H9.5l-1.8 2.4a2.4 2.4 0 0 1-4.2-1l-.9-4A4 4 0 0 1 6.5 8z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".7" fill="currentColor"/><circle cx="17.2" cy="13.5" r=".7" fill="currentColor"/></svg>
-        </span>
-        <span class="top-bar-tag">New game</span>
+        <span class="top-bar-tag">New</span>
         <span class="top-bar-copy"><b>Extra quiz at the bottom of every lecture:</b> 5 rounds from easy to extreme, a crossword, and your mark at the end.</span>
       </div>
       <div class="top-bar-acts">
-        <a class="top-bar-cta" href="https://interactive.forlab.me/subjects/1904102/">Play now <span aria-hidden="true">↗</span></a>
+        <a class="top-bar-cta" href="https://interactive.forlab.me/subjects/1904102/">Play ↗</a>
         <button class="top-bar-x" id="homeNoticeDismiss" type="button" aria-label="Dismiss announcement">×</button>
       </div>
     </div>
   </div>
 
-  <nav class="nav">
+  <nav class="nav" id="siteNav">
     <div class="wrap nav-inner">
       <a class="logo" href="/">For<i>Lab</i><span class="dot" aria-hidden="true"></span></a>
       <div class="nav-links">
-        <a href="#takeover">In motion</a>
-        <a href="#why">Why Forlab</a>
+        <a href="#showcase">In motion</a>
+        <a href="#why">Why ForLab</a>
         <a href="#path">Your path</a>
         <a href="#contact">Contact</a>
         <a href="https://github.com/8lay">GitHub ↗</a>
       </div>
+      <span class="nav-xp" id="navXp" hidden><b id="navXpLv">LVL 1</b><span id="navXpVal">0 XP</span></span>
       <a class="pill light" href="https://interactive.forlab.me/subjects/">Start learning <span aria-hidden="true">↗</span></a>
     </div>
     <div class="scroll-rail" aria-hidden="true"><i id="scrollRailFill"></i></div>
   </nav>
 
-  <main>
-    <!-- Cookie-powered Continue Where You Left Off + Live XP strip -->
-    <div class="wrap resume-wrap" id="resumeWrap" hidden>
-      <div class="resume-strip">
-        <div class="resume-left">
-          <span class="resume-badge" id="resumeBadge">RESUME</span>
-          <span class="resume-text" id="resumeText"></span>
-        </div>
-        <a class="pill" id="resumeLink" href="https://interactive.forlab.me/subjects/">Continue lecture <span aria-hidden="true">↗</span></a>
+  <!-- Minimal Single-Line Continue Reading Ribbon (cookie-powered) -->
+  <div class="resume-ribbon" id="resumeWrap" hidden>
+    <div class="wrap resume-in">
+      <div class="resume-left">
+        <span class="resume-dot" aria-hidden="true"></span>
+        <span class="resume-code" id="resumeBadge">LECTURE</span>
+        <span class="resume-title" id="resumeText"></span>
       </div>
+      <a class="resume-go" id="resumeLink" href="https://interactive.forlab.me/subjects/">Resume <span aria-hidden="true">↗</span></a>
     </div>
+  </div>
 
-    <!-- Kinetic Editorial Manifesto Hero with Jumping Spark Dot Protagonist -->
-    <section class="wrap hero-sec" data-atmos="hero">
+  <main>
+    <!-- Crisp Editorial Hero Stage -->
+    <section class="wrap hero-sec">
       <div class="stage" id="heroStage">
         <div class="stage-meta">
-          <span class="stage-hint"><i aria-hidden="true"></i> <span class="tag-hash">##</span> tap any word to jump the spark</span>
-          <span>12 interactive lectures · 1904102</span>
+          <span>Interactive learning studio</span>
+          <span>Visual · Tactile · Self-paced</span>
         </div>
 
         <div class="stage-grid">
@@ -1399,15 +1058,14 @@
               <span class="hw" data-w="3">not</span>
               <span class="hw" data-w="4">just</span>
               <span class="hw" data-w="5">watching.</span>
-              <span class="hero-spark-trail" id="sparkT3" aria-hidden="true"></span>
               <span class="hero-spark-trail" id="sparkT2" aria-hidden="true"></span>
               <span class="hero-spark-trail" id="sparkT1" aria-hidden="true"></span>
               <span class="hero-spark" id="heroSpark" aria-hidden="true"></span>
             </h1>
-            <p class="stage-copy">Forlab turns dense university slides into living, visual playgrounds. Flip bits, trace flowcharts, test your memory, and lock every concept in — one satisfying “aha” at a time.</p>
+            <p class="stage-copy">ForLab turns dense university slides into living, visual playgrounds. Flip bits, trace flowcharts, test your memory, and lock every concept in — one satisfying “aha” at a time.</p>
             <div class="stage-acts">
               <a class="pill on-stage" href="https://interactive.forlab.me/subjects/">Explore subjects <span aria-hidden="true">↗</span></a>
-              <a class="pill stage-ghost" href="#takeover">Watch it transform ↓</a>
+              <a class="pill stage-ghost" href="#showcase">See it in motion ↓</a>
             </div>
           </div>
 
@@ -1434,127 +1092,140 @@
             <div class="kin-word" id="heroWordmark" aria-hidden="true">
               <span class="kin-ch" style="--i:0">F</span><span class="kin-ch" style="--i:1">o</span><span class="kin-ch" style="--i:2">r</span><span class="kin-ch" style="--i:3">L</span><span class="kin-ch" style="--i:4">a</span><span class="kin-ch" style="--i:5">b</span><span class="kin-ch is-dot" style="--i:6">.</span>
             </div>
-            <div class="baseline-note">Visual lectures · Voice tutor · Active recall · XP &amp; Extra quiz games</div>
+            <div class="baseline-note">Visual lectures · Voice tutor · Active recall · Extra quiz games</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Scroll-Choreographed Full-Screen Spark Takeover Chapter -->
-    <section class="takeover" id="takeover" data-atmos="takeover" aria-label="Interactive learning in motion">
-      <div class="takeover-sticky" id="takeoverSticky">
-        <div class="tk-portal" id="tkPortal" aria-hidden="true"></div>
-        <div class="tk-nebula" id="tkNebula" aria-hidden="true"></div>
+    <!-- Crisp Vector Elastic Kinetic Showcase (human-md.ai inspired: zero pixelation at any zoom!) -->
+    <section class="showcase" id="showcase" aria-label="ForLab in motion">
+      <div class="showcase-sticky">
+        <div class="sc-frame" id="scFrame">
+          <div class="sc-inner">
 
-        <div class="tk-marquees" id="tkMarquees" aria-hidden="true">
-          <div class="tk-track" id="tkTrackA">SLIDES BECOME PLAYGROUNDS · INTERACTIVE BY DESIGN · LEARN IN MOTION · SLIDES BECOME PLAYGROUNDS · </div>
-          <div class="tk-track" id="tkTrackB">FLIP BITS · TRACE FLOWCHARTS · VOICE TUTOR · LEVEL UP WITH XP · FLIP BITS · TRACE FLOWCHARTS · </div>
-        </div>
-
-        <div class="tk-core">
-          <!-- Beat 1: Spark Ignition -->
-          <div class="tk-intro" id="tkIntro">
-            <span class="tk-intro-tag">## Keep scrolling · Spark takeover</span>
-            <span class="tk-intro-sub">One spark turns static notes into an interactive world.</span>
-          </div>
-
-          <!-- Beat 2: Self-Drawing Interactive Computing Engine -->
-          <div class="tk-engine" id="tkEngine">
-            <div class="tk-kicker">## Scroll-powered live studio</div>
-            <h2 class="tk-h2">Watch ideas <span class="tk-em">come alive</span> as you scroll.</h2>
-            <div class="tk-canvas">
-              <svg class="tk-svg" viewBox="0 0 820 190" fill="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="tkLineGrad" gradientUnits="userSpaceOnUse" x1="156" y1="95" x2="678" y2="95">
-                    <stop offset="0%" stop-color="#60a5fa"/>
-                    <stop offset="50%" stop-color="#ffb4c8"/>
-                    <stop offset="100%" stop-color="var(--stage-spark)"/>
-                  </linearGradient>
-                </defs>
-                <!-- Background guide rails -->
-                <path d="M 156 95 L 258 95" stroke="rgba(255,255,255,.14)" stroke-width="2.5" stroke-linecap="round"/>
-                <path d="M 412 95 L 502 95" stroke="rgba(255,255,255,.14)" stroke-width="2.5" stroke-linecap="round"/>
-                <path d="M 624 95 L 678 95" stroke="rgba(255,255,255,.14)" stroke-width="2.5" stroke-linecap="round"/>
-                <!-- Scroll-scrubbed self-drawing glowing paths -->
-                <path id="tkPath1" d="M 156 95 L 258 95" stroke="url(#tkLineGrad)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="106" stroke-dashoffset="106"/>
-                <path id="tkPath2" d="M 412 95 L 502 95" stroke="url(#tkLineGrad)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="94" stroke-dashoffset="94"/>
-                <path id="tkPath3" d="M 624 95 L 678 95" stroke="url(#tkLineGrad)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="58" stroke-dashoffset="58"/>
-
-                <!-- Node 1: INPUT / BINARY -->
-                <g class="tk-node" id="tkN1">
-                  <rect x="16" y="54" width="140" height="82" rx="18" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.28)" stroke-width="1.6"/>
-                  <text x="86" y="86" text-anchor="middle" fill="#93c5fd" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">01 · INPUT</text>
-                  <text x="86" y="114" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono,monospace" font-size="19" font-weight="700" id="tkSvgBin">0101₂</text>
-                </g>
-
-                <!-- Node 2: PROCESS / FLOW -->
-                <g class="tk-node" id="tkN2">
-                  <rect x="258" y="54" width="154" height="82" rx="18" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.28)" stroke-width="1.6"/>
-                  <text x="335" y="86" text-anchor="middle" fill="#ffb4c8" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">02 · VISUALIZE</text>
-                  <text x="335" y="114" text-anchor="middle" fill="#ffffff" font-family="IBM Plex Sans,sans-serif" font-size="17" font-weight="700">Voice + Sim</text>
-                </g>
-
-                <!-- Node 3: DECISION DIAMOND -->
-                <g class="tk-node" id="tkN3">
-                  <polygon points="563,34 624,95 563,156 502,95" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.28)" stroke-width="1.6"/>
-                  <text x="563" y="91" text-anchor="middle" fill="#fde68a" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">RECALL</text>
-                  <text x="563" y="109" text-anchor="middle" fill="#ffffff" font-family="IBM Plex Sans,sans-serif" font-size="13" font-weight="700">Clicked?</text>
-                </g>
-
-                <!-- Node 4: OUTPUT / XP -->
-                <g class="tk-node" id="tkN4">
-                  <rect x="678" y="54" width="126" height="82" rx="18" fill="rgba(18,158,126,.22)" stroke="#34d399" stroke-width="1.8"/>
-                  <text x="741" y="86" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">04 · WIN</text>
-                  <text x="741" y="114" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono,monospace" font-size="18" font-weight="700" id="tkSvgXp">+120 XP</text>
+            <!-- Beat 1: Elastic Geometric Stretching Vector Typography (human-md.ai inspired) -->
+            <div class="sc-elastic" id="scElastic">
+              <span class="sc-tag">Interactive typography · Pure vector motion</span>
+              <svg class="elastic-svg" viewBox="0 0 1000 220" fill="none" aria-hidden="true">
+                <!-- Baseline rail -->
+                <line x1="20" y1="194" x2="980" y2="194" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
+                <g id="elWordRoot" transform="translate(80 0)">
+                  <!-- F -->
+                  <rect x="24" y="44" width="24" height="136" rx="4" fill="#ffffff"/>
+                  <rect x="44" y="44" width="76" height="24" rx="4" fill="#ffffff"/>
+                  <rect x="44" y="99" width="60" height="22" rx="4" fill="#ffb4c8"/>
+                  <!-- Elastic stretching O-pill (flush y=44..180) -->
+                  <rect id="elOPill" x="160" y="56" width="72" height="112" rx="56" stroke="#ffffff" stroke-width="24" fill="none"/>
+                  <!-- R + L shift smoothly as O stretches -->
+                  <g id="elGroupRL" transform="translate(0 0)">
+                    <!-- R -->
+                    <rect x="272" y="44" width="24" height="136" rx="4" fill="#ffffff"/>
+                    <path d="M 284 56 H 332 A 28 28 0 0 1 332 112 H 284" stroke="#ffffff" stroke-width="24" stroke-linejoin="round" fill="none"/>
+                    <polygon points="312,114 338,114 374,180 347,180" fill="#ffffff"/>
+                    <!-- L (elastic stretching foot!) -->
+                    <rect x="408" y="44" width="24" height="136" rx="4" fill="#ffb4c8"/>
+                    <rect id="elLFoot" x="428" y="156" width="66" height="24" rx="4" fill="#ffb4c8"/>
+                    <!-- A + B + Spark shift smoothly as L stretches -->
+                    <g id="elGroupAB" transform="translate(0 0)">
+                      <!-- A -->
+                      <path d="M 559 44 H 587 L 632 180 H 605 L 594 146 H 552 L 541 180 H 514 Z M 559 124 H 587 L 573 76 Z" fill-rule="evenodd" fill="#ffb4c8"/>
+                      <!-- B -->
+                      <rect x="656" y="44" width="24" height="136" rx="4" fill="#ffb4c8"/>
+                      <path d="M 668 56 H 712 A 26 26 0 0 1 712 108 H 668" stroke="#ffb4c8" stroke-width="24" fill="none"/>
+                      <path d="M 668 112 H 718 A 28 28 0 0 1 718 168 H 668" stroke="#ffb4c8" stroke-width="24" fill="none"/>
+                      <!-- Playful bouncing vector tilted spark pill -->
+                      <g id="elSpark" transform="translate(804 162) rotate(-22)">
+                        <rect x="-24" y="-12" width="48" height="24" rx="12" fill="var(--stage-spark)"/>
+                      </g>
+                    </g>
+                  </g>
                 </g>
               </svg>
-              <div class="tk-telemetry">
-                <span>LIVE PIPELINE · 60FPS SCROLL SCRUB</span>
-                <span class="tk-bits-live" id="tkTelemetry">STATE: IGNITING SPARK</span>
+              <p class="sc-el-cap">Static slides stretch, unfold, and turn into systems you can actually manipulate.</p>
+            </div>
+
+            <!-- Beat 2: Crisp Self-Drawing Computing Pipeline -->
+            <div class="sc-engine" id="scEngine">
+              <span class="sc-tag">Live visual lectures</span>
+              <h2 class="sc-h2">Watch ideas <em>come alive</em> as you scroll.</h2>
+              <div class="sc-canvas">
+                <svg class="sc-svg" viewBox="0 0 820 190" fill="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="scLineGrad" gradientUnits="userSpaceOnUse" x1="156" y1="95" x2="678" y2="95">
+                      <stop offset="0%" stop-color="#60a5fa"/>
+                      <stop offset="50%" stop-color="#ffb4c8"/>
+                      <stop offset="100%" stop-color="var(--stage-spark)"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M 156 95 L 258 95" stroke="rgba(255,255,255,.15)" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M 412 95 L 502 95" stroke="rgba(255,255,255,.15)" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M 624 95 L 678 95" stroke="rgba(255,255,255,.15)" stroke-width="2.5" stroke-linecap="round"/>
+                  <path id="scPath1" d="M 156 95 L 258 95" stroke="url(#scLineGrad)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="106" stroke-dashoffset="106"/>
+                  <path id="scPath2" d="M 412 95 L 502 95" stroke="url(#scLineGrad)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="94" stroke-dashoffset="94"/>
+                  <path id="scPath3" d="M 624 95 L 678 95" stroke="url(#scLineGrad)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="58" stroke-dashoffset="58"/>
+
+                  <g class="sc-node" id="scN1">
+                    <rect x="16" y="54" width="140" height="82" rx="16" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.28)" stroke-width="1.6"/>
+                    <text x="86" y="86" text-anchor="middle" fill="#93c5fd" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">01 · INPUT</text>
+                    <text x="86" y="114" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono,monospace" font-size="19" font-weight="700" id="scSvgBin">0101₂</text>
+                  </g>
+                  <g class="sc-node" id="scN2">
+                    <rect x="258" y="54" width="154" height="82" rx="16" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.28)" stroke-width="1.6"/>
+                    <text x="335" y="86" text-anchor="middle" fill="#ffb4c8" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">02 · VISUALIZE</text>
+                    <text x="335" y="114" text-anchor="middle" fill="#ffffff" font-family="IBM Plex Sans,sans-serif" font-size="17" font-weight="700">Voice + Sim</text>
+                  </g>
+                  <g class="sc-node" id="scN3">
+                    <polygon points="563,34 624,95 563,156 502,95" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.28)" stroke-width="1.6"/>
+                    <text x="563" y="91" text-anchor="middle" fill="#fde68a" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">RECALL</text>
+                    <text x="563" y="109" text-anchor="middle" fill="#ffffff" font-family="IBM Plex Sans,sans-serif" font-size="13" font-weight="700">Clicked?</text>
+                  </g>
+                  <g class="sc-node" id="scN4">
+                    <rect x="678" y="54" width="126" height="82" rx="16" fill="rgba(18,158,126,.2)" stroke="#34d399" stroke-width="1.8"/>
+                    <text x="741" y="86" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">04 · WIN</text>
+                    <text x="741" y="114" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono,monospace" font-size="18" font-weight="700" id="scSvgXp">+120 XP</text>
+                  </g>
+                </svg>
+                <div class="sc-telemetry">
+                  <span>INTERACTIVE PIPELINE</span>
+                  <b id="scTelemetry">STATE: DECODING 0101₂</b>
+                </div>
               </div>
             </div>
-            <div class="tk-chips">
-              <span>Interactive Flowcharts</span>
-              <span>Instant Voice Tutor</span>
-              <span>Active Recall Blur</span>
-              <span>3D Flashcards</span>
-              <span>XP + Daily Streaks</span>
+
+            <!-- Beat 3: Clean Monumental "ForLab." Lockup -->
+            <div class="sc-finale" id="scFinale">
+              <div class="sc-word" id="scWord">
+                <span>For</span><span class="sc-lab">Lab</span><span class="sc-dot" aria-hidden="true"></span>
+              </div>
+              <p class="sc-sub">Built for the joy of understanding.</p>
             </div>
           </div>
 
-          <!-- Beat 3: Monumental "ForLab." Reveal -->
-          <div class="tk-finale" id="tkFinale">
-            <div class="tk-word" id="tkWord">
-              <span>For</span><span class="tk-accent">Lab</span><span class="tk-dot" aria-hidden="true"></span>
-            </div>
-            <p class="tk-sub">Built for the joy of understanding.</p>
+          <div class="sc-hud" aria-hidden="true">
+            <span class="sc-step on" data-s="0">01 Elastic</span>
+            <span class="sc-bar"><i id="scBarFill"></i></span>
+            <span class="sc-step" data-s="1">02 Engine</span>
+            <span class="sc-step" data-s="2">03 ForLab.</span>
           </div>
-        </div>
-
-        <div class="tk-hud" aria-hidden="true">
-          <span class="tk-step on" data-s="0">01 Spark</span>
-          <span class="tk-bar"><i id="tkBarFill"></i></span>
-          <span class="tk-step" data-s="1">02 Engine</span>
-          <span class="tk-step" data-s="2">03 ForLab.</span>
         </div>
       </div>
     </section>
 
-    <section class="wrap band" id="why" data-atmos="why">
+    <section class="wrap band" id="why">
       <div class="sec-head reveal">
         <div>
-          <div class="eyebrow">## The Forlab method</div>
+          <div class="eyebrow">The ForLab method</div>
           <h2>Learning should feel alive.</h2>
         </div>
-        <p>Every lecture is built as a kinetic journey: see the system move, touch the mechanics yourself, then prove it clicked with instant feedback.</p>
+        <p>Every lecture is built as a tactile journey: see the system move, touch the mechanics yourself, then prove it clicked with instant feedback.</p>
       </div>
 
       <div class="method-grid">
-        <article class="pillar reveal" data-tilt>
+        <article class="pillar reveal">
           <div>
             <div class="pillar-top"><span class="pillar-num">01</span><span class="pillar-tag">Live motion</span></div>
-            <div class="p-vis" aria-hidden="true" style="margin-top:18px">
-              <span class="p-packet"></span>
+            <div class="p-vis" aria-hidden="true" style="margin-top:16px">
               <div class="p-pipe">
                 <span class="p-node n1">INPUT</span><span class="p-arr">→</span><span class="p-node n2">PROCESS</span><span class="p-arr">→</span><span class="p-node n3">OUTPUT</span>
               </div>
@@ -1566,10 +1237,10 @@
           </div>
         </article>
 
-        <article class="pillar reveal" data-tilt>
+        <article class="pillar reveal">
           <div>
             <div class="pillar-top"><span class="pillar-num">02</span><span class="pillar-tag">Tap to test</span></div>
-            <div class="p-vis" style="margin-top:18px">
+            <div class="p-vis" style="margin-top:16px">
               <button type="button" class="p-switch on" id="demoSwitch" aria-pressed="true">Recall: ON</button>
               <button type="button" class="p-blur-chip is-blurred" id="demoBlur" aria-label="Tap to reveal blurred term"><span>Binary</span></button>
             </div>
@@ -1580,28 +1251,28 @@
           </div>
         </article>
 
-        <article class="pillar reveal" data-tilt>
+        <article class="pillar reveal">
           <div>
             <div class="pillar-top"><span class="pillar-num">03</span><span class="pillar-tag">Tap for XP</span></div>
-            <div class="p-vis" style="margin-top:18px">
+            <div class="p-vis" style="margin-top:16px">
               <button type="button" class="p-xp-btn" id="demoXpBtn">
-                <span id="demoXpLabel">✓ 11 / 12 mastered</span>
+                <span id="demoXpLabel">✓ Ready to master</span>
                 <span class="p-xp-pill">+25 XP</span>
               </button>
             </div>
           </div>
           <div>
             <h3>Make it stick</h3>
-            <p>Speed flashcards, XP &amp; streaks, streak-powered checks, final quizzes, and 5-round Extra Quiz games tell you immediately what clicked.</p>
+            <p>Speed flashcards, XP &amp; levels, streak-powered checks, final quizzes, and 5-round Extra Quiz games tell you immediately what clicked.</p>
           </div>
         </article>
       </div>
     </section>
 
-    <section class="wrap band" id="path" data-atmos="path">
+    <section class="wrap band" id="path">
       <div class="path-box reveal">
         <div>
-          <div class="eyebrow" style="color:var(--blush)">## Your next small win</div>
+          <div class="eyebrow" style="color:var(--blush)">Your next small win</div>
           <h2>Pick a subject. Follow the spark.</h2>
           <p class="p-lead">Step into interactive lectures built directly from your course slides — synced across devices with your theme, XP level, voice preference, and reading place.</p>
           <div class="steps">
@@ -1612,14 +1283,14 @@
           <a class="pill on-stage" href="https://interactive.forlab.me/subjects/">Browse all subjects <span aria-hidden="true">↗</span></a>
         </div>
 
-        <a class="course-spot" data-tilt href="https://interactive.forlab.me/subjects/1904102/">
+        <a class="course-spot" href="https://interactive.forlab.me/subjects/1904102/">
           <div>
-            <span class="cs-code"><i aria-hidden="true"></i> 1904102 · Live now</span>
+            <span class="cs-code"><i aria-hidden="true"></i> Featured course · Live now</span>
             <h3>English for Computing</h3>
-            <p>12 interactive lectures covering IT vocabulary, hardware, software, number systems, and algorithms &amp; flowcharting.</p>
+            <p>Interactive visual lectures covering IT vocabulary, hardware, software, number systems, and algorithms &amp; flowcharting.</p>
           </div>
           <div class="cs-chips">
-            <span>12 Lectures</span>
+            <span>Visual Lectures</span>
             <span>Voice Tutor</span>
             <span>XP &amp; Levels</span>
             <span>Extra Quiz Games</span>
@@ -1629,9 +1300,9 @@
       </div>
     </section>
 
-    <section class="wrap band" id="contact" data-atmos="contact">
+    <section class="wrap band" id="contact">
       <div class="contact reveal">
-        <div class="eyebrow">## Say hello</div>
+        <div class="eyebrow">Say hello</div>
         <h2>Have a thought to share?</h2>
         <p>Send a note, suggest a subject, or tell us what you want to learn next.</p>
         <form class="contact-form" id="contact-form">
@@ -1665,7 +1336,47 @@
   <script>
     var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    /* ---- 0. Harmonize kinetic wordmark with bright accents (Lime/Orange) vs deep accents (Cobalt/Violet) ---- */
+    /* ---- 0. Custom Silky Smooth Anchor Scroll (replaces abrupt browser jump!) ---- */
+    (function () {
+      var animId = null;
+      function cancel() { if (animId) { cancelAnimationFrame(animId); animId = null; } }
+      window.addEventListener("wheel", cancel, { passive: true });
+      window.addEventListener("touchstart", cancel, { passive: true });
+
+      function smoothScrollTo(targetY, duration) {
+        cancel();
+        if (REDUCED) { window.scrollTo(0, targetY); return; }
+        var startY = window.scrollY || window.pageYOffset || 0;
+        var diff = targetY - startY;
+        if (Math.abs(diff) < 2) return;
+        var start = performance.now();
+        var dur = duration || Math.min(920, Math.max(520, Math.abs(diff) * 0.42));
+        function easeInOutQuart(t) { return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2; }
+        function step(now) {
+          var t = Math.min(1, (now - start) / dur);
+          window.scrollTo(0, Math.round(startY + diff * easeInOutQuart(t)));
+          if (t < 1) animId = requestAnimationFrame(step);
+          else animId = null;
+        }
+        animId = requestAnimationFrame(step);
+      }
+
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest('a[href^="#"]');
+        if (!a) return;
+        var id = a.getAttribute("href").slice(1);
+        if (!id) return;
+        var target = document.getElementById(id);
+        if (!target) return;
+        e.preventDefault();
+        var navH = (document.getElementById("siteNav") || { offsetHeight: 68 }).offsetHeight;
+        var y = target.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - navH - 8;
+        smoothScrollTo(Math.max(0, y));
+        if (history.replaceState) history.replaceState(null, "", "#" + id);
+      });
+    })();
+
+    /* ---- 1. Harmonize Hero Wordmark + Pointer Spotlight ---- */
     (function () {
       var stage = document.getElementById("heroStage");
       if (!stage) return;
@@ -1679,7 +1390,6 @@
       syncStageWord();
       new MutationObserver(syncStageWord).observe(document.documentElement, { attributes: true, attributeFilter: ["style", "data-themed"] });
 
-      /* Pointer-reactive spotlight inside the hero stage */
       if (!REDUCED) {
         stage.addEventListener("pointermove", function (e) {
           var r = stage.getBoundingClientRect();
@@ -1689,26 +1399,21 @@
       }
     })();
 
-    /* ---- 1. Living Jumping Spark Dot Protagonist (hops along parabolic arcs over headline words!) ---- */
+    /* ---- 2. Crisp Jumping Spark Dot Protagonist ---- */
     (function () {
       if (REDUCED) return;
       var title = document.getElementById("heroTitle");
       var spark = document.getElementById("heroSpark");
       var anchor = document.getElementById("kinAnchor");
-      var trails = [document.getElementById("sparkT1"), document.getElementById("sparkT2"), document.getElementById("sparkT3")];
+      var trails = [document.getElementById("sparkT1"), document.getElementById("sparkT2")];
       if (!title || !spark || !anchor) return;
       var words = Array.prototype.slice.call(title.querySelectorAll(".hw"));
       if (!words.length) return;
 
-      /* Tour order: starts on doıng (2), leaps across every word, returns home to doıng */
       var tour = [2, 0, 1, 2, 3, 4, 5, 2];
-      var tourIdx = 0;
-      var curWord = 2;
-      var pos = { x: 0, y: 0, rot: -22, sx: 1, sy: 1 };
-      var history = [];
-      var flying = false;
-      var flight = null;
-      var timer = null;
+      var tourIdx = 0, curWord = 2;
+      var pos = { x: 0, y: 0, rot: -22 };
+      var history = [], flying = false, flight = null, timer = null;
 
       function targetFor(idx) {
         var tr = title.getBoundingClientRect();
@@ -1724,30 +1429,15 @@
         spark.style.opacity = "1";
         spark.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotate(" + rot.toFixed(1) + "deg) scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")";
         history.unshift({ x: x, y: y, rot: rot });
-        if (history.length > 10) history.length = 10;
+        if (history.length > 8) history.length = 8;
         for (var i = 0; i < trails.length; i++) {
           var h = history[(i + 1) * 2];
           if (trails[i] && h && flying) {
-            trails[i].style.opacity = String((0.42 - i * 0.12).toFixed(2));
-            trails[i].style.transform = "translate3d(" + h.x.toFixed(1) + "px," + h.y.toFixed(1) + "px,0) rotate(" + h.rot.toFixed(1) + "deg) scale(" + (0.86 - i * 0.16) + ")";
+            trails[i].style.opacity = String((0.32 - i * 0.12).toFixed(2));
+            trails[i].style.transform = "translate3d(" + h.x.toFixed(1) + "px," + h.y.toFixed(1) + "px,0) rotate(" + h.rot.toFixed(1) + "deg) scale(" + (0.85 - i * 0.18) + ")";
           } else if (trails[i]) {
             trails[i].style.opacity = "0";
           }
-        }
-      }
-
-      function burst(x, y) {
-        for (var i = 0; i < 4; i++) {
-          var p = document.createElement("span");
-          p.className = "spark-pop";
-          var ang = (-160 + i * 48 + Math.random() * 18) * Math.PI / 180;
-          var dist = 16 + Math.random() * 16;
-          p.style.setProperty("--x", x.toFixed(1) + "px");
-          p.style.setProperty("--y", y.toFixed(1) + "px");
-          p.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
-          p.style.setProperty("--dy", (Math.sin(ang) * dist).toFixed(1) + "px");
-          title.appendChild(p);
-          setTimeout(function (el) { el.remove(); }, 580, p);
         }
       }
 
@@ -1760,18 +1450,13 @@
       }
 
       function jumpTo(nextIdx) {
-        if (nextIdx === curWord && !flying) {
-          impactWord(nextIdx);
-          burst(pos.x, pos.y);
-          return;
-        }
+        if (nextIdx === curWord && !flying) { impactWord(nextIdx); return; }
         var from = { x: pos.x, y: pos.y };
         var to = targetFor(nextIdx);
-        var dx = to.x - from.x, dy = to.y - from.y;
-        var dist = Math.hypot(dx, dy);
-        var arcH = Math.min(135, Math.max(54, dist * 0.34));
+        var dist = Math.hypot(to.x - from.x, to.y - from.y);
+        var arcH = Math.min(120, Math.max(50, dist * 0.32));
         var ctrl = { x: (from.x + to.x) * 0.5, y: Math.min(from.y, to.y) - arcH };
-        var dur = Math.min(720, Math.max(440, 380 + dist * 0.55));
+        var dur = Math.min(680, Math.max(420, 360 + dist * 0.52));
         flying = true;
         flight = { from: from, ctrl: ctrl, to: to, start: performance.now(), dur: dur, targetIdx: nextIdx };
       }
@@ -1788,40 +1473,29 @@
       function frame(now) {
         if (flying && flight) {
           var t = Math.min(1, (now - flight.start) / flight.dur);
-          /* Smooth cubic ease with snappy apex */
           var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
           var inv = 1 - e;
           var x = inv * inv * flight.from.x + 2 * inv * e * flight.ctrl.x + e * e * flight.to.x;
           var y = inv * inv * flight.from.y + 2 * inv * e * flight.ctrl.y + e * e * flight.to.y;
-          /* Tangent direction for natural mid-air tilt */
           var tx = 2 * inv * (flight.ctrl.x - flight.from.x) + 2 * e * (flight.to.x - flight.ctrl.x);
           var ty = 2 * inv * (flight.ctrl.y - flight.from.y) + 2 * e * (flight.to.y - flight.ctrl.y);
-          var rot = Math.max(-42, Math.min(42, Math.atan2(ty, Math.abs(tx) + 40) * 48)) - 14 * (1 - Math.sin(t * Math.PI));
-          /* Squash & stretch along trajectory */
+          var rot = Math.max(-38, Math.min(38, Math.atan2(ty, Math.abs(tx) + 40) * 44)) - 14 * (1 - Math.sin(t * Math.PI));
           var stretch = Math.sin(t * Math.PI);
-          var sx = 1 + stretch * 0.34;
-          var sy = 1 - stretch * 0.22;
-          pos.x = x; pos.y = y; pos.rot = rot; pos.sx = sx; pos.sy = sy;
-          paintSpark(x, y, rot, sx, sy);
-
+          pos.x = x; pos.y = y; pos.rot = rot;
+          paintSpark(x, y, rot, 1 + stretch * 0.25, 1 - stretch * 0.16);
           if (t >= 1) {
             flying = false;
             curWord = flight.targetIdx;
             var exact = targetFor(curWord);
             pos.x = exact.x; pos.y = exact.y; pos.rot = -22;
-            paintSpark(pos.x, pos.y, -22, 1.24, 0.78);
+            paintSpark(pos.x, pos.y, -22, 1.18, 0.84);
             impactWord(curWord);
-            burst(pos.x, pos.y);
-            setTimeout(function () {
-              if (!flying) paintSpark(pos.x, pos.y, -22, 1, 1);
-            }, 120);
-            scheduleNext(curWord === 2 ? 2100 : 1250);
+            setTimeout(function () { if (!flying) paintSpark(pos.x, pos.y, -22, 1, 1); }, 110);
+            scheduleNext(curWord === 2 ? 2200 : 1300);
           }
         } else {
-          /* Gentle breathing bob while perched on the current word */
-          var bob = Math.sin(now * 0.0042) * 3.5;
-          var tilt = -22 + Math.sin(now * 0.0042) * 5;
-          paintSpark(pos.x, pos.y + bob, tilt, 1, 1);
+          var bob = Math.sin(now * 0.004) * 3;
+          paintSpark(pos.x, pos.y + bob, -22 + Math.sin(now * 0.004) * 4, 1, 1);
         }
         requestAnimationFrame(frame);
       }
@@ -1833,25 +1507,21 @@
         paintSpark(pos.x, pos.y, -22, 1, 1);
       }
 
-      /* Clicking any headline word commands the spark to jump directly onto it! */
       words.forEach(function (w, idx) {
-        w.addEventListener("click", function () {
-          clearTimeout(timer);
-          jumpTo(idx);
-        });
+        w.addEventListener("click", function () { clearTimeout(timer); jumpTo(idx); });
       });
 
       function start() {
         title.classList.add("is-alive");
         alignHome();
         requestAnimationFrame(frame);
-        scheduleNext(1400);
+        scheduleNext(1500);
       }
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
       window.addEventListener("resize", alignHome, { passive: true });
     })();
 
-    /* ---- 2. Magnetic Proximity Wave on Hero "ForLab." Baseline Wordmark ---- */
+    /* ---- 3. Magnetic Wave on Hero "ForLab." Baseline Wordmark ---- */
     (function () {
       if (REDUCED) return;
       var wm = document.getElementById("heroWordmark");
@@ -1860,10 +1530,8 @@
       wm.addEventListener("pointermove", function (e) {
         chars.forEach(function (ch) {
           var r = ch.getBoundingClientRect();
-          var cx = r.left + r.width * 0.5;
-          var dist = Math.abs(e.clientX - cx);
-          var amt = Math.max(0, 1 - dist / 160);
-          ch.style.transform = "translateY(" + (-amt * 16).toFixed(1) + "px) scaleY(" + (1 + amt * 0.1).toFixed(3) + ")";
+          var amt = Math.max(0, 1 - Math.abs(e.clientX - (r.left + r.width * 0.5)) / 150);
+          ch.style.transform = "translateY(" + (-amt * 14).toFixed(1) + "px) scaleY(" + (1 + amt * 0.08).toFixed(3) + ")";
         });
       }, { passive: true });
       wm.addEventListener("pointerleave", function () {
@@ -1871,32 +1539,32 @@
       });
     })();
 
-    /* ---- 3. Scroll-Choreographed Spark Takeover + Dynamic Background Atmosphere ---- */
+    /* ---- 4. Crisp Vector Elastic Showcase Choreography (zero raster scaling, zero pixelation!) ---- */
     (function () {
       var railFill = document.getElementById("scrollRailFill");
-      var atmos = document.getElementById("scrollAtmos");
-      var orbA = document.getElementById("atmosOrbA");
-      var orbB = document.getElementById("atmosOrbB");
-      var takeover = document.getElementById("takeover");
-      var portal = document.getElementById("tkPortal");
-      var nebula = document.getElementById("tkNebula");
-      var marquees = document.getElementById("tkMarquees");
-      var trackA = document.getElementById("tkTrackA");
-      var trackB = document.getElementById("tkTrackB");
-      var intro = document.getElementById("tkIntro");
-      var engine = document.getElementById("tkEngine");
-      var finale = document.getElementById("tkFinale");
-      var tkWord = document.getElementById("tkWord");
-      var barFill = document.getElementById("tkBarFill");
-      var steps = Array.prototype.slice.call(document.querySelectorAll(".tk-step"));
-      var p1 = document.getElementById("tkPath1");
-      var p2 = document.getElementById("tkPath2");
-      var p3 = document.getElementById("tkPath3");
-      var nodes = [document.getElementById("tkN1"), document.getElementById("tkN2"), document.getElementById("tkN3"), document.getElementById("tkN4")];
-      var svgBin = document.getElementById("tkSvgBin");
-      var svgXp = document.getElementById("tkSvgXp");
-      var telemetry = document.getElementById("tkTelemetry");
-      var sections = Array.prototype.slice.call(document.querySelectorAll("[data-atmos]"));
+      var showcase = document.getElementById("showcase");
+      var frame = document.getElementById("scFrame");
+      var elastic = document.getElementById("scElastic");
+      var engine = document.getElementById("scEngine");
+      var finale = document.getElementById("scFinale");
+      var scWord = document.getElementById("scWord");
+      var barFill = document.getElementById("scBarFill");
+      var steps = Array.prototype.slice.call(document.querySelectorAll(".sc-step"));
+      /* Pure SVG elastic vector elements */
+      var elWordRoot = document.getElementById("elWordRoot");
+      var elOPill = document.getElementById("elOPill");
+      var elGroupRL = document.getElementById("elGroupRL");
+      var elLFoot = document.getElementById("elLFoot");
+      var elGroupAB = document.getElementById("elGroupAB");
+      var elSpark = document.getElementById("elSpark");
+      /* Pipeline SVG elements */
+      var p1 = document.getElementById("scPath1");
+      var p2 = document.getElementById("scPath2");
+      var p3 = document.getElementById("scPath3");
+      var nodes = [document.getElementById("scN1"), document.getElementById("scN2"), document.getElementById("scN3"), document.getElementById("scN4")];
+      var svgBin = document.getElementById("scSvgBin");
+      var svgXp = document.getElementById("scSvgXp");
+      var telemetry = document.getElementById("scTelemetry");
 
       function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
       function invLerp(a, b, v) { return clamp((v - a) / (b - a), 0, 1); }
@@ -1907,149 +1575,108 @@
         var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         var sy = window.scrollY || window.pageYOffset || 0;
         var globalP = clamp(sy / maxScroll, 0, 1);
-
-        /* Scroll rail progress bar */
         if (railFill) railFill.style.transform = "scaleX(" + globalP.toFixed(4) + ")";
 
-        /* Ambient drifting orbs */
-        if (!REDUCED && orbA && orbB) {
-          orbA.style.transform = "translate3d(" + (globalP * 18).toFixed(1) + "vw," + (globalP * 26).toFixed(1) + "vh,0)";
-          orbB.style.transform = "translate3d(" + (-globalP * 22).toFixed(1) + "vw," + (-globalP * 20).toFixed(1) + "vh,0)";
-        }
+        if (REDUCED || !showcase || !frame) return;
+        var navH = (document.getElementById("siteNav") || { offsetHeight: 68 }).offsetHeight;
+        var tr = showcase.getBoundingClientRect();
+        var span = Math.max(1, showcase.offsetHeight - (window.innerHeight - navH));
+        var p = clamp((navH - tr.top) / span, 0, 1);
 
-        /* Dynamic background chapter detection */
-        if (atmos && sections.length) {
-          var mid = window.innerHeight * 0.48;
-          var activeChap = "hero";
-          for (var i = 0; i < sections.length; i++) {
-            var r = sections[i].getBoundingClientRect();
-            if (r.top <= mid && r.bottom >= mid * 0.4) {
-              activeChap = sections[i].getAttribute("data-atmos") || "hero";
-            }
-          }
-          if (atmos.getAttribute("data-chapter") !== activeChap) {
-            atmos.setAttribute("data-chapter", activeChap);
-          }
-        }
-
-        /* Sticky Full-Screen Spark Takeover Choreography */
-        if (REDUCED || !takeover || !portal) return;
-        var tr = takeover.getBoundingClientRect();
-        var span = Math.max(1, takeover.offsetHeight - window.innerHeight);
-        var p = clamp(-tr.top / span, 0, 1);
+        /* Crisp vector clip-path studio wipe: softly inset rounded card -> full-bleed viewport -> clean rounded exit */
+        var openAmt = invLerp(0.0, 0.14, p);
+        var closeAmt = invLerp(0.88, 1.0, p);
+        var insetAmt = Math.max(1 - openAmt, closeAmt);
+        var insY = (insetAmt * 4.5).toFixed(2);
+        var insX = (insetAmt * 4.0).toFixed(2);
+        var rad = Math.round(insetAmt * 28);
+        frame.style.clipPath = "inset(" + insY + "% " + insX + "% " + insY + "% " + insX + "% round " + rad + "px)";
 
         if (barFill) barFill.style.transform = "scaleX(" + p.toFixed(4) + ")";
-        var activeStep = p < 0.28 ? 0 : p < 0.7 ? 1 : 2;
+        var activeStep = p < 0.34 ? 0 : p < 0.7 ? 1 : 2;
         steps.forEach(function (s, idx) { s.classList.toggle("on", idx === activeStep); });
 
-        /* Phase 1 (0 -> 0.30): Tilted Spark Pill explodes to swallow the entire viewport */
-        var pGrow = invLerp(0.02, 0.30, p);
-        var scale = 1 + Math.pow(pGrow, 2.15) * 62;
-        var rot = -22 * (1 - pGrow);
-        var portalOpacity = 1 - invLerp(0.32, 0.44, p);
-        portal.style.transform = "rotate(" + rot.toFixed(1) + "deg) scale(" + scale.toFixed(2) + ")";
-        portal.style.opacity = portalOpacity.toFixed(3);
-
-        /* Beat 1 intro fades cleanly out as spark expands */
-        if (intro) {
-          var introOut = 1 - invLerp(0.04, 0.19, p);
-          intro.style.opacity = introOut.toFixed(3);
-          intro.style.transform = "scale(" + (1 + (1 - introOut) * 0.08).toFixed(3) + ")";
+        /* Beat 1 (0 -> 0.36): Elastic geometric vector FORLAB stretching (human-md.ai inspired!) */
+        if (elastic) {
+          var elOut = 1 - invLerp(0.28, 0.37, p);
+          elastic.style.opacity = elOut.toFixed(3);
+          elastic.style.transform = "translate3d(0," + (-(1 - elOut) * 28).toFixed(1) + "px,0)";
+          var stretchP = invLerp(0.0, 0.32, p);
+          var wave = Math.sin(stretchP * Math.PI);
+          var dO = wave * 68;
+          var dL = wave * 46;
+          /* Stretch SVG coords directly and keep whole wordmark dead-center -> 100% vector crisp at EVERY zoom! */
+          if (elOPill) elOPill.setAttribute("width", (72 + dO).toFixed(1));
+          if (elGroupRL) elGroupRL.setAttribute("transform", "translate(" + dO.toFixed(1) + " 0)");
+          if (elLFoot) elLFoot.setAttribute("width", (66 + dL).toFixed(1));
+          if (elGroupAB) elGroupAB.setAttribute("transform", "translate(" + dL.toFixed(1) + " 0)");
+          if (elWordRoot) elWordRoot.setAttribute("transform", "translate(" + (80 - (dO + dL) * 0.5).toFixed(1) + " 0)");
+          if (elSpark) {
+            var sx = 804 + Math.sin(stretchP * Math.PI * 2) * 14;
+            var syArc = 162 - Math.abs(Math.sin(stretchP * Math.PI * 2)) * 84;
+            var srot = -22 + Math.sin(stretchP * Math.PI * 2) * 24;
+            elSpark.setAttribute("transform", "translate(" + sx.toFixed(1) + " " + syArc.toFixed(1) + ") rotate(" + srot.toFixed(1) + ")");
+          }
         }
 
-        /* Deep kinetic midnight nebula takes over smoothly once the spark floods the screen */
-        var nebIn = invLerp(0.18, 0.34, p);
-        if (nebula) nebula.style.opacity = nebIn.toFixed(3);
-
-        /* Opposing kinetic typography tracks scrubbed by scroll */
-        if (marquees && trackA && trackB) {
-          marquees.style.opacity = (nebIn * 0.95).toFixed(3);
-          trackA.style.transform = "translate3d(" + (-p * 28).toFixed(2) + "%,0,0)";
-          trackB.style.transform = "translate3d(" + (-24 + p * 28).toFixed(2) + "%,0,0)";
-        }
-
-        /* Beat 2 (0.24 -> 0.70): Live Self-Drawing SVG Computing Engine */
+        /* Beat 2 (0.32 -> 0.72): Self-drawing SVG computing pipeline */
         if (engine) {
-          var engIn = invLerp(0.22, 0.34, p);
-          var engOut = 1 - invLerp(0.60, 0.70, p);
+          var engIn = invLerp(0.32, 0.42, p);
+          var engOut = 1 - invLerp(0.64, 0.73, p);
           var engVis = Math.min(engIn, engOut);
-          var engY = (1 - engIn) * 44 - (1 - engOut) * 42;
-          var engScale = 0.9 + engIn * 0.1 - (1 - engOut) * 0.06;
+          var engY = (1 - engIn) * 32 - (1 - engOut) * 28;
           engine.style.opacity = engVis.toFixed(3);
-          engine.style.transform = "translate3d(0," + engY.toFixed(1) + "px,0) scale(" + engScale.toFixed(3) + ")";
+          engine.style.transform = "translate3d(0," + engY.toFixed(1) + "px,0)";
 
-          /* Scrub SVG connector lines & node activation */
-          var drawP = invLerp(0.24, 0.58, p);
+          var drawP = invLerp(0.34, 0.64, p);
           if (p1) p1.style.strokeDashoffset = (106 * (1 - invLerp(0.0, 0.34, drawP))).toFixed(1);
           if (p2) p2.style.strokeDashoffset = (94 * (1 - invLerp(0.32, 0.68, drawP))).toFixed(1);
           if (p3) p3.style.strokeDashoffset = (58 * (1 - invLerp(0.66, 0.96, drawP))).toFixed(1);
 
           var thresholds = [0.02, 0.32, 0.64, 0.90];
-          nodes.forEach(function (n, idx) {
-            if (n) n.classList.toggle("is-lit", drawP >= thresholds[idx]);
-          });
+          nodes.forEach(function (n, idx) { if (n) n.classList.toggle("is-lit", drawP >= thresholds[idx]); });
 
-          /* Live binary & XP readout ticks smoothly with scroll */
           var binNum = Math.min(15, Math.floor(drawP * 15.9));
           var binStr = ("0000" + binNum.toString(2)).slice(-4);
           if (svgBin) svgBin.textContent = binStr + "₂";
           if (svgXp) svgXp.textContent = "+" + (25 + Math.round(drawP * 95)) + " XP";
           if (telemetry) {
             telemetry.textContent = drawP < 0.3 ? "STATE: DECODING " + binStr + "₂ (= " + binNum + ")"
-              : drawP < 0.64 ? "STATE: RUNNING VOICE + FLOWCHART SIM"
-              : drawP < 0.9 ? "STATE: ACTIVE RECALL CHECK PASSED"
+              : drawP < 0.64 ? "STATE: VOICE + FLOWCHART SIM"
+              : drawP < 0.9 ? "STATE: ACTIVE RECALL VERIFIED"
               : "STATE: MASTERY UNLOCKED · +120 XP";
           }
         }
 
-        /* Beat 3 (0.64 -> 1.00): Monumental "ForLab." Reveal */
-        if (finale && tkWord) {
-          var finIn = invLerp(0.64, 0.78, p);
-          var finScale = 0.8 + finIn * 0.22;
+        /* Beat 3 (0.68 -> 1.00): Clean monumental ForLab. elastic kerning lockup */
+        if (finale && scWord) {
+          var finIn = invLerp(0.68, 0.82, p);
           finale.style.opacity = finIn.toFixed(3);
-          finale.style.transform = "scale(" + finScale.toFixed(3) + ")";
-          var ls = (0.14 - finIn * 0.195).toFixed(3);
-          tkWord.style.letterSpacing = ls + "em";
+          finale.style.transform = "translate3d(0," + ((1 - finIn) * 22).toFixed(1) + "px,0)";
+          scWord.style.letterSpacing = (0.12 - finIn * 0.175).toFixed(3) + "em";
         }
       }
 
-      function onScroll() {
-        if (!ticking) { ticking = true; requestAnimationFrame(updateScroll); }
-      }
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(updateScroll); } }
       window.addEventListener("scroll", onScroll, { passive: true });
       window.addEventListener("resize", onScroll, { passive: true });
       updateScroll();
     })();
 
-    /* ---- 4. Scroll Reveal + 3D Pointer-Tilt Cards ---- */
+    /* ---- 5. Scroll Reveal ---- */
     (function () {
       var els = document.querySelectorAll(".reveal");
       if ("IntersectionObserver" in window && !REDUCED) {
         var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) {
-            if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-          });
+          entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
         }, { threshold: 0.12 });
         els.forEach(function (el) { io.observe(el); });
       } else {
         els.forEach(function (el) { el.classList.add("in"); });
       }
-
-      if (!REDUCED) {
-        document.querySelectorAll("[data-tilt]").forEach(function (card) {
-          card.addEventListener("pointermove", function (e) {
-            if (e.pointerType !== "mouse") return;
-            var r = card.getBoundingClientRect();
-            var rx = ((e.clientY - r.top) / r.height - 0.5) * -7;
-            var ry = ((e.clientX - r.left) / r.width - 0.5) * 7;
-            card.style.transform = "perspective(900px) rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg) translateY(-4px)";
-          }, { passive: true });
-          card.addEventListener("pointerleave", function () { card.style.transform = ""; });
-        });
-      }
     })();
 
-    /* ---- 5. Home-only Extra Quiz top announcement bar (cookie-dismissible) ---- */
+    /* ---- 6. Home-only Extra Quiz Announcement Bar ---- */
     (function () {
       var bar = document.getElementById("homeNoticeBar");
       var btn = document.getElementById("homeNoticeDismiss");
@@ -2062,43 +1689,54 @@
         bar.style.maxHeight = bar.offsetHeight + "px";
         void bar.offsetHeight;
         bar.classList.add("is-out");
-        setTimeout(function () { bar.hidden = true; }, 320);
+        setTimeout(function () { bar.hidden = true; }, 280);
       });
     })();
 
-    /* ---- 6. Cookie-powered Continue Where You Left Off + Live XP Level strip ---- */
+    /* ---- 7. Clean Navbar XP Pill + Single-Line Continue Reading Ribbon (decoupled!) ---- */
     (function () {
       var wrap = document.getElementById("resumeWrap");
       var badge = document.getElementById("resumeBadge");
       var text = document.getElementById("resumeText");
       var link = document.getElementById("resumeLink");
-      if (!wrap || !text || !link) return;
-      function paintTop() {
-        var last = window.ForlabCookies && window.ForlabCookies.getLast();
+      var navXp = document.getElementById("navXp");
+      var navXpLv = document.getElementById("navXpLv");
+      var navXpVal = document.getElementById("navXpVal");
+
+      function paintState() {
+        /* 1. XP lives cleanly in the navbar — never crammed into the Continue sentence */
         var xp = window.ForlabXP && window.ForlabXP.get();
-        if (!last && !(xp && xp.xp > 0)) return;
-        var xpTag = xp && xp.xp > 0
-          ? " <span class='xp-inline'><b>LVL " + xp.level + "</b>" + xp.rank + " · " + xp.xp + " XP" + (xp.streak ? " <span class='xp-sk'>🔥 " + xp.streak + "d</span>" : "") + "</span>"
-          : "";
-        if (last) {
-          badge.textContent = "LECTURE " + last.code;
-          var sec = last.section ? " · Section " + (last.section + 1) + (last.total ? " of " + last.total : "") : "";
-          text.innerHTML = "Continue where you left off: <b>" + (last.short ? last.short.replace(/[<>&]/g, "") : "Lecture " + last.code) + "</b>" + sec + xpTag;
-          link.href = last.url;
-          link.innerHTML = "Continue lecture <span aria-hidden='true'>↗</span>";
-        } else {
-          badge.textContent = "LEVEL " + xp.level;
-          text.innerHTML = "<b>" + xp.rank + "</b> · " + xp.current + " / " + xp.need + " XP to Level " + (xp.level + 1) + (xp.streak ? " · 🔥 " + xp.streak + "-day streak" : "");
-          link.href = "https://interactive.forlab.me/subjects/";
-          link.innerHTML = "Keep earning XP <span aria-hidden='true'>↗</span>";
+        if (navXp && navXpLv && navXpVal) {
+          if (xp && xp.xp > 0) {
+            navXpLv.textContent = "LVL " + xp.level;
+            navXpVal.textContent = xp.xp + " XP";
+            navXp.title = xp.rank + " · " + xp.current + " / " + xp.need + " XP to Level " + (xp.level + 1);
+            navXp.hidden = false;
+          } else {
+            navXp.hidden = true;
+          }
         }
-        wrap.hidden = false;
+        /* 2. Continue Reading ribbon shows ONLY the last lecture cleanly on one line */
+        var last = window.ForlabCookies && window.ForlabCookies.getLast();
+        if (wrap && badge && text && link) {
+          if (last) {
+            badge.textContent = "Lecture " + last.code;
+            var cleanShort = last.short ? last.short.replace(/[<>&]/g, "") : "Lecture " + last.code;
+            var sec = last.section ? " · Section " + (last.section + 1) + (last.total ? "/" + last.total : "") : "";
+            text.innerHTML = "<b>" + cleanShort + "</b>" + sec;
+            link.href = last.url;
+            wrap.hidden = false;
+          } else {
+            wrap.hidden = true;
+          }
+        }
       }
-      paintTop();
-      window.addEventListener("forlab:xp", paintTop);
+      paintState();
+      window.addEventListener("forlab:xp", paintState);
+      window.addEventListener("forlab:progress", paintState);
     })();
 
-    /* ---- 7. Interactive Mini-Labs (Hero 4-bit binary + Active Recall + Live XP demo) ---- */
+    /* ---- 8. Interactive Mini-Labs ---- */
     (function () {
       var wrap = document.getElementById("mlBits");
       var binEl = document.getElementById("mlBin");
@@ -2118,9 +1756,7 @@
           sumEl.textContent = parts.length ? parts.join(" + ") : "All off";
           decEl.textContent = "= " + total;
           if (pop) {
-            decEl.classList.remove("bump");
-            void decEl.offsetWidth;
-            decEl.classList.add("bump");
+            decEl.classList.remove("bump"); void decEl.offsetWidth; decEl.classList.add("bump");
             setTimeout(function () { decEl.classList.remove("bump"); }, 220);
           }
         }
@@ -2133,7 +1769,6 @@
         updateBits(false);
       }
 
-      /* Card 02: Recall Mode toggle + interactive blur-and-tap term */
       var sw = document.getElementById("demoSwitch");
       var bl = document.getElementById("demoBlur");
       if (sw && bl) {
@@ -2143,24 +1778,21 @@
           sw.textContent = on ? "Recall: ON" : "Recall: OFF";
           bl.classList.toggle("is-blurred", on);
         });
-        bl.addEventListener("click", function () {
-          bl.classList.toggle("is-blurred");
-        });
+        bl.addEventListener("click", function () { bl.classList.toggle("is-blurred"); });
       }
 
-      /* Card 03: Interactive +25 XP demo button */
       var xpBtn = document.getElementById("demoXpBtn");
       var xpLbl = document.getElementById("demoXpLabel");
       if (xpBtn && xpLbl) {
-        var count = 11;
+        var step = 0;
         xpBtn.addEventListener("click", function () {
-          count = count >= 12 ? 1 : count + 1;
-          xpLbl.textContent = count === 12 ? "★ 12 / 12 LEVEL UP!" : "✓ " + count + " / 12 mastered";
+          step = (step + 1) % 3;
+          xpLbl.textContent = step === 0 ? "✓ Ready to master" : step === 1 ? "✓ Concept locked in" : "★ Level up!";
         });
       }
     })();
 
-    /* ---- 8. Contact form ---- */
+    /* ---- 9. Contact form ---- */
     const contactForm = document.querySelector("#contact-form");
     const formStatus = document.querySelector("#form-status");
     const shareEmail = document.querySelector("#share-email");
