@@ -40,7 +40,7 @@ def main():
 
     index = {}
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True, args=["--disable-dev-shm-usage"])
+        browser = p.chromium.launch(headless=True, args=["--disable-dev-shm-usage", "--disable-gpu"])
         page = browser.new_page(viewport={"width": 1280, "height": 900})
         page.add_init_script("window.FORLAB_GATE = false;")
 
