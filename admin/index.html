@@ -996,7 +996,7 @@
     try { folded = new Set(JSON.parse(localStorage.getItem(FOLD) || "[]")); } catch (e) { /* storage blocked */ }
     function renderUsers() {
       const q = $("#user-search").value.trim().toLowerCase(), qr = refKey(q);
-      const shown = users.filter((u) => !q || u.username.toLowerCase().includes(q) || (qr && refKey(u.ref).includes(qr)));
+      const shown = users.filter((u) => !q || u.username.toLowerCase().includes(q) || (qr && refKey(u.ref).includes(qr)) || (u.referral && u.referral.toLowerCase().includes(q)));
       $("#n-users").textContent = users.length || "";
       const online = users.filter((u) => u.online).length;
       $("#users-count").textContent = (q ? `${shown.length} of ${users.length} accounts match.` : `${users.length} account${users.length === 1 ? "" : "s"}, grouped by role.`) +
@@ -1106,6 +1106,7 @@
         metaItem("Last seen", u.online ? "Now" : u.lastSeenAt ? when(u.lastSeenAt) : "—"),
         metaItem("Reference", `Ref. ${u.ref}`),
         metaItem("Account ID", u.id),
+        metaItem("Referral", u.referral || "Direct"),
         metaItem("Account status", acc, accCls),
         metaItem("Network", net, netCls),
         metaItem("Strikes", `${u.strikes || 0} of ${u.strikeLimit || 3}`, u.strikes ? "bad" : ""),

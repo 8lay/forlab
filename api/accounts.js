@@ -20,13 +20,64 @@ import { BAN_DURATIONS } from "./guard.js";
 const scrypt = promisify(crypto.scrypt);
 
 const TOKEN_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
+const AUTH_COOKIE = "forlab_auth";
 const MAX_DATA_CHARS = 60000;
 const USERNAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]{2,23}$/;
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 128;
 const KEY_PATTERN = /^[A-Za-z0-9_.:-]{1,40}$/;
+const REFERRAL_PATTERN = /^[A-Za-z0-9._:@/-]{1,64}$/;
 /* the roles an account can have; a new account is a Student */
 export const ROLES = ["admin", "qa", "student"];
+
+function parseCookie(header, name) {
+  if (typeof header !== "string" || !header) return null;
+  for (const part of header.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx === -1) continue;
+    if (part.slice(0, idx).trim() === name) {
+      try { return decodeURIComponent(part.slice(idx + 1).trim()); } catch { return null; }
+    }
+  }
+  return null;
+}
+
+function tokenFromRequest(req) {
+  const authorization = req.headers.authorization ?? "";
+  if (authorization.startsWith("Bearer ")) return authorization.slice("Bearer ".length);
+  return parseCookie(req.headers.cookie, AUTH_COOKIE);
+}
+
+function authCookieAttrs(req, maxAgeSeconds) {
+  const host = String(req.headers.host || "").split(":")[0].toLowerCase();
+  const isForlab = /(^|\.)forlab\.me$/.test(host);
+  const secure = req.secure || req.headers["x-forwarded-proto"] === "https" || isForlab;
+  const parts = [`Path=/`, `Max-Age=${maxAgeSeconds}`, "HttpOnly"];
+  if (isForlab) {
+    parts.push("Domain=.forlab.me", "SameSite=Lax");
+  } else if (secure) {
+    parts.push("SameSite=None");
+  } else {
+    parts.push("SameSite=Lax");
+  }
+  if (secure) parts.push("Secure");
+  return parts.join("; ");
+}
+
+function setAuthCookie(req, res, token) {
+  const maxAge = Math.floor(TOKEN_LIFETIME_MS / 1000);
+  res.append("Set-Cookie", `${AUTH_COOKIE}=${encodeURIComponent(token)}; ${authCookieAttrs(req, maxAge)}`);
+}
+
+function clearAuthCookie(req, res) {
+  res.append("Set-Cookie", `${AUTH_COOKIE}=; ${authCookieAttrs(req, 0)}`);
+}
+
+function cleanReferral(value) {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim().slice(0, 64);
+  return trimmed && REFERRAL_PATTERN.test(trimmed) ? trimmed : null;
+}
 
 
 function safeEqual(left, right) {
@@ -281,8 +332,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
 
   function authed(handler) {
     return route(async (req, res, collection) => {
-      const authorization = req.headers.authorization ?? "";
-      const token = authorization.startsWith("Bearer ") ? authorization.slice("Bearer ".length) : null;
+      const token = tokenFromRequest(req);
       const claims = readToken(token);
       const user = claims ? await collection.findOne({ _id: new ObjectId(claims.id) }) : null;
       if (!user || (user.tokenVersion ?? 0) !== claims.v) {
@@ -430,6 +480,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     }
 
     const now = new Date();
+    const referral = cleanReferral(req.body && req.body.referral);
     const user = {
       username: credentials.username,
       usernameKey: credentials.username.toLowerCase(),
@@ -442,7 +493,8 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
       ipKey: ipKeyOf(req),
       signupKey: ipKeyOf(req),
       role: "student",
-      lastSeenAt: Date.now()
+      lastSeenAt: Date.now(),
+      ...(referral ? { referral } : {})
     };
 
     try {
@@ -455,7 +507,9 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
       throw error;
     }
 
-    return res.status(201).json(session(user));
+    const out = session(user);
+    setAuthCookie(req, res, out.token);
+    return res.status(201).json(out);
   }));
 
   app.post("/api/account/login", loginLimiter, accountLimiter, route(async (req, res, collection) => {
@@ -483,8 +537,15 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
       return refuseBlocked(res, block);
     }
     await touch(collection, user, req);
-    return res.json(session(user));
+    const out = session(user);
+    setAuthCookie(req, res, out.token);
+    return res.json(out);
   }));
+
+  app.post("/api/account/logout", (_req, res) => {
+    clearAuthCookie(_req, res);
+    return res.json({ ok: true });
+  });
 
   /* body: { tab: "<random id of the open page>", away: true when the page is closing } */
   app.post("/api/account/ping", pingLimiter, authed(async (req, res, collection, user) => {
@@ -574,7 +635,9 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
         { _id: user._id },
         { $set: { password: await hashPassword(newPassword), tokenVersion, updatedAt: new Date() } }
     );
-    return res.json(session({ ...user, tokenVersion }));
+    const out = session({ ...user, tokenVersion });
+    setAuthCookie(req, res, out.token);
+    return res.json(out);
   }));
 
   app.delete("/api/account", loginLimiter, authed(async (req, res, collection, user) => {
@@ -583,14 +646,14 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
       return res.status(401).json({ error: "Password is wrong" });
     }
     await collection.deleteOne({ _id: user._id });
+    clearAuthCookie(req, res);
     return res.json({ deleted: true });
   }));
 
   /* the signed-in user behind a request, or null; used by other routes */
   async function userFromRequest(req) {
     if (!getSecret()) return null;
-    const authorization = req.headers.authorization ?? "";
-    const claims = readToken(authorization.startsWith("Bearer ") ? authorization.slice("Bearer ".length) : null);
+    const claims = readToken(tokenFromRequest(req));
     if (!claims) return null;
     const collection = await users();
     const user = collection ? await collection.findOne({ _id: new ObjectId(claims.id) }) : null;
@@ -612,7 +675,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     if (!getSecret()) return [];
     const collection = await users();
     if (!collection) return [];
-    const list = await collection.find({}, { projection: { username: 1, createdAt: 1, lastSeenAt: 1, ipKey: 1, block: 1, role: 1, strikes: 1, strikeLog: 1, strikeRecord: 1, strikeBlocks: 1, infractions: 1 } }).toArray();
+    const list = await collection.find({}, { projection: { username: 1, createdAt: 1, lastSeenAt: 1, ipKey: 1, block: 1, role: 1, referral: 1, strikes: 1, strikeLog: 1, strikeRecord: 1, strikeBlocks: 1, infractions: 1 } }).toArray();
     /* online first, then newest activity first */
     const lastOf = (u) => Math.max(u.lastSeenAt || 0, onlineInfo(u._id).heardAt || 0);
     list.sort((a, b) => (onlineInfo(b._id).online - onlineInfo(a._id).online) || (lastOf(b) - lastOf(a)));
@@ -621,6 +684,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
       username: user.username,
       ref: refFor(user),
       mark: markFor(user),
+      referral: user.referral ?? null,
       createdAt: user.createdAt ?? null,
       lastSeenAt: Math.max(user.lastSeenAt || 0, onlineInfo(user._id).heardAt || 0) || null,
       online: onlineInfo(user._id).online,
