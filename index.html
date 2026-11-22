@@ -536,14 +536,18 @@
     }
 
     /* =========================================================================
-       CRISP VECTOR ELASTIC SHOWCASE (#showcase) — Inspired by human-md.ai
-       Zero raster scaling, zero pixelation at any zoom level (25% -> 400%),
-       zero sudden black background flashes behind the hero!
-       Uses pure vector SVG + CSS clip-path: inset(...) studio curtain wipe.
+       PURE-VECTOR ZOOMING SMALL TILE + KINETIC STUDIO SHOWCASE (#showcase)
+       - Keeps the iconic small tilted spark pill zooming to fill the screen,
+         rendered as native SVG vector geometry (ZERO bitmap scale pixelation at
+         any browser zoom level 25% -> 400%!).
+       - Zero page background flash behind the hero.
+       - Layers cool human-md.ai-inspired elastic FORLAB typography, floating
+         studio motifs, opposing parallax type, self-drawing pipeline, and
+         monumental ForLab. finale right on top.
        ========================================================================= */
     .showcase {
       position: relative;
-      height: 225vh;
+      height: 285vh;
       margin: 8px 0 18px;
     }
     .showcase-sticky {
@@ -554,19 +558,59 @@
       display: grid;
       place-items: center;
       overflow: hidden;
+      isolation: isolate;
     }
-    /* Crisp vector studio curtain: starts cleanly inset inside page margins and wipes edge-to-edge */
-    .sc-frame {
-      position: relative;
+    /* Full-bleed native vector SVG for the zooming small tilted spark tile */
+    .tk-portal-svg {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
-      background: var(--t-panel, #0d1428);
+      z-index: 1;
+      pointer-events: none;
+    }
+    /* Beat 0: Crisp intro framing around the small tilted pill before it zooms */
+    .sc-intro {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 138px;
+      text-align: center;
+      pointer-events: none;
+      padding: 0 24px;
+    }
+    .sc-intro-top {
+      font: 700 .76rem/1.2 var(--mono);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--t-muted, var(--muted));
+    }
+    .sc-intro-bot {
+      font-size: clamp(1rem, 1.9vw, 1.24rem);
+      font-weight: 600;
+      letter-spacing: -.015em;
+      color: var(--t-ink, var(--ink));
+      max-width: 30ch;
+    }
+
+    /* Full-viewport studio canvas that blooms inside the zoomed-in vector tile */
+    .sc-frame {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      background: #0b1122;
       color: #f8fafc;
-      clip-path: inset(4% 4% 4% 4% round 28px);
+      opacity: 0;
       overflow: hidden;
       display: grid;
       place-items: center;
       isolation: isolate;
+      pointer-events: none;
     }
     /* Subtle cohesive accent architectural wash (stays inside .sc-frame — never flashes page bg!) */
     .sc-frame::before {
@@ -575,13 +619,70 @@
       inset: 0;
       z-index: 0;
       background:
-        linear-gradient(135deg, color-mix(in srgb, var(--stage-bg) 36%, transparent) 0%, transparent 55%),
-        radial-gradient(ellipse 65% 55% at 88% 85%, color-mix(in srgb, var(--stage-spark) 18%, transparent), transparent 65%);
+        radial-gradient(60% 56% at 18% 22%, color-mix(in srgb, var(--stage-bg) 44%, transparent), transparent 66%),
+        radial-gradient(54% 50% at 84% 80%, color-mix(in srgb, var(--stage-spark) 28%, transparent), transparent 68%);
       pointer-events: none;
     }
+    /* Opposing oversized ghost typography bands scrubbed smoothly by scroll */
+    .sc-marquees {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 46px 0 64px;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .sc-track {
+      white-space: nowrap;
+      font: 700 clamp(2.4rem, 6.2vw, 5.4rem)/1 var(--sans);
+      letter-spacing: -.045em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .048);
+      user-select: none;
+    }
+    /* Floating human-md.ai-inspired crisp geometric studio badges layered around Beat 1 */
+    .sc-floats {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .sc-chip {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .065);
+      border: 1px solid rgba(255, 255, 255, .16);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font: 600 .78rem/1 var(--mono);
+      letter-spacing: .02em;
+      color: rgba(248, 250, 252, .9);
+      box-shadow: 0 10px 28px rgba(4, 8, 20, .28);
+      white-space: nowrap;
+    }
+    .sc-chip i {
+      width: 9px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--stage-spark);
+      transform: rotate(-22deg);
+      flex: none;
+    }
+    .sc-chip.c1 { top: 14%; left: 7%; }
+    .sc-chip.c2 { top: 17%; right: 8%; }
+    .sc-chip.c3 { bottom: 19%; left: 9%; }
+    .sc-chip.c4 { bottom: 17%; right: 7%; }
+
     .sc-inner {
       position: relative;
-      z-index: 2;
+      z-index: 3;
       width: min(1120px, calc(100% - 48px));
       height: 100%;
       display: grid;
@@ -592,12 +693,14 @@
     .sc-elastic {
       position: absolute;
       inset: 0;
+      padding: 24px 0 56px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: clamp(16px, 3vh, 28px);
+      gap: clamp(14px, 2.6vh, 26px);
       text-align: center;
+      opacity: 0;
     }
     .sc-tag {
       font: 600 .74rem/1.3 var(--mono);
@@ -606,14 +709,15 @@
       color: var(--blush);
     }
     .elastic-svg {
-      width: min(920px, 100%);
+      width: min(980px, 100%);
+      max-height: 36vh;
       height: auto;
       display: block;
       overflow: visible;
     }
     .sc-el-cap {
       margin: 0;
-      font-size: clamp(1.05rem, 1.9vw, 1.36rem);
+      font-size: clamp(1.02rem, 1.8vw, 1.32rem);
       color: rgba(248, 250, 252, .78);
       max-width: 44ch;
     }
@@ -666,7 +770,7 @@
     }
     .sc-telemetry b { color: #ffffff; }
 
-    /* Beat 3: Clean Monumental "ForLab." Elastic Lockup */
+    /* Beat 3: Clean Monumental "ForLab." Elastic Lockup + Subtle Pulse Rings */
     .sc-finale {
       position: absolute;
       inset: 0;
@@ -679,16 +783,18 @@
       pointer-events: none;
     }
     .sc-word {
+      position: relative;
       display: inline-flex;
       align-items: baseline;
       font-weight: 700;
       font-size: clamp(4rem, 16vw, 13.6rem);
-      line-height: .88;
+      line-height: .94;
       letter-spacing: -.055em;
       color: #ffffff;
     }
     .sc-word .sc-lab { color: var(--blush); }
     .sc-word .sc-dot {
+      position: relative;
       display: inline-block;
       width: .165em;
       height: .10em;
@@ -696,6 +802,18 @@
       background: var(--stage-spark);
       margin-left: .04em;
       transform: translateY(-.04em) rotate(-22deg);
+    }
+    .sc-word .sc-dot::after {
+      content: "";
+      position: absolute;
+      inset: -12px;
+      border-radius: 999px;
+      border: 1.5px solid color-mix(in srgb, var(--stage-spark) 55%, transparent);
+      animation: dot-ring 2.6s ease-out infinite;
+    }
+    @keyframes dot-ring {
+      0% { transform: scale(.7); opacity: .75; }
+      100% { transform: scale(2.4); opacity: 0; }
     }
     .sc-sub {
       margin: 16px 0 0;
@@ -726,6 +844,7 @@
     .sc-step.on { color: #ffffff; }
     .sc-bar { width: 54px; height: 3.5px; border-radius: 99px; background: rgba(255, 255, 255, .18); overflow: hidden; }
     .sc-bar i { display: block; width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0); background: var(--stage-spark); }
+    @media (max-width: 820px) { .sc-floats { display: none; } }
 
     /* ---- Scroll Reveal ---- */
     .reveal { opacity: 0; transform: translateY(22px); transition: opacity .62s var(--ease), transform .68s var(--ease); }
@@ -970,7 +1089,8 @@
       #heroTitle.is-alive .kin-i::after { opacity: 1 !important; }
       .showcase { height: auto !important; padding: 32px 0; }
       .showcase-sticky { position: relative !important; top: 0 !important; height: auto !important; }
-      .sc-frame { clip-path: none !important; border-radius: 26px; width: min(1160px, calc(100% - 40px)); margin: auto; padding: 48px 0; }
+      .tk-portal-svg, .sc-intro, .sc-marquees, .sc-floats { display: none !important; }
+      .sc-frame { opacity: 1 !important; clip-path: none !important; border-radius: 26px; width: min(1160px, calc(100% - 40px)); margin: auto; padding: 48px 0; }
       .sc-elastic, .sc-engine, .sc-finale { position: relative !important; opacity: 1 !important; transform: none !important; }
       .sc-engine, .sc-finale { margin-top: 32px; }
       .sc-hud { display: none !important; }
@@ -1098,10 +1218,36 @@
       </div>
     </section>
 
-    <!-- Crisp Vector Elastic Kinetic Showcase (human-md.ai inspired: zero pixelation at any zoom!) -->
+    <!-- Pure-Vector Zooming Small Tile + Kinetic Studio Showcase (zero pixelation at any zoom!) -->
     <section class="showcase" id="showcase" aria-label="ForLab in motion">
       <div class="showcase-sticky">
+        <!-- Native vector zooming small tilted spark tile: updates x/y/width/height/rx directly (never scale() pixelated!) -->
+        <svg class="tk-portal-svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect id="tkPortalHalo" x="752" y="468" width="96" height="64" rx="32" fill="var(--stage-spark)" opacity=".22" transform="rotate(-22 800 500)"/>
+          <rect id="tkPortalRect" x="766" y="482" width="68" height="36" rx="18" fill="var(--stage-spark)" transform="rotate(-22 800 500)"/>
+        </svg>
+
+        <!-- Beat 0: Crisp intro framing around the small tilted pill -->
+        <div class="sc-intro" id="scIntro" aria-hidden="true">
+          <span class="sc-intro-top" id="scIntroTop">Scroll to ignite</span>
+          <span class="sc-intro-bot" id="scIntroBot">One spark turns static slides into living labs.</span>
+        </div>
+
         <div class="sc-frame" id="scFrame">
+          <!-- Opposing kinetic ghost typography bands -->
+          <div class="sc-marquees" aria-hidden="true">
+            <div class="sc-track" id="scTrackA">LEARN BY DOING · TOUCH THE IDEA · SEE IT MOVE · LEARN BY DOING · TOUCH THE IDEA</div>
+            <div class="sc-track" id="scTrackB">VISUAL LECTURES · VOICE TUTOR · ACTIVE RECALL · VISUAL LECTURES · VOICE TUTOR</div>
+          </div>
+
+          <!-- Floating human-md.ai-inspired geometric studio badges layered around Beat 1 -->
+          <div class="sc-floats" id="scFloats" aria-hidden="true">
+            <span class="sc-chip c1" id="scC1"><i></i> 0101₂ → 5</span>
+            <span class="sc-chip c2" id="scC2"><i></i> ⚡ +25 XP</span>
+            <span class="sc-chip c3" id="scC3"><i></i> if (clicked)</span>
+            <span class="sc-chip c4" id="scC4"><i></i> ↺ Active Recall</span>
+          </div>
+
           <div class="sc-inner">
 
             <!-- Beat 1: Elastic Geometric Stretching Vector Typography (human-md.ai inspired) -->
@@ -1203,10 +1349,11 @@
           </div>
 
           <div class="sc-hud" aria-hidden="true">
-            <span class="sc-step on" data-s="0">01 Elastic</span>
+            <span class="sc-step on" data-s="0">01 Spark</span>
             <span class="sc-bar"><i id="scBarFill"></i></span>
-            <span class="sc-step" data-s="1">02 Engine</span>
-            <span class="sc-step" data-s="2">03 ForLab.</span>
+            <span class="sc-step" data-s="1">02 Elastic</span>
+            <span class="sc-step" data-s="2">03 Engine</span>
+            <span class="sc-step" data-s="3">04 ForLab.</span>
           </div>
         </div>
       </div>
@@ -1539,11 +1686,25 @@
       });
     })();
 
-    /* ---- 4. Crisp Vector Elastic Showcase Choreography (zero raster scaling, zero pixelation!) ---- */
+    /* ---- 4. Pure-Vector Zooming Small Tile + Kinetic Studio Showcase Choreography ---- */
     (function () {
       var railFill = document.getElementById("scrollRailFill");
       var showcase = document.getElementById("showcase");
+      var portalRect = document.getElementById("tkPortalRect");
+      var portalHalo = document.getElementById("tkPortalHalo");
+      var intro = document.getElementById("scIntro");
+      var introTop = document.getElementById("scIntroTop");
+      var introBot = document.getElementById("scIntroBot");
       var frame = document.getElementById("scFrame");
+      var trackA = document.getElementById("scTrackA");
+      var trackB = document.getElementById("scTrackB");
+      var floats = document.getElementById("scFloats");
+      var chips = [
+        document.getElementById("scC1"),
+        document.getElementById("scC2"),
+        document.getElementById("scC3"),
+        document.getElementById("scC4")
+      ];
       var elastic = document.getElementById("scElastic");
       var engine = document.getElementById("scEngine");
       var finale = document.getElementById("scFinale");
@@ -1568,6 +1729,7 @@
 
       function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
       function invLerp(a, b, v) { return clamp((v - a) / (b - a), 0, 1); }
+      function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
       var ticking = false;
       function updateScroll() {
@@ -1583,25 +1745,72 @@
         var span = Math.max(1, showcase.offsetHeight - (window.innerHeight - navH));
         var p = clamp((navH - tr.top) / span, 0, 1);
 
-        /* Crisp vector clip-path studio wipe: softly inset rounded card -> full-bleed viewport -> clean rounded exit */
-        var openAmt = invLerp(0.0, 0.14, p);
-        var closeAmt = invLerp(0.88, 1.0, p);
-        var insetAmt = Math.max(1 - openAmt, closeAmt);
-        var insY = (insetAmt * 4.5).toFixed(2);
-        var insX = (insetAmt * 4.0).toFixed(2);
-        var rad = Math.round(insetAmt * 28);
-        frame.style.clipPath = "inset(" + insY + "% " + insX + "% " + insY + "% " + insX + "% round " + rad + "px)";
+        /* Beat 0 (0.00 -> 0.22): Pure-vector small tilted spark pill zooms to fill viewport (ZERO scale() pixelation!) */
+        var zRaw = invLerp(0.015, 0.22, p);
+        var z = easeInOutCubic(zRaw);
+        if (portalRect) {
+          var pw = 68 + z * z * 2300;
+          var ph = 36 + z * z * 1650;
+          var prx = Math.max(0, (1 - Math.pow(z, 1.35)) * Math.min(pw, ph) * 0.5);
+          var prot = -22 * (1 - z);
+          portalRect.setAttribute("x", (800 - pw * 0.5).toFixed(1));
+          portalRect.setAttribute("y", (500 - ph * 0.5).toFixed(1));
+          portalRect.setAttribute("width", pw.toFixed(1));
+          portalRect.setAttribute("height", ph.toFixed(1));
+          portalRect.setAttribute("rx", prx.toFixed(1));
+          portalRect.setAttribute("transform", "rotate(" + prot.toFixed(2) + " 800 500)");
+          /* Hide vector portal smoothly once studio stage is 100% opaque so exit clip-path stays crisp */
+          var pOp = 1 - invLerp(0.24, 0.29, p);
+          portalRect.setAttribute("opacity", pOp.toFixed(3));
+        }
+        if (portalHalo) {
+          var hScale = 1 + zRaw * 1.4;
+          var hw = 96 * hScale, hh = 64 * hScale;
+          portalHalo.setAttribute("x", (800 - hw * 0.5).toFixed(1));
+          portalHalo.setAttribute("y", (500 - hh * 0.5).toFixed(1));
+          portalHalo.setAttribute("width", hw.toFixed(1));
+          portalHalo.setAttribute("height", hh.toFixed(1));
+          portalHalo.setAttribute("rx", (hh * 0.5).toFixed(1));
+          portalHalo.setAttribute("opacity", (0.24 * (1 - invLerp(0.0, 0.14, p))).toFixed(3));
+        }
+        if (intro) {
+          var introFade = 1 - invLerp(0.015, 0.12, p);
+          intro.style.opacity = introFade.toFixed(3);
+          if (introTop) introTop.style.transform = "translate3d(0," + (-(1 - introFade) * 34).toFixed(1) + "px,0)";
+          if (introBot) introBot.style.transform = "translate3d(0," + ((1 - introFade) * 34).toFixed(1) + "px,0)";
+        }
+
+        /* Studio canvas blooms smoothly inside the expanded spark tile + rounds gracefully on exit */
+        var stageIn = invLerp(0.15, 0.24, p);
+        frame.style.opacity = stageIn.toFixed(3);
+        var exitAmt = invLerp(0.90, 1.0, p);
+        if (exitAmt > 0.001) {
+          var insY = (exitAmt * 4.5).toFixed(2);
+          var insX = (exitAmt * 4.0).toFixed(2);
+          var rad = Math.round(exitAmt * 28);
+          frame.style.clipPath = "inset(" + insY + "% " + insX + "% " + insY + "% " + insX + "% round " + rad + "px)";
+        } else {
+          frame.style.clipPath = "none";
+        }
+
+        /* Opposing parallax ghost typography tracks */
+        var mShift = invLerp(0.16, 1.0, p);
+        if (trackA) trackA.style.transform = "translate3d(" + (-mShift * 260).toFixed(1) + "px,0,0)";
+        if (trackB) trackB.style.transform = "translate3d(" + (-220 + mShift * 260).toFixed(1) + "px,0,0)";
 
         if (barFill) barFill.style.transform = "scaleX(" + p.toFixed(4) + ")";
-        var activeStep = p < 0.34 ? 0 : p < 0.7 ? 1 : 2;
+        var activeStep = p < 0.21 ? 0 : p < 0.51 ? 1 : p < 0.78 ? 2 : 3;
         steps.forEach(function (s, idx) { s.classList.toggle("on", idx === activeStep); });
 
-        /* Beat 1 (0 -> 0.36): Elastic geometric vector FORLAB stretching (human-md.ai inspired!) */
+        /* Beat 1 (0.20 -> 0.52): Elastic geometric vector FORLAB stretching + floating studio chips */
         if (elastic) {
-          var elOut = 1 - invLerp(0.28, 0.37, p);
-          elastic.style.opacity = elOut.toFixed(3);
-          elastic.style.transform = "translate3d(0," + (-(1 - elOut) * 28).toFixed(1) + "px,0)";
-          var stretchP = invLerp(0.0, 0.32, p);
+          var elIn = invLerp(0.19, 0.27, p);
+          var elOut = 1 - invLerp(0.45, 0.53, p);
+          var elVis = Math.min(elIn, elOut);
+          var elY = (1 - elIn) * 28 - (1 - elOut) * 28;
+          elastic.style.opacity = elVis.toFixed(3);
+          elastic.style.transform = "translate3d(0," + elY.toFixed(1) + "px,0)";
+          var stretchP = invLerp(0.20, 0.50, p);
           var wave = Math.sin(stretchP * Math.PI);
           var dO = wave * 68;
           var dL = wave * 46;
@@ -1617,18 +1826,29 @@
             var srot = -22 + Math.sin(stretchP * Math.PI * 2) * 24;
             elSpark.setAttribute("transform", "translate(" + sx.toFixed(1) + " " + syArc.toFixed(1) + ") rotate(" + srot.toFixed(1) + ")");
           }
+          if (floats) {
+            floats.style.opacity = elVis.toFixed(3);
+            var dirs = [[-18, -14, -4], [20, -10, 4], [-16, 16, 3], [18, 14, -3]];
+            for (var ci = 0; ci < chips.length; ci++) {
+              if (!chips[ci]) continue;
+              var dx = dirs[ci][0] * (1 - wave * 1.4);
+              var dy = dirs[ci][1] * (1 - stretchP * 1.6);
+              var dr = dirs[ci][2] * (0.5 - stretchP);
+              chips[ci].style.transform = "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) rotate(" + dr.toFixed(1) + "deg)";
+            }
+          }
         }
 
-        /* Beat 2 (0.32 -> 0.72): Self-drawing SVG computing pipeline */
+        /* Beat 2 (0.49 -> 0.79): Self-drawing SVG computing pipeline */
         if (engine) {
-          var engIn = invLerp(0.32, 0.42, p);
-          var engOut = 1 - invLerp(0.64, 0.73, p);
+          var engIn = invLerp(0.49, 0.57, p);
+          var engOut = 1 - invLerp(0.73, 0.80, p);
           var engVis = Math.min(engIn, engOut);
           var engY = (1 - engIn) * 32 - (1 - engOut) * 28;
           engine.style.opacity = engVis.toFixed(3);
           engine.style.transform = "translate3d(0," + engY.toFixed(1) + "px,0)";
 
-          var drawP = invLerp(0.34, 0.64, p);
+          var drawP = invLerp(0.51, 0.74, p);
           if (p1) p1.style.strokeDashoffset = (106 * (1 - invLerp(0.0, 0.34, drawP))).toFixed(1);
           if (p2) p2.style.strokeDashoffset = (94 * (1 - invLerp(0.32, 0.68, drawP))).toFixed(1);
           if (p3) p3.style.strokeDashoffset = (58 * (1 - invLerp(0.66, 0.96, drawP))).toFixed(1);
@@ -1648,9 +1868,9 @@
           }
         }
 
-        /* Beat 3 (0.68 -> 1.00): Clean monumental ForLab. elastic kerning lockup */
+        /* Beat 3 (0.76 -> 1.00): Clean monumental ForLab. elastic kerning lockup */
         if (finale && scWord) {
-          var finIn = invLerp(0.68, 0.82, p);
+          var finIn = invLerp(0.76, 0.87, p);
           finale.style.opacity = finIn.toFixed(3);
           finale.style.transform = "translate3d(0," + ((1 - finIn) * 22).toFixed(1) + "px,0)";
           scWord.style.letterSpacing = (0.12 - finIn * 0.175).toFixed(3) + "em";
