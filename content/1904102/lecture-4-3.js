@@ -23,13 +23,8 @@ window.LECTURE = {
           "Which step is a <b>decision</b>?",
           "Which step may be <b>repeated</b>?" ],
           foot: "<b>Expected output:</b> an order, one decision and one repeated step." },
-        { t: "chips", items: [
-          "a) Pour the water into the cup.",
-          "b) Is the water boiling? If not, wait.",
-          "c) Fill the kettle with water.",
-          "d) Do you want sugar? If yes, add it.",
-          "e) Switch on the kettle.",
-          "f) Put a tea bag in the cup." ] },
+        { t: "sub", html: "Build and run the tea algorithm", hint: "Tap the scrambled steps in order to brew the tea, toggle Sugar (Yes / No), or press Watch it run." },
+        { t: "tea" },
         { t: "reveal", style: "msg", cta: "Check", items: [
           { q: "The steps in order", a: "<b>c → e → b → f → a → d</b>: Fill the kettle → Switch on the kettle → Is the water boiling? If not, wait → Put a tea bag in the cup → Pour the water into the cup → Do you want sugar? If yes, add it. <i>(Step f can also happen while waiting for the kettle.)</i>" },
           { q: "Which step is a decision?", a: "<b>d) Do you want sugar? If yes, add it.</b> (and <b>b</b> also tests a yes/no condition: <i>Is the water boiling?</i>)" },
@@ -63,7 +58,7 @@ window.LECTURE = {
     {
       nav: "Flowchart symbols", kicker: "Standard symbols · ISO 5807", title: "Standard flowchart symbols",
       blocks: [
-        { t: "sub", html: "Interactive symbol gallery", hint: "Tap any standard ISO 5807 symbol to inspect its shape name, meaning and example." },
+        { t: "sub", html: "Interactive symbol studio", hint: "Tap any ISO 5807 symbol to watch it animate, or switch to Flash quiz to test yourself on all eight shapes." },
         { t: "symbols", note: "Shape names: <i>oval / rounded rectangle, rectangle, diamond, parallelogram</i>.", items: [
           { icon: "terminator", name: "Terminator", short: "Start / End", shape: "oval / rounded rectangle", def: "The <b>start</b> or <b>end</b> of an algorithm.", ex: "<i>Start</i> · <i>End</i>" },
           { icon: "process", name: "Process", short: "Action", shape: "rectangle", def: "An action or a calculation.", ex: "<span class='mono'>total ← total + mark</span>" },
@@ -84,7 +79,7 @@ window.LECTURE = {
     {
       nav: "Three control structures", kicker: "Control structures", title: "Three control structures",
       blocks: [
-        { t: "sub", html: "Watch all three structures run", hint: "Switch between Sequence, Selection and Iteration. In Selection, drag the Mark slider or tap 35, 50 or 72 to watch the path change." },
+        { t: "sub", html: "Watch all three structures run", hint: "Switch between Sequence, Selection and Iteration. In Selection, drag the Mark slider or tap 35, 50 or 72 to watch the path flip live." },
         { t: "flowsim", mode: "structures" },
         { t: "cards", cols: 3, items: [
           { icon: "1️⃣", title: "Sequence", tone: "blue", html: "<i>First, … Then, … Finally, …</i><br>The steps run <b>in order</b>, one after another." },
@@ -96,7 +91,7 @@ window.LECTURE = {
     {
       nav: "Worked example: login", kicker: "Worked example", title: "Worked example: logging in to a student portal",
       blocks: [
-        { t: "sub", html: "Interactive flowchart trace", hint: "Choose a scenario and press Play to watch attempts count up, decisions branch, and the loop repeat or lock the account." },
+        { t: "sub", html: "Interactive login portal &amp; flowchart", hint: "Pick a scenario and press Play to watch the live login screen and flowchart stay in sync step by step." },
         { t: "flowsim", mode: "portal" },
         { t: "callout", tone: "info", icon: "🗣️", title: "Describing the flowchart", list: [
           "The algorithm <b>starts</b> when the user opens the login page.",
@@ -134,7 +129,7 @@ window.LECTURE = {
     {
       nav: "Flowchart to pseudocode", kicker: "Pseudocode", title: "From flowchart to pseudocode",
       blocks: [
-        { t: "sub", html: "Step through the pseudocode", hint: "Pick a set of five marks and press Play to watch mark, total, count and average update on every line." },
+        { t: "sub", html: "Live pseudocode lab", hint: "Pick a preset, hit Random, or edit any of the five marks yourself — then press Play to watch the bars, variables and average line update live." },
         { t: "pseudolab" },
         { t: "cards", cols: 2, items: [
           { icon: "🔤", title: "Keywords", tone: "blue", html: "Keywords (<span class='mono'><b>SET, INPUT, OUTPUT, REPEAT … UNTIL</b></span>) are written in capitals." },
