@@ -513,6 +513,14 @@
         </div>
         <div class="bar">
           <input id="user-search" class="input" type="search" placeholder="Search by username or Ref. code" aria-label="Search accounts">
+          <button id="reset-all-progress" class="btn danger" type="button">Reset all progress &amp; XP</button>
+        </div>
+        <div id="reset-all-confirm" class="confirm danger" style="margin:0 0 14px" hidden>
+          <p><b>Reset progress &amp; XP for EVERY account?</b> This clears all lecture progress, quizzes, streaks, and XP levels for all users (their theme settings stay intact) and wipes their browser progress on next load.</p>
+          <div class="row-end">
+            <button id="reset-all-cancel" class="btn" type="button">Cancel</button>
+            <button id="reset-all-go" class="btn danger solid" type="button">Reset all accounts</button>
+          </div>
         </div>
         <div id="users" class="groups protected"></div>
       </section>
@@ -1298,6 +1306,11 @@
       drawConfirm(u);
       const restore = $("#um-restore");
       restore.replaceChildren();
+      restore.append(button("Reset progress & XP", "danger", () => {
+        pending = pending === "reset-progress" ? null : "reset-progress";
+        $("#um-err").textContent = "";
+        drawModal();
+      }));
       if (!self) {
         if (u.block) restore.append(button(u.block.permanent ? "Lift ban" : "Unblock account", "", () => act(() => api(`/api/admin/users/${u.id}/unblock`, { method: "POST", body: JSON.stringify({ account: true }) }), "Account unblocked")));
         if (u.network) restore.append(button("Unblock network", "", () => act(() => api(`/api/admin/users/${u.id}/unblock`, { method: "POST", body: JSON.stringify({ network: true }) }), "Network unblocked")));
@@ -1411,11 +1424,19 @@
     function drawConfirm(u) {
       const box = $("#um-confirm");
       box.replaceChildren();
-      if (!pending || u.you) return;
-      const panel = el("div", "confirm" + (pending === "ban" ? " danger" : ""));
+      if (!pending) return;
+      if (u.you && pending !== "reset-progress") return;
+      const panel = el("div", "confirm" + (pending === "ban" || pending === "reset-progress" ? " danger" : ""));
       const end = el("div", "row-end");
       const cancel = button("Cancel", "", () => { pending = null; drawModal(); });
-      if (pending === "strike") {
+      if (pending === "reset-progress") {
+        panel.append(el("p", null, `Clears all lecture progress, quiz scores, daily streak, and XP level for ${u.username} (resets to Level 1 / 0 XP). Theme settings stay untouched.`));
+        end.append(cancel, button("Reset progress & XP", "danger solid", () =>
+          act(async () => {
+            const res = await api(`/api/admin/users/${u.id}/reset-progress`, { method: "POST", body: "{}" });
+            if (u.you && window.ForlabXP && window.ForlabXP.resetLocal) window.ForlabXP.resetLocal(res.progressResetAt);
+          }, `Progress & XP reset for ${u.username}`, "warn")));
+      } else if (pending === "strike") {
         const next = (u.strikes || 0) + 1, limit = u.strikeLimit || 3;
         const length = u.strikeNext ? duration(u.strikeNext) : "a while";
         panel.append(el("p", null, next >= limit ? `This is strike ${limit} of ${limit}: it blocks the account for ${length} and uses its strikes up (back to 0 of ${limit}). The reader is told.` : `Strike ${next} of ${limit}. The third strike blocks the account for ${length}. The reader is told at once.`));
@@ -1448,6 +1469,27 @@
       panel.append(end);
       box.append(panel);
     }
+
+    $("#reset-all-progress").addEventListener("click", () => {
+      $("#reset-all-confirm").hidden = !$("#reset-all-confirm").hidden;
+    });
+    $("#reset-all-cancel").addEventListener("click", () => { $("#reset-all-confirm").hidden = true; });
+    $("#reset-all-go").addEventListener("click", async () => {
+      const btn = $("#reset-all-go");
+      btn.disabled = true;
+      try {
+        const res = await api("/api/admin/progress/reset-all", { method: "POST", body: "{}" });
+        if (window.ForlabXP && window.ForlabXP.resetLocal) window.ForlabXP.resetLocal(res.progressResetAt);
+        $("#reset-all-confirm").hidden = true;
+        sfx("warn");
+        toast("All progress reset", `Cleared progress & XP for ${res.resetCount || 0} account${res.resetCount === 1 ? "" : "s"}.`);
+        await reloadUsers();
+      } catch (e) {
+        toast("Reset failed", e.message || "Could not reset all progress.", "bad");
+      } finally {
+        btn.disabled = false;
+      }
+    });
     /* run an admin action from the dialog, then reload the directory and blocks */
     async function act(run, done, sound = "ok") {
       if (busy) return;
