@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node tools/check-content.mjs && node tools/test-payments.mjs && node tools/test-strikes.mjs",
+    "test": "node tools/check-content.mjs && node tools/test-payments.mjs && node tools/test-strikes.mjs && node tools/test-cookies.mjs",
     "new-lecture": "node tools/new-lecture.mjs"
   },
   "dependencies": {
