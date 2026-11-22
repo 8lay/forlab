@@ -594,7 +594,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     if (!claims) return null;
     const collection = await users();
     const user = collection ? await collection.findOne({ _id: new ObjectId(claims.id) }) : null;
-    if (!user || (user.tokenVersion ?? 0) !== claims.v || await paused(user)) return null;
+    if (!user || (user.tokenVersion ?? 0) !== claims.v || blockOf(user) || await paused(user)) return null;
     return user;
   }
 
@@ -727,8 +727,24 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     const r = await change(id, (state) => { Strikes.adminUnblock(state); });
     return r && r.user;
   }
+  async function addNotice(id, { kind = "notice", title, text }) {
+    const r = await change(id, (state) => {
+      state.notices.push({
+        id: crypto.randomBytes(6).toString("base64url"),
+        at: Date.now(),
+        kind,
+        title: String(title || "Notice").slice(0, 140),
+        text: String(text || "").slice(0, 500),
+        strikes: null,
+        limit: Strikes.STRIKE_LIMIT,
+        read: false,
+        delivered: false
+      });
+    });
+    return !!(r && r.user);
+  }
 
-  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, setAdmin, setRole, roleOf, addStrike, shortcutStrike, revokeStrike, clearStrikes, noteInfraction };
+  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, setAdmin, setRole, roleOf, addStrike, shortcutStrike, revokeStrike, clearStrikes, noteInfraction, addNotice };
 }
 
 export const accountBodyParser = express.json({ limit: "100kb" });

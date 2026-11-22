@@ -3,7 +3,7 @@ import { VOICE_SETS, fixedVoice, makeSpeaker, speechSettings } from "./voice.js"
 /* The owner's routes for accounts: the trace tool's mark seeds, the users list, and blocking.
    requireAdmin: the admin-token middleware. getAccounts: () => what registerAccountRoutes returned.
    guard: what registerGuardRoutes returned. */
-export function registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts, guard, voiceSettings = null, voiceSynthesize = null }) {
+export function registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts, getPayments = () => null, guard, voiceSettings = null, voiceSynthesize = null }) {
   const accounts = getAccounts;
   /* the admin page can't act against the admin using it: their own account, or the network they are on */
   const SELF = "You can't do this to your own account.";
@@ -120,13 +120,18 @@ export function registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts,
   // Owner only: every account, with its reference, and the state of its account and network blocks.
   app.get("/api/admin/users", requireAdmin, async (req, res) => {
     try {
-      const list = accounts() ? await accounts().listUsers() : [];
+      const payments = getPayments();
+      const [list, entMap] = await Promise.all([
+        accounts() ? accounts().listUsers() : [],
+        payments && payments.getActiveEntitlementsMap ? payments.getActiveEntitlementsMap() : new Map()
+      ]);
       const mine = guard.keyOf(req);
       const out = await Promise.all(list.map(async (user) => {
         const network = user.ipKey ? await guard.stateOf(user.ipKey) : null;
         const { ipKey: stored, ...rest } = user;
         return {
         ...rest,
+        entitlements: entMap.get(user.id) || [],
         you: isSelf(req, user.id),
         yourNetwork: !!stored && stored === mine,
         networkKnown: !!stored,
