@@ -57,15 +57,15 @@ export function fixedVoice(cfg, gender) {
   return genderOf(gender) === "female" ? cfg.voice || null : cfg.voiceMale || null;
 }
 
-/* How each kind of text is said: natural crisp pace with minimal trailing silence so items flow without lag */
+/* How each kind of text is said: natural normal speaking speed with minimal trailing dead air */
 const STYLES = {
-  title: { rate: 4, after: 120 },
-  heading: { rate: 6, after: 80 },
-  body: { rate: 8, after: 0 },
-  question: { rate: 6, after: 80 },
-  options: { rate: 6, after: 100 },
-  aside: { rate: 8, after: 0 },
-  feedback: { rate: 8, after: 60 }
+  title: { rate: -3, after: 180 },
+  heading: { rate: -2, after: 140 },
+  body: { rate: 0, after: 0 },
+  question: { rate: -2, after: 140 },
+  options: { rate: -2, after: 160 },
+  aside: { rate: 0, after: 0 },
+  feedback: { rate: 0, after: 120 }
 };
 /* Voices with named speaking styles, and the style for each kind of text (the HD voice needs none: it hears the tone
    in the text itself). Feedback is cheerful after a right answer and gentle after a wrong one. */
