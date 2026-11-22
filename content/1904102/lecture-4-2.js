@@ -12,7 +12,7 @@ window.LECTURE = {
     "<b>Read</b> a technical text about character encoding (ASCII, Unicode, UTF-8)."
   ],
   prev: { href: "../lecture-4-1/", label: "Lecture 4.1" },
-  next: null,
+  next: { href: "../lecture-4-3/", label: "Lecture 4.3" },
 
   scenes: [
     {
