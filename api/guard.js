@@ -46,7 +46,7 @@ export function normaliseIp(raw) {
   return ip.toLowerCase();
 }
 
-export function registerGuardRoutes(app, { getCollection, getSecret, userFromRequest, exemptUsers = () => [], accountStrike = null, durations = BAN_DURATIONS, limits = {} }) {
+export function registerGuardRoutes(app, { getCollection, getSecret, userFromRequest, exemptUsers = () => [], screenshotUsers = () => [], accountStrike = null, durations = BAN_DURATIONS, limits = {} }) {
   const strikeLimiter = limiter({ windowMs: MINUTE, limit: limits.strike ?? 20 });
 
   function key(req) {
@@ -57,8 +57,8 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
     return !!doc && (!!doc.permanent || doc.bannedUntil > now);
   }
 
-  async function exempt(req) {
-    const list = exemptUsers();
+  async function inList(req, listFn) {
+    const list = listFn();
     if (!list.length) return false;
     try {
       const user = await userFromRequest(req);
@@ -67,6 +67,8 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
       return false;
     }
   }
+  function exempt(req) { return inList(req, exemptUsers); }
+  function canScreenshot(req) { return inList(req, screenshotUsers); }
 
   function view(doc, now) {
     const on = isBanned(doc, now);
@@ -142,11 +144,12 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
 
   app.get("/api/guard/status", async (req, res) => {
     try {
-      if (await exempt(req)) return res.json({ banned: false, until: null, strikes: 0, limit: STRIKE_LIMIT, exempt: true });
+      const allowScreenshots = await canScreenshot(req);
+      if (await exempt(req)) return res.json({ banned: false, until: null, strikes: 0, limit: STRIKE_LIMIT, exempt: true, allowScreenshots });
       const collection = await getCollection();
-      if (!collection) return res.json({ banned: false, until: null, strikes: 0, limit: STRIKE_LIMIT, available: false });
+      if (!collection) return res.json({ banned: false, until: null, strikes: 0, limit: STRIKE_LIMIT, available: false, allowScreenshots });
       const now = Date.now();
-      return res.json(view(await collection.findOne({ _id: key(req) }), now));
+      return res.json({ ...view(await collection.findOne({ _id: key(req) }), now), allowScreenshots });
     } catch (error) {
       console.error("Guard status failed", error);
       return res.status(500).json({ error: "Something went wrong." });
@@ -155,10 +158,16 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
 
   app.post("/api/guard/strike", strikeLimiter, async (req, res) => {
     try {
-      if (await exempt(req)) return res.json({ banned: false, until: null, strikes: 0, limit: STRIKE_LIMIT, exempt: true });
-      const collection = await getCollection();
-      if (!collection) return res.json({ banned: false, until: null, strikes: 0, limit: STRIKE_LIMIT, available: false });
       const kind = KINDS.has(req.body && req.body.kind) ? req.body.kind : "devtools";
+      const isShot = kind === "screenshot" || kind === "printscreen";
+      const allowScreenshots = await canScreenshot(req);
+      if (isShot) {
+        if (allowScreenshots) return res.json({ banned: false, until: null, strikes: 0, limit: STRIKE_LIMIT, allowScreenshots: true });
+      } else if (await exempt(req)) {
+        return res.json({ banned: false, until: null, strikes: 0, limit: STRIKE_LIMIT, exempt: true, allowScreenshots });
+      }
+      const collection = await getCollection();
+      if (!collection) return res.json({ banned: false, until: null, strikes: 0, limit: STRIKE_LIMIT, available: false, allowScreenshots });
       if (accountStrike) {
         const out = await accountStrike(req, kind);
         if (out) return res.json(out);
