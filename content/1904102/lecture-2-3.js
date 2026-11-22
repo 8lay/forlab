@@ -886,56 +886,56 @@ window.LECTURE = {
           "title": "Watch how the “best” laptop changes depending on user constraints",
           "profiles": [
             {
-              "label": "Daily campus commuter",
-              "brief": "Carries the laptop across campus for 6 hours of coding & lectures; needs portability and real-world battery life under budget.",
+              "label": "Lina (Campus & Moodle · Budget JD 400)",
+              "brief": "Carries her laptop all day for lecture notes and Moodle with a strict budget of <b>JD 400</b>.",
               "items": [
                 {
-                  "name": "Ultrabook Air (1.25 kg · 14h battery · 16 GB RAM)",
-                  "val": "94 / 100 fit",
-                  "pct": 94,
+                  "name": "Atlas 13 (1.20 kg · 8 GB RAM · 256 GB SSD · JD 390)",
+                  "val": "95 / 100 fit",
+                  "pct": 95,
                   "win": true,
-                  "note": "Lightest weight + all-day battery easily outweighs lower peak GPU power."
+                  "note": "Lightest to carry (1.20 kg) and the only model under her JD 400 budget (limitation: 8 GB RAM)."
                 },
                 {
-                  "name": "Mid-range Student Pro (1.65 kg · 9h battery · 16 GB RAM)",
-                  "val": "79 / 100 fit",
-                  "pct": 79,
-                  "note": "Good balance, slightly heavier in a backpack every day."
+                  "name": "NovaBook 14 (1.35 kg · 16 GB RAM · 512 GB SSD · JD 520)",
+                  "val": "72 / 100 fit",
+                  "pct": 72,
+                  "note": "Twice as much RAM and storage, but JD 520 exceeds her JD 400 budget."
                 },
                 {
-                  "name": "Gaming Workstation (2.45 kg · 4h battery · RTX GPU)",
-                  "val": "46 / 100 fit",
-                  "pct": 46,
-                  "note": "Heavy charger and short battery make daily campus carry painful."
+                  "name": "Orion 16 (2.10 kg · 32 GB RAM · Dedicated GPU · JD 1,150)",
+                  "val": "35 / 100 fit",
+                  "pct": 35,
+                  "note": "Heaviest to carry (2.10 kg) and nearly three times her budget."
                 }
               ],
-              "verdict": "<b>Exam takeaway:</b> Always justify a recommendation with <i>evidence from the spec sheet</i> tied directly to the user's priority — never just pick the highest GHz or price."
+              "verdict": "<b>Exam takeaway:</b> Match evidence from the spec sheet to the user's budget and needs, and always name one honest limitation."
             },
             {
-              "label": "3D & Video Editor",
-              "brief": "Renders 4K timelines and 3D scenes at a desk; plugs into wall power and prioritizes GPU throughput and RAM capacity.",
+              "label": "Rami (4K Video Editing at a Desk)",
+              "brief": "Edits 4K video for his media course at a home desk; needs a dedicated GPU, more CPU cores, and 32 GB RAM.",
               "items": [
                 {
-                  "name": "Gaming Workstation (32 GB RAM · Dedicated GPU · 1 TB NVMe)",
+                  "name": "Orion 16 (12-core CPU · 32 GB RAM · Dedicated GPU · JD 1,150)",
                   "val": "96 / 100 fit",
                   "pct": 96,
                   "win": true,
-                  "note": "Dedicated VRAM + 32 GB RAM slashes export times."
+                  "note": "Three times as many cores as the Atlas 13 plus a dedicated GPU (limitation: heavy and expensive)."
                 },
                 {
-                  "name": "Mid-range Student Pro (16 GB RAM · Integrated GPU)",
-                  "val": "61 / 100 fit",
-                  "pct": 61,
-                  "note": "Integrated graphics bottlenecks heavy 3D rendering."
+                  "name": "NovaBook 14 (8-core CPU · 16 GB RAM · Integrated graphics)",
+                  "val": "64 / 100 fit",
+                  "pct": 64,
+                  "note": "Good all-rounder, but integrated graphics is slower for 4K video rendering."
                 },
                 {
-                  "name": "Ultrabook Air (16 GB RAM · Fanless)",
-                  "val": "48 / 100 fit",
-                  "pct": 48,
-                  "note": "Thermal throttling under sustained render loads."
+                  "name": "Atlas 13 (4-core CPU · 8 GB RAM · Integrated graphics)",
+                  "val": "40 / 100 fit",
+                  "pct": 40,
+                  "note": "Not powerful enough for heavy 4K video timelines."
                 }
               ],
-              "verdict": "<b>Watch the small print:</b> <i>“Up to 18 hours battery”</i> is a laboratory maximum — under heavy rendering, real battery runtime drops dramatically."
+              "verdict": "<b>Watch the small print:</b> <i>“Up to 4.4 GHz”</i> is a short boost ceiling, and battery tests run at a dim <b>150 nits</b>."
             }
           ]
         },

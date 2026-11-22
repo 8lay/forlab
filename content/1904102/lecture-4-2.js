@@ -178,24 +178,24 @@ window.LECTURE = {
               "verdict": "<b>Never forget the case rule:</b> lowercase <code>b</code> = bit, uppercase <code>B</code> = Byte (8 bits). Dividing Mbps by 8 converts to MB/s."
             },
             {
-              "label": "500 GB drive vs OS display",
-              "brief": "You buy a <b>500 GB</b> SSD (decimal: 500 × 1000³ bytes), but Windows reports it in binary <b>GiB</b> (÷ 1024³).",
+              "label": "16 KB vs 16 KiB (1000 vs 1024)",
+              "brief": "Compare a decimal <b>16 KB</b> file size (16 × 1,000 bytes) with a binary <b>16 KiB</b> memory chip (16 × 1,024 bytes).",
               "items": [
                 {
-                  "name": "Box label (Decimal GB · base 1000)",
-                  "val": "500.0 GB",
+                  "name": "16 KiB binary prefix (16 × 2¹⁰ = 16 × 1,024)",
+                  "val": "16,384 bytes",
                   "pct": 100,
-                  "note": "500,000,000,000 bytes (SI powers of 1000)."
+                  "win": true,
+                  "note": "1 KiB (kibibyte) = 1,024 bytes (2¹⁰), so 16 KiB = 16,384 bytes."
                 },
                 {
-                  "name": "OS reported capacity (Binary GiB · base 1024)",
-                  "val": "465.7 GiB",
-                  "pct": 93,
-                  "win": true,
-                  "note": "500,000,000,000 ÷ 1024³ ≈ 465.66 GiB — nothing is missing, only the unit changed!"
+                  "name": "16 KB decimal prefix (16 × 10³ = 16 × 1,000)",
+                  "val": "16,000 bytes",
+                  "pct": 97.6,
+                  "note": "1 KB (kilobyte) = 1,000 bytes (10³), so 16 KB = 16,000 bytes."
                 }
               ],
-              "verdict": "<b>Exam classic:</b> A 500 GB drive showing ~466 GiB is <b>not broken</b> — manufacturers use 1000³ (GB), while operating systems often calculate with 1024³ (GiB)."
+              "verdict": "<b>Exam classic:</b> <b>1 KiB</b> (1,024 bytes) is larger than <b>1 KB</b> (1,000 bytes) because binary prefixes use powers of 2 (2¹⁰ = 1,024)."
             }
           ]
         },
