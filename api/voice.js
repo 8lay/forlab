@@ -57,15 +57,15 @@ export function fixedVoice(cfg, gender) {
   return genderOf(gender) === "female" ? cfg.voice || null : cfg.voiceMale || null;
 }
 
-/* How each kind of text is said: lively, crisp conversational pace with short natural pauses */
+/* How each kind of text is said: natural crisp pace with minimal trailing silence so items flow without lag */
 const STYLES = {
-  title: { rate: 10, after: 220 },
-  heading: { rate: 12, after: 180 },
-  body: { rate: 16, after: 100 },
-  question: { rate: 12, after: 180 },
-  options: { rate: 12, after: 220 },
-  aside: { rate: 16, after: 100 },
-  feedback: { rate: 15, after: 140 }
+  title: { rate: 4, after: 120 },
+  heading: { rate: 6, after: 80 },
+  body: { rate: 8, after: 0 },
+  question: { rate: 6, after: 80 },
+  options: { rate: 6, after: 100 },
+  aside: { rate: 8, after: 0 },
+  feedback: { rate: 8, after: 60 }
 };
 /* Voices with named speaking styles, and the style for each kind of text (the HD voice needs none: it hears the tone
    in the text itself). Feedback is cheerful after a right answer and gentle after a wrong one. */
@@ -87,7 +87,7 @@ export function buildSsml(text, kind, speed, voice) {
   const rate = Math.max(-50, Math.min(100, Math.round((speed - 1) * 100 + style.rate)));
   const tones = TONES[voice];
   const tone = tones && (kind === "feedback" ? (RIGHT.test(text.trim()) ? tones.right : WRONG.test(text.trim()) ? tones.wrong : tones.body) : tones[kind]);
-  let body = escapeXml(text).split(/\s*…\s*/).join(" <break time=\"180ms\"/> ");
+  let body = escapeXml(text).split(/\s*…\s*/).join(" <break time=\"140ms\"/> ");
   /* phonetic spellings: said as the sound where the voice supports it; the HD voice leaves them out */
   body = body.replace(/\s*⟦ipa:([^⟧]{1,40})⟧/g, (m, ph) => (!isHD(voice) && /^[\p{L}\p{M}ˈˌːˑ.\s-]+$/u.test(ph) ? ` <phoneme alphabet="ipa" ph="${ph.trim()}">sound</phoneme>` : ""));
   /* a spelling left out leaves no empty brackets behind: "an HTML file (/eɪ/)" → "an HTML file" */
@@ -95,9 +95,10 @@ export function buildSsml(text, kind, speed, voice) {
   const said = `<prosody rate="${rate >= 0 ? "+" : ""}${rate}%">${body}</prosody>`;
   /* a multilingual voice is kept in English, so a word like "chmod" is not read with another accent */
   const inner = /Multilingual|DragonHD/i.test(voice) ? `<lang xml:lang="en-US">${said}</lang>` : said;
+  const tail = style.after > 0 ? `<break time="${style.after}ms"/>` : "";
   return "<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xmlns:mstts=\"https://www.w3.org/2001/mstts\" xml:lang=\"en-US\">" +
     `<voice name="${escapeXml(voice)}">${tone ? `<mstts:express-as style="${tone}">${inner}</mstts:express-as>` : inner}` +
-    `<break time="${style.after}ms"/></voice></speak>`;
+    `${tail}</voice></speak>`;
 }
 
 /* one request to Azure; a failure carries Azure's status and message */
