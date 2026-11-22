@@ -155,6 +155,17 @@ function lecture(code, i) {
     const seen = new Set();
     L.quiz.forEach((q, qi) => { const k = strip(q.q) + "|" + q.options.map(strip).sort().join("|"); if (seen.has(k)) bad(`${at}, quiz question ${qi + 1}`, "is a copy of an earlier question"); seen.add(k); });
   }
+  if (Array.isArray(L.mock)) {
+    const mSeen = new Set();
+    L.mock.forEach((q, qi) => {
+      const mw = `${at}, mock question ${qi + 1}`;
+      question(mw, q, true);
+      if (!["scenario", "compare", "analysis"].includes(q.kind)) bad(mw, `kind "${q.kind}" must be scenario, compare or analysis`);
+      const mk = strip(q.q) + "|" + (q.options || []).map(strip).sort().join("|");
+      if (mSeen.has(mk)) bad(mw, "is a copy of an earlier mock question");
+      mSeen.add(mk);
+    });
+  }
   numbers[code] = {
     requiredSections: L.scenes.filter((s) => !s.extra).length,
     summarySection: summary,

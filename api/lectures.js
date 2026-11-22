@@ -22,6 +22,50 @@ export function loadLectures(dir) {
   return out;
 }
 
+export function loadMockBanks(dir) {
+  const out = new Map();
+  if (!fs.existsSync(dir)) return out;
+  for (const subject of fs.readdirSync(dir)) {
+    const sub = path.join(dir, subject);
+    if (!/^\d{4,10}$/.test(subject) || !fs.statSync(sub).isDirectory()) continue;
+    const entries = [];
+    const files = fs.readdirSync(sub).filter((f) => /^lecture-\d+-\d+\.js$/.test(f)).sort((a, b) => {
+      const ma = a.match(/(\d+)-(\d+)/), mb = b.match(/(\d+)-(\d+)/);
+      return (+ma[1] - +mb[1]) || (+ma[2] - +mb[2]);
+    });
+    for (const file of files) {
+      try {
+        const w = {};
+        new Function("window", fs.readFileSync(path.join(sub, file), "utf8"))(w);
+        const L = w.LECTURE;
+        if (L && Array.isArray(L.mock) && L.mock.length) {
+          entries.push({
+            code: L.code,
+            week: L.week,
+            short: L.short,
+            paid: isPaidLecture(L.code),
+            questions: L.mock.map((q, qi) => ({
+              id: `${L.code}:m${qi + 1}`,
+              code: L.code,
+              week: L.week,
+              short: L.short,
+              kind: q.kind || "scenario",
+              topic: q.topic || L.short,
+              stem: q.stem || "",
+              q: q.q,
+              options: q.options,
+              answer: q.answer,
+              why: q.why
+            }))
+          });
+        }
+      } catch (_) { /* ignore malformed lecture */ }
+    }
+    if (entries.length) out.set(subject, entries);
+  }
+  return out;
+}
+
 export function registerLectureRoutes(app, {
   dir,
   userFromRequest,
@@ -31,7 +75,42 @@ export function registerLectureRoutes(app, {
   limits = {}
 }) {
   const lectures = loadLectures(dir);
+  const mockBanks = loadMockBanks(dir);
   const perAddress = limiter({ windowMs: 60 * 1000, limit: limits.perMinute ?? 120, message: "Too many requests. Please wait a moment." });
+
+  /* Comprehensive Mock Exam Bank across all accessible lectures of a subject (strictly respects 4.1+ gating) */
+  app.get("/api/lectures/:subject/mock", perAddress, async (req, res) => {
+    try {
+      const subjectId = req.params.subject;
+      const bank = mockBanks.get(subjectId);
+      if (!bank) return res.status(404).json({ error: "No mock exam bank for this subject." });
+
+      let unlockedAll = false;
+      if (await isAdmin(req)) {
+        unlockedAll = true;
+      } else {
+        const user = await userFromRequest(req);
+        if (!user) return res.status(401).json({ error: "Please sign in to take the mock exam." });
+        unlockedAll = roleOf(user) === "admin" || (await hasEntitlement(String(user._id), subjectId));
+      }
+
+      const lecMeta = bank.map((e) => ({
+        code: e.code,
+        week: e.week,
+        short: e.short,
+        locked: e.paid && !unlockedAll,
+        count: e.questions.length
+      }));
+      const questions = bank
+        .filter((e) => !e.paid || unlockedAll)
+        .flatMap((e) => e.questions);
+
+      return res.json({ subject: subjectId, unlockedAll, lectures: lecMeta, questions });
+    } catch (error) {
+      console.error("Mock bank request failed", error);
+      return res.status(500).json({ error: "Something went wrong." });
+    }
+  });
 
   app.get(["/api/lectures/:subject/:code", "/api/lectures/:subject/:code/:part"], perAddress, async (req, res) => {
     try {
