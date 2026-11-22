@@ -57,15 +57,15 @@ export function fixedVoice(cfg, gender) {
   return genderOf(gender) === "female" ? cfg.voice || null : cfg.voiceMale || null;
 }
 
-/* How each kind of text is said: a slightly slower pace for titles and questions, and a pause after each */
+/* How each kind of text is said: lively, crisp conversational pace with short natural pauses */
 const STYLES = {
-  title: { rate: -6, after: 650 },
-  heading: { rate: -4, after: 500 },
-  body: { rate: 0, after: 280 },
-  question: { rate: -3, after: 450 },
-  options: { rate: -5, after: 700 },
-  aside: { rate: 0, after: 300 },
-  feedback: { rate: -2, after: 350 }
+  title: { rate: 10, after: 220 },
+  heading: { rate: 12, after: 180 },
+  body: { rate: 16, after: 100 },
+  question: { rate: 12, after: 180 },
+  options: { rate: 12, after: 220 },
+  aside: { rate: 16, after: 100 },
+  feedback: { rate: 15, after: 140 }
 };
 /* Voices with named speaking styles, and the style for each kind of text (the HD voice needs none: it hears the tone
    in the text itself). Feedback is cheerful after a right answer and gentle after a wrong one. */
@@ -84,10 +84,10 @@ export function escapeXml(text) {
    as that sound (the pages turn "/ˈbaɪnəri/" into it). */
 export function buildSsml(text, kind, speed, voice) {
   const style = STYLES[kind] || STYLES.body;
-  const rate = Math.round((speed - 1) * 100 + style.rate);
+  const rate = Math.max(-50, Math.min(100, Math.round((speed - 1) * 100 + style.rate)));
   const tones = TONES[voice];
   const tone = tones && (kind === "feedback" ? (RIGHT.test(text.trim()) ? tones.right : WRONG.test(text.trim()) ? tones.wrong : tones.body) : tones[kind]);
-  let body = escapeXml(text).split(/\s*…\s*/).join(" <break time=\"380ms\"/> ");
+  let body = escapeXml(text).split(/\s*…\s*/).join(" <break time=\"180ms\"/> ");
   /* phonetic spellings: said as the sound where the voice supports it; the HD voice leaves them out */
   body = body.replace(/\s*⟦ipa:([^⟧]{1,40})⟧/g, (m, ph) => (!isHD(voice) && /^[\p{L}\p{M}ˈˌːˑ.\s-]+$/u.test(ph) ? ` <phoneme alphabet="ipa" ph="${ph.trim()}">sound</phoneme>` : ""));
   /* a spelling left out leaves no empty brackets behind: "an HTML file (/eɪ/)" → "an HTML file" */
