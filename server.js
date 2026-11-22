@@ -92,7 +92,9 @@ const guard = registerGuardRoutes(app, {
   userFromRequest: (req) => (accounts ? accounts.userFromRequest(req) : null),
   /* a signed-in reader's attempt is a strike on their account (the count the admin page shows) */
   accountStrike: async (req, kind) => { const user = accounts ? await accounts.userFromRequest(req) : null; return user ? accounts.shortcutStrike(user, kind) : null; },
-  exemptUsers: () => (process.env.GUARD_EXEMPT_USERS || "").split(",").map((name) => name.trim().toLowerCase()).filter(Boolean)
+  exemptUsers: () => (process.env.GUARD_EXEMPT_USERS || "").split(",").map((name) => name.trim().toLowerCase()).filter(Boolean),
+  /* Only the solowarz account is allowed to take screenshots. */
+  screenshotUsers: () => ["solowarz"]
 });
 // A banned address is refused by the public routes. The admin routes stay open so the owner is never locked out.
 app.use(guard.refuseBanned({ skip: (req) => req.path.startsWith("/api/admin") || req.path.startsWith("/api/guard") }));
