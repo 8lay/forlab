@@ -317,6 +317,57 @@
     .dl-acts { display: flex; gap: 8px; flex-wrap: wrap; }
     .dl-acts a.btn { text-decoration: none; }
     @media (max-width: 600px) { .dl-form { grid-template-columns: 1fr; } .dl-form select.input { width: 100%; } .dl-form .btn { justify-content: center; } }
+
+    /* ---- CliQ payments tab */
+    .pay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; margin: 0 0 20px; }
+    .pay-card { padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); display: grid; gap: 12px; align-content: start; }
+    .pay-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .pay-card h2 { margin: 0; font-size: 1rem; }
+    .pay-price-box { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 8px; background: var(--sunk); }
+    .pay-price-main { font: 700 1.25rem/1 var(--mono); color: var(--text); }
+    .pay-price-old { font: 500 .88rem/1 var(--mono); color: var(--muted); text-decoration: line-through; }
+    .pay-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pay-presets .btn { padding: 4px 10px; font-size: .78rem; }
+    .pay-form-grid { display: grid; gap: 10px; }
+    .pay-subtabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--sunk); margin: 0 0 14px; flex-wrap: wrap; }
+    .pay-subtabs button { border: 1px solid transparent; border-radius: 7px; background: none; padding: 6px 13px; font-size: .86rem; font-weight: 600; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .pay-subtabs button:hover { color: var(--text); }
+    .pay-subtabs button[aria-selected="true"] { background: var(--surface); color: var(--text); border-color: var(--line); box-shadow: 0 1px 2px rgba(10, 14, 25, .06); }
+    .pay-subtabs .num { padding: 1px 6px; border-radius: 99px; background: var(--sunk); font: 600 .72rem/1.4 var(--mono); color: var(--muted); }
+    .pay-subtabs .num.hot { background: var(--accent); color: var(--on-accent); }
+    .pay-filters { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .pay-filters .btn { padding: 5px 11px; font-size: .82rem; }
+    .pay-filters .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .pay-order { display: grid; gap: 10px; padding: 16px 18px; border-top: 1px solid var(--line); }
+    .pay-order:first-child { border-top: 0; }
+    .pay-order.submitted { background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+    .pay-order-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .pay-order-who { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 650; }
+    .pay-order-amt { font: 700 1.05rem var(--mono); color: var(--text); }
+    .pay-order-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 14px; padding: 10px 12px; border-radius: 8px; background: var(--sunk); font-size: .84rem; }
+    .pay-order-meta span { display: block; color: var(--muted); font-size: .74rem; }
+    .pay-order-meta b { font-weight: 600; overflow-wrap: anywhere; }
+    .pay-order-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .tag.warn { border-color: transparent; background: color-mix(in srgb, #d97706 16%, var(--surface)); color: #9a5b00; }
+    .pay-grant-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; margin: 0 0 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+    @media (max-width: 780px) { .pay-grant-form { grid-template-columns: 1fr; } }
+    .pay-ent-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
+    .pay-ent-row:first-child { border-top: 0; }
+    .audit-row { display: grid; gap: 4px; padding: 12px 16px; border-top: 1px solid var(--line); font-size: .88rem; }
+    .audit-row:first-child { border-top: 0; }
+    .audit-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .audit-top time { margin-left: auto; color: var(--muted); font-size: .78rem; }
+    .audit-sub { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+    #receipt-modal { width: min(680px, calc(100vw - 24px)); max-height: min(86vh, 780px); padding: 0; overflow: auto; border-radius: 14px; }
+    .rm-body { padding: 16px 20px 20px; display: grid; gap: 12px; }
+    .rm-stage { border: 1px solid var(--line); border-radius: 10px; background: var(--sunk); overflow: hidden; display: grid; place-items: center; min-height: 220px; }
+    .rm-stage img { max-width: 100%; max-height: 60vh; display: block; object-fit: contain; }
+    .rm-stage iframe { width: 100%; height: 60vh; border: 0; background: #fff; }
+    #pay-action-modal { width: min(460px, calc(100vw - 24px)); }
+    .um-access { display: grid; gap: 8px; }
+    .um-access-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: .86rem; }
+    .um-access-row .btn { padding: 4px 10px; font-size: .78rem; }
   </style>
 </head>
 <body>
@@ -325,6 +376,7 @@
       <a class="logo" href="/">For<i>Lab</i>.<span>Admin</span></a>
       <nav class="tabs" id="tabs" role="tablist" aria-label="Admin sections" hidden>
         <button type="button" role="tab" id="tab-inbox" data-tab="inbox" aria-selected="true">Inbox<span class="count" id="n-inbox"></span></button>
+        <button type="button" role="tab" id="tab-payments" data-tab="payments" aria-selected="false">CliQ Payments<span class="count" id="n-payments"></span></button>
         <button type="button" role="tab" id="tab-users" data-tab="users" aria-selected="false">Users<span class="count" id="n-users"></span></button>
         <button type="button" role="tab" id="tab-blocks" data-tab="blocks" aria-selected="false">Blocks<span class="count" id="n-blocks"></span></button>
         <button type="button" role="tab" id="tab-trace" data-tab="trace" aria-selected="false">Trace</button>
@@ -436,6 +488,103 @@
           </div>
         </div>
       </section>
+
+      <section id="payments-view" role="tabpanel" aria-labelledby="tab-payments" hidden>
+        <h1>CliQ Payments</h1>
+        <p class="lead">Verify bank transfers before unlocking Lectures 4.1+, manage the global discount, update CliQ details, and review the full audit trail.</p>
+
+        <div class="pay-grid">
+          <div class="pay-card">
+            <div class="pay-card-head">
+              <h2>Global Discount %</h2>
+              <span class="tag ok" id="pay-disc-badge">0% off</span>
+            </div>
+            <div class="pay-price-box">
+              <span class="pay-price-main" id="pay-live-price">7.000 JOD</span>
+              <span class="pay-price-old" id="pay-old-price" hidden>7.000 JOD</span>
+              <span class="muted" style="font-size:.82rem" id="pay-price-note">Base price: 7.000 JOD</span>
+            </div>
+            <form id="pay-discount-form" class="pay-form-grid">
+              <label class="field">Discount percentage (0–100%)
+                <div class="inline">
+                  <input class="input mono" id="pay-discount-input" type="number" min="0" max="100" step="0.01" value="0" required>
+                  <button class="btn primary" id="pay-discount-save" type="submit">Apply Global Discount %</button>
+                </div>
+              </label>
+              <div class="pay-presets" aria-label="Quick discount presets">
+                <button class="btn" type="button" data-preset="0">0%</button>
+                <button class="btn" type="button" data-preset="10">10%</button>
+                <button class="btn" type="button" data-preset="25">25%</button>
+                <button class="btn" type="button" data-preset="50">50%</button>
+                <button class="btn" type="button" data-preset="100">100%</button>
+              </div>
+            </form>
+            <p class="hint" style="margin:0">Applies immediately across all subjects for <b>new orders</b>. Existing pending and historical orders remain locked at their original quoted price.</p>
+          </div>
+
+          <div class="pay-card">
+            <div class="pay-card-head">
+              <h2>CliQ Details Config</h2>
+              <span class="tag" id="pay-cfg-badge">Loading…</span>
+            </div>
+            <form id="pay-config-form" class="pay-form-grid">
+              <label class="field">CliQ Alias<input class="input mono" id="pay-alias" maxlength="80" placeholder="e.g. FORLAB" autocomplete="off" required></label>
+              <label class="field">Receiver Name<input class="input" id="pay-receiver" maxlength="120" placeholder="Full account holder name" autocomplete="off" required></label>
+              <label class="field">Bank Name (optional)<input class="input" id="pay-bank" maxlength="120" placeholder="e.g. Arab Bank / Etihad Bank" autocomplete="off"></label>
+              <div style="display:flex;justify-content:flex-end">
+                <button class="btn primary" id="pay-config-save" type="submit">Save CliQ Details</button>
+              </div>
+            </form>
+            <p class="hint" style="margin:0">Changes take effect live on new checkout orders without redeploying code.</p>
+          </div>
+        </div>
+
+        <div class="pay-subtabs" id="pay-subtabs" role="tablist" aria-label="Payment views">
+          <button type="button" role="tab" data-sub="queue" aria-selected="true">Pending CliQ Payments <span class="num" id="pay-sub-n">0</span></button>
+          <button type="button" role="tab" data-sub="access" aria-selected="false">Access Management <span class="num" id="pay-ent-n">0</span></button>
+          <button type="button" role="tab" data-sub="audit" aria-selected="false">Audit Trail</button>
+        </div>
+
+        <div id="pay-panel-queue">
+          <div class="bar">
+            <div class="pay-filters" id="pay-filters">
+              <button class="btn" type="button" data-status="submitted" aria-pressed="true">Needs Review</button>
+              <button class="btn" type="button" data-status="pending" aria-pressed="false">Awaiting Proof</button>
+              <button class="btn" type="button" data-status="approved" aria-pressed="false">Approved</button>
+              <button class="btn" type="button" data-status="rejected" aria-pressed="false">Rejected</button>
+              <button class="btn" type="button" data-status="all" aria-pressed="false">All</button>
+            </div>
+            <input id="pay-search" class="input" type="search" placeholder="Search student, FL-code, or CliQ ref" aria-label="Search payment orders">
+          </div>
+          <div id="pay-orders" class="list"></div>
+        </div>
+
+        <div id="pay-panel-access" hidden>
+          <form id="pay-grant-form" class="pay-grant-form">
+            <label class="field">Student account<select class="input" id="pay-grant-user" required></select></label>
+            <label class="field">Subject<select class="input" id="pay-grant-subject" required></select></label>
+            <label class="field">Reason / Note (optional)<input class="input" id="pay-grant-reason" maxlength="300" placeholder="e.g. Scholarship / Cash payment"></label>
+            <button class="btn primary" id="pay-grant-btn" type="submit">Grant Access</button>
+          </form>
+          <div id="pay-entitlements" class="list"></div>
+        </div>
+
+        <div id="pay-panel-audit" hidden>
+          <div class="bar">
+            <select id="pay-audit-filter" class="input" aria-label="Filter audit actions" style="max-width:260px">
+              <option value="ALL">All actions</option>
+              <option value="ORDER_APPROVED">Order Approved</option>
+              <option value="ORDER_REJECTED">Order Rejected</option>
+              <option value="DISCOUNT_UPDATED">Discount Updated</option>
+              <option value="CLIQ_CONFIG_UPDATED">CliQ Config Updated</option>
+              <option value="ACCESS_GRANTED">Access Granted</option>
+              <option value="ACCESS_REVOKED">Access Revoked</option>
+            </select>
+            <button class="btn" id="pay-audit-refresh" type="button">Refresh</button>
+          </div>
+          <div id="pay-audit-list" class="list"></div>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -454,6 +603,9 @@
         <div class="seg" id="um-role" role="group" aria-labelledby="um-role-h"></div>
         <p class="hint" id="um-role-hint"></p>
       </section>
+      <section class="um-sec"><h3>Subject access (Lectures 4.1+)</h3>
+        <div class="um-access" id="um-access"></div>
+      </section>
       <section class="um-sec"><h3>Moderation</h3>
         <div class="mod" id="um-mod">
           <button class="btn" type="button" data-act="strike">Issue strike</button>
@@ -467,6 +619,36 @@
         <p class="error um-err" id="um-err" role="alert"></p>
       </section>
     </div>
+  </dialog>
+
+  <dialog id="receipt-modal" aria-labelledby="rm-title">
+    <div class="um-head">
+      <div style="grid-column:1 / 3;min-width:0">
+        <div class="um-name"><b id="rm-title">Payment Receipt</b></div>
+        <div class="um-sub" id="rm-sub"></div>
+      </div>
+      <button class="iconbtn" id="rm-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="rm-body">
+      <div class="rm-stage" id="rm-stage"><p class="muted">Loading receipt…</p></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="muted" id="rm-meta" style="font-size:.82rem"></span>
+        <a class="btn" id="rm-download" download hidden>Download receipt</a>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="pay-action-modal" aria-labelledby="pam-title">
+    <h2 id="pam-title">Confirm action</h2>
+    <p class="muted" id="pam-desc"></p>
+    <form id="pay-action-form" class="pay-form-grid">
+      <label class="field"><span id="pam-label">Note</span><input class="input" id="pam-input" maxlength="300"></label>
+      <p class="error" id="pam-err" role="alert"></p>
+      <div class="actions">
+        <button class="btn" id="pam-cancel" type="button">Cancel</button>
+        <button class="btn primary" id="pam-submit" type="submit">Confirm</button>
+      </div>
+    </form>
   </dialog>
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
@@ -507,7 +689,8 @@
     function selectTab(name) {
       tab = name;
       document.querySelectorAll("#tabs [data-tab]").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === name)));
-      for (const v of ["inbox", "users", "blocks", "trace", "downloads"]) $(`#${v}-view`).hidden = v !== name;
+      for (const v of ["inbox", "payments", "users", "blocks", "trace", "downloads"]) $(`#${v}-view`).hidden = v !== name;
+      if (name === "payments") loadPayments();
       if (name === "users") loadUsers();
       if (name === "blocks") loadBlocks();
       if (name === "downloads") loadDownloads();
@@ -926,6 +1109,38 @@
         return b;
       }));
       $("#um-role-hint").textContent = u.you ? "You can't remove your own Admin role." : "Admins can open this page and sign in while signing in is switched off. QA and Student are labels for now.";
+      /* subject access (Lectures 4.1+) */
+      const accBox = $("#um-access");
+      if (accBox) {
+        const isAdm = (u.role || "student") === "admin";
+        const ents = Array.isArray(u.entitlements) ? u.entitlements : [];
+        accBox.replaceChildren(...SUBJECTS.map((s) => {
+          const row = el("div", "um-access-row");
+          const unlocked = isAdm || ents.includes(s.id);
+          const left = el("div");
+          left.append(el("b", null, s.name), el("span", "tag " + (unlocked ? "ok" : ""), isAdm ? "Admin (all access)" : unlocked ? "Unlocked" : "Locked (4.1+)"));
+          left.style.display = "flex"; left.style.alignItems = "center"; left.style.gap = "8px"; left.style.flexWrap = "wrap";
+          row.append(left);
+          if (!isAdm) {
+            if (unlocked) {
+              const rev = button("Revoke", "danger", () => act(
+                () => api("/api/admin/payments/entitlements/revoke", { method: "POST", body: JSON.stringify({ userId: u.id, subjectId: s.id, reason: "Revoked from user profile" }) }),
+                `Revoked ${s.id} access`, "warn"
+              ));
+              rev.disabled = busy;
+              row.append(rev);
+            } else {
+              const gr = button("Grant access", "primary", () => act(
+                () => api("/api/admin/payments/entitlements/grant", { method: "POST", body: JSON.stringify({ userId: u.id, subjectId: s.id, reason: "Granted from user profile" }) }),
+                `Granted ${s.id} access`, "ok"
+              ));
+              gr.disabled = busy;
+              row.append(gr);
+            }
+          }
+          return row;
+        }));
+      }
       /* moderation */
       const self = !!u.you;
       $("#um-mod").querySelectorAll("button").forEach((b) => {
@@ -1229,6 +1444,456 @@
       try { downloads = (await api("/api/admin/downloads")).jobs || []; renderDownloads(); } catch (e) { /* shown on the next load */ } finally { dlPolling = false; }
     }, 1500);
 
+    /* ---------------- CliQ payments (config, global discount, verification queue, access management, audit trail) */
+    let payConfig = null, payOrders = [], payCounts = {}, payEntitlements = [], payAudit = [];
+    let paySub = "queue", payStatusFilter = "submitted", payPolling = false;
+    let receiptBlobUrl = null, payActionFn = null;
+
+    function fmtJod(fils) {
+      const n = Math.max(0, Math.round(Number(fils) || 0));
+      return Math.floor(n / 1000) + "." + String(n % 1000).padStart(3, "0");
+    }
+    function updateDiscountPreview(pctRaw) {
+      const pct = Number(pctRaw);
+      const valid = Number.isFinite(pct) && pct >= 0 && pct <= 100;
+      const base = (payConfig && payConfig.baseAmountFils) || 7000;
+      const finalFils = valid ? Math.max(0, Math.min(base, Math.round((base * (100 - pct)) / 100))) : base;
+      $("#pay-live-price").textContent = fmtJod(finalFils) + " JOD";
+      $("#pay-old-price").hidden = !(valid && pct > 0);
+      $("#pay-old-price").textContent = fmtJod(base) + " JOD";
+      $("#pay-price-note").textContent = valid && pct > 0 ? `Base ${fmtJod(base)} JOD · ${pct}% off` : `Base price: ${fmtJod(base)} JOD`;
+    }
+    function renderPayConfig() {
+      if (!payConfig) return;
+      $("#pay-disc-badge").textContent = `${payConfig.discountPercent}% off`;
+      $("#pay-disc-badge").className = "tag " + (payConfig.discountPercent > 0 ? "ok" : "");
+      $("#pay-discount-input").value = String(payConfig.discountPercent);
+      updateDiscountPreview(payConfig.discountPercent);
+      $("#pay-alias").value = payConfig.alias || "";
+      $("#pay-receiver").value = payConfig.receiverName || "";
+      $("#pay-bank").value = payConfig.bankName || "";
+      const cb = $("#pay-cfg-badge");
+      cb.textContent = payConfig.configured ? "Configured" : "Not configured";
+      cb.className = "tag " + (payConfig.configured ? "ok" : "bad");
+      /* populate subject select for manual access grants */
+      const subs = (payConfig.subjects && payConfig.subjects.length) ? payConfig.subjects : SUBJECTS.map((s) => ({ id: s.id, name: s.name }));
+      const sel = $("#pay-grant-subject"), prev = sel.value;
+      sel.replaceChildren(...subs.map((s) => { const o = el("option", null, `${s.name} (${s.id})`); o.value = s.id; return o; }));
+      if (prev) sel.value = prev;
+    }
+    function populateGrantUsers() {
+      const sel = $("#pay-grant-user"), prev = sel.value;
+      const students = users.filter((u) => (u.role || "student") !== "admin");
+      sel.replaceChildren(
+        el("option", null, students.length ? "Select a student account…" : "No student accounts yet"),
+        ...students.map((u) => { const o = el("option", null, `${u.username} (${u.ref})`); o.value = u.id; return o; })
+      );
+      sel.firstChild.value = "";
+      if (prev && students.some((u) => u.id === prev)) sel.value = prev;
+    }
+    const PAY_STATUS_LABEL = {
+      SUBMITTED: ["Proof submitted", "warn"],
+      PENDING: ["Awaiting proof", ""],
+      APPROVED: ["Approved", "ok"],
+      REJECTED: ["Rejected", "bad"],
+      CANCELLED: ["Cancelled", ""]
+    };
+    function renderPayOrders() {
+      const subCount = payCounts.submitted || 0;
+      $("#n-payments").textContent = subCount ? String(subCount) : "";
+      const subBadge = $("#pay-sub-n");
+      subBadge.textContent = String(subCount);
+      subBadge.classList.toggle("hot", subCount > 0);
+
+      const box = $("#pay-orders");
+      const q = $("#pay-search").value.trim().toLowerCase();
+      const shown = payOrders.filter((o) => {
+        if (!q) return true;
+        return String(o.username || "").toLowerCase().includes(q) ||
+          String(o.referenceCode || "").toLowerCase().includes(q) ||
+          String(o.txReference || "").toLowerCase().includes(q) ||
+          String(o.senderName || "").toLowerCase().includes(q) ||
+          String(o.subjectId || "").toLowerCase().includes(q);
+      });
+      if (!shown.length) {
+        const msg = payStatusFilter === "submitted"
+          ? "No CliQ payments awaiting verification right now."
+          : "No payment orders match this filter.";
+        box.replaceChildren(el("div", "empty", msg));
+        return;
+      }
+      box.replaceChildren(...shown.map((o) => {
+        const card = el("article", "pay-order" + (o.status === "SUBMITTED" ? " submitted" : ""));
+        const top = el("div", "pay-order-top");
+        const who = el("div", "pay-order-who");
+        const [stLabel, stCls] = PAY_STATUS_LABEL[o.status] || [o.status, ""];
+        who.append(
+          el("span", null, o.username || o.userId),
+          el("span", "ref", o.referenceCode),
+          el("span", "tag " + stCls, stLabel)
+        );
+        const amt = el("div", "pay-order-amt", `${o.amountJod} ${o.currency || "JOD"}`);
+        if (o.discountPercent > 0) amt.title = `${o.discountPercent}% off ${o.baseAmountJod} JOD (locked at checkout)`;
+        top.append(who, amt);
+
+        const meta = el("div", "pay-order-meta");
+        const addM = (k, v, cls) => { const d = el("div"); d.append(el("span", null, k), el("b", cls || null, v || "—")); meta.append(d); };
+        addM("Subject", `${o.subjectName} (${o.subjectId})`);
+        addM("Locked Quote", o.discountPercent > 0 ? `${o.amountJod} JOD (${o.discountPercent}% off ${o.baseAmountJod})` : `${o.amountJod} JOD (0% off)`, "mono");
+        addM("CliQ Tx Reference", o.txReference || "Not submitted yet", "mono");
+        addM("Sender Name", o.senderName || "—");
+        addM("Created", o.createdAt ? when(o.createdAt) : "—");
+        addM("Proof Submitted", o.proofSubmittedAt ? when(o.proofSubmittedAt) : "—");
+        if (o.studentNote) addM("Student Note", o.studentNote);
+        if (o.reviewedAt) addM("Reviewed", `${when(o.reviewedAt)} by ${(o.reviewedBy && o.reviewedBy.username) || "admin"}`);
+        if (o.reviewNote) addM("Admin Note", o.reviewNote);
+
+        const acts = el("div", "pay-order-acts");
+        if (o.hasReceipt) {
+          acts.append(button("View receipt", "", () => openReceiptModal(o)));
+        }
+        if (o.status === "SUBMITTED" || o.status === "PENDING") {
+          acts.append(button("Approve & Unlock", "ok", () => openPayAction({
+            title: `Approve ${o.referenceCode}?`,
+            desc: `Verify that exactly ${o.amountJod} JOD arrived in your banking app/SMS from ${o.username}${o.txReference ? " (Ref: " + o.txReference + ")" : ""}. Approving atomically unlocks ${o.subjectName} (Lectures 4.1+).`,
+            label: "Verification note (optional)",
+            placeholder: "e.g. Verified in Arab Bank SMS",
+            submitLabel: `Approve (${o.amountJod} JOD)`,
+            submitCls: "ok",
+            onSubmit: async (note) => {
+              await api(`/api/admin/payments/orders/${encodeURIComponent(o.id)}/approve`, { method: "POST", body: JSON.stringify({ note }) });
+              sfx("ok");
+              toast("Payment approved", `${o.username} unlocked ${o.subjectName}`);
+              await Promise.all([loadPayments(), reloadUsers()]);
+            }
+          })));
+          acts.append(button("Reject", "danger", () => openPayAction({
+            title: `Reject ${o.referenceCode}?`,
+            desc: `Rejecting does NOT unlock anything for ${o.username}. Enter a clear reason (shown to the student).`,
+            label: "Rejection reason",
+            placeholder: "e.g. Underpaid amount or transfer not found",
+            submitLabel: "Reject order",
+            submitCls: "danger solid",
+            onSubmit: async (reason) => {
+              await api(`/api/admin/payments/orders/${encodeURIComponent(o.id)}/reject`, { method: "POST", body: JSON.stringify({ reason }) });
+              sfx("warn");
+              toast("Order rejected", `${o.referenceCode} (${o.username})`, "warn");
+              await loadPayments();
+            }
+          })));
+        }
+        card.append(top, meta);
+        if (acts.children.length) card.append(acts);
+        return card;
+      }));
+    }
+    function renderPayEntitlements() {
+      const active = payEntitlements.filter((e) => e.status === "ACTIVE").length;
+      $("#pay-ent-n").textContent = String(active);
+      const box = $("#pay-entitlements");
+      if (!payEntitlements.length) {
+        box.replaceChildren(el("div", "empty", "No subject access grants yet."));
+        return;
+      }
+      box.replaceChildren(...payEntitlements.map((e) => {
+        const row = el("div", "pay-ent-row");
+        const main = el("div", "row-main");
+        const title = el("div", "row-title");
+        title.append(
+          el("span", null, e.username || e.userId),
+          el("span", "tag " + (e.status === "ACTIVE" ? "ok" : "bad"), e.status === "ACTIVE" ? "Active" : "Revoked"),
+          el("span", "tag", `${e.subjectName} (${e.subjectId})`),
+          el("span", "tag", e.source === "cliq_order" ? `CliQ ${e.referenceCode || ""}${e.amountJod ? " · " + e.amountJod + " JOD" : ""}` : "Manual grant")
+        );
+        const bits = [];
+        if (e.grantedAt) bits.push(`Granted ${when(e.grantedAt)} by ${(e.grantedBy && e.grantedBy.username) || "admin"}`);
+        if (e.grantReason) bits.push(`Note: ${e.grantReason}`);
+        if (e.status === "REVOKED" && e.revokedAt) bits.push(`Revoked ${when(e.revokedAt)} by ${(e.revokedBy && e.revokedBy.username) || "admin"}${e.revokeReason ? " (" + e.revokeReason + ")" : ""}`);
+        main.append(title, el("div", "row-sub", bits.join(" · ")));
+
+        const acts = el("div", "row-actions");
+        if (e.status === "ACTIVE") {
+          acts.append(button("Revoke access", "danger", () => openPayAction({
+            title: `Revoke ${e.subjectName}?`,
+            desc: `${e.username} will immediately lose access to Lectures 4.1+ on the very next request.`,
+            label: "Reason (optional)",
+            placeholder: "e.g. Refund / chargeback / mistake",
+            submitLabel: "Revoke access",
+            submitCls: "danger solid",
+            onSubmit: async (reason) => {
+              await api("/api/admin/payments/entitlements/revoke", { method: "POST", body: JSON.stringify({ userId: e.userId, subjectId: e.subjectId, reason }) });
+              sfx("warn");
+              toast("Access revoked", `${e.username} · ${e.subjectId}`, "warn");
+              await Promise.all([loadPayments(), reloadUsers()]);
+            }
+          })));
+        } else {
+          acts.append(button("Re-grant access", "", async () => {
+            try {
+              await api("/api/admin/payments/entitlements/grant", { method: "POST", body: JSON.stringify({ userId: e.userId, subjectId: e.subjectId, reason: "Re-granted by admin" }) });
+              sfx("ok");
+              toast("Access granted", `${e.username} · ${e.subjectId}`);
+              await Promise.all([loadPayments(), reloadUsers()]);
+            } catch (err) { toast("Failed", err.message, "bad"); }
+          }));
+        }
+        row.append(main, acts);
+        return row;
+      }));
+    }
+    const AUDIT_LABELS = {
+      ORDER_APPROVED: ["Order Approved", "ok"],
+      ORDER_REJECTED: ["Order Rejected", "bad"],
+      DISCOUNT_UPDATED: ["Discount Updated", "warn"],
+      CLIQ_CONFIG_UPDATED: ["CliQ Config Updated", ""],
+      ACCESS_GRANTED: ["Access Granted", "ok"],
+      ACCESS_REVOKED: ["Access Revoked", "bad"]
+    };
+    function renderPayAudit() {
+      const box = $("#pay-audit-list");
+      if (!payAudit.length) {
+        box.replaceChildren(el("div", "empty", "No audit events recorded yet."));
+        return;
+      }
+      box.replaceChildren(...payAudit.map((x) => {
+        const row = el("div", "audit-row");
+        const top = el("div", "audit-top");
+        const [lbl, cls] = AUDIT_LABELS[x.action] || [x.action, ""];
+        top.append(el("span", "tag " + cls, lbl));
+        if (x.referenceCode) top.append(el("span", "ref", x.referenceCode));
+        if (x.amountJod) top.append(el("span", "mono", `${x.amountJod} JOD`));
+        if (x.username) top.append(el("b", null, x.username));
+        if (x.subjectId) top.append(el("span", "muted", `(${x.subjectName || x.subjectId})`));
+        const tm = el("time", null, x.at ? when(x.at) : "—");
+        top.append(tm);
+        const bits = [];
+        if (x.admin) bits.push(`Admin: ${x.admin.username}${x.admin.owner ? " [owner]" : ""}${x.admin.id ? " · ID " + x.admin.id : ""}`);
+        if (x.details) {
+          if (x.action === "DISCOUNT_UPDATED") bits.push(`${x.details.previousDiscountPercent}% (${x.details.previousAmountJod} JOD) → ${x.details.newDiscountPercent}% (${x.details.newAmountJod} JOD)`);
+          else if (x.action === "CLIQ_CONFIG_UPDATED") bits.push(`Alias: ${x.details.alias} · Receiver: ${x.details.receiverName}${x.details.bankName ? " · Bank: " + x.details.bankName : ""}`);
+          else {
+            if (x.details.txReference) bits.push(`CliQ Ref: ${x.details.txReference}`);
+            if (x.details.reason) bits.push(`Reason: ${x.details.reason}`);
+            if (x.details.note) bits.push(`Note: ${x.details.note}`);
+          }
+        }
+        row.append(top, el("div", "audit-sub", bits.join(" · ")));
+        return row;
+      }));
+    }
+
+    async function loadPayOrders() {
+      const res = await api(`/api/admin/payments/orders?status=${encodeURIComponent(payStatusFilter)}`);
+      payOrders = res.orders || [];
+      payCounts = res.counts || {};
+      renderPayOrders();
+    }
+    async function loadPayAudit() {
+      const actFilter = $("#pay-audit-filter").value || "ALL";
+      const res = await api(`/api/admin/payments/audit?action=${encodeURIComponent(actFilter)}`);
+      payAudit = res.logs || [];
+      renderPayAudit();
+    }
+    async function loadPayments() {
+      try {
+        const [cfg, ordersRes, entRes, auditRes] = await Promise.all([
+          api("/api/admin/payments/config"),
+          api(`/api/admin/payments/orders?status=${encodeURIComponent(payStatusFilter)}`),
+          api("/api/admin/payments/entitlements"),
+          api(`/api/admin/payments/audit?action=${encodeURIComponent($("#pay-audit-filter").value || "ALL")}`)
+        ]);
+        payConfig = cfg;
+        payOrders = ordersRes.orders || [];
+        payCounts = ordersRes.counts || {};
+        payEntitlements = entRes.entitlements || [];
+        payAudit = auditRes.logs || [];
+        renderPayConfig();
+        populateGrantUsers();
+        renderPayOrders();
+        renderPayEntitlements();
+        renderPayAudit();
+      } catch (err) {
+        report($("#pay-orders"), err);
+      }
+    }
+    async function refreshPendingBadge() {
+      try {
+        const res = await api("/api/admin/payments/orders?status=submitted");
+        const n = (res.counts && res.counts.submitted) || 0;
+        $("#n-payments").textContent = n ? String(n) : "";
+        if (tab === "payments" && paySub === "queue" && payStatusFilter === "submitted") {
+          payOrders = res.orders || [];
+          payCounts = res.counts || {};
+          renderPayOrders();
+        }
+      } catch (e) { /* retry next tick */ }
+    }
+
+    /* receipt viewer modal (fetches private receipt with Bearer admin token) */
+    const receiptModal = $("#receipt-modal");
+    function closeReceiptModal() {
+      if (receiptModal.open) receiptModal.close();
+      if (receiptBlobUrl) { URL.revokeObjectURL(receiptBlobUrl); receiptBlobUrl = null; }
+      $("#rm-stage").replaceChildren();
+    }
+    $("#rm-close").addEventListener("click", closeReceiptModal);
+    receiptModal.addEventListener("click", (e) => { if (e.target === receiptModal) closeReceiptModal(); });
+    receiptModal.addEventListener("close", () => { if (receiptBlobUrl) { URL.revokeObjectURL(receiptBlobUrl); receiptBlobUrl = null; } });
+    async function openReceiptModal(order) {
+      if (receiptBlobUrl) { URL.revokeObjectURL(receiptBlobUrl); receiptBlobUrl = null; }
+      $("#rm-title").textContent = `Receipt · ${order.referenceCode}`;
+      $("#rm-sub").textContent = `${order.username} · Expected ${order.amountJod} JOD${order.txReference ? " · CliQ Ref " + order.txReference : ""}`;
+      $("#rm-meta").textContent = order.receiptMeta ? `${order.receiptMeta.originalName || "receipt"} · ${order.receiptMeta.mimeType} · ${SIZE(order.receiptMeta.size || 0)}` : "";
+      $("#rm-download").hidden = true;
+      $("#rm-stage").replaceChildren(el("p", "muted", "Loading receipt…"));
+      if (!receiptModal.open) receiptModal.showModal();
+      try {
+        const resp = await fetch(`${API_URL}/api/admin/payments/orders/${encodeURIComponent(order.id)}/receipt`, {
+          headers: { Authorization: `Bearer ${token()}` }
+        });
+        if (!resp.ok) throw new Error("Could not load receipt file.");
+        const blob = await resp.blob();
+        receiptBlobUrl = URL.createObjectURL(blob);
+        const dl = $("#rm-download");
+        dl.href = receiptBlobUrl;
+        dl.download = (order.receiptMeta && order.receiptMeta.originalName) || `receipt-${order.referenceCode}`;
+        dl.hidden = false;
+        if ((blob.type || "").includes("pdf")) {
+          const frame = document.createElement("iframe");
+          frame.src = receiptBlobUrl;
+          frame.title = `Receipt PDF for ${order.referenceCode}`;
+          $("#rm-stage").replaceChildren(frame);
+        } else {
+          const img = document.createElement("img");
+          img.src = receiptBlobUrl;
+          img.alt = `Receipt screenshot for ${order.referenceCode}`;
+          $("#rm-stage").replaceChildren(img);
+        }
+      } catch (err) {
+        $("#rm-stage").replaceChildren(el("p", "error", err.message));
+      }
+    }
+
+    /* confirm approve / reject / revoke dialog */
+    const payActionModal = $("#pay-action-modal");
+    function openPayAction({ title, desc, label, placeholder, submitLabel, submitCls, onSubmit }) {
+      $("#pam-title").textContent = title;
+      $("#pam-desc").textContent = desc;
+      $("#pam-label").textContent = label;
+      $("#pam-input").value = "";
+      $("#pam-input").placeholder = placeholder || "";
+      $("#pam-err").textContent = "";
+      const btn = $("#pam-submit");
+      btn.textContent = submitLabel;
+      btn.className = "btn " + (submitCls || "primary");
+      btn.disabled = false;
+      payActionFn = onSubmit;
+      if (!payActionModal.open) payActionModal.showModal();
+      $("#pam-input").focus();
+    }
+    $("#pam-cancel").addEventListener("click", () => payActionModal.close());
+    payActionModal.addEventListener("click", (e) => { if (e.target === payActionModal) payActionModal.close(); });
+    $("#pay-action-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!payActionFn) return;
+      const btn = $("#pam-submit");
+      btn.disabled = true;
+      $("#pam-err").textContent = "";
+      try {
+        await payActionFn($("#pam-input").value.trim());
+        payActionModal.close();
+      } catch (err) {
+        $("#pam-err").textContent = err.message;
+        sfx("warn");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    /* payments form & tab event handlers */
+    $("#pay-discount-input").addEventListener("input", (e) => updateDiscountPreview(e.target.value));
+    document.querySelectorAll(".pay-presets [data-preset]").forEach((b) => b.addEventListener("click", () => {
+      $("#pay-discount-input").value = b.dataset.preset;
+      updateDiscountPreview(b.dataset.preset);
+      sfx("tick");
+    }));
+    $("#pay-discount-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = $("#pay-discount-save");
+      btn.disabled = true;
+      try {
+        const res = await api("/api/admin/payments/discount", { method: "POST", body: JSON.stringify({ discountPercent: Number($("#pay-discount-input").value) }) });
+        payConfig = { ...payConfig, ...res.config };
+        renderPayConfig();
+        sfx("ok");
+        toast("Global discount updated", `New orders are now ${payConfig.finalAmountJod} JOD (${payConfig.discountPercent}% off)`);
+        loadPayAudit().catch(() => {});
+      } catch (err) {
+        toast("Could not update discount", err.message, "bad");
+        sfx("warn");
+      } finally { btn.disabled = false; }
+    });
+    $("#pay-config-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = $("#pay-config-save");
+      btn.disabled = true;
+      try {
+        const res = await api("/api/admin/payments/config", {
+          method: "POST",
+          body: JSON.stringify({
+            alias: $("#pay-alias").value.trim(),
+            receiverName: $("#pay-receiver").value.trim(),
+            bankName: $("#pay-bank").value.trim()
+          })
+        });
+        payConfig = { ...payConfig, ...res.config };
+        renderPayConfig();
+        sfx("ok");
+        toast("CliQ details saved", `Alias: ${payConfig.alias} · ${payConfig.receiverName}`);
+        loadPayAudit().catch(() => {});
+      } catch (err) {
+        toast("Could not save CliQ details", err.message, "bad");
+        sfx("warn");
+      } finally { btn.disabled = false; }
+    });
+    $("#pay-subtabs").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-sub]");
+      if (!b) return;
+      paySub = b.dataset.sub;
+      document.querySelectorAll("#pay-subtabs [data-sub]").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.sub === paySub)));
+      for (const p of ["queue", "access", "audit"]) $(`#pay-panel-${p}`).hidden = p !== paySub;
+      if (paySub === "access") populateGrantUsers();
+      if (paySub === "audit") loadPayAudit().catch(() => {});
+      sfx("tick");
+    });
+    $("#pay-filters").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-status]");
+      if (!b) return;
+      payStatusFilter = b.dataset.status;
+      document.querySelectorAll("#pay-filters [data-status]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.status === payStatusFilter)));
+      loadPayOrders().catch((err) => report($("#pay-orders"), err));
+    });
+    $("#pay-search").addEventListener("input", renderPayOrders);
+    $("#pay-audit-filter").addEventListener("change", () => loadPayAudit().catch((err) => report($("#pay-audit-list"), err)));
+    $("#pay-audit-refresh").addEventListener("click", () => loadPayAudit().catch((err) => report($("#pay-audit-list"), err)));
+    $("#pay-grant-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const userId = $("#pay-grant-user").value, subjectId = $("#pay-grant-subject").value, reason = $("#pay-grant-reason").value.trim();
+      if (!userId || !subjectId) return;
+      const btn = $("#pay-grant-btn");
+      btn.disabled = true;
+      try {
+        await api("/api/admin/payments/entitlements/grant", { method: "POST", body: JSON.stringify({ userId, subjectId, reason }) });
+        $("#pay-grant-reason").value = "";
+        sfx("ok");
+        toast("Access granted", `Unlocked subject ${subjectId}`);
+        await Promise.all([loadPayments(), reloadUsers()]);
+      } catch (err) {
+        toast("Could not grant access", err.message, "bad");
+        sfx("warn");
+      } finally { btn.disabled = false; }
+    });
+
     /* ---------------- sign-in and start-up */
     $("#tabs").addEventListener("click", (e) => { const t = e.target.closest("[data-tab]"); if (t) selectTab(t.dataset.tab); });
     $("#logout-button").addEventListener("click", () => {
@@ -1268,7 +1933,7 @@
       $("#sound-button").hidden = false;
       whoAmI();
       selectTab(tab);
-      await Promise.all([loadMessages().catch((e) => report($("#messages"), e)), loadBlocks(), loadUsers()]);
+      await Promise.all([loadMessages().catch((e) => report($("#messages"), e)), loadBlocks(), loadUsers(), refreshPendingBadge()]);
     }
     $("#login-form").addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -1291,7 +1956,7 @@
     setInterval(async () => {
       if (!token() || polling || $("#app").hidden) return;
       polling = true;
-      try { await loadMessages(); } catch (e) { /* shown on the next load */ } finally { polling = false; }
+      try { await Promise.all([loadMessages(), refreshPendingBadge()]); } catch (e) { /* shown on the next load */ } finally { polling = false; }
     }, 8000);
     /* the Users tab keeps itself up to date, so the green dots come and go on their own */
     let usersPolling = false;

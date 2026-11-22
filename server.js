@@ -11,6 +11,7 @@ import { jsonErrors, limiter, securityHeaders } from "./api/security.js";
 import { registerVoiceRoutes } from "./api/voice.js";
 import { registerLectureRoutes } from "./api/lectures.js";
 import { registerVideoRoutes } from "./api/videos.js";
+import { paymentsProofBodyParser, registerPaymentRoutes } from "./api/payments.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -38,6 +39,8 @@ app.use("/api", limiter({ windowMs: 60 * 1000, limit: 600, skip: (req) => req.me
 
 // Account requests can carry a user's saved progress, so they get a larger body limit.
 app.use("/api/account", accountBodyParser);
+// Payment proof uploads can carry a receipt screenshot/PDF (max 3 MB raw -> ~4.1 MB base64).
+app.use("/api/payments/orders/:id/proof", paymentsProofBodyParser);
 app.use(express.json({ limit: "20kb" }));
 
 app.use((req, res, next) => {
@@ -245,7 +248,15 @@ app.delete("/api/admin/messages", requireAdmin, async (req, res) => {
 });
 
 
-registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts: () => accounts, guard });
+async function startSession() {
+  if (!client) return null;
+  clientPromise ??= client.connect();
+  const connectedClient = await clientPromise;
+  return connectedClient.startSession();
+}
+
+let payments = null;
+registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts: () => accounts, getPayments: () => payments, guard });
 
 accounts = registerAccountRoutes(app, {
   ipKeyOf: (req) => ipKey(process.env.SESSION_SECRET, req.ip),
@@ -254,10 +265,24 @@ accounts = registerAccountRoutes(app, {
   getSettings: () => collection("settings")
 });
 
+payments = registerPaymentRoutes(app, {
+  requireAdmin,
+  getAccounts: () => accounts,
+  getSettings: () => collection("settings"),
+  getOrders: () => collection("payment_orders"),
+  getReceipts: () => collection("payment_receipts"),
+  getEntitlements: () => collection("entitlements"),
+  getAuditLogs: () => collection("payment_audit_logs"),
+  startSession,
+  contentDir: path.join(currentDirectory, "content")
+});
+
 registerLectureRoutes(app, {
   dir: path.join(currentDirectory, "content"),
   userFromRequest: (req) => (accounts ? accounts.userFromRequest(req) : null),
-  isAdmin: (req) => !!adminAuth.read(adminAuth.bearer(req))
+  isAdmin: async (req) => !!(await adminAuth.who(req)),
+  roleOf: (user) => (accounts ? accounts.roleOf(user) : "student"),
+  hasEntitlement: (userId, subjectId) => (payments ? payments.hasEntitlement(userId, subjectId) : false)
 });
 
 registerVoiceRoutes(app, { userFromRequest: (req) => (accounts ? accounts.userFromRequest(req) : null) });

@@ -229,3 +229,29 @@ Optional App Service settings:
 - `YTDLP_COOKIES`: cookies in Netscape format, exported from a browser that is signed in. Instagram often wants a
   signed-in account. YouTube sometimes asks servers to prove they are not a robot; the tab says so when that happens.
 - `YTDLP_MAX_SIZE`: the largest file to download (default `4G`). The server's temporary disk must have room for it.
+
+## Secure CliQ Payments & Lectures 4.1+ Gating
+
+Lectures below `4.1` remain accessible to all signed-in readers. Lectures `4.1` and above (including summaries and
+extra quizzes) are strictly gated server-side in `api/lectures.js`: only accounts with `role === "admin"`, a valid
+admin token, or an `ACTIVE` `(userId, subjectId)` record in the `entitlements` MongoDB collection receive content;
+everyone else receives `403 Forbidden` (`paymentRequired: true`) with no content or media URLs exposed.
+
+- **Server-side pricing (`api/payments.js`):** checkout (`POST /api/payments/orders`) accepts only `{ subjectId }`.
+  The server computes the exact payable amount in integer fils from `7.000 JOD` (`7000` fils) minus the active global
+  discount % (`0–100%`), locks that quote on a `PENDING` order with a unique reference code (`FL-XXXXXX`), and returns
+  the configured CliQ Alias, Receiver Name, Bank Name, exact JOD amount, and reference code.
+- **Anti-fraud proof submission (`POST /api/payments/orders/:id/proof`):** rate-limited per IP and per account,
+  validates receipt magic bytes (JPEG, PNG, WebP, PDF; 100 B – 3 MB), and enforces unique database indexes on active
+  normalized CliQ transaction reference IDs and receipt SHA-256 hashes so one transfer cannot be reused.
+- **Admin panel → CliQ Payments:**
+  - **Global Discount %:** set `0–100%` server-side; takes effect immediately for new orders while existing pending
+    and historical orders keep their original quoted price.
+  - **CliQ Details Config:** update CliQ Alias, Receiver Name, and Bank Name live without redeploying (optional env
+    fallbacks: `CLIQ_ALIAS`, `CLIQ_RECEIVER_NAME`, `CLIQ_BANK_NAME`).
+  - **Pending CliQ Payments:** inspect student, subject, expected JOD amount, reference code, CliQ tx reference, and
+    private receipt; **Approve & Unlock** atomically marks the order `APPROVED` and grants `(userId, subjectId)`
+    access. **Reject** leaves access locked and notifies the student with the reason.
+  - **Access Management & Audit Trail:** manually grant or revoke subject access (also available inside each user's
+    User Actions dialog) and inspect the immutable `payment_audit_logs` trail.
+
