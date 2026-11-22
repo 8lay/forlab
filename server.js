@@ -259,7 +259,7 @@ async function startSession() {
 }
 
 let payments = null;
-registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts: () => accounts, getPayments: () => payments, guard });
+registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts: () => accounts, getPayments: () => payments, guard, contentDir: path.join(currentDirectory, "content") });
 
 accounts = registerAccountRoutes(app, {
   ipKeyOf: (req) => ipKey(process.env.SESSION_SECRET, req.ip),

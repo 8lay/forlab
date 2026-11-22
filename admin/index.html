@@ -168,6 +168,68 @@
     .trace-pick { display: grid; gap: 8px; }
     .trace-pick .btn { justify-self: start; }
 
+    /* ---- forensic screenshot spacing detector */
+    .det-card { margin-bottom: 18px; display: grid; gap: 14px; }
+    .det-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .det-head > div { flex: 1; min-width: 260px; }
+    .det-head p { margin: 4px 0 0; }
+    .det-controls { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 1.2fr) auto; gap: 8px; align-items: center; }
+    @media (max-width: 780px) { .det-controls { grid-template-columns: 1fr; } }
+    .det-drop { position: relative; display: grid; place-items: center; gap: 6px; padding: 28px 18px; border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: var(--r); background: color-mix(in srgb, var(--accent) 4%, var(--sunk)); text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+    .det-drop:hover, .det-drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--sunk)); }
+    .det-drop.compact { padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; }
+    .det-drop input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .det-drop b { font-size: .92rem; color: var(--text); }
+    .det-drop span { font-size: .82rem; color: var(--muted); }
+    .det-tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .det-tab { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunk); font-size: .82rem; font-weight: 600; cursor: pointer; color: var(--muted); }
+    .det-tab.on { background: var(--surface); color: var(--text); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .det-tab .x { border: 0; background: none; padding: 0 2px; cursor: pointer; color: var(--muted); font-size: .95rem; line-height: 1; }
+    .det-tab .x:hover { color: var(--bad); }
+    .det-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunk); font-size: .82rem; }
+    .det-toolbar-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .det-toolbar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text); font-weight: 500; }
+    .det-toolbar .btn { padding: 4px 10px; font-size: .8rem; }
+    .det-toolbar .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .det-stage { position: relative; border: 1px solid var(--line); border-radius: var(--r); background: var(--sunk); overflow: auto; max-height: 520px; display: grid; place-items: center; }
+    .det-canvas-wrap { position: relative; display: inline-block; line-height: 0; max-width: 100%; }
+    .det-canvas-wrap canvas { display: block; max-width: 100%; height: auto; }
+    .det-canvas-wrap canvas.mode-crop { cursor: crosshair; }
+    .det-canvas-wrap canvas.mode-pick { cursor: pointer; }
+    .det-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 13px 16px; border-radius: var(--r); border: 1px solid color-mix(in srgb, var(--ok) 40%, var(--line)); background: var(--ok-soft); color: var(--ok); }
+    .det-summary.warn { border-color: color-mix(in srgb, #d97706 40%, var(--line)); background: color-mix(in srgb, #d97706 10%, var(--surface)); color: #9a5b00; }
+    .det-summary.muted-box { border-color: var(--line); background: var(--sunk); color: var(--muted); }
+    .det-summary-main { display: grid; gap: 2px; min-width: 0; }
+    .det-summary-main b { font-size: .98rem; color: var(--text); }
+    .det-summary-main span { font-size: .84rem; }
+    .det-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px; align-items: start; }
+    @media (max-width: 820px) { .det-grid { grid-template-columns: 1fr; } }
+    .det-box { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden; }
+    .det-box-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--sunk); font-size: .78rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+    .det-rank-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px 10px; align-items: center; padding: 11px 14px; border-top: 1px solid var(--line); cursor: pointer; transition: background .15s; }
+    .det-rank-row:first-child { border-top: 0; }
+    .det-rank-row:hover { background: color-mix(in srgb, var(--sunk) 60%, var(--surface)); }
+    .det-rank-row.selected { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+    .det-rank-num { width: 24px; height: 24px; border-radius: 99px; background: var(--sunk); font: 700 .76rem/1 var(--mono); display: grid; place-items: center; color: var(--muted); }
+    .det-rank-row:first-child .det-rank-num { background: var(--ok); color: #fff; }
+    .det-rank-info { min-width: 0; display: grid; gap: 3px; }
+    .det-rank-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .det-rank-top b { font-size: .92rem; }
+    .det-rank-bar { height: 5px; border-radius: 99px; background: var(--sunk); overflow: hidden; max-width: 220px; }
+    .det-rank-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+    .det-rank-row:first-child .det-rank-bar i { background: var(--ok); }
+    .det-rank-sub { font-size: .78rem; color: var(--muted); }
+    .det-para-row { display: grid; gap: 6px; padding: 11px 14px; border-top: 1px solid var(--line); font-size: .84rem; }
+    .det-para-row:first-child { border-top: 0; }
+    .det-para-row.off { opacity: .52; }
+    .det-para-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .det-para-top label { display: inline-flex; align-items: center; gap: 7px; font-weight: 650; cursor: pointer; }
+    .det-para-snippet { color: var(--muted); font-size: .82rem; line-height: 1.45; }
+    .det-para-snippet mark { padding: 1px 4px; border-radius: 4px; background: color-mix(in srgb, #ff4f1f 18%, transparent); color: var(--text); font-weight: 700; }
+    .det-para-snippet mark.pred { background: color-mix(in srgb, var(--ok) 22%, transparent); color: var(--ok); }
+    .det-para-meta { display: flex; gap: 8px; flex-wrap: wrap; font: 500 .75rem/1.3 var(--mono); color: var(--muted); }
+    .det-para-meta .btn { padding: 2px 8px; font-size: .74rem; }
+
     /* ---- dialog */
     dialog { width: min(440px, calc(100vw - 32px)); padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: 0 24px 70px rgba(0, 0, 0, .25); }
     dialog::backdrop { background: rgba(10, 14, 25, .45); }
@@ -478,7 +540,71 @@
 
       <section id="trace-view" role="tabpanel" aria-labelledby="tab-trace" hidden>
         <h1>Trace a screenshot</h1>
-        <p class="lead">Find the account a leaked screenshot came from.</p>
+        <p class="lead">Find the account a leaked screenshot came from — automatically by character &amp; word spacing, by reference code, or manually on the lecture page.</p>
+
+        <div class="card det-card" id="det-card">
+          <div class="det-head">
+            <div>
+              <h2>Detect from screenshot (character &amp; word spacing)</h2>
+              <p>Upload, drop, or paste (<span class="mono">Ctrl+V</span>) one or more leaked screenshots. Measures subpixel inter-character and inter-word gaps against IBM Plex Sans to identify the exact account.</p>
+            </div>
+            <span class="tag" id="det-status">Ready</span>
+          </div>
+
+          <div class="det-controls">
+            <select id="det-subject" class="input" aria-label="Subject for screenshot detection"></select>
+            <select id="det-lecture" class="input" aria-label="Lecture filter"></select>
+            <input id="det-hint" class="input" type="search" placeholder="Optional: 2–3 words visible in screenshot" aria-label="Optional words hint">
+            <button id="det-clear" class="btn danger" type="button" hidden>Clear all</button>
+          </div>
+
+          <label class="det-drop" id="det-drop">
+            <input id="det-file" type="file" accept="image/png,image/jpeg,image/webp" multiple aria-label="Upload lecture screenshot">
+            <b id="det-drop-title">Drop screenshot(s) here, click to browse, or press Ctrl+V to paste</b>
+            <span id="det-drop-sub">Supports PNG, JPG &amp; WebP · Works on Light, Dark, Midnight &amp; Sepia themes · Stack multiple screenshots from the same leak to reach 99.9% certainty</span>
+          </label>
+
+          <div class="det-tabs" id="det-tabs" hidden></div>
+
+          <div class="det-toolbar" id="det-toolbar" hidden>
+            <div class="det-toolbar-group">
+              <button class="btn" id="det-mode-pick" type="button" aria-pressed="true" title="Click any measured word space on the image to lock or unlock it">Click gap to lock</button>
+              <button class="btn" id="det-mode-crop" type="button" aria-pressed="false" title="Drag a box around a specific paragraph to analyze only that region">Drag to crop</button>
+              <button class="btn" id="det-crop-reset" type="button" hidden>Reset crop</button>
+              <button class="btn" id="det-reanalyze" type="button">Re-scan</button>
+            </div>
+            <div class="det-toolbar-group">
+              <label><input id="det-show-gaps" type="checkbox" checked> Spacing bars</label>
+              <label><input id="det-show-pred" type="checkbox" checked> Suspect marks</label>
+            </div>
+          </div>
+
+          <div class="det-stage" id="det-stage" hidden>
+            <div class="det-canvas-wrap">
+              <canvas id="det-canvas" class="mode-pick"></canvas>
+            </div>
+          </div>
+
+          <div class="det-summary muted-box" id="det-summary" hidden></div>
+
+          <div class="det-grid" id="det-results" hidden>
+            <div class="det-box">
+              <div class="det-box-head">
+                <span>Detected accounts</span>
+                <span class="mono" id="det-rank-meta"></span>
+              </div>
+              <div class="protected" id="det-ranking"></div>
+            </div>
+            <div class="det-box">
+              <div class="det-box-head">
+                <span>Matched paragraphs &amp; spacing evidence</span>
+                <span class="mono" id="det-para-meta"></span>
+              </div>
+              <div id="det-paras"></div>
+            </div>
+          </div>
+        </div>
+
         <div class="cards">
           <div class="card">
             <h2>By reference</h2>
@@ -490,8 +616,8 @@
             <div class="found protected" id="ref-found"></div>
           </div>
           <div class="card">
-            <h2>By hidden marks</h2>
-            <p>When the reference is cropped out, the spacing still gives the reader away.</p>
+            <h2>By hidden marks (manual)</h2>
+            <p>Or open the lecture directly to inspect and click wide gaps on the live page.</p>
             <ol>
               <li>Open the lecture the screenshot shows.</li>
               <li>In the screenshot, find gaps between words that are slightly wider than the rest.</li>
@@ -669,6 +795,7 @@
   </dialog>
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
+  <script src="trace-detector.js"></script>
   <script>
     const API_URL = (window.FORLAB_API || "https://forlab-api-8lay-ecb3cmfpd7gxbmba.italynorth-01.azurewebsites.net").replace(/\/$/, "");
     /* subjects and their lectures, for the trace tool; add a subject here when it gets lectures */
@@ -1348,7 +1475,7 @@
 
     /* ---- the directory and this dialog can't be copied, saved, printed or inspected: shortcuts are stopped, a
        warning appears, and the attempt is logged (on the admin's account when they signed in with one) */
-    const guarded = () => modal.open || tab === "users" || (tab === "trace" && $("#ref-found").childElementCount > 0);
+    const guarded = () => modal.open || tab === "users" || (tab === "trace" && ($("#ref-found").childElementCount > 0 || $("#det-ranking").childElementCount > 0));
     const inField = (t) => !!(t && t.closest && t.closest("input, textarea, select, [contenteditable='true']"));
     function shortcutOf(e) {
       const k = e.key || "", c = e.code || "", mod = e.ctrlKey || e.metaKey;
@@ -1463,6 +1590,598 @@
       if (!near.length) { out.append(el("p", "muted", "No account has that reference. Check letters that look alike, such as 0 and O (references never use O, I, L or U).")); return; }
       const list = el("div", "list"); list.append(...near.slice(0, 5).map(userRow)); out.append(list);
     });
+
+    /* ---- Automatic Forensic Screenshot Spacing Detector */
+    (function initSpacingDetector() {
+      const DET = window.ForlabTraceDetector;
+      if (!DET) return;
+      const subSel = $("#det-subject"), lecSel = $("#det-lecture"), hintInput = $("#det-hint");
+      const dropZone = $("#det-drop"), fileInput = $("#det-file"), clearBtn = $("#det-clear");
+      const statusBadge = $("#det-status"), tabsEl = $("#det-tabs"), toolbarEl = $("#det-toolbar");
+      const stageEl = $("#det-stage"), canvasEl = $("#det-canvas"), summaryEl = $("#det-summary");
+      const resultsEl = $("#det-results"), rankingEl = $("#det-ranking"), parasEl = $("#det-paras");
+      const rankMeta = $("#det-rank-meta"), paraMeta = $("#det-para-meta");
+      const modePickBtn = $("#det-mode-pick"), modeCropBtn = $("#det-mode-crop");
+      const cropResetBtn = $("#det-crop-reset"), reanalyzeBtn = $("#det-reanalyze");
+      const showGapsCb = $("#det-show-gaps"), showPredCb = $("#det-show-pred");
+
+      let traceSubjects = null;
+      let markUsers = null;
+      let sessions = []; /* [{ id, name, img, srcCanvas, cropRect, analysis }] */
+      let activeId = null;
+      let selectedUser = null;
+      let mode = "pick"; /* "pick" | "crop" */
+      let dragState = null;
+
+      subSel.innerHTML = SUBJECTS.map((x) => `<option value="${x.id}">${x.name}</option>`).join("");
+      function fillLectures() {
+        const sub = SUBJECTS.find((x) => x.id === subSel.value) || SUBJECTS[0];
+        lecSel.innerHTML = "<option value=''>Auto-detect lecture (all " + sub.lectures.length + ")</option>" +
+          sub.lectures.map(([c, t]) => `<option value="${c}">Lecture ${c} · ${t}</option>`).join("");
+      }
+      fillLectures();
+      subSel.addEventListener("change", () => { fillLectures(); if (sessions.length) reanalyzeAll(); });
+      lecSel.addEventListener("change", () => { if (sessions.length) reanalyzeAll(); });
+      let hintTimer = null;
+      hintInput.addEventListener("input", () => {
+        clearTimeout(hintTimer);
+        hintTimer = setTimeout(() => { if (sessions.length) reanalyzeAll(); }, 280);
+      });
+
+      function setStatus(text, tone) {
+        statusBadge.textContent = text;
+        statusBadge.className = "tag" + (tone ? " " + tone : "");
+      }
+
+      async function ensureTraceData() {
+        const jobs = [];
+        if (!traceSubjects) {
+          jobs.push(api("/api/admin/trace/index").then((r) => { traceSubjects = r.subjects || {}; }));
+        }
+        if (!markUsers) {
+          jobs.push(api("/api/admin/marks").then((r) => { markUsers = r.users || []; }));
+        }
+        if (!users.length) {
+          jobs.push(loadUsers().catch(() => {}));
+        }
+        if (jobs.length) await Promise.all(jobs);
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      }
+
+      function activeSession() {
+        return sessions.find((s) => s.id === activeId) || sessions[0] || null;
+      }
+
+      function allParagraphs() {
+        const out = [];
+        for (const s of sessions) {
+          if (s.analysis && s.analysis.paragraphs) {
+            for (const p of s.analysis.paragraphs) out.push(p);
+          }
+        }
+        return out;
+      }
+
+      function computeGlobalRanking() {
+        const paras = allParagraphs();
+        return DET.scoreAccounts(paras, markUsers || []);
+      }
+
+      function analyzeOne(session) {
+        session.analysis = DET.analyzeImage(session.srcCanvas, {
+          traceSubjects,
+          subjectId: subSel.value || "1904102",
+          lectureCode: lecSel.value || "",
+          textHint: hintInput.value || "",
+          cropRect: session.cropRect || null,
+          markUsers: markUsers || []
+        });
+      }
+
+      async function reanalyzeAll() {
+        if (!sessions.length) return;
+        setStatus("Analyzing…", "");
+        try {
+          await ensureTraceData();
+          for (const s of sessions) analyzeOne(s);
+          selectedUser = null;
+          renderAll();
+        } catch (err) {
+          setStatus("Error", "bad");
+          toast("Scan failed", err.message || "Could not analyze screenshot.", "bad");
+        }
+      }
+
+      async function addImageFiles(fileList) {
+        const files = Array.from(fileList || []).filter((f) => f && f.type && f.type.startsWith("image/"));
+        if (!files.length) return;
+        setStatus("Loading & scanning…", "");
+        try {
+          await ensureTraceData();
+          for (const file of files) {
+            const url = URL.createObjectURL(file);
+            try {
+              const img = await new Promise((resolve, reject) => {
+                const elImg = new Image();
+                elImg.onload = () => resolve(elImg);
+                elImg.onerror = () => reject(new Error("Could not decode image."));
+                elImg.src = url;
+              });
+              const srcCanvas = document.createElement("canvas");
+              srcCanvas.width = img.naturalWidth;
+              srcCanvas.height = img.naturalHeight;
+              srcCanvas.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0);
+              const session = {
+                id: "s" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                name: file.name || `Screenshot ${sessions.length + 1}`,
+                img,
+                srcCanvas,
+                cropRect: null,
+                analysis: null
+              };
+              analyzeOne(session);
+              sessions.push(session);
+              activeId = session.id;
+            } finally {
+              URL.revokeObjectURL(url);
+            }
+          }
+          selectedUser = null;
+          renderAll();
+        } catch (err) {
+          setStatus("Error", "bad");
+          toast("Could not scan screenshot", err.message || "Check image format.", "bad");
+        }
+      }
+
+      function setMode(next) {
+        mode = next;
+        modePickBtn.setAttribute("aria-pressed", String(mode === "pick"));
+        modeCropBtn.setAttribute("aria-pressed", String(mode === "crop"));
+        canvasEl.classList.toggle("mode-pick", mode === "pick");
+        canvasEl.classList.toggle("mode-crop", mode === "crop");
+      }
+      modePickBtn.addEventListener("click", () => setMode("pick"));
+      modeCropBtn.addEventListener("click", () => setMode("crop"));
+      cropResetBtn.addEventListener("click", () => {
+        const s = activeSession();
+        if (!s) return;
+        s.cropRect = null;
+        analyzeOne(s);
+        renderAll();
+      });
+      reanalyzeBtn.addEventListener("click", () => reanalyzeAll());
+      showGapsCb.addEventListener("change", () => drawCanvas());
+      showPredCb.addEventListener("change", () => drawCanvas());
+      clearBtn.addEventListener("click", () => {
+        sessions = [];
+        activeId = null;
+        selectedUser = null;
+        fileInput.value = "";
+        renderAll();
+      });
+
+      fileInput.addEventListener("change", () => {
+        if (fileInput.files && fileInput.files.length) addImageFiles(fileInput.files);
+        fileInput.value = "";
+      });
+      dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("over"); });
+      dropZone.addEventListener("dragleave", () => dropZone.classList.remove("over"));
+      dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("over");
+        if (e.dataTransfer && e.dataTransfer.files) addImageFiles(e.dataTransfer.files);
+      });
+      document.addEventListener("paste", (e) => {
+        if (tab !== "trace" || $("#app").hidden) return;
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        const imgs = [];
+        for (const it of items) {
+          if (it.type && it.type.startsWith("image/")) {
+            const f = it.getAsFile();
+            if (f) imgs.push(f);
+          }
+        }
+        if (imgs.length) {
+          e.preventDefault();
+          addImageFiles(imgs);
+        }
+      });
+
+      function canvasCoords(ev) {
+        const r = canvasEl.getBoundingClientRect();
+        return {
+          x: (ev.clientX - r.left) * (canvasEl.width / Math.max(1, r.width)),
+          y: (ev.clientY - r.top) * (canvasEl.height / Math.max(1, r.height))
+        };
+      }
+
+      canvasEl.addEventListener("pointerdown", (ev) => {
+        const s = activeSession();
+        if (!s) return;
+        const pt = canvasCoords(ev);
+        if (mode === "crop") {
+          dragState = { x0: pt.x, y0: pt.y, x1: pt.x, y1: pt.y };
+          canvasEl.setPointerCapture(ev.pointerId);
+          drawCanvas();
+          return;
+        }
+        /* Click-to-lock gap mode: find nearest measured word space in any matched paragraph */
+        const paras = (s.analysis && s.analysis.paragraphs) || [];
+        let bestP = null, bestG = null, bestDist = 28;
+        for (const p of paras) {
+          for (const g of p.visibleGaps) {
+            const cx = g.x + g.w * 0.5, cy = g.y + g.h * 0.5;
+            const d = Math.hypot(pt.x - cx, pt.y - cy);
+            if (d < bestDist && Math.abs(pt.y - cy) <= Math.max(18, g.h * 0.9)) {
+              bestDist = d; bestP = p; bestG = g;
+            }
+          }
+        }
+        if (bestP && bestG) {
+          bestP.lockedGap = bestP.lockedGap === bestG.gIdx ? null : bestG.gIdx;
+          bestP.enabled = true;
+          renderAll();
+        }
+      });
+
+      canvasEl.addEventListener("pointermove", (ev) => {
+        if (!dragState) return;
+        const pt = canvasCoords(ev);
+        dragState.x1 = pt.x; dragState.y1 = pt.y;
+        drawCanvas();
+      });
+
+      canvasEl.addEventListener("pointerup", () => {
+        if (!dragState) return;
+        const s = activeSession();
+        const x = Math.min(dragState.x0, dragState.x1);
+        const y = Math.min(dragState.y0, dragState.y1);
+        const w = Math.abs(dragState.x1 - dragState.x0);
+        const h = Math.abs(dragState.y1 - dragState.y0);
+        dragState = null;
+        if (s && w >= 60 && h >= 18) {
+          s.cropRect = { x, y, w, h };
+          analyzeOne(s);
+          setMode("pick");
+          renderAll();
+        } else {
+          drawCanvas();
+        }
+      });
+
+      function drawCanvas() {
+        const s = activeSession();
+        if (!s) return;
+        const ctx = canvasEl.getContext("2d");
+        canvasEl.width = s.srcCanvas.width;
+        canvasEl.height = s.srcCanvas.height;
+        ctx.drawImage(s.srcCanvas, 0, 0);
+
+        /* Dim outside crop box if cropped */
+        if (s.cropRect) {
+          const { x, y, w, h } = s.cropRect;
+          ctx.save();
+          ctx.fillStyle = "rgba(10, 14, 25, 0.45)";
+          ctx.fillRect(0, 0, canvasEl.width, y);
+          ctx.fillRect(0, y + h, canvasEl.width, canvasEl.height - y - h);
+          ctx.fillRect(0, y, x, h);
+          ctx.fillRect(x + w, y, canvasEl.width - x - w, h);
+          ctx.strokeStyle = "#2563eb";
+          ctx.lineWidth = Math.max(2, canvasEl.width / 600);
+          ctx.setLineDash([8, 5]);
+          ctx.strokeRect(x, y, w, h);
+          ctx.restore();
+        }
+
+        const analysis = s.analysis;
+        const ranking = computeGlobalRanking();
+        const activeSuspect = ranking.find((r) => r.username === selectedUser) || ranking[0] || null;
+        const lw = Math.max(1.5, canvasEl.width / 800);
+
+        if (analysis && analysis.paragraphs.length) {
+          for (const p of analysis.paragraphs) {
+            /* Paragraph frame */
+            ctx.save();
+            ctx.strokeStyle = p.enabled ? "rgba(37, 99, 235, 0.55)" : "rgba(148, 163, 184, 0.4)";
+            ctx.lineWidth = lw;
+            ctx.strokeRect(p.box.x - 4, p.box.y - 3, p.box.w + 8, p.box.h + 6);
+
+            /* Small section label tag */
+            const tag = `L${p.code} §${p.sec}`;
+            ctx.font = `700 ${Math.max(11, Math.round(p.scale * 0.65))}px "JetBrains Mono", monospace`;
+            const tw = ctx.measureText(tag).width + 10;
+            const th = Math.max(16, Math.round(p.scale * 0.95));
+            ctx.fillStyle = p.enabled ? "rgba(37, 99, 235, 0.9)" : "rgba(100, 116, 139, 0.75)";
+            ctx.fillRect(p.box.x - 4, Math.max(0, p.box.y - th - 4), tw, th);
+            ctx.fillStyle = "#fff";
+            ctx.fillText(tag, p.box.x + 1, Math.max(th - 4, p.box.y - 8));
+            ctx.restore();
+
+            if (showGapsCb.checked) {
+              for (const g of p.visibleGaps) {
+                const isLocked = p.lockedGap === g.gIdx;
+                const isTop = g.rank === 1 && g.score >= 0.35;
+                ctx.save();
+                if (isLocked) {
+                  ctx.fillStyle = "rgba(234, 88, 12, 0.42)";
+                  ctx.strokeStyle = "#ea580c";
+                  ctx.lineWidth = lw * 1.4;
+                } else if (isTop) {
+                  ctx.fillStyle = "rgba(255, 79, 31, 0.34)";
+                  ctx.strokeStyle = "#ff4f1f";
+                  ctx.lineWidth = lw * 1.25;
+                } else {
+                  ctx.fillStyle = "rgba(59, 130, 246, 0.14)";
+                  ctx.strokeStyle = "rgba(59, 130, 246, 0.42)";
+                  ctx.lineWidth = lw * 0.7;
+                }
+                ctx.fillRect(g.x, g.y, g.w, g.h);
+                ctx.strokeRect(g.x, g.y, g.w, g.h);
+                if (isTop || isLocked) {
+                  const pct = Math.round((g.ratio - 1) * 100);
+                  const lbl = isLocked ? "LOCKED" : (pct >= 0 ? `+${pct}%` : `${pct}%`);
+                  ctx.font = `700 ${Math.max(10, Math.round(p.scale * 0.58))}px "JetBrains Mono", monospace`;
+                  const bw = ctx.measureText(lbl).width + 8;
+                  const bh = Math.max(14, Math.round(p.scale * 0.8));
+                  ctx.fillStyle = isLocked ? "#ea580c" : "#ff4f1f";
+                  ctx.fillRect(g.x - (bw - g.w) * 0.5, Math.max(0, g.y - bh - 2), bw, bh);
+                  ctx.fillStyle = "#fff";
+                  ctx.fillText(lbl, g.x - (bw - g.w) * 0.5 + 4, Math.max(bh - 3, g.y - 5));
+                }
+                ctx.restore();
+              }
+            }
+
+            /* Overlay the selected/top suspect's predicted watermark mark in crisp emerald */
+            if (showPredCb.checked && activeSuspect && p.enabled) {
+              const pred = DET.gapIndex(activeSuspect.mark, p.code, p.idx, p.count);
+              const pg = p.gapsByIdx[pred];
+              if (pg) {
+                ctx.save();
+                ctx.strokeStyle = "#10b981";
+                ctx.lineWidth = lw * 2;
+                ctx.strokeRect(pg.x - 2, pg.y - 2, pg.w + 4, pg.h + 4);
+                ctx.restore();
+              }
+            }
+          }
+        } else if (analysis && showGapsCb.checked) {
+          /* Fallback raw wide-gap highlights even if no lecture text matched */
+          for (const a of analysis.rawAnomalies) {
+            ctx.save();
+            ctx.fillStyle = "rgba(255, 79, 31, 0.28)";
+            ctx.strokeStyle = "#ff4f1f";
+            ctx.lineWidth = lw;
+            ctx.fillRect(a.x, a.y, a.w, a.h);
+            ctx.strokeRect(a.x, a.y, a.w, a.h);
+            ctx.restore();
+          }
+        }
+
+        /* Live crop rectangle while dragging */
+        if (dragState) {
+          const x = Math.min(dragState.x0, dragState.x1);
+          const y = Math.min(dragState.y0, dragState.y1);
+          const w = Math.abs(dragState.x1 - dragState.x0);
+          const h = Math.abs(dragState.y1 - dragState.y0);
+          ctx.save();
+          ctx.fillStyle = "rgba(37, 99, 235, 0.16)";
+          ctx.strokeStyle = "#2563eb";
+          ctx.lineWidth = Math.max(2, lw * 1.4);
+          ctx.fillRect(x, y, w, h);
+          ctx.strokeRect(x, y, w, h);
+          ctx.restore();
+        }
+      }
+
+      function renderSnippet(p, predGap) {
+        const frag = document.createDocumentFragment();
+        const wideGap = p.lockedGap != null ? p.lockedGap : (p.topGap ? p.topGap.gIdx : -1);
+        p.words.forEach((w, i) => {
+          frag.append(document.createTextNode(w));
+          if (i < p.words.length - 1) {
+            const isWide = i === wideGap;
+            const isPred = i === predGap;
+            if (isWide || isPred) {
+              const m = document.createElement("mark");
+              if (isPred && isWide) { m.className = "pred"; m.textContent = " ⟷ "; m.title = "Measured wide gap matches suspect's mark"; }
+              else if (isPred) { m.className = "pred"; m.textContent = " · "; m.title = "Suspect's predicted mark"; }
+              else { m.textContent = " ⟷ "; m.title = "Measured widest gap in screenshot"; }
+              frag.append(m);
+            } else {
+              frag.append(document.createTextNode(" "));
+            }
+          }
+        });
+        return frag;
+      }
+
+      function renderAll() {
+        const has = sessions.length > 0;
+        clearBtn.hidden = !has;
+        tabsEl.hidden = !has;
+        toolbarEl.hidden = !has;
+        stageEl.hidden = !has;
+        summaryEl.hidden = !has;
+        resultsEl.hidden = !has;
+        dropZone.classList.toggle("compact", has);
+        $("#det-drop-title").textContent = has
+          ? "Add another screenshot from the same leak (or press Ctrl+V)"
+          : "Drop screenshot(s) here, click to browse, or press Ctrl+V to paste";
+        $("#det-drop-sub").textContent = has
+          ? "Combines spacing evidence across all uploaded screenshots"
+          : "Supports PNG, JPG & WebP · Works on Light, Dark, Midnight & Sepia themes · Stack multiple screenshots from the same leak to reach 99.9% certainty";
+
+        if (!has) {
+          setStatus("Ready", "");
+          return;
+        }
+
+        const cur = activeSession();
+        cropResetBtn.hidden = !(cur && cur.cropRect);
+
+        /* Session tabs */
+        tabsEl.replaceChildren(...sessions.map((s, idx) => {
+          const b = el("div", "det-tab" + (s.id === cur.id ? " on" : ""));
+          const lec = s.analysis && s.analysis.detectedLecture ? `L${s.analysis.detectedLecture}` : "Unmatched";
+          const pc = s.analysis ? s.analysis.paragraphs.length : 0;
+          b.append(el("span", "", `#${idx + 1} ${s.name.slice(0, 22)} · ${lec} (${pc}p)`));
+          b.addEventListener("click", () => { activeId = s.id; renderAll(); });
+          const x = el("button", "x", "×");
+          x.type = "button";
+          x.setAttribute("aria-label", "Remove screenshot");
+          x.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            sessions = sessions.filter((item) => item.id !== s.id);
+            if (activeId === s.id) activeId = sessions[0] ? sessions[0].id : null;
+            renderAll();
+          });
+          b.append(x);
+          return b;
+        }));
+
+        const paras = allParagraphs();
+        const activeParas = paras.filter((p) => p.enabled);
+        const ranking = computeGlobalRanking();
+        if (!selectedUser && ranking.length) selectedUser = ranking[0].username;
+        const top = ranking[0] || null;
+        const second = ranking[1] || null;
+
+        /* Top summary banner */
+        summaryEl.replaceChildren();
+        if (!paras.length) {
+          summaryEl.className = "det-summary warn";
+          const m = el("div", "det-summary-main");
+          m.append(
+            el("b", "", "No lecture paragraphs auto-matched yet"),
+            el("span", "", `Found ${cur.analysis ? cur.analysis.lineCount : 0} text lines. Try selecting the specific lecture above, typing 2–3 words from the screenshot, or using "Drag to crop" around one paragraph.`)
+          );
+          summaryEl.append(m);
+          setStatus("Needs crop / filter", "warn");
+        } else if (!ranking.length) {
+          summaryEl.className = "det-summary muted-box";
+          const m = el("div", "det-summary-main");
+          m.append(el("b", "", "No accounts loaded"), el("span", "", "No account mark seeds were returned by the server."));
+          summaryEl.append(m);
+          setStatus("No accounts", "");
+        } else {
+          const tied = ranking.filter((r) => Math.abs(r.logLR - top.logLR) < 0.25);
+          const strong = top.confidence >= 70 && tied.length === 1;
+          summaryEl.className = "det-summary" + (strong ? "" : " warn");
+          const m = el("div", "det-summary-main");
+          const uObj = users.find((u) => u.username === top.username);
+          if (strong) {
+            m.append(
+              el("b", "", `Likely source: ${top.username} (${top.confidence.toFixed(1)}% match)`),
+              el("span", "", `Matched ${top.topHits} of ${top.checked} checked watermarked paragraphs across ${sessions.length} screenshot${sessions.length === 1 ? "" : "s"}${uObj && uObj.ref ? " · Ref. " + uObj.ref : ""}.`)
+            );
+            setStatus(`${top.username} · ${top.confidence.toFixed(0)}%`, "ok");
+          } else {
+            m.append(
+              el("b", "", tied.length > 1
+                ? `${tied.length} accounts tied at #1 (${top.confidence.toFixed(1)}% each)`
+                : `Top candidate: ${top.username} (${top.confidence.toFixed(1)}% confidence)`),
+              el("span", "", `Based on ${activeParas.length} paragraph${activeParas.length === 1 ? "" : "s"}. Add another screenshot from the same leak or click a wide gap on the image to lock it and narrow to 1 account.`)
+            );
+            setStatus(tied.length > 1 ? `${tied.length} tied` : `${top.confidence.toFixed(0)}% match`, "warn");
+          }
+          summaryEl.append(m);
+          if (uObj) {
+            const inspect = button("Inspect account", "primary", () => openUser(uObj.id, inspect));
+            summaryEl.append(inspect);
+          }
+        }
+
+        /* Ranked accounts list */
+        rankingEl.replaceChildren();
+        rankMeta.textContent = ranking.length ? `${ranking.length} accounts checked` : "";
+        if (!ranking.length) {
+          rankingEl.append(el("div", "empty", "Upload a screenshot with lecture paragraphs to score accounts."));
+        } else {
+          const show = ranking.slice(0, 12);
+          show.forEach((r, idx) => {
+            const uObj = users.find((u) => u.username === r.username);
+            const row = el("div", "det-rank-row" + (r.username === selectedUser ? " selected" : ""));
+            row.append(el("span", "det-rank-num", String(idx + 1)));
+
+            const info = el("div", "det-rank-info");
+            const topLine = el("div", "det-rank-top");
+            topLine.append(el("b", "", r.username));
+            topLine.append(el("span", "tag" + (idx === 0 && r.confidence >= 70 ? " ok" : ""), `${r.confidence.toFixed(1)}%`));
+            if (uObj && uObj.ref) topLine.append(el("span", "ref", `Ref. ${uObj.ref}`));
+            if (uObj && uObj.block) topLine.append(el("span", "tag bad", "Blocked"));
+
+            const bar = el("div", "det-rank-bar");
+            const fill = el("i");
+            fill.style.width = `${Math.max(2, Math.min(100, r.confidence))}%`;
+            bar.append(fill);
+
+            const subBits = [`${r.topHits}/${r.checked} top-gap hits`];
+            if (r.wrapped) subBits.push(`${r.wrapped} on line-wrap`);
+            subBits.push(`LL ${r.logLR >= 0 ? "+" : ""}${r.logLR.toFixed(1)}`);
+            info.append(topLine, bar, el("div", "det-rank-sub mono", subBits.join(" · ")));
+            row.append(info);
+
+            const act = el("div");
+            if (uObj) {
+              const btn = button("Inspect", "", (ev) => { ev.stopPropagation(); openUser(uObj.id, btn); });
+              btn.style.padding = "4px 10px"; btn.style.fontSize = ".78rem";
+              act.append(btn);
+            }
+            row.append(act);
+            row.addEventListener("click", () => { selectedUser = r.username; renderAll(); });
+            rankingEl.append(row);
+          });
+        }
+
+        /* Matched paragraphs & spacing evidence */
+        parasEl.replaceChildren();
+        paraMeta.textContent = paras.length ? `${activeParas.length}/${paras.length} active` : "0 matched";
+        const previewSuspect = ranking.find((r) => r.username === selectedUser) || top;
+        if (!paras.length) {
+          parasEl.append(el("div", "empty", "No paragraphs matched yet. Try Drag to crop around a body paragraph or select the lecture above."));
+        } else {
+          for (const p of paras) {
+            const row = el("div", "det-para-row" + (p.enabled ? "" : " off"));
+            const head = el("div", "det-para-top");
+            const lbl = el("label");
+            const cb = document.createElement("input");
+            cb.type = "checkbox"; cb.checked = p.enabled;
+            cb.addEventListener("change", () => { p.enabled = cb.checked; renderAll(); });
+            lbl.append(cb, document.createTextNode(`Lecture ${p.code} · §${p.sec} (target #${p.idx})`));
+            head.append(lbl);
+            head.append(el("span", "tag", `fit ${Math.max(0, Math.round((1 - p.meanErr) * 100))}%`));
+            if (p.lockedGap != null) {
+              head.append(el("span", "tag warn", `locked gap #${p.lockedGap}`));
+              const unlock = button("Unlock", "", () => { p.lockedGap = null; renderAll(); });
+              unlock.style.padding = "2px 8px"; unlock.style.fontSize = ".74rem";
+              head.append(unlock);
+            }
+
+            const predGap = previewSuspect ? DET.gapIndex(previewSuspect.mark, p.code, p.idx, p.count) : -1;
+            const snip = el("div", "det-para-snippet");
+            snip.append(renderSnippet(p, predGap));
+
+            const meta = el("div", "det-para-meta");
+            if (p.topGap) {
+              const pct = Math.round((p.topGap.ratio - 1) * 100);
+              meta.append(el("span", "", `Widest: "${p.topGap.leftWord} ⟷ ${p.topGap.rightWord}" (${p.topGap.measuredPx.toFixed(1)}px vs ${p.topGap.expectedNormPx.toFixed(1)}px, ${pct >= 0 ? "+" : ""}${pct}%)`));
+            }
+            if (previewSuspect && predGap >= 0) {
+              const ev = previewSuspect.evidence.find((e) => e.paraId === p.id);
+              const st = ev ? (ev.status === "hit" || ev.status === "locked-hit" ? "✓ match" : ev.status === "wrapped" ? "line wrap" : `rank #${ev.rank}`) : "";
+              meta.append(el("span", "", `${previewSuspect.username}: gap #${predGap} (${st})`));
+            }
+            row.append(head, snip, meta);
+            parasEl.append(row);
+          }
+        }
+
+        drawCanvas();
+      }
+    })();
 
     /* ---------------- downloads: YouTube, Facebook and Instagram videos, fetched by the server (api/videos.js) */
     let downloads = [], dlPolling = false;

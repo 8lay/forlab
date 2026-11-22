@@ -1,9 +1,11 @@
+import fs from "node:fs";
+import path from "node:path";
 import { ROLES } from "./accounts.js";
 import { VOICE_SETS, fixedVoice, makeSpeaker, speechSettings } from "./voice.js";
 /* The owner's routes for accounts: the trace tool's mark seeds, the users list, and blocking.
    requireAdmin: the admin-token middleware. getAccounts: () => what registerAccountRoutes returned.
    guard: what registerGuardRoutes returned. */
-export function registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts, getPayments = () => null, guard, voiceSettings = null, voiceSynthesize = null }) {
+export function registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts, getPayments = () => null, guard, contentDir = null, voiceSettings = null, voiceSynthesize = null }) {
   const accounts = getAccounts;
   /* the admin page can't act against the admin using it: their own account, or the network they are on */
   const SELF = "You can't do this to your own account.";
@@ -45,13 +47,39 @@ export function registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts,
     }
     return res.status(204).end();
   });
-  // Owner only: each account's mark seed, used by the trace tool (?trace on a lecture page).
+  // Owner only: each account's mark seed, used by the trace tool (?trace on a lecture page and admin screenshot detector).
   app.get("/api/admin/marks", requireAdmin, async (_req, res) => {
     try {
       return res.json({ users: accounts() ? await accounts().allMarks() : [] });
     } catch (error) {
       console.error("Failed to list marks", error);
       return res.status(500).json({ error: "Unable to list accounts" });
+    }
+  });
+
+  // Owner only: exact watermark target index (idx, section, gap count, text) per lecture for the admin screenshot detector.
+  let cachedTraceIndex = null;
+  function loadTraceIndex() {
+    if (cachedTraceIndex) return cachedTraceIndex;
+    const subjects = {};
+    if (contentDir && fs.existsSync(contentDir)) {
+      for (const subject of fs.readdirSync(contentDir)) {
+        if (!/^\d{4,10}$/.test(subject)) continue;
+        const p = path.join(contentDir, subject, "trace-index.json");
+        if (fs.existsSync(p)) {
+          try { subjects[subject] = JSON.parse(fs.readFileSync(p, "utf8")); } catch (_) { /* skip damaged file */ }
+        }
+      }
+    }
+    cachedTraceIndex = subjects;
+    return subjects;
+  }
+  app.get("/api/admin/trace/index", requireAdmin, (_req, res) => {
+    try {
+      return res.json({ subjects: loadTraceIndex() });
+    } catch (error) {
+      console.error("Failed to load trace index", error);
+      return res.status(500).json({ error: "Unable to load lecture trace index" });
     }
   });
 
