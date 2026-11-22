@@ -268,7 +268,7 @@
       letter-spacing: -.038em;
       max-width: 12.5ch;
     }
-    /* Signature playful floating spark dot perched snugly above the stemless i */
+    /* Crisp circular vermilion dot perched cleanly above the stemless i */
     .kin-i {
       position: relative;
       display: inline-block;
@@ -277,20 +277,40 @@
       content: "";
       position: absolute;
       left: 50%;
-      top: .11em;
-      width: .22em;
-      height: .125em;
-      border-radius: 999px;
+      top: .14em;
+      width: .155em;
+      height: .155em;
+      border-radius: 50%;
       background: var(--spark);
-      transform: translateX(-45%) rotate(-22deg);
-      box-shadow: 0 3px 10px rgba(255, 79, 31, .45);
-      animation: spark-bob 3.4s var(--ease) infinite;
+      transform: translateX(-50%);
+      box-shadow: 0 2px 10px rgba(255, 79, 31, .5);
+      animation: spark-bob 3.2s var(--ease) infinite;
     }
     @keyframes spark-bob {
-      0%, 100% { transform: translate(-45%, 0) rotate(-22deg) scale(1); }
-      45% { transform: translate(-36%, -.1em) rotate(-10deg) scale(1.1); }
-      70% { transform: translate(-50%, .02em) rotate(-26deg) scale(.96); }
+      0%, 100% { transform: translate(-50%, 0) scale(1); }
+      45% { transform: translate(-50%, -.09em) scale(1.08); }
+      70% { transform: translate(-50%, .01em) scale(.96); }
     }
+    .xp-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--t-line, var(--line));
+      background: var(--t-sunk, var(--sunk));
+      font: 600 .78rem/1 var(--mono);
+      color: var(--t-text, var(--ink));
+      white-space: nowrap;
+    }
+    .xp-inline b {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--t-accent, var(--accent, var(--blue)));
+      color: var(--t-on-accent, var(--on-accent, #ffffff));
+      font-size: .72rem;
+    }
+    .xp-inline .xp-sk { color: var(--spark); }
     .stage-copy {
       margin: 20px 0 0;
       max-width: 48ch;
@@ -928,20 +948,36 @@
       });
     })();
 
-    /* ---- 2. Cookie-powered Continue Where You Left Off strip ---- */
+    /* ---- 2. Cookie-powered Continue Where You Left Off + Live XP Level strip ---- */
     (function () {
-      var last = window.ForlabCookies && window.ForlabCookies.getLast();
-      if (!last) return;
       var wrap = document.getElementById("resumeWrap");
       var badge = document.getElementById("resumeBadge");
       var text = document.getElementById("resumeText");
       var link = document.getElementById("resumeLink");
       if (!wrap || !text || !link) return;
-      badge.textContent = "LECTURE " + last.code;
-      var sec = last.section ? " · Section " + (last.section + 1) + (last.total ? " of " + last.total : "") : "";
-      text.innerHTML = "Continue where you left off: <b>" + (last.short ? last.short.replace(/[<>&]/g, "") : "Lecture " + last.code) + "</b>" + sec;
-      link.href = last.url;
-      wrap.hidden = false;
+      function paintTop() {
+        var last = window.ForlabCookies && window.ForlabCookies.getLast();
+        var xp = window.ForlabXP && window.ForlabXP.get();
+        if (!last && !(xp && xp.xp > 0)) return;
+        var xpTag = xp && xp.xp > 0
+          ? " <span class='xp-inline'><b>LVL " + xp.level + "</b>" + xp.rank + " · " + xp.xp + " XP" + (xp.streak ? " <span class='xp-sk'>🔥 " + xp.streak + "d</span>" : "") + "</span>"
+          : "";
+        if (last) {
+          badge.textContent = "LECTURE " + last.code;
+          var sec = last.section ? " · Section " + (last.section + 1) + (last.total ? " of " + last.total : "") : "";
+          text.innerHTML = "Continue where you left off: <b>" + (last.short ? last.short.replace(/[<>&]/g, "") : "Lecture " + last.code) + "</b>" + sec + xpTag;
+          link.href = last.url;
+          link.innerHTML = "Continue lecture <span aria-hidden='true'>↗</span>";
+        } else {
+          badge.textContent = "LEVEL " + xp.level;
+          text.innerHTML = "<b>" + xp.rank + "</b> · " + xp.current + " / " + xp.need + " XP to Level " + (xp.level + 1) + (xp.streak ? " · 🔥 " + xp.streak + "-day streak" : "");
+          link.href = "https://interactive.forlab.me/subjects/";
+          link.innerHTML = "Keep earning XP <span aria-hidden='true'>↗</span>";
+        }
+        wrap.hidden = false;
+      }
+      paintTop();
+      window.addEventListener("forlab:xp", paintTop);
     })();
 
     /* ---- 3. Hero 4-bit binary mini-lab + method switch ---- */
