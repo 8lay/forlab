@@ -706,6 +706,10 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     const r = await change(id, (state) => Strikes.clearStrikes(state));
     return r && r.out;
   }
+  async function clearStrikeHistory(id) {
+    const r = await change(id, (state) => Strikes.clearHistory(state));
+    return r && r.out;
+  }
   /* an attempt on the admin page by an admin account: logged on the account, never a strike */
   async function noteInfraction(user, kind) {
     try {
@@ -744,7 +748,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     return !!(r && r.user);
   }
 
-  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, setAdmin, setRole, roleOf, addStrike, shortcutStrike, revokeStrike, clearStrikes, noteInfraction, addNotice };
+  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, setAdmin, setRole, roleOf, addStrike, shortcutStrike, revokeStrike, clearStrikes, clearStrikeHistory, noteInfraction, addNotice };
 }
 
 export const accountBodyParser = express.json({ limit: "100kb" });

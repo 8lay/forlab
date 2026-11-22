@@ -42,18 +42,31 @@ const KIND_TEXT = {
 };
 
 /* the account's strike state, copied so it can be changed; older accounts (a plain count and a short log) are
-   carried over: their latest strikes stay active */
+   carried over with deterministic IDs so read and revoke always refer to the exact same strike. */
 export function stateOf(user) {
-  let record = Array.isArray(user.strikeRecord) ? user.strikeRecord.map((s) => ({ ...s })) : null;
+  let record = Array.isArray(user.strikeRecord)
+    ? user.strikeRecord.map((s, i) => ({ ...s, id: s.id || `rec-${i}-${Number(s.at) || 0}` }))
+    : null;
   if (!record) {
     const log = Array.isArray(user.strikeLog) ? user.strikeLog : [];
     const active = Math.max(0, Math.min(user.strikes || 0, STRIKE_LIMIT - 1));
     record = log.map((s, i) => ({
-      id: newId(), at: s.at || 0, source: "admin", kind: null, reason: s.reason || null, weight: 1,
-      status: i >= log.length - active ? "active" : "spent", blockId: null, revokedAt: null
+      id: `leg-${i}-${Number(s.at) || 0}`,
+      at: s.at || 0,
+      source: s.source === "shortcut" ? "shortcut" : "admin",
+      kind: s.kind || null,
+      reason: s.reason || null,
+      weight: s.weight || 1,
+      status: i >= log.length - active ? "active" : "spent",
+      blockId: null,
+      revokedAt: null
     }));
     for (let i = record.filter((s) => s.status === "active").length; i < active; i++) {
-      record.push({ id: newId(), at: 0, source: "admin", kind: null, reason: null, weight: 1, status: "active", blockId: null, revokedAt: null });
+      record.push({
+        id: `leg-pad-${i}`,
+        at: 0, source: "admin", kind: null, reason: null, weight: 1,
+        status: "active", blockId: null, revokedAt: null
+      });
     }
   }
   return {
@@ -131,27 +144,40 @@ export function addStrike(state, { source, kind = null, reason = null, weight = 
   return { strikes: count, limit: STRIKE_LIMIT, next: length, block: null };
 }
 
-/* Take a strike back. Returns { strikes, lifted } or { error }. */
+/* Take a strike back. Active strikes are always revocable; spent strikes are revocable only when they belong
+   to a currently active strike-block (revoking lifts that block and restores its sibling strikes).
+   Returns { strikes, lifted } or { error }. */
 export function revokeStrike(state, strikeId, { now = Date.now() } = {}) {
   const strike = state.record.find((s) => s.id === strikeId);
   if (!strike) return { error: "No such strike", status: 404 };
   if (strike.status === "revoked") return { error: "This strike was already revoked", status: 409 };
   if (strike.status === "cleared") return { error: "This strike was already cleared", status: 409 };
-  const was = strike.status, blockId = strike.blockId;
+
+  const was = strike.status;
+  const blockId = strike.blockId;
+  const liveBlockId = isBlocked(state.block, now) ? state.block.strikeBlockId || null : null;
+  const isCurrentBlockStrike = was === "spent" && !!liveBlockId && blockId === liveBlockId;
+
+  if (was === "spent" && !isCurrentBlockStrike) {
+    return { error: "This strike belonged to a past block that has already ended.", status: 409 };
+  }
+
   strike.status = "revoked";
   strike.revokedAt = now;
   let lifted = false;
-  const sb = was === "spent" && blockId ? state.blocks.find((b) => b.id === blockId) : null;
-  if (sb && !sb.revoked) {
-    /* a strike block: without this strike, would the others still have reached the limit? */
+
+  if (isCurrentBlockStrike) {
+    const sb = state.blocks.find((b) => b.id === blockId);
     const others = state.record.filter((s) => s.blockId === blockId && s.status === "spent");
     const remaining = others.reduce((n, s) => n + (s.weight || 1), 0) + activeCount(state.record);
     if (remaining < STRIKE_LIMIT) {
-      sb.revoked = true; /* it no longer counts on the ladder */
+      if (sb) sb.revoked = true; /* it no longer counts on the ladder */
       for (const s of others) { s.status = "active"; s.blockId = null; }
-      if (state.block && state.block.strikeBlockId === blockId && isBlocked(state.block, now)) { state.block = null; lifted = true; }
+      state.block = null;
+      lifted = true;
     }
   }
+
   const count = activeCount(state.record);
   notify(state, {
     kind: "revoked", title: lifted ? "A strike was removed and your block lifted" : "A strike was removed", strikes: count,
@@ -168,6 +194,16 @@ export function clearStrikes(state, { now = Date.now() } = {}) {
   for (const s of active) s.status = "cleared";
   notify(state, { kind: "cleared", title: "Your strikes were cleared", strikes: 0, text: `An admin cleared your strikes. ${countText(0)}` }, now);
   return { strikes: 0 };
+}
+
+/* Remove resolved past strike history (ended blocks, revoked, cleared) without touching active strikes or an active block. */
+export function clearHistory(state, { now = Date.now() } = {}) {
+  const liveBlockId = isBlocked(state.block, now) ? state.block.strikeBlockId || null : null;
+  const keep = state.record.filter((s) => s.status === "active" || (s.status === "spent" && liveBlockId && s.blockId === liveBlockId));
+  const removed = state.record.length - keep.length;
+  if (!removed) return { error: "There is no past strike history to clear.", status: 409 };
+  state.record = keep;
+  return { removed, strikes: activeCount(state.record) };
 }
 
 /* An admin's block or ban: it uses up the active strikes too, so the count is 0 when it ends. */
@@ -188,12 +224,23 @@ export function adminUnblock(state, { now = Date.now() } = {}) {
 }
 
 /* for the admin page: the record, newest first */
-export function recordView(state) {
-  return state.record.slice().reverse().slice(0, 30).map((s) => ({
-    id: s.id, at: s.at, source: s.source, kind: s.kind, reason: s.reason, weight: s.weight || 1, status: s.status, revokedAt: s.revokedAt || null,
-    /* this strike's block is the one on now, so revoking it may lift it */
-    blockOn: s.status === "spent" && !!s.blockId
-  }));
+export function recordView(state, now = Date.now()) {
+  const liveBlockId = isBlocked(state.block, now) ? state.block.strikeBlockId || null : null;
+  return state.record.slice().reverse().slice(0, 30).map((s) => {
+    const blockOn = !!(s.status === "spent" && liveBlockId && s.blockId === liveBlockId);
+    return {
+      id: s.id,
+      at: s.at,
+      source: s.source,
+      kind: s.kind,
+      reason: s.reason,
+      weight: s.weight || 1,
+      status: s.status,
+      revokedAt: s.revokedAt || null,
+      blockOn,
+      canRevoke: s.status === "active" || blockOn
+    };
+  });
 }
 /* for the reader */
 export function noticesView(state) {
