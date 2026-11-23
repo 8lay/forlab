@@ -129,6 +129,7 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
   app.set("trust proxy", true);
   app.use((req, res, next) => {
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin || "*");
+    if (req.headers.origin) res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Forwarded-For");
     if (req.method === "OPTIONS") return res.sendStatus(204);
@@ -144,6 +145,7 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
   const receiptDocs = fakeCollection();
   const entitlementDocs = fakeCollection();
   const auditDocs = fakeCollection();
+  const studyNoteDocs = fakeCollection();
 
   let accounts = null;
   let payments = null;
@@ -197,6 +199,7 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
     isAdmin: async (req) => req.headers.authorization === "Bearer admin-token" || !!(await adminAuth.who(req)),
     roleOf: (u) => accounts.roleOf(u),
     hasEntitlement: (userId, subjectId) => payments.hasEntitlement(userId, subjectId),
+    getStudyNotes: async () => studyNoteDocs,
     limits: { perMinute: 100000 }
   });
   /* local tests that skip sign-in read the lecture files here */

@@ -285,7 +285,8 @@ registerLectureRoutes(app, {
   userFromRequest: (req) => (accounts ? accounts.userFromRequest(req) : null),
   isAdmin: async (req) => !!(await adminAuth.who(req)),
   roleOf: (user) => (accounts ? accounts.roleOf(user) : "student"),
-  hasEntitlement: (userId, subjectId) => (payments ? payments.hasEntitlement(userId, subjectId) : false)
+  hasEntitlement: (userId, subjectId) => (payments ? payments.hasEntitlement(userId, subjectId) : false),
+  getStudyNotes: () => collection("study_notes")
 });
 
 registerVoiceRoutes(app, { userFromRequest: (req) => (accounts ? accounts.userFromRequest(req) : null) });
