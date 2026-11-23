@@ -147,10 +147,10 @@ window.LECTURE = {
           "t": "type",
           "placeholder": "Type the binary or decimal answer",
           "items": [
-            { "q": "<span class='mono'>57₈</span> → binary (5 = 101, 7 = 111)", "answers": ["101111", "101111₂"], "why": "5 → 101, 7 → 111 → <b>101111₂</b> (check: 47)." },
-            { "q": "<span class='mono'>326₈</span> → binary (drop only the leading zero)", "answers": ["11010110", "11010110₂"], "why": "3 → 011, 2 → 010, 6 → 110 → <b>11010110₂</b> (check: 214). Keep the inner zero in 010!" },
-            { "q": "<span class='mono'>9E₁₆</span> → binary (9 = 1001, E = 1110)", "answers": ["10011110", "10011110₂"], "why": "9 → 1001, E(14) → 1110 → <b>10011110₂</b> (check: 158)." },
-            { "q": "<span class='mono'>4A7₁₆</span> → binary (drop only the leading zero)", "answers": ["10010100111", "10010100111₂"], "why": "4 → 0100, A(10) → 1010, 7 → 0111 → <b>10010100111₂</b> (check: 1,191)." }
+            { "q": "<span class='mono'>57₈</span> → binary", "answers": ["101111", "101111₂"], "why": "5 → 101, 7 → 111 → <b>101111₂</b> (check: 47)." },
+            { "q": "<span class='mono'>326₈</span> → binary", "answers": ["11010110", "11010110₂"], "why": "3 → 011, 2 → 010, 6 → 110 → <b>11010110₂</b> (check: 214). Keep the inner zero in 010!" },
+            { "q": "<span class='mono'>9E₁₆</span> → binary", "answers": ["10011110", "10011110₂"], "why": "9 → 1001, E(14) → 1110 → <b>10011110₂</b> (check: 158)." },
+            { "q": "<span class='mono'>4A7₁₆</span> → binary", "answers": ["10010100111", "10010100111₂"], "why": "4 → 0100, A(10) → 1010, 7 → 0111 → <b>10010100111₂</b> (check: 1,191)." }
           ]
         }
       ]
@@ -642,7 +642,7 @@ window.LECTURE = {
     },
     {
       "topic": "octal conversions",
-      "q": "Convert <span class='mono'>326₈</span> to binary (dropping only leading zeros).",
+      "q": "Convert <span class='mono'>326₈</span> to binary.",
       "options": [
         "11010110₂",
         "1110110₂",
@@ -702,7 +702,7 @@ window.LECTURE = {
     },
     {
       "topic": "hex conversions",
-      "q": "Convert <span class='mono'>4A7₁₆</span> to binary (dropping only leading zeros).",
+      "q": "Convert <span class='mono'>4A7₁₆</span> to binary.",
       "options": [
         "10010100111₂",
         "1001010111₂",

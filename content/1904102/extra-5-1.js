@@ -5,7 +5,7 @@ window.EXTRA = {
       type: "choice", name: "Warm-up", level: "Easy", intro: "Choose the best answer.", draw: 5,
       items: [
         { q: "How many binary bits equal <b>one octal digit</b>?", options: ["2 bits", "3 bits", "4 bits", "8 bits"], answer: 1, why: "8 = 2³, so 1 octal digit = <b>3 bits</b>.", topic: "key facts" },
-        { q: "In base 8, what is the third place value from the right (<span class='mono'>8²</span>)?", options: ["16", "32", "64", "512"], answer: 2, why: "Base-8 place values from right to left are 1, 8, <b>64</b>, 512, 4,096.", topic: "key facts" },
+        { q: "In base 8, what is the third place value from the right?", options: ["16", "32", "64", "512"], answer: 2, why: "Base-8 place values from right to left are 1, 8, <b>64</b>, 512, 4,096.", topic: "key facts" },
         { q: "What is the hexadecimal digit <b>E</b> worth in decimal?", options: ["12", "13", "14", "15"], answer: 2, why: "A = 10, B = 11, C = 12, D = 13, <b>E = 14</b>, F = 15.", topic: "key facts" },
         { q: "In binary subtraction, borrowing 1 from the next column adds how much?", options: ["1", "2", "8", "10"], answer: 1, why: "Borrowing 1 always adds the <b>base</b>: in binary, 1 borrow = <b>2</b>.", topic: "arithmetic rules" },
         { q: "In hexadecimal subtraction, a <b>0</b> that has already lent becomes…", options: ["9", "7", "F", "E"], answer: 2, why: "0 borrows 16 and lends 1, leaving 15 = <b>F</b>.", topic: "hex arithmetic" },
