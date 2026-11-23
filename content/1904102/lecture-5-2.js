@@ -31,35 +31,38 @@ window.LECTURE = {
       "extra": true,
       "nav": "Warm-up",
       "kicker": "Warm-up",
-      "title": "Five steps for every worked problem",
+      "title": "Sort the seven worked problems first",
       "blocks": [
         {
           "t": "p",
-          "html": "In Lecture 4.3 you learned the building blocks of algorithms: standard flowchart symbols, sequence, selection, iteration and pseudocode. In this extension lecture you will read, trace, enrich and explain seven complete worked problems — from simple formulas to loops with counters and running totals."
+          "html": "For every problem in this lecture, follow five habits: read the problem, follow the flowchart from START, match each symbol to pseudocode, trace with test data, and explain it in English. Before diving in, sort the seven worked problems into <b>Sequence</b>, <b>Selection</b>, or <b>Iteration</b>."
         },
         {
-          "t": "callout",
-          "tone": "todo",
-          "title": "For each problem in this lecture",
-          "steps": [
-            "<b>Read</b> the problem statement and identify the inputs and outputs.",
-            "<b>Follow</b> the flowchart from <b>START</b> to <b>END</b>.",
-            "<b>Match</b> each flowchart symbol to its exact line of pseudocode.",
-            "<b>Trace</b> the algorithm in a trace table using normal and boundary test data.",
-            "<b>Describe</b> how the algorithm works in clear technical English."
-          ],
-          "foot": "<b>Official ILOs (A1, B3):</b> Use essential computing vocabulary and describe algorithms, flowcharts and technical processes in appropriate English."
+          "t": "sort",
+          "groups": ["Sequence (1–3)", "Selection (4)", "Iteration (5–7)"],
+          "items": [
+            { "t": "1. Calculate the area of a circle", "g": 0, "why": "Straight Input → Process → Output: every step runs once in order." },
+            { "t": "2. Convert Fahrenheit to Celsius", "g": 0, "why": "A single formula sequence from F to C." },
+            { "t": "3. Read two numbers and print their sum", "g": 0, "why": "Runs once top-to-bottom with no branches or loops." },
+            { "t": "4. Print the greater of two numbers", "g": 1, "why": "Uses a decision diamond (IF A > B) to choose one of two branches." },
+            { "t": "5. Print even numbers between 9 and 100", "g": 2, "why": "Repeats PRINT I and I = I + 2 while I <= 98." },
+            { "t": "6. Odd numbers < n, their sum and count", "g": 2, "why": "A WHILE loop with a running total (S) and a counter (W)." },
+            { "t": "7. Average of 25 exam scores", "g": 2, "why": "A counted loop reading 25 scores before dividing Sum by 25." }
+          ]
         }
       ]
     },
     {
       "nav": "Symbols & keywords",
-      "kicker": "Reference",
-      "title": "How to read the examples: symbols and keywords",
+      "kicker": "Reference & snap match",
+      "title": "Match every flowchart symbol to pseudocode",
       "blocks": [
         {
           "t": "p",
-          "html": "Every flowchart symbol maps directly to a standard pseudocode keyword and a clean English pattern. Notice how passive voice (<i>is calculated, is printed, are repeated</i>) describes what happens to data at each step."
+          "html": "Every flowchart symbol translates cleanly into a standard pseudocode keyword and a passive-voice English sentence (<i>is calculated, is printed, are repeated</i>). Lock all six pairs in with the snap-match game below."
+        },
+        {
+          "t": "symmatch"
         },
         {
           "t": "table",
@@ -76,270 +79,97 @@ window.LECTURE = {
             ["<b>Loop (arrow back up)</b>", "<i>WHILE … DO … END WHILE</i>", "<i>The steps are repeated while I is less than n.</i>"],
             ["<b>Connector (circle)</b>", "(no keyword)", "<i>The flowchart continues at A.</i>"]
           ]
-        },
-        {
-          "t": "conceptsim",
-          "kicker": "Interactive workflow",
-          "title": "From flowchart to verified English explanation",
-          "nodes": [
-            { "label": "Flowchart", "sub": "Shapes & arrows" },
-            { "label": "Pseudocode", "sub": "Keywords & variables" },
-            { "label": "Trace table", "sub": "Step-by-step values" },
-            { "label": "Clear English", "sub": "Passive & clauses" }
-          ],
-          "scenarios": [
-            {
-              "label": "Tracing a formula",
-              "steps": [
-                { "at": 0, "badge": "Sequence", "tone": "ok", "say": "Follow the straight top-to-bottom arrows: START → READ → Process → PRINT → END." },
-                { "at": 1, "badge": "1-to-1 match", "tone": "ok", "say": "Each parallelogram becomes INPUT/PRINT and each rectangle becomes an assignment such as AREA = 3.14 * r * r." },
-                { "at": 2, "badge": "Test data", "tone": "ok", "say": "Plug in easy known values (such as 32 °F → 0 °C or r = 10 → 314) to verify the calculation before coding." },
-                { "at": 3, "badge": "Say it aloud", "tone": "ok", "say": "Summarise in one clean sentence: 'The algorithm reads the radius, calculates the area of the circle and prints it.'" }
-              ]
-            },
-            {
-              "label": "Tracing a loop",
-              "steps": [
-                { "at": 0, "badge": "Loop arrow", "tone": "ok", "say": "Spot the arrow pointing back up — that signals iteration and a stopping condition inside a diamond." },
-                { "at": 1, "badge": "WHILE … DO", "tone": "ok", "say": "Initialise totals and counters to 0 before the WHILE loop, then update the loop variable inside the body." },
-                { "at": 2, "badge": "Test small", "tone": "ok", "say": "Trace a 25-score loop with 3 scores first (70, 85, 90) and check boundary values like n = 9 vs n = 10." },
-                { "at": 3, "badge": "Explain loop", "tone": "ok", "say": "Use 'while' and passive verbs: 'While I is less than n, I is printed, added to S and counted in W.'" }
-              ]
-            }
-          ]
         }
       ]
     },
     {
       "nav": "Sequence (1–3)",
-      "kicker": "Problems 1–3",
-      "title": "Sequence: circle area, temperature and sum",
+      "kicker": "Live formula machines",
+      "title": "Problems 1–3: circle area, thermometer & sum",
       "blocks": [
         {
           "t": "p",
-          "html": "In a <b>sequence</b>, every step runs exactly once, in order from START to END, with no branches and no loops. Problems 1, 2 and 3 all share the classic <b>Input → Process → Output</b> shape, yet each one teaches an important enrichment habit: units and validation, integer-division pitfalls, and testing with negative and decimal data."
+          "html": "In a <b>sequence</b>, every step runs once in order. Test all three formulas live below: drag the circle radius below zero, turn on the famous <span class='mono'>5 / 9 = 0</span> integer-division bug on the thermometer, and test negative, decimal, and divide-by-zero inputs on Problem 3."
         },
         {
-          "t": "tracelab",
-          "problems": ["circle", "temp", "sum"]
-        },
-        {
-          "t": "cards",
-          "cols": 3,
-          "items": [
-            {
-              "icon": "⭕",
-              "title": "Problem 1 · Enrich it",
-              "tone": "cool",
-              "list": [
-                "<b>Trace:</b> r = 1 → 3.14; r = 5 → 78.5; r = 10 → 314.",
-                "<b>Units & accuracy:</b> if r is in cm, area is in <b>cm²</b>; use π (3.14159…) for higher accuracy.",
-                "<b>Extend & check:</b> add circumference C = 2 × 3.14 × r, and guard negative inputs: <i>IF r &lt; 0 THEN PRINT \"Error\"</i>."
-              ]
-            },
-            {
-              "icon": "🌡️",
-              "title": "Problem 2 · Enrich it",
-              "tone": "sun",
-              "list": [
-                "<b>Trace:</b> 212 °F → 100 °C (boils); 98.6 °F → 37 °C; 32 °F → 0 °C (freezes); <b>−40 °F → −40 °C</b>.",
-                "<b>Watch out:</b> in some languages <span class='mono'>5 / 9 = 0</span> (whole-number division). Write <span class='mono'>5.0 / 9</span> or <span class='mono'>(F − 32) × 5 / 9</span>.",
-                "<b>Extend:</b> reverse formula F = 9 / 5 × C + 32."
-              ]
-            },
-            {
-              "icon": "➕",
-              "title": "Problem 3 · Enrich it",
-              "tone": "dark",
-              "list": [
-                "<b>Trace:</b> (7, 5) → 12; (−3, 10) → 7; (2.5, 4.5) → 7.",
-                "<b>Extend:</b> print the average AV = (A + B) / 2, or sum, difference, product and quotient.",
-                "<b>Watch out:</b> for a quotient, B must not be 0 (needs <b>selection</b>). Good test data includes positive, negative, zero and decimal values."
-              ]
-            }
-          ]
+          "t": "formulalab"
         }
       ]
     },
     {
       "nav": "Selection (4)",
-      "kicker": "Problem 4",
-      "title": "Selection: the greater of two numbers",
+      "kicker": "Interactive decision gate",
+      "title": "Problem 4: the greater of two numbers (and the A = B trap)",
       "blocks": [
         {
           "t": "p",
-          "html": "<b>Selection (decision)</b> introduces a diamond (<span class='mono'>A &gt; B ?</span>) that splits execution into a <b>True</b> branch and a <b>False</b> branch. Only <b>one</b> branch runs on any given execution, and both branches rejoin at <b>END</b>. Good test data must test both branches <i>and</i> the <b>boundary</b> case where <span class='mono'>A = B</span>."
+          "html": "In <b>selection</b>, a diamond splits flow into True and False paths — only <b>one</b> branch runs, and both meet again at END. Drop the slide test pairs <span class='mono'>(8, 3)</span>, <span class='mono'>(2, 9)</span> and the sneaky boundary tie <span class='mono'>(4, 4)</span> through the gate below."
         },
         {
-          "t": "tracelab",
-          "problems": ["greater"]
-        },
-        {
-          "t": "cards",
-          "cols": 2,
-          "items": [
-            {
-              "icon": "⚖️",
-              "title": "Trace & boundary case (A = B)",
-              "tone": "cool",
-              "list": [
-                "<b>A = 8, B = 3:</b> 8 &gt; 3 is <b>True</b> → prints A = 8.",
-                "<b>A = 2, B = 9:</b> 2 &gt; 9 is <b>False</b> → prints B = 9.",
-                "<b>A = 4, B = 4:</b> 4 &gt; 4 is <b>False</b> → prints B = 4, even though neither number is greater!"
-              ]
-            },
-            {
-              "icon": "💡",
-              "title": "Enrich it",
-              "tone": "sun",
-              "list": [
-                "<b>Improve it:</b> add a second decision: <i>IF A = B THEN PRINT \"Equal\"</i>.",
-                "<b>Extend:</b> find the greatest of <b>three</b> numbers (see Practice Task 3).",
-                "<b>Say it:</b> <i>If A is greater than B, the algorithm prints A; otherwise, it prints B.</i>"
-              ]
-            }
-          ]
+          "t": "branchgate"
         }
       ]
     },
     {
       "nav": "Iteration: Evens (5)",
-      "kicker": "Problem 5",
-      "title": "Iteration: even numbers between 9 and 100",
+      "kicker": "Live loop odometer",
+      "title": "Problem 5: even numbers between 9 and 100",
       "blocks": [
         {
           "t": "p",
-          "html": "<b>Iteration (a loop)</b> repeats a block of steps while a condition remains true. Here, <span class='mono'>I</span> starts at <b>10</b> (the first even number after 9), prints <span class='mono'>I</span>, adds <b>2</b> in a process rectangle (<span class='mono'>I = I + 2</span>), and repeats while <span class='mono'>I &lt;= 98</span>. When <span class='mono'>I</span> becomes <b>100</b>, the condition turns False and the loop stops after exactly <b>45 passes</b>."
+          "html": "Starting at <span class='mono'>I = 10</span> (the first even number after 9), the loop prints <span class='mono'>I</span> and runs <span class='mono'>I = I + 2</span> while <span class='mono'>I &lt;= 98</span> — stopping only when <span class='mono'>I</span> hits 100 after 45 passes. Run the odometer below, test the <span class='mono'>I &lt;= 100</span> boundary toggle, and pass the symbol check."
         },
         {
-          "t": "tracelab",
-          "problems": ["evens"]
-        },
-        {
-          "t": "callout",
-          "tone": "warn",
-          "title": "Enrich it: symbol check, boundary and count formula",
-          "list": [
-            "<b>Symbol check:</b> <span class='mono'>I = I + 2</span> is a <b>process</b> (rectangle), NOT an input/output parallelogram.",
-            "<b>Boundary question:</b> does 'between 9 and 100' include 100? If yes, change the condition to <span class='mono'>I &lt;= 100</span>.",
-            "<b>Count formula:</b> (98 − 10) ÷ 2 + 1 = <b>45</b> numbers printed across 45 passes.",
-            "<b>Extend:</b> to print the <b>odd</b> numbers between 0 and 50, start at <span class='mono'>I = 1</span> and loop while <span class='mono'>I &lt;= 49</span>."
-          ]
+          "t": "loopmeter"
         }
       ]
     },
     {
       "nav": "Counter & total (6)",
-      "kicker": "Problem 6",
-      "title": "Iteration with a counter and running total: odd numbers less than n",
+      "kicker": "Worked trace + geometric proof",
+      "title": "Problem 6: odd numbers < n, running total S & counter W",
       "blocks": [
         {
           "t": "p",
-          "html": "Problem 6 combines three classic loop roles inside one <span class='mono'>WHILE I &lt; n DO</span> loop: <b>I</b> generates each odd number (<span class='mono'>1, 3, 5 …</span> by increasing by 2), <b>S</b> accumulates the running <b>total</b> (<span class='mono'>S = S + I</span>), and <b>W</b> acts as a <b>counter</b> (<span class='mono'>W = W + 1</span>). Both <b>S</b> and <b>W</b> must be initialised to <b>0</b> before the loop begins."
+          "html": "Problem 6 introduces the classic <b>total + counter</b> duo inside a <span class='mono'>WHILE I &lt; n DO</span> loop: both <span class='mono'>S</span> (total) and <span class='mono'>W</span> (counter) must start at <b>0</b> before the loop. Step through <span class='mono'>n = 10</span> (and compare the boundary <span class='mono'>n = 9</span>, where <span class='mono'>I &lt; n</span> excludes 9), then build the geometric <b>k²</b> proof below."
         },
         {
           "t": "tracelab",
           "problems": ["odds"]
         },
         {
-          "t": "table",
-          "head": [
-            "I",
-            "I < n ? (n = 10)",
-            "PRINT I",
-            "S (total)",
-            "W (count)",
-            "I = I + 2"
-          ],
-          "rows": [
-            ["<b>1</b>", "1 &lt; 10: Yes", "1", "1", "1", "3"],
-            ["<b>3</b>", "3 &lt; 10: Yes", "3", "4", "2", "5"],
-            ["<b>5</b>", "5 &lt; 10: Yes", "5", "9", "3", "7"],
-            ["<b>7</b>", "7 &lt; 10: Yes", "7", "16", "4", "9"],
-            ["<b>9</b>", "9 &lt; 10: Yes", "9", "<b>25</b>", "<b>5</b>", "11"],
-            ["<b>11</b>", "11 &lt; 10: No", "—", "25", "5", "stop"]
-          ]
-        },
-        {
-          "t": "cards",
-          "cols": 2,
-          "items": [
-            {
-              "icon": "0️⃣",
-              "title": "Why initialise & check boundaries?",
-              "tone": "cool",
-              "list": [
-                "<b>Why initialise?</b> S and W must start at <b>0</b>, or the total and count will be wrong.",
-                "<b>Condition check:</b> with n = 9, <span class='mono'>I &lt;= n</span> prints 9; <span class='mono'>I &lt; n</span> stops at 7 and does not print 9."
-              ]
-            },
-            {
-              "icon": "✨",
-              "title": "Pattern & extension",
-              "tone": "sun",
-              "list": [
-                "<b>Pattern:</b> the sum of the first <i>k</i> odd numbers is always <b>k²</b> (5 numbers → 5² = 25).",
-                "<b>Extend:</b> also print the average <span class='mono'>AV = S / W</span> (only if <span class='mono'>W &gt; 0</span> so you never divide by zero)."
-              ]
-            }
-          ]
+          "t": "oddgrid"
         }
       ]
     },
     {
       "nav": "Counted loop (7)",
-      "kicker": "Problem 7",
-      "title": "Counted loop: the average of 25 exam scores",
+      "kicker": "Fill the trace table",
+      "title": "Problem 7: average of 25 exam scores (test small first!)",
       "blocks": [
         {
           "t": "p",
-          "html": "When you need to read a fixed number of values — such as <b>25 exam scores</b> — initialise <span class='mono'>Sum = 0</span> and <span class='mono'>C = 0</span>, repeat reading each score <span class='mono'>S</span>, add it to <span class='mono'>Sum</span>, and increment <span class='mono'>C</span> by 1 until <span class='mono'>C = 25</span>. Only <b>after</b> the loop finishes do you compute <span class='mono'>Av = Sum / 25</span> and print <span class='mono'>Av</span>."
+          "html": "Tracing 25 scores by hand is tedious — smart developers trace with <b>3 scores</b> (70, 85, 90) first, verify the exit condition and average, and then restore 25 (or generalise to <span class='mono'>N</span>). Fill in the four missing trace cells below to unlock the generalised and <span class='mono'>FOR</span>-loop versions."
         },
         {
-          "t": "tracelab",
-          "problems": ["scores"]
-        },
-        {
-          "t": "cards",
-          "cols": 2,
-          "items": [
-            {
-              "icon": "🧪",
-              "title": "Test small first (Slide 17)",
-              "tone": "cool",
-              "list": [
-                "Tracing 25 rows by hand is slow — trace with <b>3 scores</b> (70, 85, 90) first: Sum = 70 → 155 → 245, Av = 245 / 3 = <b>81.67</b>.",
-                "Once the trace works cleanly, change 3 back to <b>25</b>."
-              ]
-            },
-            {
-              "icon": "🚀",
-              "title": "Generalise, extend & FOR loop",
-              "tone": "sun",
-              "list": [
-                "<b>Generalise:</b> read <b>N</b> first and use <span class='mono'>WHILE C &lt; N</span> and <span class='mono'>Av = Sum / N</span>.",
-                "<b>Extend:</b> count scores ≥ 50 by placing a counter inside an <span class='mono'>IF</span> block.",
-                "<b>FOR loop:</b> a fixed count can also be written as <span class='mono'>FOR C = 1 TO 25 … END FOR</span>."
-              ]
-            }
-          ]
+          "t": "tracefill"
         }
       ]
     },
     {
-      "nav": "Common errors",
-      "kicker": "Debugging",
-      "title": "Find and correct common flowchart and pseudocode errors",
+      "nav": "Debug & explain",
+      "kicker": "Bugs & clear English",
+      "title": "Fix common errors & polish your spoken explanations",
       "blocks": [
         {
           "t": "p",
-          "html": "Tracing with carefully chosen test data exposes four classic errors that appear again and again in student flowcharts and pseudocode. Toggle each case below to inspect the bug and its exact fix."
+          "html": "Toggle each classic bug below to see the exact fix, then repair the spoken English descriptions so they use <i>while</i>, <i>until</i>, and passive voice accurately."
         },
         {
           "t": "comparelab",
           "mode": "transform",
           "kicker": "Bug → Fix",
-          "title": "Four common errors from Problems 1–7",
+          "title": "Four classic flowchart & pseudocode mistakes",
           "toggleLabel": "Fix the error ⇄",
           "cases": [
             {
@@ -394,7 +224,7 @@ window.LECTURE = {
                   { "text": "WHILE I < n DO", "note": "S and W never set!", "role": "obj" },
                   { "text": "S = S + I", "note": "undefined starting value", "role": "aux" }
                 ],
-                "why": "Without setting totals and counters before the loop, <span class='mono'>S + I</span> starts from garbage or leftover data."
+                "why": "Without setting totals and counters before the loop, <span class='mono'>S + I</span> starts from undefined data."
               },
               "after": {
                 "tag": "Initialised before loop",
@@ -411,7 +241,7 @@ window.LECTURE = {
               "goLabel": "Apply fix ⇄",
               "backLabel": "← Show bug",
               "before": {
-                "tag": "Boundary issue (Problem 4 & 6)",
+                "tag": "Boundary issue (Problems 4 & 6)",
                 "tokens": [
                   { "text": "A = 4, B = 4", "note": "A > B is False → prints 4", "role": "obj" },
                   { "text": "I < 9 vs I <= 9", "note": "9 excluded by <", "role": "aux" }
@@ -427,6 +257,14 @@ window.LECTURE = {
                 "why": "Always include <b>boundary values</b> in your trace table before writing a single line of real code."
               }
             }
+          ]
+        },
+        {
+          "t": "surgery",
+          "items": [
+            { "text": "The steps are repeated until I is less than n.", "wrong": "until", "fix": "while", "why": "Use <b>while</b> with the condition that keeps the loop running (<i>while I is less than n</i>)." },
+            { "text": "In Problem 6, each odd number is added with the running total S.", "wrong": "with", "fix": "to", "why": "We say a value <b>is added to</b> a total (<i>I is added to S</i>)." },
+            { "text": "In a selection structure, both branches run before meeting again at END.", "wrong": "both", "fix": "one", "why": "Only <b>one</b> branch runs on any execution; both paths rejoin at END." }
           ]
         }
       ]
@@ -474,35 +312,6 @@ window.LECTURE = {
             {
               "q": "6. Read N marks; print the average and how many are ≥ 50 (test: <span class='mono'>N = 4: 45, 80, 62, 30</span>)",
               "a": "<b>Model answer → Average = 54.25, Pass count = 2</b><br><span class='mono'>START<br>INPUT N<br>SET Sum = 0 · SET P = 0 · SET C = 0<br>WHILE C &lt; N DO<br>&nbsp;&nbsp;INPUT M<br>&nbsp;&nbsp;Sum = Sum + M<br>&nbsp;&nbsp;IF M &gt;= 50 THEN P = P + 1 END IF<br>&nbsp;&nbsp;C = C + 1<br>END WHILE<br>Av = Sum / N<br>PRINT Av, P<br>END</span><br>Trace: Sum = 45 + 80 + 62 + 30 = 217; Av = 217 / 4 = <b>54.25</b>; marks ≥ 50 are 80 and 62 → <b>P = 2</b>."
-            }
-          ]
-        },
-        {
-          "t": "pick",
-          "items": [
-            {
-              "q": "In Problem 5, how many even numbers are printed from 10 to 98 inclusive?",
-              "options": ["44", "45", "46", "90"],
-              "answer": 1,
-              "why": "(98 − 10) ÷ 2 + 1 = <b>45</b> numbers (45 loop passes)."
-            },
-            {
-              "q": "In Problem 6 with <span class='mono'>n = 10</span>, what are the final values of <b>S</b> (sum) and <b>W</b> (count)?",
-              "options": ["S = 16, W = 4", "S = 25, W = 5", "S = 36, W = 6", "S = 25, W = 9"],
-              "answer": 1,
-              "why": "Odd numbers less than 10 are 1, 3, 5, 7, 9 → count <b>W = 5</b> and sum <b>S = 25</b> (5²)."
-            },
-            {
-              "q": "Which flowchart symbol must be used for <span class='mono'>I = I + 2</span>?",
-              "options": ["Parallelogram", "Rectangle", "Diamond", "Rounded terminal"],
-              "answer": 1,
-              "why": "<span class='mono'>I = I + 2</span> is a calculation/assignment, so it uses a <b>process rectangle</b>."
-            },
-            {
-              "q": "In Problem 2, which temperature gives the <b>exact same number</b> in both Fahrenheit and Celsius?",
-              "options": ["0", "32", "−40", "100"],
-              "answer": 2,
-              "why": "5/9 × (−40 − 32) = 5/9 × (−72) = <b>−40</b>."
             }
           ]
         }

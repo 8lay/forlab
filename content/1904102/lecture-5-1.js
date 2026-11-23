@@ -34,164 +34,54 @@ window.LECTURE = {
       "extra": true,
       "nav": "Warm-up",
       "kicker": "Warm-up",
-      "title": "One value, four systems",
+      "title": "Spot the base before you calculate",
       "blocks": [
         {
           "t": "p",
-          "html": "In Lectures 4.1 and 4.2 you met the four number systems used in computing. This extension lecture puts them to work: every conversion method and every column-by-column addition or subtraction follows one clear rule that you can explain in English and verify in decimal."
+          "html": "Subscripts tell you which number system you are working in (<span class='mono'>101₂</span>, <span class='mono'>17₈</span>, <span class='mono'>1F₁₆</span>). Warm up with two fast base checks before jumping into the live labs."
         },
         {
-          "t": "callout",
-          "tone": "todo",
-          "title": "Before we start",
-          "steps": [
-            "Look at the subscripts in <span class='mono'>101₂</span>, <span class='mono'>17₈</span> and <span class='mono'>1F₁₆</span> and name the base of each number.",
-            "Recall how many bits stand for one <b>octal</b> digit and how many stand for one <b>hexadecimal</b> digit.",
-            "Remember the golden habit: after every conversion or calculation, <b>check your answer in decimal</b>."
-          ],
-          "foot": "<b>Official ILO (B3):</b> Describe number representations and technical processes using appropriate English."
+          "t": "pick",
+          "items": [
+            {
+              "q": "Which of these numbers is <b>impossible</b> in octal (base 8)?",
+              "options": ["75₈", "1534₈", "284₈", "5020₈"],
+              "answer": 2,
+              "why": "Octal only uses digits <b>0 to 7</b> — the digit 8 cannot appear in base 8."
+            },
+            {
+              "q": "Why does 1 hexadecimal digit map to <b>4 bits</b> while 1 octal digit maps to <b>3 bits</b>?",
+              "options": ["Because 16 = 2⁴ and 8 = 2³", "Because hex uses letters A–F", "Because decimal has 10 digits", "Because binary starts from the left"],
+              "answer": 0,
+              "why": "Every power of 2 creates an exact bit group: <b>8 = 2³</b> (3 bits) and <b>16 = 2⁴</b> (4 bits)."
+            }
+          ]
         }
       ]
     },
     {
       "nav": "Key facts 0–15",
-      "kicker": "Reference",
-      "title": "Key facts: digits 0–15 in four systems",
+      "kicker": "Interactive sandbox",
+      "title": "One value, four systems — play with the bits",
       "blocks": [
         {
           "t": "p",
-          "html": "Every conversion in this lecture rests on one compact table: the values from 0 to 15 written in decimal, 4-bit binary, octal and hexadecimal. Notice how octal rolls over to <span class='mono'>10₈</span> at decimal 8, while hexadecimal uses the letters <b>A</b> to <b>F</b> for 10 to 15."
+          "html": "Instead of memorising a static chart, flip any bit switch below (or tap any preset from 0 to 15) and watch decimal, binary, octal and hexadecimal update live. Place values grow by powers of the base from right to left: Base 2 (1, 2, 4, 8, 16, 32, 64, 128), Base 8 (1, 8, 64, 512, 4,096) and Base 16 (1, 16, 256, 4,096, 65,536)."
         },
         {
-          "t": "table",
-          "head": [
-            "Decimal",
-            "Binary (4 bits)",
-            "Octal",
-            "Hex"
-          ],
-          "rows": [
-            ["0", "<span class='mono'>0000</span>", "0", "0"],
-            ["1", "<span class='mono'>0001</span>", "1", "1"],
-            ["2", "<span class='mono'>0010</span>", "2", "2"],
-            ["3", "<span class='mono'>0011</span>", "3", "3"],
-            ["4", "<span class='mono'>0100</span>", "4", "4"],
-            ["5", "<span class='mono'>0101</span>", "5", "5"],
-            ["6", "<span class='mono'>0110</span>", "6", "6"],
-            ["7", "<span class='mono'>0111</span>", "7", "7"],
-            ["8", "<span class='mono'>1000</span>", "10", "8"],
-            ["9", "<span class='mono'>1001</span>", "11", "9"],
-            ["10", "<span class='mono'>1010</span>", "12", "<b>A</b>"],
-            ["11", "<span class='mono'>1011</span>", "13", "<b>B</b>"],
-            ["12", "<span class='mono'>1100</span>", "14", "<b>C</b>"],
-            ["13", "<span class='mono'>1101</span>", "15", "<b>D</b>"],
-            ["14", "<span class='mono'>1110</span>", "16", "<b>E</b>"],
-            ["15", "<span class='mono'>1111</span>", "17", "<b>F</b>"]
-          ]
-        },
-        {
-          "t": "cards",
-          "cols": 2,
-          "items": [
-            {
-              "icon": "📐",
-              "title": "Place values",
-              "tone": "cool",
-              "list": [
-                "<b>Base 2:</b> … 128 · 64 · 32 · 16 · 8 · 4 · 2 · 1",
-                "<b>Base 8:</b> … 4,096 · 512 · 64 · 8 · 1",
-                "<b>Base 16:</b> … 65,536 · 4,096 · 256 · 16 · 1"
-              ]
-            },
-            {
-              "icon": "🔗",
-              "title": "Exact bit groups & subscripts",
-              "tone": "sun",
-              "list": [
-                "<b>1 octal digit = 3 bits</b> (because 8 = 2³).",
-                "<b>1 hex digit = 4 bits</b> (because 16 = 2⁴).",
-                "Subscripts show the base clearly: <span class='mono'>101₂</span> · <span class='mono'>17₈</span> · <span class='mono'>1F₁₆</span>."
-              ]
-            }
-          ]
-        },
-        {
-          "t": "conceptsim",
-          "kicker": "Interactive map",
-          "title": "How binary bridges octal, hexadecimal and decimal",
-          "nodes": [
-            { "label": "Octal (Base 8)", "sub": "3 bits per digit" },
-            { "label": "Binary (Base 2)", "sub": "The shared bridge" },
-            { "label": "Hex (Base 16)", "sub": "4 bits per digit" },
-            { "label": "Decimal (Base 10)", "sub": "Final check" }
-          ],
-          "scenarios": [
-            {
-              "label": "Octal → Hex (75₈)",
-              "steps": [
-                { "at": 0, "badge": "Start: 75₈", "tone": "ok", "say": "Start with octal <b>75₈</b>. Direct division by 16 is awkward, so we use binary as our bridge." },
-                { "at": 1, "badge": "3 bits each", "tone": "ok", "say": "Expand each octal digit into 3 bits: <b>7 → 111</b> and <b>5 → 101</b>, giving <b>111101₂</b>." },
-                { "at": 2, "badge": "Regroup in 4s", "tone": "ok", "say": "Regroup from the right in 4s with leading zeros: <b>0011 1101</b> → <b>3D₁₆</b>." },
-                { "at": 3, "badge": "Check = 61", "tone": "ok", "say": "Check in decimal: 7×8 + 5 = <b>61</b>, and 3×16 + 13 = <b>61</b>. Both match." }
-              ]
-            },
-            {
-              "label": "Hex → Octal (B6₁₆)",
-              "steps": [
-                { "at": 2, "badge": "Start: B6₁₆", "tone": "ok", "say": "Start with hexadecimal <b>B6₁₆</b>. Each hex digit stands for exactly four bits." },
-                { "at": 1, "badge": "4 bits each", "tone": "ok", "say": "Expand each hex digit into 4 bits: <b>B(11) → 1011</b> and <b>6 → 0110</b>, giving <b>10110110₂</b>." },
-                { "at": 0, "badge": "Regroup in 3s", "tone": "ok", "say": "Regroup from the right in 3s with a leading zero: <b>010 110 110</b> → <b>266₈</b>." },
-                { "at": 3, "badge": "Check = 182", "tone": "ok", "say": "Check in decimal: 11×16 + 6 = <b>182</b>, and 2×64 + 6×8 + 6 = <b>182</b>. Confirmed." }
-              ]
-            }
-          ]
+          "t": "bitboard",
+          "initial": [0, 0, 0, 0, 1, 1, 0, 1]
         }
       ]
     },
     {
       "nav": "Binary conversions",
       "kicker": "From base 2",
-      "title": "Converting binary to decimal, octal and hexadecimal",
+      "title": "Binary → decimal, octal and hexadecimal",
       "blocks": [
         {
           "t": "p",
-          "html": "When you start with a binary number, the target base decides your method. For <b>decimal</b>, write powers of 2 from right to left and add the place values of the 1s. For <b>octal</b>, split the bits into groups of <b>3</b> from the right. For <b>hexadecimal</b>, split the bits into groups of <b>4</b> from the right."
-        },
-        {
-          "t": "cards",
-          "cols": 3,
-          "items": [
-            {
-              "icon": "🔟",
-              "title": "Binary → decimal",
-              "tone": "cool",
-              "list": [
-                "<b>Ex 1:</b> <span class='mono'>1100101₂</span> → 64 + 32 + 4 + 1 = <b>101₁₀</b>.",
-                "<b>Ex 2:</b> <span class='mono'>11011010₂</span> → 128 + 64 + 16 + 8 + 2 = <b>218₁₀</b>.",
-                "Method: add the powers of 2 where the bit is <b>1</b>."
-              ]
-            },
-            {
-              "icon": "8️⃣",
-              "title": "Binary → octal",
-              "tone": "sun",
-              "list": [
-                "<b>Ex 1:</b> <span class='mono'>1011101₂</span> → <span class='mono'>001 011 101</span> = <b>135₈</b> (check: 93).",
-                "<b>Ex 2:</b> <span class='mono'>11100110₂</span> → <span class='mono'>011 100 110</span> = <b>346₈</b> (check: 230).",
-                "Method: <b>groups of 3 bits</b> from right (4-2-1)."
-              ]
-            },
-            {
-              "icon": "🔷",
-              "title": "Binary → hexadecimal",
-              "tone": "dark",
-              "list": [
-                "<b>Ex 1:</b> <span class='mono'>1011011₂</span> → <span class='mono'>0101 1011</span> = <b>5B₁₆</b> (check: 91).",
-                "<b>Ex 2:</b> <span class='mono'>111010011₂</span> → <span class='mono'>0001 1101 0011</span> = <b>1D3₁₆</b> (check: 467).",
-                "Method: <b>groups of 4 bits</b> from right (8-4-2-1; 10–15 = A–F)."
-              ]
-            }
-          ]
+          "html": "Starting from binary, choose your grouping by the target base: add the place values of the 1s for <b>decimal</b> (<span class='mono'>1100101₂ = 101</span>, <span class='mono'>11011010₂ = 218</span>), split into <b>groups of 3 from the right</b> for <b>octal</b> (<span class='mono'>1011101₂ = 135₈</span>, <span class='mono'>11100110₂ = 346₈</span>), or <b>groups of 4 from the right</b> for <b>hexadecimal</b> (<span class='mono'>1011011₂ = 5B₁₆</span>, <span class='mono'>111010011₂ = 1D3₁₆</span>)."
         },
         {
           "t": "convlab",
@@ -206,128 +96,73 @@ window.LECTURE = {
           "t": "callout",
           "tone": "tip",
           "title": "Why grouping always starts from the right",
-          "html": "Leading zeros on the <b>left</b> never change the value of a number (<span class='mono'>001</span> still equals 1), whereas adding zeros on the right would multiply the number by powers of 2. Always count groups of 3 or 4 from the rightmost bit."
+          "html": "Leading zeros on the <b>left</b> never change a number's value (<span class='mono'>001</span> still equals 1), whereas adding zeros on the right would shift every bit and multiply the value by powers of 2."
         }
       ]
     },
     {
-      "nav": "Octal conversions",
-      "kicker": "From base 8",
-      "title": "Converting octal to binary, decimal and hexadecimal",
+      "nav": "Octal ↔ Hex bridge",
+      "kicker": "Interactive bridge",
+      "title": "Octal ↔ hexadecimal: slice & regroup through binary",
       "blocks": [
         {
           "t": "p",
-          "html": "Octal uses only the digits 0 to 7, and every octal digit maps cleanly to <b>3 binary bits</b>. To go from octal to decimal, multiply each digit by powers of 8 (1, 8, 64, 512) and add. To go from octal to hexadecimal, always pass <b>through binary</b> and regroup into fours from the right."
+          "html": "Never divide by 16 from octal or by 8 from hex. Expand each digit into bits (<b>3 bits</b> per octal digit, <b>4 bits</b> per hex digit), then slice the exact same bit string into new groups from the right. Try unfolding and slicing all four slide examples plus the exit question below."
         },
         {
-          "t": "cards",
-          "cols": 3,
+          "t": "bitbridge",
           "items": [
-            {
-              "icon": "💻",
-              "title": "Octal → binary",
-              "tone": "cool",
-              "list": [
-                "<b>Ex 1:</b> <span class='mono'>57₈</span> → <span class='mono'>101 111</span> = <b>101111₂</b> (check: 47).",
-                "<b>Ex 2:</b> <span class='mono'>326₈</span> → <span class='mono'>011 010 110</span> = <b>11010110₂</b> (check: 214).",
-                "Keep all <b>inner zeros</b> (2 → 010); drop only leading zeros."
-              ]
-            },
-            {
-              "icon": "🔟",
-              "title": "Octal → decimal",
-              "tone": "sun",
-              "list": [
-                "<b>Ex 1:</b> <span class='mono'>145₈</span> = 1×64 + 4×8 + 5×1 = <b>101₁₀</b>.",
-                "<b>Ex 2:</b> <span class='mono'>2075₈</span> = 2×512 + 0×64 + 7×8 + 5×1 = <b>1,085₁₀</b>.",
-                "Method: multiply by powers of 8 from right to left and add."
-              ]
-            },
-            {
-              "icon": "🔀",
-              "title": "Octal → hex (via binary)",
-              "tone": "dark",
-              "list": [
-                "<b>Ex 1:</b> <span class='mono'>75₈</span> → <span class='mono'>111 101</span> → <span class='mono'>0011 1101</span> = <b>3D₁₆</b> (check: 61).",
-                "<b>Ex 2:</b> <span class='mono'>1534₈</span> → <span class='mono'>001 101 011 100</span> → <span class='mono'>0011 0101 1100</span> = <b>35C₁₆</b> (check: 860)."
-              ]
-            }
+            { "label": "75₈ → Hex", "from": 8, "val": "75", "to": 16 },
+            { "label": "1534₈ → Hex", "from": 8, "val": "1534", "to": 16 },
+            { "label": "B6₁₆ → Octal", "from": 16, "val": "B6", "to": 8 },
+            { "label": "7D2₁₆ → Octal", "from": 16, "val": "7D2", "to": 8 },
+            { "label": "2F₁₆ → Octal (Exit)", "from": 16, "val": "2F", "to": 8 }
           ]
-        },
-        {
-          "t": "convlab",
-          "modes": ["o2b", "o2d", "o2h"],
-          "examples": {
-            "o2b": ["57", "326"],
-            "o2d": ["145", "2075"],
-            "o2h": ["75", "1534"]
-          }
         }
       ]
     },
     {
-      "nav": "Hex conversions",
-      "kicker": "From base 16",
-      "title": "Converting hexadecimal to binary, decimal and octal",
+      "nav": "Octal & Hex → Decimal",
+      "kicker": "Place-value weigher",
+      "title": "Weighing powers of 8 and 16 (plus quick expansion drill)",
       "blocks": [
         {
           "t": "p",
-          "html": "Hexadecimal is compact because every single hex digit (0–9, A–F) expands to <b>4 binary bits</b>. Remember to translate letters to numbers first (A = 10, B = 11, C = 12, D = 13, E = 14, F = 15) when calculating powers of 16, and go through binary to reach octal."
+          "html": "To reach decimal from octal or hexadecimal, multiply each digit by its power of 8 or 16 from right to left (changing hex letters A = 10 … F = 15 first) and add the products. Tap each digit column below to drop its weight into the total."
         },
         {
-          "t": "cards",
-          "cols": 3,
+          "t": "placescale",
           "items": [
-            {
-              "icon": "💻",
-              "title": "Hex → binary",
-              "tone": "cool",
-              "list": [
-                "<b>Ex 1:</b> <span class='mono'>9E₁₆</span> → <span class='mono'>1001 1110</span> = <b>10011110₂</b> (check: 158).",
-                "<b>Ex 2:</b> <span class='mono'>4A7₁₆</span> → <span class='mono'>0100 1010 0111</span> = <b>10010100111₂</b> (check: 1,191).",
-                "Drop only leading zeros on the far left."
-              ]
-            },
-            {
-              "icon": "🔟",
-              "title": "Hex → decimal",
-              "tone": "sun",
-              "list": [
-                "<b>Ex 1:</b> <span class='mono'>3F₁₆</span> = 3×16 + 15×1 = 48 + 15 = <b>63₁₀</b>.",
-                "<b>Ex 2:</b> <span class='mono'>2C9₁₆</span> = 2×256 + 12×16 + 9×1 = 512 + 192 + 9 = <b>713₁₀</b>.",
-                "Method: letters → numbers, multiply by powers of 16, add."
-              ]
-            },
-            {
-              "icon": "🔀",
-              "title": "Hex → octal (via binary)",
-              "tone": "dark",
-              "list": [
-                "<b>Ex 1:</b> <span class='mono'>B6₁₆</span> → <span class='mono'>1011 0110</span> → <span class='mono'>010 110 110</span> = <b>266₈</b> (check: 182).",
-                "<b>Ex 2:</b> <span class='mono'>7D2₁₆</span> → <span class='mono'>0111 1101 0010</span> → <span class='mono'>011 111 010 010</span> = <b>3722₈</b> (check: 2,002)."
-              ]
-            }
+            { "label": "145₈ → Decimal", "base": 8, "val": "145" },
+            { "label": "2075₈ → Decimal", "base": 8, "val": "2075" },
+            { "label": "3F₁₆ → Decimal", "base": 16, "val": "3F" },
+            { "label": "2C9₁₆ → Decimal", "base": 16, "val": "2C9" }
           ]
         },
         {
-          "t": "convlab",
-          "modes": ["h2b", "h2d", "h2o"],
-          "examples": {
-            "h2b": ["9E", "4A7"],
-            "h2d": ["3F", "2C9"],
-            "h2o": ["B6", "7D2"]
-          }
+          "t": "sub",
+          "text": "Quick hands-on drill: expand directly to binary (keep inner zeros, drop only leading zeros)"
+        },
+        {
+          "t": "type",
+          "placeholder": "Type the binary or decimal answer",
+          "items": [
+            { "q": "<span class='mono'>57₈</span> → binary (5 = 101, 7 = 111)", "answers": ["101111", "101111₂"], "why": "5 → 101, 7 → 111 → <b>101111₂</b> (check: 47)." },
+            { "q": "<span class='mono'>326₈</span> → binary (drop only the leading zero)", "answers": ["11010110", "11010110₂"], "why": "3 → 011, 2 → 010, 6 → 110 → <b>11010110₂</b> (check: 214). Keep the inner zero in 010!" },
+            { "q": "<span class='mono'>9E₁₆</span> → binary (9 = 1001, E = 1110)", "answers": ["10011110", "10011110₂"], "why": "9 → 1001, E(14) → 1110 → <b>10011110₂</b> (check: 158)." },
+            { "q": "<span class='mono'>4A7₁₆</span> → binary (drop only the leading zero)", "answers": ["10010100111", "10010100111₂"], "why": "4 → 0100, A(10) → 1010, 7 → 0111 → <b>10010100111₂</b> (check: 1,191)." }
+          ]
         }
       ]
     },
     {
       "nav": "Arithmetic rules",
       "kicker": "Any base",
-      "title": "The rules for adding and subtracting in any base",
+      "title": "Same column method, new base",
       "blocks": [
         {
           "t": "p",
-          "html": "You already know column addition and subtraction from base 10. Nothing about the method changes in binary, octal or hexadecimal — only the <b>size of one carry or one borrow</b> changes to match the base."
+          "html": "Column addition and subtraction work from right to left in every base — only the carry threshold and the worth of one borrow change to match the base. Notice the universal shortcut: a <b>0</b> that has lent always becomes <b>base − 1</b> (1 in binary, 7 in octal, 9 in decimal, F in hex)."
         },
         {
           "t": "table",
@@ -346,20 +181,10 @@ window.LECTURE = {
           ]
         },
         {
-          "t": "list",
-          "items": [
-            "<b>Work from right to left</b>, one column at a time, starting at the units column.",
-            "<b>Carry 1</b> to the next column on the left whenever a column sum reaches the base.",
-            "When the top digit is too small, <b>borrow 1</b> from the next column: it is worth <b>the base</b> (2, 8, 10 or 16).",
-            "Do each column's small sum in decimal if it helps, then write the final digit in the target base.",
-            "<b>Check every result in decimal</b> so you catch any carry or borrow slip immediately."
-          ]
-        },
-        {
           "t": "comparelab",
           "mode": "transform",
-          "kicker": "Same method, new base",
-          "title": "Watch how one carry or borrow changes with the base",
+          "kicker": "Rule switcher",
+          "title": "Flip any column from decimal habits to Base 2, 8, or 16",
           "toggleLabel": "Apply base rule ⇄",
           "cases": [
             {
@@ -436,129 +261,34 @@ window.LECTURE = {
       ]
     },
     {
-      "nav": "Binary + and −",
-      "kicker": "Base 2 arithmetic",
-      "title": "Binary addition and subtraction",
+      "nav": "Binary & Octal Challenge",
+      "kicker": "You solve the columns",
+      "title": "Binary & octal addition and subtraction — hands-on",
       "blocks": [
         {
           "t": "p",
-          "html": "Binary addition has only three core facts to remember: <b>0 + 1 = 1</b>, <b>1 + 1 = 10₂</b> (write 0, carry 1) and <b>1 + 1 + 1 = 11₂</b> (write 1, carry 1). In binary subtraction, whenever you face <b>0 − 1</b>, borrow 1 from the next column (worth 2), so <span class='mono'>10₂ − 1 = 1</span>, and any zero that has lent becomes <b>1</b>."
+          "html": "Instead of passively watching every column, take control and solve five worked slide problems yourself from right to left. Tap to borrow 2 or 8 when needed and watch every answer verify in decimal (also note <span class='mono'>110110₂ + 101101₂ = 1100011₂</span>, <span class='mono'>11010₂ − 01101₂ = 1101₂</span>, and <span class='mono'>3756₈ + 1427₈ = 5405₈</span>)."
         },
         {
-          "t": "cards",
-          "cols": 2,
-          "items": [
-            {
-              "icon": "➕",
-              "title": "Worked binary additions",
-              "tone": "cool",
-              "list": [
-                "<b>Ex 1:</b> <span class='mono'>1011₂ + 0111₂ = 10010₂</span> (check: 11 + 7 = 18).",
-                "<b>Ex 2:</b> <span class='mono'>110110₂ + 101101₂ = 1100011₂</span> (check: 54 + 45 = 99).",
-                "If a carry remains past the leftmost column, write it as a new leftmost <b>1</b>."
-              ]
-            },
-            {
-              "icon": "➖",
-              "title": "Worked binary subtractions",
-              "tone": "sun",
-              "list": [
-                "<b>Ex 1:</b> <span class='mono'>11010₂ − 01101₂ = 1101₂</span> (check: 26 − 13 = 13).",
-                "<b>Ex 2:</b> <span class='mono'>101000₂ − 010011₂ = 10101₂</span> (check: 40 − 19 = 21).",
-                "Watch the borrow chain across zeros in Ex 2: every lending 0 becomes <b>1</b>."
-              ]
-            }
+          "t": "carrygame",
+          "tasks": [
+            { "label": "1011₂ + 0111₂", "base": 2, "op": "+", "a": "1011", "b": "0111" },
+            { "label": "101000₂ − 010011₂", "base": 2, "op": "−", "a": "101000", "b": "010011" },
+            { "label": "467₈ + 235₈", "base": 8, "op": "+", "a": "467", "b": "235" },
+            { "label": "724₈ − 356₈", "base": 8, "op": "−", "a": "724", "b": "356" },
+            { "label": "5020₈ − 1647₈", "base": 8, "op": "−", "a": "5020", "b": "1647" }
           ]
-        },
-        {
-          "t": "arithlab",
-          "modes": ["bin_add", "bin_sub"],
-          "examples": {
-            "bin_add": [["1011", "0111"], ["110110", "101101"]],
-            "bin_sub": [["11010", "01101"], ["101000", "010011"]]
-          }
-        }
-      ]
-    },
-    {
-      "nav": "Octal + and −",
-      "kicker": "Base 8 arithmetic",
-      "title": "Octal addition and subtraction",
-      "blocks": [
-        {
-          "t": "p",
-          "html": "In octal arithmetic, digits stop at <b>7</b>. For addition, carry 1 whenever a column sum is <b>8 or more</b> and write <i>sum − 8</i> (for example, 7 + 5 = 12 = 8 + 4 → write 4, carry 1). For subtraction, borrowing 1 adds <b>8</b> to the column, and a <b>0 that has lent becomes 7</b>."
-        },
-        {
-          "t": "cards",
-          "cols": 2,
-          "items": [
-            {
-              "icon": "➕",
-              "title": "Worked octal additions",
-              "tone": "cool",
-              "list": [
-                "<b>Ex 1:</b> <span class='mono'>467₈ + 235₈ = 724₈</span> (check: 311 + 157 = 468).",
-                "<b>Ex 2:</b> <span class='mono'>3756₈ + 1427₈ = 5405₈</span> (check: 2,030 + 791 = 2,821).",
-                "Notice Col 2 of Ex 2: 5 + 2 + 1 = 8 = 8 + 0 → write <b>0</b>, carry 1."
-              ]
-            },
-            {
-              "icon": "➖",
-              "title": "Worked octal subtractions",
-              "tone": "sun",
-              "list": [
-                "<b>Ex 1:</b> <span class='mono'>724₈ − 356₈ = 346₈</span> (check: 468 − 238 = 230).",
-                "<b>Ex 2:</b> <span class='mono'>5020₈ − 1647₈ = 3151₈</span> (check: 2,576 − 935 = 1,641).",
-                "In Ex 2, the middle 0 lends and borrows 8, becoming 0 + 8 − 1 = <b>7</b>."
-              ]
-            }
-          ]
-        },
-        {
-          "t": "arithlab",
-          "modes": ["oct_add", "oct_sub"],
-          "examples": {
-            "oct_add": [["467", "235"], ["3756", "1427"]],
-            "oct_sub": [["724", "356"], ["5020", "1647"]]
-          }
         }
       ]
     },
     {
       "nav": "Hex + and −",
-      "kicker": "Base 16 arithmetic",
-      "title": "Hexadecimal addition and subtraction",
+      "kicker": "Base 16 studio",
+      "title": "Hexadecimal addition, subtraction & borrowing across zeros",
       "blocks": [
         {
           "t": "p",
-          "html": "Hexadecimal arithmetic uses the exact same rhythm with base <b>16</b>. Convert letters to values first (A = 10 … F = 15): in addition, carry 1 when the sum is <b>16 or more</b> and write <i>sum − 16</i>. In subtraction, borrowing 1 adds <b>16</b>, and any <b>0 that has lent becomes F (15)</b>."
-        },
-        {
-          "t": "cards",
-          "cols": 2,
-          "items": [
-            {
-              "icon": "➕",
-              "title": "Worked hex additions",
-              "tone": "cool",
-              "list": [
-                "<b>Ex 1:</b> <span class='mono'>3A7₁₆ + 1C9₁₆ = 570₁₆</span> (check: 935 + 457 = 1,392).",
-                "<b>Ex 2:</b> <span class='mono'>B8F4₁₆ + 6C2D₁₆ = 12521₁₆</span> (check: 47,348 + 27,693 = 75,041).",
-                "In Ex 2, the final carry past column 4 creates a new leftmost digit <b>1</b>."
-              ]
-            },
-            {
-              "icon": "➖",
-              "title": "Worked hex subtractions",
-              "tone": "sun",
-              "list": [
-                "<b>Ex 1:</b> <span class='mono'>9C4₁₆ − 3E7₁₆ = 5DD₁₆</span> (check: 2,500 − 999 = 1,501).",
-                "<b>Ex 2:</b> <span class='mono'>A000₁₆ − 2B7F₁₆ = 7481₁₆</span> (check: 40,960 − 11,135 = 29,825).",
-                "In Ex 2, borrowing through three zeros turns the inner zeros into <b>F (15)</b>."
-              ]
-            }
-          ]
+          "html": "In hexadecimal, convert letters to values first (A = 10 … F = 15). Carry 1 at 16 or more (writing sum − 16), and when borrowing 1, add <b>16</b> — turning any lending 0 into <b>F (15)</b>. Step through the worked slide examples (or type your own pair) below."
         },
         {
           "t": "arithlab",
@@ -572,6 +302,26 @@ window.LECTURE = {
       ]
     },
     {
+      "nav": "Speak the steps",
+      "kicker": "English precision",
+      "title": "Fix the mistake in each spoken explanation",
+      "blocks": [
+        {
+          "t": "p",
+          "html": "Official ILO B3 requires explaining every conversion, carry and borrow in clear English. Each technical sentence below has one slip — tap the wrong word to fix it."
+        },
+        {
+          "t": "surgery",
+          "items": [
+            { "text": "To convert binary to octal, split the bits into groups of four from the right.", "wrong": "four", "fix": "three", "why": "Octal is base 8 (2³), so one octal digit equals <b>three</b> bits." },
+            { "text": "When converting octal to binary, drop all inner zeros to keep the answer short.", "wrong": "inner", "fix": "leading", "why": "Keep all inner zeros so each digit retains its 3 bits; drop only <b>leading</b> zeros." },
+            { "text": "In octal subtraction, borrowing one from the next column adds ten to the top digit.", "wrong": "ten", "fix": "eight", "why": "Borrowing 1 always adds the base: in octal, one borrow is worth <b>eight</b>." },
+            { "text": "In hexadecimal subtraction, a zero that has already lent becomes seven.", "wrong": "seven", "fix": "F", "why": "In base 16, 0 borrows 16 and lends 1, leaving 15, written as <b>F</b>." }
+          ]
+        }
+      ]
+    },
+    {
       "nav": "Practice: 16 items",
       "kicker": "Individual & pair work",
       "title": "Practice: convert and calculate",
@@ -581,8 +331,8 @@ window.LECTURE = {
           "tone": "todo",
           "title": "What to do",
           "steps": [
-            "Work through all <b>16 items</b> below on paper and show every step clearly.",
-            "<b>Check each answer in decimal</b> before tapping to reveal the official solution.",
+            "Work through all <b>16 official items</b> on paper and show every step clearly.",
+            "<b>Check each answer in decimal</b> before tapping to reveal the worked solution.",
             "Choose <b>two items</b> and explain your method aloud to a partner in clear English."
           ],
           "foot": "<b>Expected output:</b> 16 worked answers with decimal checks, plus two spoken explanations."
@@ -607,55 +357,6 @@ window.LECTURE = {
             { "q": "14. <span class='mono'>7C₁₆ + 9A₁₆</span>", "a": "<b>116₁₆</b>. Col 1: 12+10=22=16+6 (carry 1); Col 2: 7+9+1=17=16+1 (carry 1 → new leftmost 1). Check: 124 + 154 = 278." },
             { "q": "15. <span class='mono'>D02₁₆ − 4B7₁₆</span>", "a": "<b>84B₁₆</b>. Borrow 16: Col 1: 18−7=11(B); Col 2: 0 lent → 15−11=4; Col 3: 12−4=8. Check: 3,330 − 1,207 = 2,123." },
             { "q": "16. <span class='mono'>4086 − 1597</span> (decimal)", "a": "<b>2489</b>. Borrow 10 across the columns: 4,086 − 1,597 = 2,489." }
-          ]
-        },
-        {
-          "t": "pick",
-          "items": [
-            {
-              "q": "When converting binary to octal, how do you group the bits?",
-              "options": [
-                "Groups of 3 from the right",
-                "Groups of 3 from the left",
-                "Groups of 4 from the right",
-                "Groups of 8 from the right"
-              ],
-              "answer": 0,
-              "why": "1 octal digit = <b>3 bits</b> (8 = 2³), grouped from the <b>right</b>."
-            },
-            {
-              "q": "In octal subtraction, a <b>0</b> that has already lent to the column on its right becomes…",
-              "options": [
-                "9",
-                "8",
-                "7",
-                "1"
-              ],
-              "answer": 2,
-              "why": "Borrowing 1 in base 8 adds 8; after lending 1, 0 + 8 − 1 = <b>7</b>."
-            },
-            {
-              "q": "In hexadecimal addition, what do you write and carry for <span class='mono'>A + C</span>?",
-              "options": [
-                "Write 2, carry 1",
-                "Write 6, carry 1",
-                "Write 6, carry 2",
-                "Write F, carry 1"
-              ],
-              "answer": 1,
-              "why": "A(10) + C(12) = 22 = 16 + 6 → write <b>6</b>, carry <b>1</b>."
-            },
-            {
-              "q": "What is the fastest reliable route from hexadecimal directly to octal?",
-              "options": [
-                "Divide repeatedly by 8 in hex",
-                "Expand each hex digit to 4 bits, then regroup in 3s from the right",
-                "Replace each hex digit with 3 bits directly",
-                "Drop the letters and keep only digits 0–7"
-              ],
-              "answer": 1,
-              "why": "Hex ↔ octal goes cleanly <b>through binary</b>: 4 bits per hex digit, then regroup in 3s from the right."
-            }
           ]
         }
       ]
