@@ -38,19 +38,112 @@
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     /* ---- top bar */
-    .top { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
     .top-in { display: flex; align-items: center; gap: 18px; max-width: 1000px; margin: 0 auto; padding: 0 20px; height: 56px; }
     .logo { font-weight: 700; letter-spacing: -.02em; font-size: 1.05rem; color: var(--text); text-decoration: none; white-space: nowrap; }
     .logo i { font-style: normal; color: var(--accent); }
     .logo span { color: var(--muted); font-weight: 500; margin-left: 6px; }
+    .tabs-bar:not([hidden]) { display: contents; }
+    .tabs-wrap { display: contents; }
     .tabs { display: flex; gap: 2px; height: 100%; overflow-x: auto; scrollbar-width: none; }
-    .tabs button { position: relative; border: 0; background: none; padding: 0 12px; color: var(--muted); font-weight: 600; font-size: .92rem; cursor: pointer; white-space: nowrap; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs button { position: relative; display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; padding: 0 12px; color: var(--muted); font-weight: 600; font-size: .92rem; cursor: pointer; white-space: nowrap; }
     .tabs button:hover { color: var(--text); }
     .tabs button[aria-selected="true"] { color: var(--text); }
     .tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: var(--accent); border-radius: 2px; }
-    .tabs .count { margin-left: 6px; padding: 0 6px; border-radius: 99px; background: var(--sunk); font: 500 .72rem/1.6 var(--mono); color: var(--muted); }
+    .tabs .tab-ico { display: none; width: 15px; height: 15px; flex: none; }
+    .tabs .count { margin-left: 4px; padding: 0 6px; border-radius: 99px; background: var(--sunk); font: 500 .72rem/1.6 var(--mono); color: var(--muted); }
     .tabs .count:empty { display: none; }
+    .nav-more, .nav-sheet, .nav-sheet-scrim { display: none; }
     .top .spacer { flex: 1; }
+
+    @media (max-width: 760px) {
+      .top-in { flex-wrap: wrap; height: auto; padding: 0; gap: 0; }
+      .logo { order: 1; padding: 11px 0 11px 14px; font-size: 1.04rem; }
+      .logo span { display: none; }
+      .top .spacer { order: 2; }
+      .whoami { order: 3; margin-right: 6px; }
+      .whoami .wname { display: none; }
+      #sound-button { order: 4; margin-right: 4px; width: 34px; height: 34px; }
+      #logout-button { order: 5; margin-right: 12px; padding: 5px 11px; font-size: .82rem; border-radius: 8px; }
+      .tabs-bar:not([hidden]) {
+        order: 6; flex: 0 0 100%; width: 100%;
+        display: flex; align-items: center; gap: 6px;
+        padding: 7px 10px 8px;
+        border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+        background: color-mix(in srgb, var(--sunk) 55%, var(--bg));
+      }
+      .tabs-wrap { position: relative; display: block; flex: 1; min-width: 0; overflow: hidden; }
+      .tabs-wrap::before, .tabs-wrap::after {
+        content: ""; position: absolute; top: 0; bottom: 0; width: 22px; z-index: 2; pointer-events: none;
+        opacity: 0; transition: opacity .18s;
+      }
+      .tabs-wrap::before { left: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--sunk) 55%, var(--bg)), transparent); }
+      .tabs-wrap::after { right: 0; background: linear-gradient(270deg, color-mix(in srgb, var(--sunk) 55%, var(--bg)), transparent); }
+      .tabs-wrap.fade-l::before { opacity: 1; }
+      .tabs-wrap.fade-r::after { opacity: 1; }
+      .tabs { height: auto; gap: 6px; padding: 1px 2px; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+      .tabs button {
+        height: 34px; padding: 0 12px; border-radius: 99px;
+        border: 1px solid var(--line); background: var(--surface);
+        color: var(--muted); font-size: .83rem; flex: none;
+        transition: background .18s, color .18s, border-color .18s, box-shadow .18s;
+      }
+      .tabs button[aria-selected="true"] {
+        background: var(--accent); border-color: var(--accent); color: var(--on-accent);
+        box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 30%, transparent);
+      }
+      .tabs button[aria-selected="true"]::after { display: none; }
+      .tabs button[aria-selected="true"] .count {
+        background: color-mix(in srgb, var(--on-accent) 22%, transparent);
+        color: var(--on-accent);
+      }
+      .tabs .tab-ico { display: inline-flex; align-items: center; justify-content: center; }
+      .tabs .tab-pfx { display: none; }
+      .nav-more {
+        flex: none; display: inline-grid; place-items: center;
+        width: 34px; height: 34px; padding: 0; border-radius: 10px;
+        border: 1px solid var(--line); background: var(--surface); color: var(--text);
+        cursor: pointer; transition: background .16s, border-color .16s, color .16s;
+      }
+      .nav-more[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+      .nav-sheet-scrim:not([hidden]) {
+        display: block; position: fixed; inset: 0; z-index: 19;
+        background: rgba(10, 14, 25, .28); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+      }
+      .nav-sheet:not([hidden]) {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+        position: absolute; top: 100%; left: 0; right: 0; z-index: 21;
+        padding: 12px; background: var(--surface); border-bottom: 1px solid var(--line);
+        box-shadow: 0 18px 42px rgba(10, 14, 25, .16);
+        animation: nav-drop .16s ease-out;
+      }
+      @keyframes nav-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+      .nav-tile {
+        display: flex; align-items: center; gap: 10px; min-width: 0;
+        padding: 10px 11px; border-radius: 11px;
+        border: 1px solid var(--line); background: var(--bg); color: var(--text);
+        text-align: left; cursor: pointer; font-weight: 600; font-size: .85rem;
+        transition: border-color .15s, background .15s;
+      }
+      .nav-tile.on {
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+      }
+      .nav-tile-ico {
+        flex: none; width: 30px; height: 30px; border-radius: 8px;
+        display: grid; place-items: center;
+        background: var(--sunk); color: var(--muted);
+      }
+      .nav-tile-ico svg { width: 17px; height: 17px; display: block; }
+      .nav-tile.on .nav-tile-ico { background: var(--accent); color: var(--on-accent); }
+      .nav-tile-lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .nav-tile-cnt {
+        flex: none; padding: 1px 7px; border-radius: 99px;
+        background: var(--sunk); font: 600 .72rem/1.5 var(--mono); color: var(--muted);
+      }
+      .nav-tile.on .nav-tile-cnt { background: var(--accent); color: var(--on-accent); }
+    }
 
     main { max-width: 1000px; margin: 0 auto; padding: 28px 20px 80px; }
     h1 { margin: 0 0 4px; font-size: 1.45rem; letter-spacing: -.01em; }
@@ -378,8 +471,6 @@
       .um-head { padding-left: 16px; }
       .meta div { padding: 8px 10px; }
       .meta dd { font-size: .84rem; }
-      .top-in { gap: 10px; padding: 0 12px; }
-      .logo span { display: none; }
       .row { grid-template-columns: minmax(0, 1fr); }
       .row-actions { justify-content: flex-start; }
       .msg { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
@@ -469,20 +560,29 @@
   <header class="top">
     <div class="top-in">
       <a class="logo" href="/">For<i>Lab</i>.<span>Admin</span></a>
-      <nav class="tabs" id="tabs" role="tablist" aria-label="Admin sections" hidden>
-        <button type="button" role="tab" id="tab-inbox" data-tab="inbox" aria-selected="true">Inbox<span class="count" id="n-inbox"></span></button>
-        <button type="button" role="tab" id="tab-payments" data-tab="payments" aria-selected="false">CliQ Payments<span class="count" id="n-payments"></span></button>
-        <button type="button" role="tab" id="tab-users" data-tab="users" aria-selected="false">Users<span class="count" id="n-users"></span></button>
-        <button type="button" role="tab" id="tab-blocks" data-tab="blocks" aria-selected="false">Blocks<span class="count" id="n-blocks"></span></button>
-        <button type="button" role="tab" id="tab-trace" data-tab="trace" aria-selected="false">Trace</button>
-        <button type="button" role="tab" id="tab-downloads" data-tab="downloads" aria-selected="false">Downloads<span class="count" id="n-downloads"></span></button>
-      </nav>
+      <div class="tabs-bar" id="tabs-bar" hidden>
+        <div class="tabs-wrap" id="tabs-wrap">
+          <nav class="tabs" id="tabs" role="tablist" aria-label="Admin sections">
+            <button type="button" role="tab" id="tab-inbox" data-tab="inbox" data-label="Inbox" aria-selected="true"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Inbox<span class="count" id="n-inbox"></span></button>
+            <button type="button" role="tab" id="tab-payments" data-tab="payments" data-label="CliQ Payments" aria-selected="false"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span class="tab-pfx">CliQ </span>Payments<span class="count" id="n-payments"></span></button>
+            <button type="button" role="tab" id="tab-users" data-tab="users" data-label="Users" aria-selected="false"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Users<span class="count" id="n-users"></span></button>
+            <button type="button" role="tab" id="tab-blocks" data-tab="blocks" data-label="Blocks" aria-selected="false"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="9" y1="9" x2="15" y2="15"/></svg>Blocks<span class="count" id="n-blocks"></span></button>
+            <button type="button" role="tab" id="tab-trace" data-tab="trace" data-label="Trace" aria-selected="false"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>Trace</button>
+            <button type="button" role="tab" id="tab-downloads" data-tab="downloads" data-label="Downloads" aria-selected="false"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Downloads<span class="count" id="n-downloads"></span></button>
+          </nav>
+        </div>
+        <button id="nav-sheet-btn" class="nav-more" type="button" aria-label="All sections" aria-expanded="false" aria-controls="nav-sheet" title="All sections">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        </button>
+      </div>
       <span class="spacer"></span>
       <span class="whoami" id="whoami" hidden></span>
       <button id="sound-button" class="iconbtn" type="button" aria-pressed="true" aria-label="Sounds" title="Sounds on" hidden></button>
       <button id="logout-button" class="btn" type="button" hidden>Sign out</button>
     </div>
+    <div class="nav-sheet" id="nav-sheet" role="dialog" aria-label="All admin sections" hidden></div>
   </header>
+  <div class="nav-sheet-scrim" id="nav-sheet-scrim" hidden></div>
 
   <main>
     <section id="login-view" class="login">
@@ -852,16 +952,62 @@
     }
 
     /* ---------------- views */
+    function updateTabFades() {
+      const wrap = $("#tabs-wrap"), rail = $("#tabs");
+      if (!wrap || !rail) return;
+      const max = Math.max(0, rail.scrollWidth - rail.clientWidth);
+      wrap.classList.toggle("fade-l", max > 4 && rail.scrollLeft > 4);
+      wrap.classList.toggle("fade-r", max > 4 && rail.scrollLeft < max - 4);
+    }
+    function openNavSheet(open) {
+      const sheet = $("#nav-sheet"), scrim = $("#nav-sheet-scrim"), btn = $("#nav-sheet-btn");
+      if (!sheet || !scrim || !btn) return;
+      const show = Boolean(open);
+      btn.setAttribute("aria-expanded", String(show));
+      sheet.hidden = !show;
+      scrim.hidden = !show;
+      if (!show) return;
+      /* Mirror live tabs, icons, and count badges straight from #tabs */
+      sheet.replaceChildren(...Array.from(document.querySelectorAll("#tabs [data-tab]")).map((t) => {
+        const name = t.dataset.tab;
+        const label = t.dataset.label || t.textContent.trim();
+        const cntEl = t.querySelector(".count");
+        const cnt = cntEl ? cntEl.textContent.trim() : "";
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "nav-tile" + (name === tab ? " on" : "");
+        tile.dataset.tab = name;
+        const icoWrap = el("span", "nav-tile-ico");
+        const svg = t.querySelector(".tab-ico");
+        if (svg) icoWrap.append(svg.cloneNode(true));
+        tile.append(icoWrap, el("span", "nav-tile-lbl", label));
+        if (cnt) tile.append(el("span", "nav-tile-cnt", cnt));
+        tile.addEventListener("click", () => { openNavSheet(false); selectTab(name); });
+        return tile;
+      }));
+    }
     function showApp(on) {
-      if (!on) { $("#whoami").hidden = true; $("#sound-button").hidden = true; if (typeof closeModal === "function") closeModal(); }
+      if (!on) { $("#whoami").hidden = true; $("#sound-button").hidden = true; openNavSheet(false); if (typeof closeModal === "function") closeModal(); }
       $("#login-view").hidden = on;
       $("#app").hidden = !on;
-      $("#tabs").hidden = !on;
+      $("#tabs-bar").hidden = !on;
       $("#logout-button").hidden = !on;
+      if (on) requestAnimationFrame(updateTabFades);
     }
     function selectTab(name) {
       tab = name;
-      document.querySelectorAll("#tabs [data-tab]").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === name)));
+      openNavSheet(false);
+      let activeBtn = null;
+      document.querySelectorAll("#tabs [data-tab]").forEach((t) => {
+        const on = t.dataset.tab === name;
+        t.setAttribute("aria-selected", String(on));
+        if (on) activeBtn = t;
+      });
+      if (activeBtn && window.matchMedia("(max-width: 760px)").matches) {
+        try { activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (_) {}
+        requestAnimationFrame(updateTabFades);
+        setTimeout(updateTabFades, 260);
+      }
       for (const v of ["inbox", "payments", "users", "blocks", "trace", "downloads"]) $(`#${v}-view`).hidden = v !== name;
       if (name === "payments") loadPayments();
       if (name === "users") loadUsers();
@@ -2836,6 +2982,14 @@
 
     /* ---------------- sign-in and start-up */
     $("#tabs").addEventListener("click", (e) => { const t = e.target.closest("[data-tab]"); if (t) selectTab(t.dataset.tab); });
+    $("#tabs").addEventListener("scroll", updateTabFades, { passive: true });
+    $("#nav-sheet-btn").addEventListener("click", () => openNavSheet($("#nav-sheet").hidden));
+    $("#nav-sheet-scrim").addEventListener("click", () => openNavSheet(false));
+    window.addEventListener("resize", () => {
+      updateTabFades();
+      if (!window.matchMedia("(max-width: 760px)").matches) openNavSheet(false);
+    });
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#nav-sheet").hidden) openNavSheet(false); });
     $("#logout-button").addEventListener("click", () => {
       /* revoke the token on the server too, so a copy of it stops working */
       const t = token();
