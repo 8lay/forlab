@@ -118,7 +118,63 @@ try {
   assert.equal(u3.strikes, 0);
   assert.equal(u3.strikeRecord.length, 0);
 
-  console.log("ALL STRIKE REVOCATION & HISTORY TESTS PASSED!");
+  /* ---- 3. User notice 30-day expiration & 5-notice display cap (full history preserved in DB for admin!) */
+  const reg2 = await req("POST", "/api/account/register", { body: { username: "notice_user", password: "password123" } });
+  assert.equal(reg2.status, 201);
+  const userTok = reg2.json.token;
+  const nDoc = usersCol.docs.find((d) => d.username === "notice_user");
+  const nowMs = Date.now();
+  const dayMs = 24 * 60 * 60 * 1000;
+  /* Put 2 expired notices (>30 days old) + 7 recent notices into the DB */
+  nDoc.notices = [
+    { id: "old1", at: nowMs - 45 * dayMs, kind: "strike", title: "Old 1", text: "Expired", read: false, delivered: false },
+    { id: "old2", at: nowMs - 31 * dayMs, kind: "strike", title: "Old 2", text: "Expired", read: false, delivered: false },
+    { id: "r1", at: nowMs - 10 * dayMs, kind: "info", title: "Recent 1", text: "One", read: false, delivered: false },
+    { id: "r2", at: nowMs - 9 * dayMs, kind: "info", title: "Recent 2", text: "Two", read: false, delivered: false },
+    { id: "r3", at: nowMs - 8 * dayMs, kind: "info", title: "Recent 3", text: "Three", read: false, delivered: false },
+    { id: "r4", at: nowMs - 7 * dayMs, kind: "info", title: "Recent 4", text: "Four", read: false, delivered: false },
+    { id: "r5", at: nowMs - 6 * dayMs, kind: "info", title: "Recent 5", text: "Five", read: false, delivered: false },
+    { id: "r6", at: nowMs - 5 * dayMs, kind: "info", title: "Recent 6", text: "Six", read: false, delivered: false },
+    { id: "r7", at: nowMs - 1 * dayMs, kind: "info", title: "Recent 7", text: "Seven", read: false, delivered: false }
+  ];
+
+  const userNotices = await req("GET", "/api/account/notices", { token: userTok });
+  assert.equal(userNotices.status, 200);
+  assert.equal(userNotices.json.notices.length, 5, "User must only see up to 5 recent notices");
+  assert.deepEqual(userNotices.json.notices.map((x) => x.id), ["r7", "r6", "r5", "r4", "r3"]);
+  assert.equal(userNotices.json.unread, 5, "Unread count must only count visible notices");
+  assert.equal(nDoc.notices.length, 9, "Full notice history must remain untouched in DB for admin");
+
+  const pingRes = await req("POST", "/api/account/ping", { token: userTok, body: { tab: "tab_test_12345" } });
+  assert.equal(pingRes.status, 200);
+  assert.equal(pingRes.json.unread, 5);
+  assert.equal(pingRes.json.notices.length, 5);
+  assert.ok(!pingRes.json.notices.some((x) => x.id === "old1" || x.id === "old2" || x.id === "r1" || x.id === "r2"));
+
+  /* ---- 4. User username change */
+  const badName = await req("POST", "/api/account/username", { token: userTok, body: { username: "a" } });
+  assert.equal(badName.status, 400);
+
+  const takenName = await req("POST", "/api/account/username", { token: userTok, body: { username: "LEGACY_QA" } });
+  assert.equal(takenName.status, 409);
+
+  const renamed = await req("POST", "/api/account/username", { token: userTok, body: { username: "fresh_handle" } });
+  assert.equal(renamed.status, 200);
+  assert.equal(renamed.json.username, "fresh_handle");
+
+  /* Case-only change of own username must succeed */
+  const recased = await req("POST", "/api/account/username", { token: userTok, body: { username: "Fresh_Handle" } });
+  assert.equal(recased.status, 200);
+  assert.equal(recased.json.username, "Fresh_Handle");
+
+  const acctAfter = await req("GET", "/api/account", { token: userTok });
+  assert.equal(acctAfter.status, 200);
+  assert.equal(acctAfter.json.username, "Fresh_Handle");
+
+  const adminAfter = (await req("GET", "/api/admin/users", { token: ADMIN })).json.users.find((u) => u.username === "Fresh_Handle");
+  assert.ok(adminAfter, "Admin user list must reflect the updated username");
+
+  console.log("ALL STRIKE REVOCATION, NOTICES RETENTION & USERNAME CHANGE TESTS PASSED!");
 } finally {
   server.close();
 }

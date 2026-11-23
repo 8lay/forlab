@@ -242,7 +242,16 @@ export function recordView(state, now = Date.now()) {
     };
   });
 }
-/* for the reader */
-export function noticesView(state) {
-  return state.notices.slice().reverse().map((n) => ({ id: n.id, at: n.at, kind: n.kind, title: n.title, text: n.text, strikes: n.strikes, limit: n.limit || STRIKE_LIMIT, read: !!n.read }));
+export const USER_NOTICE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+export const USER_NOTICE_LIMIT = 5;
+
+/* for the reader: only notices from the last 30 days, capped to the 5 most recent (full history stays in DB for admin) */
+export function noticesView(state, { now = Date.now(), limit = USER_NOTICE_LIMIT, maxAgeMs = USER_NOTICE_TTL_MS } = {}) {
+  const list = Array.isArray(state && state.notices) ? state.notices : [];
+  const filtered = maxAgeMs > 0
+    ? list.filter((n) => n && (now - (Number(n.at) || 0)) <= maxAgeMs)
+    : list.slice();
+  const newest = filtered.slice().reverse();
+  const capped = limit > 0 ? newest.slice(0, limit) : newest;
+  return capped.map((n) => ({ id: n.id, at: n.at, kind: n.kind, title: n.title, text: n.text, strikes: n.strikes, limit: n.limit || STRIKE_LIMIT, read: !!n.read }));
 }
