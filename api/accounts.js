@@ -555,18 +555,18 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     heard(user, tab, req.body.away === true);
     await touch(collection, user, req);
     if (req.body.away === true) return res.status(204).end();
-    /* notices the reader has not been shown yet (a strike from an admin, a lifted block, ...): the page shows them
-       live and then confirms (POST /api/account/notices/shown), so a page that closes or reloads first, such as the
-       sign-in screen, does not lose them */
-    const fresh = (user.notices || []).filter((n) => !n.delivered);
-    const view = Strikes.noticesView(Strikes.stateOf(user));
-    return res.json({ unread: view.filter((n) => !n.read).length, notices: Strikes.noticesView({ notices: fresh }).slice(0, 5) });
+    /* notices the reader has not been shown yet (within the 30-day / 5-notice user window) */
+    const now = Date.now();
+    const view = Strikes.noticesView(Strikes.stateOf(user), { now });
+    const visibleIds = new Set(view.map((n) => n.id));
+    const fresh = (user.notices || []).filter((n) => !n.delivered && visibleIds.has(n.id));
+    return res.json({ unread: view.filter((n) => !n.read).length, notices: Strikes.noticesView({ notices: fresh }, { now }) });
   }));
 
-  /* the reader's inbox: every notice, newest first; reading it marks them all read */
+  /* the reader's inbox: newest 5 notices from the last 30 days (full history stays in DB for admin) */
   app.get("/api/account/notices", dataLimiter, authed(async (req, res, collection, user) => {
     const view = Strikes.noticesView(Strikes.stateOf(user));
-    return res.json({ notices: view, unread: view.filter((n) => !n.read).length, strikes: Strikes.activeCount(Strikes.stateOf(user).record), limit: Strikes.STRIKE_LIMIT });
+    return res.json({ notices: view, unread: view.filter((n) => !n.read).length, strikes: Strikes.activeCount(Strikes.stateOf(user).record), limit: Strikes.STRIKE_LIMIT, maxNotices: Strikes.USER_NOTICE_LIMIT, retentionDays: 30 });
   }));
   app.post("/api/account/notices/shown", dataLimiter, authed(async (req, res, collection, user) => {
     const ids = Array.isArray(req.body && req.body.ids) ? req.body.ids.filter((id) => typeof id === "string").slice(0, 50) : [];
@@ -687,6 +687,35 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
       }
     }
     return res.status(409).json({ error: "Your data changed on another device. Please try again." });
+  }));
+
+  app.post("/api/account/username", loginLimiter, authed(async (req, res, collection, user) => {
+    const raw = req.body && typeof req.body.username === "string" ? req.body.username.trim() : "";
+    if (!USERNAME_PATTERN.test(raw)) {
+      return res.status(400).json({ error: "Username must be 3–24 characters (letters, numbers, . _ -), starting with a letter or number" });
+    }
+    const nextKey = raw.toLowerCase();
+    if (raw === user.username) {
+      return res.json({ username: user.username, unchanged: true });
+    }
+    if (nextKey !== user.usernameKey) {
+      const taken = await collection.findOne({ usernameKey: nextKey });
+      if (taken && String(taken._id) !== String(user._id)) {
+        return res.status(409).json({ error: "That username is already taken" });
+      }
+    }
+    try {
+      await collection.updateOne(
+        { _id: user._id },
+        { $set: { username: raw, usernameKey: nextKey, updatedAt: new Date() } }
+      );
+    } catch (error) {
+      if (error && error.code === 11000) {
+        return res.status(409).json({ error: "That username is already taken" });
+      }
+      throw error;
+    }
+    return res.json({ username: raw });
   }));
 
   app.post("/api/account/password", loginLimiter, authed(async (req, res, collection, user) => {
