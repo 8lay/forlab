@@ -8,7 +8,7 @@ window.EXTRA = {
         { q: "Which control structure runs every step <b>once, in order</b> (Problems 1–3)?", options: ["Selection", "Iteration", "Sequence", "Connector"], answer: 2, why: "In a <b>sequence</b>, every step runs once in order.", topic: "sequence" },
         { q: "What value must a running <b>total</b> (such as S or Sum) start at before a loop?", options: ["0", "1", "2", "10"], answer: 0, why: "Totals always start at <b>0</b> before the loop begins.", topic: "iteration" },
         { q: "In Problem 1, if <span class='mono'>r = 10</span>, what is <span class='mono'>AREA = 3.14 * r * r</span>?", options: ["31.4", "62.8", "314", "100"], answer: 2, why: "3.14 × 10 × 10 = <b>314</b>.", topic: "sequence" },
-        { q: "In Problem 2, what Celsius value does <span class='mono'>212 °F</span> (boiling water) convert to?", options: ["0 °C", "37 °C", "100 °C", "180 °C"], answer: 2, why: "5/9 × (212 − 32) = 5/9 × 180 = <b>100 °C</b>.", topic: "sequence" },
+        { q: "In Problem 2, what Celsius value does <span class='mono'>212 °F</span> convert to?", options: ["0 °C", "37 °C", "100 °C", "180 °C"], answer: 2, why: "5/9 × (212 − 32) = 5/9 × 180 = <b>100 °C</b>.", topic: "sequence" },
         { q: "In Problem 3, what is <span class='mono'>C = A + B</span> for the test pair <span class='mono'>A = −3, B = 10</span>?", options: ["−13", "7", "13", "−7"], answer: 1, why: "−3 + 10 = <b>7</b>.", topic: "sequence" },
         { q: "In Problem 4, how many branches of an <span class='mono'>IF … ELSE</span> run on a single execution?", options: ["Zero", "Only one", "Both", "Depends on the loop"], answer: 1, why: "<b>Only one</b> branch runs; both branches meet again at END.", topic: "selection" }
       ]
