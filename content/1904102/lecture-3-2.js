@@ -1249,91 +1249,78 @@ window.LECTURE = {
       "answer": 1,
       "why": "A confirmation asks the user to confirm an action. The others are information, a warning and an error.",
       "topic": "system messages"
+    },
+    {
+      "q": "A classmate looks at the StatCounter chart showing <b>Android 42.5%</b> and <b>Windows 27.9%</b> worldwide and concludes: <i>“42.5% of all computing devices sold in shops this year are Android phones, and Windows is dying on laptops.”</i> What two points correct this misinterpretation of the chart?",
+      "options": [
+        "StatCounter only counts devices in North America; Windows is an open-source mobile OS inside the Android kernel.",
+        "StatCounter measures web page views, not devices sold; phones browse heavily on Android, while Windows leads on PCs.",
+        "StatCounter measures programming languages, not OSs; Android leads because most desktop servers run Android CLI.",
+        "StatCounter counts only paid app-store downloads; Windows is low because macOS and Ubuntu hold 90% of laptops."
+      ],
+      "answer": 1,
+      "why": "StatCounter measures active web-browsing usage share across all device types combined (not unit sales in shops); Android leads overall because billions of smartphones browse the web daily, while Windows still dominates desktop and laptop computers.",
+      "topic": "OS share"
+    },
+    {
+      "q": "A student follows this help page step by step:<br><code>1. Go to Settings &gt; Privacy &gt; Camera.</code><br><code>2. Turn on Camera access, select ‘Ask every time’ from the radio buttons, and clear the ‘Share usage data’ checkbox.</code><br>What do the <code>&gt;</code> symbols mean, why does the guide use <b>select</b> rather than <b>click</b>, and what is the final state of the controls?",
+      "options": [
+        "'>' means 'greater than'; 'select' means double-click; Camera is off and multiple radio buttons are checked.",
+        "'>' means 'press right arrow'; 'select' is for touchscreens only; both settings are deleted from the system.",
+        "'>' means 'close dialog'; 'select' is for web links only; Camera is unchecked and text is typed in a box.",
+        "'>' means 'then select'; 'select' works for mouse, touch, and keyboard; Camera is on and the box is unchecked."
+      ],
+      "answer": 3,
+      "why": "The > symbol shows a menu path in order; UI guides use “select” for choosing an option and “clear” for unchecking a checkbox (working across mouse, touch, and keyboard); finally, the toggle is on, the radio button is chosen, and the checkbox is unchecked.",
+      "topic": "UI verbs"
+    },
+    {
+      "q": "Which pairing of a core operating-system function and an application delivery model is completely accurate?",
+      "options": [
+        "Multitasking relies on the OS managing CPU and memory; an app built solely for iPhone with Apple's tools is a native mobile app.",
+        "Creating folders relies on the OS providing a CLI; an app opened inside Chrome across Windows and macOS is a native desktop app.",
+        "Talking to a printer via a driver relies on file storage; iOS is a desktop operating system that runs on MacBooks and PCs.",
+        "Allocating RAM for a big file is done by BIOS without the OS; a cross-platform app can only run on one single operating system."
+      ],
+      "answer": 0,
+      "why": "The OS has five core functions (process, memory, file, device, and user-interface/security management), and applications come in four delivery models (desktop, mobile, web app in a browser, and cross-platform).",
+      "topic": "OS functions"
+    },
+    {
+      "q": "Read these four on-screen system messages:<br>1. <i>“Allow VoiceNote to access your microphone?”</i><br>2. <i>“Empty the Recycle Bin? You can't undo this action.”</i><br>3. <i>“Battery below 10%. Connect your charger soon.”</i><br>4. <i>“Update installed successfully.”</i><br>Which sequence classifies messages (1), (2), (3), and (4) in exact order?",
+      "options": [
+        "1: Confirmation · 2: Error · 3: Information · 4: Permission request",
+        "1: Warning · 2: Permission request · 3: Error · 4: Confirmation",
+        "1: Permission request · 2: Confirmation · 3: Warning · 4: Information",
+        "1: Information · 2: Confirmation · 3: Permission request · 4: Warning"
+      ],
+      "answer": 2,
+      "why": "(1) asks the user to grant access to hardware/data (Permission request); (2) asks before an irreversible action (Confirmation); (3) alerts to a risk before failure (Warning); (4) reports a completed event (Information).",
+      "topic": "system messages"
+    },
+    {
+      "q": "Fill in the four prepositions in this app store description:<br><i>“PageNest runs ___ Windows and macOS, is available ___ Android, is compatible ___ iOS 17, and can be downloaded ___ the official store.”</i><br>Which four prepositions complete the sentence in exact order?",
+      "options": [
+        "on · for · with · from",
+        "in · on · to · by",
+        "for · with · on · of",
+        "at · to · for · in"
+      ],
+      "answer": 0,
+      "why": "Standard software collocations are: runs on [platform], available for [platform] (or available on [store]), compatible with [OS/device], and downloaded from [source].",
+      "topic": "apps and platforms"
+    },
+    {
+      "q": "A student is designing a settings dialog box with two tasks:<br>• <b>Task 1:</b> The user must pick <b>exactly one</b> interface theme (<i>Light</i>, <i>Dark</i>, or <i>System default</i>).<br>• <b>Task 2:</b> The user can enable <b>any combination</b> of notification types (<i>Email</i>, <i>Desktop banner</i>, <i>Sound</i>) or none at all.<br>Which GUI controls fit Task 1 and Task 2, and how is a help page explaining them structured?",
+      "options": [
+        "Task 1: checkboxes · Task 2: radio buttons; structure: Note → Long passive essay → Questions → Title bar.",
+        "Task 1: radio buttons · Task 2: checkboxes; structure: Heading → Short explanation → Numbered steps → Note.",
+        "Task 1: scroll bar · Task 2: status bar; structure: Command line → Source code → Dialogue role-play → Glossary.",
+        "Task 1: text box · Task 2: title bar; structure: Price list → Marketing claims → System requirements → Licence."
+      ],
+      "answer": 1,
+      "why": "Radio buttons (or a dropdown list) enforce a single mutually exclusive choice (Task 1), whereas checkboxes allow any number of independent selections (Task 2); a help page uses a clear goal title, numbered imperative steps, bold control labels, and a troubleshooting tip.",
+      "topic": "GUI"
     }
-  ],
-  "mock": [
-      {
-          "kind": "scenario",
-          "stem": "A classmate looks at the Lecture 3.2 StatCounter chart showing <b>Android 42.5%</b> and <b>Windows 27.9%</b> worldwide and concludes: <i>“42.5% of all computing devices sold in shops this year are Android phones, and Windows is dying on laptops.”</i>",
-          "q": "What two points from Lecture 3.2 correct this misinterpretation of the chart?",
-          "options": [
-              "StatCounter only counts devices in North America; Windows is an open-source mobile OS inside the Android kernel.",
-              "StatCounter measures web page views, not devices sold; phones browse heavily on Android, while Windows leads on PCs.",
-              "StatCounter measures programming languages, not OSs; Android leads because most desktop servers run Android CLI.",
-              "StatCounter counts only paid app-store downloads; Windows is low because macOS and Ubuntu hold 90% of laptops."
-          ],
-          "answer": 1,
-          "why": "Lecture 3.2 teaches critical data reading: StatCounter tracks web page views (browsing traffic), not unit sales; Android ranks first worldwide because most phones run Android and browse constantly, whereas Windows remains the primary desktop/laptop OS.",
-          "topic": "os-data"
-      },
-      {
-          "kind": "scenario",
-          "stem": "A student follows this help page step by step:<br><code>1. Go to Settings &gt; Privacy &gt; Camera.</code><br><code>2. Turn on Camera access, select ‘Ask every time’ from the radio buttons, and clear the ‘Share usage data’ checkbox.</code>",
-          "q": "What do the <code>&gt;</code> symbols mean, why does the guide use <b>select</b> rather than <b>click</b>, and what is the final state of the controls?",
-          "options": [
-              "'>' means 'greater than'; 'select' means double-click; Camera is off and multiple radio buttons are checked.",
-              "'>' means 'press right arrow'; 'select' is for touchscreens only; both settings are deleted from the system.",
-              "'>' means 'close dialog'; 'select' is for web links only; Camera is unchecked and text is typed in a box.",
-              "'>' means 'then select'; 'select' works for mouse, touch, and keyboard; Camera is on and the box is unchecked."
-          ],
-          "answer": 3,
-          "why": "In Lecture 3.2, '>' in a menu path means 'then select', 'select' is preferred over 'click' in documentation because it applies across mouse, touchscreen, and keyboard, radio buttons enforce a single choice, and 'clear a checkbox' means uncheck it.",
-          "topic": "ui-instructions"
-      },
-      {
-          "kind": "compare",
-          "q": "Compare the five core functions of an operating system and four application delivery models in Lecture 3.2. Which pairing is completely accurate?",
-          "options": [
-              "Multitasking relies on the OS managing CPU and memory; an app built solely for iPhone with Apple's tools is a native mobile app.",
-              "Creating folders relies on the OS providing a CLI; an app opened inside Chrome across Windows and macOS is a native desktop app.",
-              "Talking to a printer via a driver relies on file storage; iOS is a desktop operating system that runs on MacBooks and PCs.",
-              "Allocating RAM for a big file is done by BIOS without the OS; a cross-platform app can only run on one single operating system."
-          ],
-          "answer": 0,
-          "why": "In Lecture 3.2, running multiple programs smoothly at once is CPU and memory management (multitasking); an app built specifically for one mobile OS (like iPhone/iOS) is a native mobile app, whereas browser-based apps are web apps and iOS is a mobile OS.",
-          "topic": "os-functions"
-      },
-      {
-          "kind": "compare",
-          "stem": "Compare these four on-screen system messages from Lecture 3.2:<br>1. <i>“Allow VoiceNote to access your microphone?”</i><br>2. <i>“Empty the Recycle Bin? You can't undo this action.”</i><br>3. <i>“Battery below 10%. Connect your charger soon.”</i><br>4. <i>“Update installed successfully.”</i>",
-          "q": "Which sequence classifies messages (1), (2), (3), and (4) in exact order?",
-          "options": [
-              "1: Confirmation · 2: Error · 3: Information · 4: Permission request",
-              "1: Warning · 2: Permission request · 3: Error · 4: Confirmation",
-              "1: Permission request · 2: Confirmation · 3: Warning · 4: Information",
-              "1: Information · 2: Confirmation · 3: Permission request · 4: Warning"
-          ],
-          "answer": 2,
-          "why": "In Lecture 3.2: asking to use a sensor/camera/mic is a permission request (1); asking to verify a destructive action before it happens is a confirmation dialog (2); alerting to a risk before failure is a warning (3); confirming a completed action is information (4).",
-          "topic": "system-messages"
-      },
-      {
-          "kind": "analysis",
-          "stem": "Fill in the four prepositions in this app store description from Lecture 3.2:<br><i>“PageNest runs ___ Windows and macOS, is available ___ Android, is compatible ___ iOS 17, and can be downloaded ___ the official store.”</i>",
-          "q": "Which four prepositions complete the sentence in exact order?",
-          "options": [
-              "on · for · with · from",
-              "in · on · to · by",
-              "for · with · on · of",
-              "at · to · for · in"
-          ],
-          "answer": 0,
-          "why": "Lecture 3.2 teaches the exact prepositional collocations for platforms: 'runs on [OS]', 'available for [platform]', 'compatible with [OS/version]', and 'downloaded from [source]'.",
-          "topic": "prepositions"
-      },
-      {
-          "kind": "analysis",
-          "stem": "A student is designing a settings dialog box with two tasks:<br>• <b>Task 1:</b> The user must pick <b>exactly one</b> interface theme (<i>Light</i>, <i>Dark</i>, or <i>System default</i>).<br>• <b>Task 2:</b> The user can enable <b>any combination</b> of notification types (<i>Email</i>, <i>Desktop banner</i>, <i>Sound</i>) or none at all.",
-          "q": "Which GUI controls from Lecture 3.2 fit Task 1 and Task 2, and how is a help page explaining them structured?",
-          "options": [
-              "Task 1: checkboxes · Task 2: radio buttons; structure: Note → Long passive essay → Questions → Title bar.",
-              "Task 1: radio buttons · Task 2: checkboxes; structure: Heading → Short explanation → Numbered steps → Note.",
-              "Task 1: scroll bar · Task 2: status bar; structure: Command line → Source code → Dialogue role-play → Glossary.",
-              "Task 1: text box · Task 2: title bar; structure: Price list → Marketing claims → System requirements → Licence."
-          ],
-          "answer": 1,
-          "why": "In Lecture 3.2, radio buttons (or a drop-down list) restrict the user to one mutually exclusive option, checkboxes allow selecting multiple independent options, and help pages follow: Heading → One-sentence explanation → Numbered imperative steps → Note.",
-          "topic": "gui-controls"
-      }
   ]
 };

@@ -1346,90 +1346,78 @@ window.LECTURE = {
       "answer": 2,
       "why": "The helpdesk is a technical audience with a purpose: to fix the problem. It needs exact details in a polite tone, not more words or capitals.",
       "topic": "audience"
+    },
+    {
+      "q": "A student is completing a Moodle quiz on campus Wi-Fi when a dialog box appears: <i>“Session expired. Please log in again.”</i> What caused this message and how is its first sentence structured?",
+      "options": [
+        "The server ended an inactive login; it is a short form omitting 'Your' and 'has'.",
+        "The student typed a wrong password; it is an imperative giving a direct command.",
+        "The campus firewall blocked the ID; it is a full passive clause with a clear agent.",
+        "The browser ran out of disk space; it is a short yes/no question asking to decide."
+      ],
+      "answer": 0,
+      "why": "“Session expired” appears when the system ends a login after a period of inactivity, and its grammar is a short form (ellipsis) of “Your session has expired.”",
+      "topic": "messages"
+    },
+    {
+      "q": "While testing the student portal, a junior developer finds that submitting an empty password field triggers an HTTP 500 server error (Ticket #482). How should this issue be communicated to the backend developer versus the student user?",
+      "options": [
+        "Give both readers the HTTP 500 code and ticket #482 so neither misses any technical detail.",
+        "Send the developer the HTTP 500 details and ticket #482; give the user one clear action.",
+        "Send the developer a polite apology in plain words; give the user the steps to reproduce.",
+        "Give both readers a short everyday notice without error codes or any reproduction steps."
+      ],
+      "answer": 1,
+      "why": "Developers need exact technical details (HTTP 500, reproduction steps, ticket #482), whereas end users need polite everyday language and one clear action.",
+      "topic": "audience"
+    },
+    {
+      "q": "Which sentence uses the two-word verb phrases and one-word nouns accurately?",
+      "options": [
+        "Please login to the portal, finish the set up, and keep a back up on your external drive.",
+        "Please log in to the portal, finish the setup, and keep a backup on your external drive.",
+        "Please log in to the portal, finish the set up, and backup your coursework every Friday.",
+        "Please login to the portal, set up your profile, and back up the setup folder every week."
+      ],
+      "answer": 1,
+      "why": "Actions take the two-word phrasal verbs (“log in”, “set up”, “back up”), whereas nouns and noun modifiers take the single-word forms (“login”, “setup”, “backup”).",
+      "topic": "verb or noun"
+    },
+    {
+      "q": "Which on-screen message is paired with its accurate grammatical category?",
+      "options": [
+        "“Check your network settings.” — Passive voice stating what happened to the campus network",
+        "“Your changes have been saved.” — Imperative verb telling the user which action to perform",
+        "“File not found.” — Short form leaving out small words from “The file was not found”",
+        "“Restart now?” — Passive statement reporting that the device has already been restarted"
+      ],
+      "answer": 2,
+      "why": "On-screen messages follow four main patterns: imperatives (“Check…”), short forms omitting auxiliary/article words (“File not found”), passives (“Your changes have been saved”), and short questions (“Restart now?”).",
+      "topic": "on-screen language"
+    },
+    {
+      "q": "A student's phone displays: <i>“Storage almost full. Delete files you no longer need.”</i> The student needs every photo for a class project. Which response resolves the warning without losing any project files, and uses the right interface verbs?",
+      "options": [
+        "Download the photos from the phone to a cloud folder, then reinstall the phone camera app.",
+        "Upload the photos to cloud storage, then delete the local copies from the phone storage.",
+        "Update the phone's operating system, then log out and log in to the student cloud account.",
+        "Back up the operating system settings, then click the warning box to clear the phone RAM."
+      ],
+      "answer": 1,
+      "why": "Sending files from a local device to a remote server is “uploading” (storing in the cloud); once safely uploaded, local copies can be removed to free space.",
+      "topic": "computer verbs"
+    },
+    {
+      "q": "Review this draft entry in a student's personal computing glossary:<br><code>backup (verb) — a copy of files kept in case the original is lost. Example: Make a backup every week.</code><br>What single correction makes this glossary entry accurate?",
+      "options": [
+        "Change 'Make a backup' to 'Make a back up', since the noun form must always be two words.",
+        "Change the headword to 'back up (noun)', since all computing nouns use two separate words.",
+        "Remove the example sentence completely, since a personal glossary only lists definitions.",
+        "Change the part of speech from (verb) to (noun), since one-word 'backup' is a noun form."
+      ],
+      "answer": 3,
+      "why": "The definition (“a copy of files…”) and example (“Make a backup”) both use the one-word noun “backup”, so the part-of-speech label must be (noun), not (verb).",
+      "topic": "verb or noun"
     }
-  ],
-  "mock": [
-      {
-          "kind": "scenario",
-          "stem": "A student is completing a Moodle quiz on campus Wi-Fi when a dialog box appears: <i>“Session expired. Please log in again.”</i>",
-          "q": "Based on Lecture 1.1, what caused this message and how is its first sentence structured?",
-          "options": [
-              "The server ended an inactive login; it is a short form omitting 'Your' and 'has'.",
-              "The student typed a wrong password; it is an imperative giving a direct command.",
-              "The campus firewall blocked the ID; it is a full passive clause with a clear agent.",
-              "The browser ran out of disk space; it is a short yes/no question asking to decide."
-          ],
-          "answer": 0,
-          "why": "In Lecture 1.1, 'Session expired' appears when the system ends a login after a period of inactivity, and its grammar is a short form (ellipsis) of 'Your session has expired.'",
-          "topic": "messages"
-      },
-      {
-          "kind": "scenario",
-          "stem": "While testing the student portal, a junior developer finds that submitting an empty password field triggers an HTTP 500 server error (Ticket #482).",
-          "q": "How should this issue be communicated to the backend developer versus the student user?",
-          "options": [
-              "Give both readers the HTTP 500 code and ticket #482 so neither misses any technical detail.",
-              "Send the developer the HTTP 500 details and ticket #482; give the user one clear action.",
-              "Send the developer a polite apology in plain words; give the user the steps to reproduce.",
-              "Give both readers a short everyday notice without error codes or any reproduction steps."
-          ],
-          "answer": 1,
-          "why": "Lecture 1.1 contrasts audience register: developers need exact technical details (HTTP 500, reproduction steps, ticket #482), whereas end users need polite everyday language and one clear action.",
-          "topic": "audience"
-      },
-      {
-          "kind": "compare",
-          "q": "Compare the two-word verb phrases and one-word nouns in these four sentences. Which sentence uses every form accurately?",
-          "options": [
-              "Please login to the portal, finish the set up, and keep a back up on your external drive.",
-              "Please log in to the portal, finish the setup, and keep a backup on your external drive.",
-              "Please log in to the portal, finish the set up, and backup your coursework every Friday.",
-              "Please login to the portal, set up your profile, and back up the setup folder every week."
-          ],
-          "answer": 1,
-          "why": "In Lecture 1.1, actions take the two-word phrasal verbs ('log in', 'set up', 'back up'), whereas nouns and noun modifiers take the single-word forms ('login', 'setup', 'backup').",
-          "topic": "verbs"
-      },
-      {
-          "kind": "compare",
-          "q": "Compare these four on-screen messages with their grammatical categories from Lecture 1.1. Which pairing is completely accurate?",
-          "options": [
-              "“Check your network settings.” — Passive voice stating what happened to the campus network",
-              "“Your changes have been saved.” — Imperative verb telling the user which action to perform",
-              "“File not found.” — Short form leaving out small words from “The file was not found”",
-              "“Restart now?” — Passive statement reporting that the device has already been restarted"
-          ],
-          "answer": 2,
-          "why": "Lecture 1.1 classifies on-screen messages into four patterns: imperatives ('Check...'), short forms omitting auxiliary/article words ('File not found'), passives ('Your changes have been saved'), and short questions ('Restart now?').",
-          "topic": "messages"
-      },
-      {
-          "kind": "analysis",
-          "stem": "A student's phone displays: <i>“Storage almost full. Delete files you no longer need.”</i> The student needs every photo for a class project.",
-          "q": "Which response resolves the warning without losing any project files, and uses the right interface verbs?",
-          "options": [
-              "Download the photos from the phone to a cloud folder, then reinstall the phone camera app.",
-              "Upload the photos to cloud storage, then delete the local copies from the phone storage.",
-              "Update the phone's operating system, then log out and log in to the student cloud account.",
-              "Back up the operating system settings, then click the warning box to clear the phone RAM."
-          ],
-          "answer": 1,
-          "why": "Sending files from a local device to a remote server is 'uploading' (storing in the cloud); once safely uploaded, local copies can be removed to free space.",
-          "topic": "verbs"
-      },
-      {
-          "kind": "analysis",
-          "stem": "Review this draft entry in a student's personal computing glossary:<br><code>backup (verb) — a copy of files kept in case the original is lost. Example: Make a backup every week.</code>",
-          "q": "What single correction makes this glossary entry accurate according to Lecture 1.1?",
-          "options": [
-              "Change 'Make a backup' to 'Make a back up', since the noun form must always be two words.",
-              "Change the headword to 'back up (noun)', since all computing nouns use two separate words.",
-              "Remove the example sentence completely, since a personal glossary only lists definitions.",
-              "Change the part of speech from (verb) to (noun), since one-word 'backup' is a noun form."
-          ],
-          "answer": 3,
-          "why": "The definition ('a copy of files...') and example ('Make a backup') both use the one-word noun 'backup', so the part-of-speech label must be (noun), not (verb).",
-          "topic": "glossary"
-      }
   ]
 };

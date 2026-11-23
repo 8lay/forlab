@@ -1305,90 +1305,78 @@ window.LECTURE = {
       ],
       "answer": 0,
       "why": "Unicode gives every character a unique number, a code point, usually written in hexadecimal with the prefix U+."
+    },
+    {
+      "q": "A student downloads a <b>400 MB</b> software archive over a steady <b>400 Mbps</b> connection, and inside the archive finds a chip specification listed as <b>16 KiB</b> and a <b>64-bit</b> CPU binary. What is the minimum download time, how many bytes are in <b>16 KiB</b>, and how many bytes does a <b>64-bit</b> register hold?",
+      "options": [
+        "1 second (400 ÷ 400); 16 KiB = 16,000 bytes (16 × 1,000); 64 bits = 64 bytes (1 bit = 1 byte).",
+        "8 seconds (400 Mbps = 50 MB/s); 16 KiB = 16,384 bytes (16 × 1,024); 64 bits = 8 bytes (64 ÷ 8).",
+        "50 seconds (400 × 8 ÷ 64); 16 KiB = 128,000 bytes (16 × 8,000); 64 bits = 16 bytes (64 ÷ 4).",
+        "80 seconds (400 ÷ 5 MB/s); 16 KiB = 1,024 bytes (2¹⁰); 64 bits = 512 bytes (64 × 8 bits/byte)."
+      ],
+      "answer": 1,
+      "why": "400 Mbps ÷ 8 = 50 MB/s, so 400 MB ÷ 50 MB/s = 8 seconds. One kibibyte (1 KiB) is 2¹⁰ = 1,024 bytes, so 16 KiB = 16 × 1,024 = 16,384 bytes. Finally, 64 bits ÷ 8 bits per byte = 8 bytes.",
+      "topic": "units"
+    },
+    {
+      "q": "Converting decimal <b>37</b> to binary by repeated division by 2, a student calculates the six remainders from first step to last step as: <code>1, 0, 1, 0, 0, 1</code>. Next, she wants to convert the 7-bit binary number <code>1110010₂</code> into hexadecimal. If she mistakenly writes the remainders of 37 top-to-bottom instead of bottom-to-top, what wrong decimal value does she get, what is the true binary for 37, and how must she prepare <code>1110010₂</code> for hex?",
+      "options": [
+        "Both orders give 100101₂ (37); for 1110010₂, add a trailing zero on the right to get 1110 0100 (0xE4).",
+        "Top-to-bottom gives 110101₂ (53) instead of 101001₂ (37); for 1110010₂, group from the left as 1110 010.",
+        "Top-to-bottom gives 010011₂ (19) instead of 100111₂ (37); for 1110010₂, divide the 7 bits by 16 for 0x5E.",
+        "Top-to-bottom gives 101001₂ (41), not 100101₂ (37); for 1110010₂, pad one left zero: 0111 0010 (0x72)."
+      ],
+      "answer": 3,
+      "why": "Remainders must be read bottom-to-top (last to first) to give 100101₂ (32 + 4 + 1 = 37); reading them top-to-bottom gives 101001₂ (32 + 8 + 1 = 41). To convert 7-bit 1110010₂ to hex, pad with one leading zero on the left to make two 4-bit nibbles: 0111 0010₂ = 72₁₆.",
+      "topic": "decimal to binary"
+    },
+    {
+      "q": "What can <b>one byte (8 bits)</b> represent, and how many distinct values do <b>4 bits</b>, <b>8 bits</b>, and <b>16 bits (2 bytes)</b> provide?",
+      "options": [
+        "0–255, one ASCII char ('A' = 65 = 0x41), one RGB channel, or one IPv4 octet; 16, 256, and 65,536 values.",
+        "A full 24-bit RGB colour, a full 4-byte IPv4 address, or a 3-letter Arabic word; 8, 128, and 512 values.",
+        "Integers 1–256, any Unicode emoji in 1 byte, or 8 hexadecimal digits; 4, 64, and 1,024 distinct values.",
+        "Only a single binary 0 or 1 while a nibble holds 8 bits; 15, 255, and 131,072 distinct unsigned values."
+      ],
+      "answer": 0,
+      "why": "An n-bit group holds 2ⁿ distinct values: 4 bits (1 nibble) = 2⁴ = 16 values (0–15, one hex digit); 8 bits (1 byte) = 2⁸ = 256 values (0–255, one RGB colour channel, one ASCII character, or one IPv4 octet); 16 bits (2 bytes) = 2¹⁶ = 65,536 values.",
+      "topic": "one byte"
+    },
+    {
+      "q": "Which option converts all three binary, hexadecimal, and decimal values accurately?",
+      "options": [
+        "50₁₀ = 110011₂ · 1111000₂ = 112₁₀ · 0x5E = 0101 1101₂ · 0x9A = 144₁₀",
+        "50₁₀ = 101100₂ · 1111000₂ = 15₁₀ · 0x5E = 1010 1110₂ · 0x9A = 910₁₀",
+        "50₁₀ = 110010₂ · 1111000₂ = 120₁₀ · 0x5E = 0101 1110₂ · 0x9A = 154₁₀",
+        "50₁₀ = 110001₂ · 1111000₂ = 240₁₀ · 0x5E = 0110 1110₂ · 0x9A = 169₁₀"
+      ],
+      "answer": 2,
+      "why": "10110110₂ = 1011 (B) + 0110 (6) = 0xB6 = 128 + 32 + 16 + 4 + 2 = 182₁₀; 0x9A = (9 × 16) + 10 = 154₁₀ = 10011010₂; and 100₁₀ = 64 + 32 + 4 = 01100100₂ = 0x64.",
+      "topic": "binary and hex"
+    },
+    {
+      "q": "Examine how text is stored in memory:<br>• The English word <code>Hi</code> is stored as <code>01001000 01101001</code>.<br>• The Arabic letter <span lang='ar'>ا</span> has the Unicode notation <code>U+0627</code>, and the three-letter Arabic word <span lang='ar'>بيت</span> is saved in <b>UTF-8</b>.<br>How many bytes does <code>Hi</code> take, what does <code>0627</code> in <code>U+0627</code> represent, and how many bytes does <span lang='ar'>بيت</span> normally take in UTF-8?",
+      "options": [
+        "“Hi” takes 16 bytes (1 per bit); 0627 is the year added to ASCII; the 3-letter Arabic word takes 3 bytes.",
+        "“Hi” takes 1 byte in total; 0627 is the font file size in KB; the 3-letter Arabic word takes 12 bytes.",
+        "“Hi” takes 2 bytes (1 per char); 0627 is the hex code point; the 3-letter Arabic word takes 6 bytes.",
+        "“Hi” takes 8 bytes (4 per char); 0627 is the decimal ASCII code; the 3-letter Arabic word takes 24 bytes."
+      ],
+      "answer": 2,
+      "why": "In UTF-8/ASCII, each basic English character takes 1 byte (so “Hi” = 2 bytes: 0x48 = 72 and 0x69 = 105). In U+0627, 0627 is the hexadecimal Unicode code point. In UTF-8, each Arabic letter takes 2 bytes, so the 3-letter word بيت takes 3 × 2 = 6 bytes.",
+      "topic": "text encoding"
+    },
+    {
+      "q": "A student is asked to explain the first step of converting <b>90 → binary</b> aloud in clear English, and to identify the largest of four storage sizes: <code>3,000 KB</code>, <code>2 MB</code>, <code>0.004 GB</code>, and <code>20,000,000 bits</code>. Which option states the first step of 90 → binary with accurate grammar and identifies the largest size?",
+      "options": [
+        "“90 divided by 2 is 45, remainder 0 (rightmost bit)”; 0.004 GB is largest (4 MB vs 3, 2, and 2.5 MB).",
+        "“90 divided with 2 is 45, rest 0 (leftmost bit)”; 20,000,000 bits is largest (equals 20 MB on disk).",
+        "“2 divided by 90 is 45, remainder 1 (rightmost bit)”; 3,000 KB is largest (equals 30 MB of storage).",
+        "“90 divides by 2 is 45, remainder 0 (leftmost bit)”; 2 MB is largest (MB is always bigger than GB)."
+      ],
+      "answer": 0,
+      "why": "For 90, the largest power of 2 that fits is 64 (so we write 1 in the 64s column and subtract 64 from 90, leaving 26). Converting all four sizes to megabytes gives: 3,000 KB = 3 MB, 2 MB = 2 MB, 0.004 GB = 4 MB, and 20,000,000 bits ÷ 8 = 2.5 MB — so 0.004 GB (4 MB) is the largest.",
+      "topic": "explaining"
     }
-  ],
-  "mock": [
-      {
-          "kind": "scenario",
-          "stem": "A student downloads a <b>400 MB</b> software archive over a steady <b>400 Mbps</b> connection, and inside the archive finds a chip specification listed as <b>16 KiB</b> and a <b>64-bit</b> CPU binary.",
-          "q": "Using the unit rules in Lecture 4.2, what is the minimum download time, how many bytes are in <b>16 KiB</b>, and how many bytes does a <b>64-bit</b> register hold?",
-          "options": [
-              "1 second (400 ÷ 400); 16 KiB = 16,000 bytes (16 × 1,000); 64 bits = 64 bytes (1 bit = 1 byte).",
-              "8 seconds (400 Mbps = 50 MB/s); 16 KiB = 16,384 bytes (16 × 1,024); 64 bits = 8 bytes (64 ÷ 8).",
-              "50 seconds (400 × 8 ÷ 64); 16 KiB = 128,000 bytes (16 × 8,000); 64 bits = 16 bytes (64 ÷ 4).",
-              "80 seconds (400 ÷ 5 MB/s); 16 KiB = 1,024 bytes (2¹⁰); 64 bits = 512 bytes (64 × 8 bits/byte)."
-          ],
-          "answer": 1,
-          "why": "In Lecture 4.2: network speeds use bits (b) while file sizes use bytes (B), so 400 MB ÷ (400 ÷ 8 MB/s) = 8 seconds; 1 KiB = 2¹⁰ = 1,024 bytes so 16 KiB = 16,384 bytes; and 64 bits ÷ 8 bits/byte = 8 bytes.",
-          "topic": "units-speed"
-      },
-      {
-          "kind": "scenario",
-          "stem": "Converting decimal <b>37</b> to binary by repeated division by 2, a student calculates the six remainders from first step to last step as: <code>1, 0, 1, 0, 0, 1</code>. Next, she wants to convert the 7-bit binary number <code>1110010₂</code> into hexadecimal.",
-          "q": "If she mistakenly writes the remainders of 37 top-to-bottom instead of bottom-to-top, what wrong decimal value does she get, what is the true binary for 37, and how must she prepare <code>1110010₂</code> for hex?",
-          "options": [
-              "Both orders give 100101₂ (37); for 1110010₂, add a trailing zero on the right to get 1110 0100 (0xE4).",
-              "Top-to-bottom gives 110101₂ (53) instead of 101001₂ (37); for 1110010₂, group from the left as 1110 010.",
-              "Top-to-bottom gives 010011₂ (19) instead of 100111₂ (37); for 1110010₂, divide the 7 bits by 16 for 0x5E.",
-              "Top-to-bottom gives 101001₂ (41), not 100101₂ (37); for 1110010₂, pad one left zero: 0111 0010 (0x72)."
-          ],
-          "answer": 3,
-          "why": "In Lecture 4.2, the first remainder (37 ÷ 2 = 18 R 1) is the rightmost bit (LSB) and remainders must be read bottom-to-top: 100101₂ (32 + 4 + 1 = 37), whereas writing them top-to-bottom yields 101001₂ (32 + 8 + 1 = 41). For 7-bit 1110010₂ → hex, pad one leading zero on the left: 0111 0010 = 0x72.",
-          "topic": "division-hex"
-      },
-      {
-          "kind": "compare",
-          "q": "Compare what <b>one byte (8 bits)</b> can represent in Lecture 4.2, and how many distinct values <b>4 bits</b>, <b>8 bits</b>, and <b>16 bits (2 bytes)</b> provide.",
-          "options": [
-              "0–255, one ASCII char ('A' = 65 = 0x41), one RGB channel, or one IPv4 octet; 16, 256, and 65,536 values.",
-              "A full 24-bit RGB colour, a full 4-byte IPv4 address, or a 3-letter Arabic word; 8, 128, and 512 values.",
-              "Integers 1–256, any Unicode emoji in 1 byte, or 8 hexadecimal digits; 4, 64, and 1,024 distinct values.",
-              "Only a single binary 0 or 1 while a nibble holds 8 bits; 15, 255, and 131,072 distinct unsigned values."
-          ],
-          "answer": 0,
-          "why": "In Lecture 4.2, 1 byte (2⁸ = 256 values, 0–255) represents an integer 0–255, an ASCII character ('A' = 65 = 0x41), one channel of a 3-byte RGB colour (in #00FF80, blue is 0x80 = 128), or one octet of a 4-byte IPv4 address; 4 bits = 2⁴ = 16 values and 2 bytes = 2¹⁶ = 65,536 values.",
-          "topic": "one-byte"
-      },
-      {
-          "kind": "compare",
-          "q": "Compare the binary, hexadecimal, and decimal conversions below. Which option converts every value accurately according to Lecture 4.2?",
-          "options": [
-              "50₁₀ = 110011₂ · 1111000₂ = 112₁₀ · 0x5E = 0101 1101₂ · 0x9A = 144₁₀",
-              "50₁₀ = 101100₂ · 1111000₂ = 15₁₀ · 0x5E = 1010 1110₂ · 0x9A = 910₁₀",
-              "50₁₀ = 110010₂ · 1111000₂ = 120₁₀ · 0x5E = 0101 1110₂ · 0x9A = 154₁₀",
-              "50₁₀ = 110001₂ · 1111000₂ = 240₁₀ · 0x5E = 0110 1110₂ · 0x9A = 169₁₀"
-          ],
-          "answer": 2,
-          "why": "In Lecture 4.2: 50 = 32 + 16 + 2 = 110010₂; 1111000₂ = 64 + 32 + 16 + 8 = 120; 0x5E = 0101 (5) and 1110 (E = 14); and 0x9A = (9 × 16) + 10 = 144 + 10 = 154.",
-          "topic": "conversions"
-      },
-      {
-          "kind": "analysis",
-          "stem": "Examine how text is stored according to the Lecture 4.2 reading:<br>• The English word <code>Hi</code> is stored as <code>01001000 01101001</code>.<br>• The Arabic letter <span lang='ar'>ا</span> has the Unicode notation <code>U+0627</code>, and the three-letter Arabic word <span lang='ar'>بيت</span> is saved in <b>UTF-8</b>.",
-          "q": "How many bytes does <code>Hi</code> take, what does <code>0627</code> in <code>U+0627</code> represent, and how many bytes does <span lang='ar'>بيت</span> normally take in UTF-8?",
-          "options": [
-              "“Hi” takes 16 bytes (1 per bit); 0627 is the year added to ASCII; the 3-letter Arabic word takes 3 bytes.",
-              "“Hi” takes 1 byte in total; 0627 is the font file size in KB; the 3-letter Arabic word takes 12 bytes.",
-              "“Hi” takes 2 bytes (1 per char); 0627 is the hex code point; the 3-letter Arabic word takes 6 bytes.",
-              "“Hi” takes 8 bytes (4 per char); 0627 is the decimal ASCII code; the 3-letter Arabic word takes 24 bytes."
-          ],
-          "answer": 2,
-          "why": "In Lecture 4.2, each ASCII character takes 1 byte (8 bits), so 'Hi' takes 2 bytes; U+0627 gives the character's Unicode code point in hexadecimal; and UTF-8 stores basic English letters in 1 byte each but Arabic letters in 2 bytes each (so 3 Arabic letters = 6 bytes).",
-          "topic": "encoding-utf8"
-      },
-      {
-          "kind": "analysis",
-          "stem": "A student is asked to explain the first step of converting <b>90 → binary</b> aloud in clear English, and to compare the four storage sizes: <code>3,000 KB</code>, <code>2 MB</code>, <code>0.004 GB</code>, and <code>20,000,000 bits</code>.",
-          "q": "Which sentence states the first step of 90 → binary with accurate grammar and placement, and which of the four storage sizes is the largest?",
-          "options": [
-              "“90 divided by 2 is 45, remainder 0 (rightmost bit)”; 0.004 GB is largest (4 MB vs 3, 2, and 2.5 MB).",
-              "“90 divided with 2 is 45, rest 0 (leftmost bit)”; 20,000,000 bits is largest (equals 20 MB on disk).",
-              "“2 divided by 90 is 45, remainder 1 (rightmost bit)”; 3,000 KB is largest (equals 30 MB of storage).",
-              "“90 divides by 2 is 45, remainder 0 (leftmost bit)”; 2 MB is largest (MB is always bigger than GB)."
-          ],
-          "answer": 0,
-          "why": "In Lecture 4.2, division steps are stated as 'X divided by 2 is Y, remainder Z', and the first remainder becomes the rightmost bit (LSB). Converting all four sizes to MB: 3,000 KB = 3 MB, 2 MB = 2 MB, 0.004 GB = 4 MB, and 20,000,000 bits ÷ 8 = 2.5 MB, so 0.004 GB is largest.",
-          "topic": "explaining-steps"
-      }
   ]
 };

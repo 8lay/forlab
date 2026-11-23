@@ -1239,90 +1239,78 @@ window.LECTURE = {
       "answer": 2,
       "why": "For a non-specialist, say what it does (its function), not only what it is.",
       "topic": "explaining"
+    },
+    {
+      "q": "A student is editing four sentences for a hardware lab sheet:<br>1. <i>A scanner is used to copying documents into the computer.</i><br>2. <i>A scanner is used for copying documents into the computer.</i><br>3. <i>The function of a scanner is copying documents into the computer.</i><br>4. <i>A scanner allows users copy documents into the computer.</i><br>Which sentence is grammatically accurate and why?",
+      "options": [
+        "Sentence 1 is right; 'is used to' takes an -ing verb while 'is used for' takes a base verb.",
+        "Sentence 2 is right; 'is used for' takes -ing, while 'is used to' and 'allows' take 'to + verb'.",
+        "Sentence 3 is right; 'The function of X is' takes -ing rather than 'to + base verb' in specs.",
+        "Sentence 4 is right; 'allows users' takes a bare infinitive without 'to', exactly like 'lets'."
+      ],
+      "answer": 1,
+      "why": "Of the five function patterns, “is used for + verb-ing” (Sentence 2) is grammatical; “is used to” requires a base verb (“to copy”), “The function of X is to + base verb” requires “to copy”, and “allows + object + to + base verb” requires “to copy”.",
+      "topic": "function patterns"
+    },
+    {
+      "q": "In a viva exam, a teacher asks: <i>“Define an NVMe SSD in one sentence using the formal definition formula, and state why it resists physical shock better than an HDD.”</i> Which answer follows the formal definition formula and technical description accurately?",
+      "options": [
+        "An NVMe SSD is a thing that does stuff with files on the board; it resists shock via a metal heat sink.",
+        "An NVMe SSD is an input peripheral which it saves data in RAM; it resists shock via a small M.2 screw.",
+        "NVMe SSD is when flash memory stores files faster than SATA; it resists shock via a USB-C power cable.",
+        "An NVMe SSD is a storage device that uses flash memory to store files; it has no moving internal parts."
+      ],
+      "answer": 3,
+      "why": "A formal technical definition follows [Term] + is + [a/an + class] + [which/that + defining feature], using “which” or “that” for things (never “who”); solid-state flash chips have no moving parts, so they resist drops better than spinning HDD platters.",
+      "topic": "definitions"
+    },
+    {
+      "q": "Which triplet of prepositions completes this location description accurately: <i>“The CPU is mounted ___ the socket, the RAM modules are inserted ___ the slots, and the PSU is connected ___ the motherboard”</i>?",
+      "options": [
+        "into · to · on",
+        "on · into · to",
+        "to · on · into",
+        "in · with · at"
+      ],
+      "answer": 1,
+      "why": "Standard hardware location collocations are: mounted in/on the socket (or on the motherboard), inserted into the slots, and connected to the motherboard.",
+      "topic": "location"
+    },
+    {
+      "q": "Which sentence pairs both hardware components with their exact technical function verbs?",
+      "options": [
+        "RAM stores files permanently when power is off, while the PSU displays AC voltage on the monitor.",
+        "The CPU cooler supplies power to the motherboard, while the SSD processes instructions in gigahertz.",
+        "RAM holds data temporarily while programs run, while the PSU converts AC from the wall into DC.",
+        "The motherboard dissipates heat from the room, while the GPU converts DC power back into wall AC."
+      ],
+      "answer": 2,
+      "why": "A PSU converts AC mains power into low-voltage DC power, a heat sink draws heat away from the CPU, a router forwards data packets between networks, and a UPS supplies backup battery power.",
+      "topic": "verbs for functions"
+    },
+    {
+      "q": "A student writes a 100-word technical description of a graphics card in this order:<br><b>Part 1:</b> Where it is plugged into the PCIe slot.<br><b>Part 2:</b> How it renders 3D images and drives monitors.<br><b>Part 3:</b> Its 8 GB VRAM and dual cooling fans.<br><b>Part 4:</b> <i>“A dedicated GPU is a processor that handles graphics.”</i><br>How should the student reorder these four parts for a model technical description, and why is the passive used for location?",
+      "options": [
+        "Order: Definition (4) → Features (3) → Location (1) → Function (2); the layout matters, not who assembled it.",
+        "Order: Function (2) → Location (1) → Features (3) → Definition (4); active verbs are forbidden in descriptions.",
+        "Order: Features (3) → Definition (4) → Function (2) → Location (1); components insert themselves into slots.",
+        "Order: Location (1) → Definition (4) → Features (3) → Function (2); the passive sounds politer to customers."
+      ],
+      "answer": 0,
+      "why": "A model component description moves in four clear steps: (1) Definition → (2) Location → (3) Function → (4) Key features (4 → 1 → 2 → 3). The passive (“is plugged into”) keeps the component as the grammatical subject.",
+      "topic": "describing a component"
+    },
+    {
+      "q": "Consider two sentences about a webcam and two explanations of RAM:<br>• <b>A1:</b> <i>A webcam is a small digital USB peripheral.</i> vs <b>A2:</b> <i>A webcam lets users appear on video calls.</i><br>• <b>B1:</b> <i>RAM is DDR5 running at 4800 MT/s.</i> vs <b>B2:</b> <i>RAM is like a desk that holds the work you are doing right now.</i><br>Which pair best answers (A) what a webcam <b>does</b> (its function) and (B) how to explain RAM clearly to a <b>non-specialist</b>?",
+      "options": [
+        "A1 for function · B1 for a non-specialist audience",
+        "A1 for function · B2 for a non-specialist audience",
+        "A2 for function · B1 for a non-specialist audience",
+        "A2 for function · B2 for a non-specialist audience"
+      ],
+      "answer": 3,
+      "why": "A1 states what a webcam is (a definition), whereas A2 states what it does (its function). For a non-technical listener, an everyday analogy (B2: “like a desk that holds the work you are doing right now”) communicates the concept clearly.",
+      "topic": "explaining"
     }
-  ],
-  "mock": [
-      {
-          "kind": "scenario",
-          "stem": "A student is editing four sentences for a hardware lab sheet:<br>1. <i>A scanner is used to copying documents into the computer.</i><br>2. <i>A scanner is used for copying documents into the computer.</i><br>3. <i>The function of a scanner is copying documents into the computer.</i><br>4. <i>A scanner allows users copy documents into the computer.</i>",
-          "q": "According to the five function patterns in Lecture 2.2, which sentence is grammatically accurate and why?",
-          "options": [
-              "Sentence 1 is right; 'is used to' takes an -ing verb while 'is used for' takes a base verb.",
-              "Sentence 2 is right; 'is used for' takes -ing, while 'is used to' and 'allows' take 'to + verb'.",
-              "Sentence 3 is right; 'The function of X is' takes -ing rather than 'to + base verb' in specs.",
-              "Sentence 4 is right; 'allows users' takes a bare infinitive without 'to', exactly like 'lets'."
-          ],
-          "answer": 1,
-          "why": "Lecture 2.2 teaches: 'is used for + -ing' (Sentence 2), whereas 'is used to + base verb', 'The function of X is to + base verb', and 'allows users to + base verb' all require 'to + base verb'.",
-          "topic": "function-patterns"
-      },
-      {
-          "kind": "scenario",
-          "stem": "In a viva exam, a teacher asks: <i>“Define an NVMe SSD in one sentence using the formal definition formula, and state why it resists physical shock better than an HDD.”</i>",
-          "q": "Which answer follows the Lecture 2.2 definition formula and model technical description accurately?",
-          "options": [
-              "An NVMe SSD is a thing that does stuff with files on the board; it resists shock via a metal heat sink.",
-              "An NVMe SSD is an input peripheral which it saves data in RAM; it resists shock via a small M.2 screw.",
-              "NVMe SSD is when flash memory stores files faster than SATA; it resists shock via a USB-C power cable.",
-              "An NVMe SSD is a storage device that uses flash memory to store files; it has no moving internal parts."
-          ],
-          "answer": 3,
-          "why": "Lecture 2.2's definition formula is 'A/An + term + is a/an + precise class (a storage device) + that/which + function (uses flash memory...)', and the model text explains that SSDs resist shock because they have no moving parts.",
-          "topic": "definitions"
-      },
-      {
-          "kind": "compare",
-          "q": "Compare the location prepositions and passive verbs in Lecture 2.2. Which triplet completes this description accurately: <i>“The CPU is mounted ___ the socket, the RAM modules are inserted ___ the slots, and the PSU is connected ___ the motherboard”</i>?",
-          "options": [
-              "into · to · on",
-              "on · into · to",
-              "to · on · into",
-              "in · with · at"
-          ],
-          "answer": 1,
-          "why": "Lecture 2.2 teaches the exact passive location collocations: 'is mounted on the motherboard/socket', 'are inserted into slots', and 'is connected to the motherboard'.",
-          "topic": "location-passive"
-      },
-      {
-          "kind": "compare",
-          "q": "Compare the function verbs in Lecture 2.2. Which sentence pairs both hardware components with their exact technical verbs?",
-          "options": [
-              "RAM stores files permanently when power is off, while the PSU displays AC voltage on the monitor.",
-              "The CPU cooler supplies power to the motherboard, while the SSD processes instructions in gigahertz.",
-              "RAM holds data temporarily while programs run, while the PSU converts AC from the wall into DC.",
-              "The motherboard dissipates heat from the room, while the GPU converts DC power back into wall AC."
-          ],
-          "answer": 2,
-          "why": "In Lecture 2.2, RAM 'holds' active data temporarily while programs are running (whereas storage 'stores' files permanently), and the PSU 'converts' AC from the wall socket into low-voltage DC and 'supplies' power.",
-          "topic": "function-verbs"
-      },
-      {
-          "kind": "analysis",
-          "stem": "A student writes a 100-word technical description of a graphics card in this order:<br><b>Paragraph 1:</b> Where it is plugged into the PCIe slot.<br><b>Paragraph 2:</b> How it renders 3D images and drives monitors.<br><b>Paragraph 3:</b> Its 8 GB VRAM and dual cooling fans.<br><b>Paragraph 4:</b> <i>“A dedicated GPU is a processor that handles graphics.”</i>",
-          "q": "How should the student reorder these four parts to match the model description in Lecture 2.2, and why is the passive used for location?",
-          "options": [
-              "Order: Definition (4) → Features (3) → Location (1) → Function (2); the layout matters, not who assembled it.",
-              "Order: Function (2) → Location (1) → Features (3) → Definition (4); active verbs are forbidden in descriptions.",
-              "Order: Features (3) → Definition (4) → Function (2) → Location (1); components insert themselves into slots.",
-              "Order: Location (1) → Definition (4) → Features (3) → Function (2); the passive sounds politer to customers."
-          ],
-          "answer": 0,
-          "why": "In Lecture 2.2, a structured technical description follows the four-step order: Definition → Features → Location → Function, and uses the passive for location ('is connected to') because the physical arrangement matters rather than the person who assembled it.",
-          "topic": "description-order"
-      },
-      {
-          "kind": "analysis",
-          "stem": "Consider two sentences about a webcam and two explanations of RAM:<br>• <b>A1:</b> <i>A webcam is a small digital USB peripheral.</i> vs <b>A2:</b> <i>A webcam lets users appear on video calls.</i><br>• <b>B1:</b> <i>RAM is DDR5 running at 4800 MT/s.</i> vs <b>B2:</b> <i>RAM is like a desk that holds the work you are doing right now.</i>",
-          "q": "Which pair best answers (A) what a webcam <b>does</b> (its function) and (B) how to explain RAM clearly to a <b>non-specialist</b>?",
-          "options": [
-              "A1 for function · B1 for a non-specialist audience",
-              "A1 for function · B2 for a non-specialist audience",
-              "A2 for function · B1 for a non-specialist audience",
-              "A2 for function · B2 for a non-specialist audience"
-          ],
-          "answer": 3,
-          "why": "A1 only states what the webcam is (classification), whereas A2 states what it does (function: 'lets users appear...'); B2 uses the desk analogy taught in Lecture 2.2 to explain volatile working memory to a non-specialist.",
-          "topic": "audience-function"
-      }
   ]
 };

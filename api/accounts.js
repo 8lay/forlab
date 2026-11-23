@@ -579,6 +579,75 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     return res.json({ unread: 0 });
   }));
 
+  const XP_RANKS = [
+    [20, "Lab Legend"], [16, "Forlab Grandmaster"], [13, "Systems Virtuoso"],
+    [10, "Algorithm Architect"], [7, "Circuit Crafter"], [5, "Logic Builder"],
+    [3, "Bit Explorer"], [1, "Curious Spark"]
+  ];
+  function xpLevelOf(totalXp) {
+    let xp = Math.max(0, Math.floor(Number(totalXp) || 0)), lvl = 1, rem = xp;
+    while (rem >= 100 + (lvl - 1) * 60) { rem -= 100 + (lvl - 1) * 60; lvl++; }
+    let title = "Curious Spark";
+    for (const [minLvl, name] of XP_RANKS) { if (lvl >= minLvl) { title = name; break; } }
+    return { level: lvl, title };
+  }
+
+  app.get(["/api/leaderboard", "/api/account/leaderboard"], dataLimiter, async (req, res) => {
+    try {
+      const now = new Date();
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+      const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime();
+      const monthLabel = now.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      const todayKey = now.toISOString().slice(0, 10);
+      const ydayKey = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
+
+      const collection = await users();
+      const viewer = await userFromRequest(req);
+      const list = collection
+        ? await collection.find({}, { projection: { username: 1, data: 1, progressResetAt: 1, block: 1 } }).toArray()
+        : [];
+
+      const entries = [];
+      for (const u of list) {
+        if (!u || typeof u.username !== "string" || blockOf(u)) continue;
+        const parsed = parseData(u.data);
+        const efc = (parsed.progress && isPlainObject(parsed.progress.efc)) ? parsed.progress.efc : {};
+        const xpRec = isPlainObject(efc.xp) ? efc.xp : {};
+        const cut = Math.max(Number(u.progressResetAt) || 0, Number(xpRec.resetAt) || 0);
+        const items = isPlainObject(xpRec.items) ? xpRec.items : {};
+        let totalXp = 0, monthlyXp = 0;
+        for (const it of Object.values(items)) {
+          if (!it || !(Number(it.at) > cut) || !(Number(it.v) > 0)) continue;
+          const v = Math.floor(Number(it.v));
+          totalXp += v;
+          if (Number(it.at) >= monthStart) monthlyXp += v;
+        }
+        const { level, title } = xpLevelOf(totalXp);
+        const ld = typeof xpRec.lastDay === "string" ? xpRec.lastDay : "";
+        const streak = (ld === todayKey || ld === ydayKey) ? Math.max(0, Math.floor(Number(xpRec.streak) || 0)) : 0;
+        if (monthlyXp > 0 || totalXp > 0 || (viewer && u.username === viewer.username)) {
+          entries.push({ username: u.username, monthlyXp, totalXp, level, title, streak });
+        }
+      }
+
+      entries.sort((a, b) => (b.monthlyXp - a.monthlyXp) || (b.totalXp - a.totalXp) || (b.streak - a.streak) || a.username.localeCompare(b.username));
+      const ranked = entries.map((e, i) => ({ rank: i + 1, ...e }));
+      const me = viewer ? (ranked.find((e) => e.username === viewer.username) || null) : null;
+
+      return res.json({
+        month: monthLabel,
+        monthKey,
+        endsAt: nextMonthStart,
+        leaders: ranked.filter((e) => e.monthlyXp > 0 || e.totalXp > 0).slice(0, 50),
+        me
+      });
+    } catch (error) {
+      console.error("Leaderboard request failed", error);
+      return res.status(500).json({ error: "Something went wrong." });
+    }
+  });
+
   app.get("/api/account", dataLimiter, authed(async (req, res, collection, user) => {
     await touch(collection, user, req);
     return res.json({ username: user.username, role: roleOf(user), mark: markFor(user), ref: refFor(user), data: parseData(user.data), progressResetAt: Number(user.progressResetAt) || 0, updatedAt: user.updatedAt ?? null });
