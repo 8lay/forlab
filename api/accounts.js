@@ -914,7 +914,29 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     return { resetCount, progressResetAt: now };
   }
 
-  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, resetUserProgress, resetAllProgress, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, setAdmin, setRole, roleOf, addStrike, shortcutStrike, revokeStrike, clearStrikes, clearStrikeHistory, noteInfraction, addNotice };
+  async function addFavouriteSubject(id, subjectId) {
+    if (!subjectId || typeof subjectId !== "string") return false;
+    const collection = await users();
+    const user = await findUser(id);
+    if (!collection || !user) return false;
+    const cur = parseData(user.data);
+    const prefs = isPlainObject(cur.prefs) ? { ...cur.prefs } : {};
+    const pages = isPlainObject(prefs.pages) ? { ...prefs.pages } : {};
+    const favs = Array.isArray(pages.favSubjects) ? pages.favSubjects.slice() : [];
+    if (!favs.includes(subjectId)) {
+      favs.push(subjectId);
+      pages.favSubjects = favs;
+      prefs.pages = pages;
+      const nextData = JSON.stringify({ prefs, progress: isPlainObject(cur.progress) ? cur.progress : {} });
+      await collection.updateOne(
+        { _id: user._id },
+        { $set: { data: nextData, updatedAt: new Date(), rev: (user.rev ?? 0) + 1 } }
+      );
+    }
+    return true;
+  }
+
+  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, resetUserProgress, resetAllProgress, addFavouriteSubject, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, setAdmin, setRole, roleOf, addStrike, shortcutStrike, revokeStrike, clearStrikes, clearStrikeHistory, noteInfraction, addNotice };
 }
 
 export const accountBodyParser = express.json({ limit: "100kb" });
