@@ -220,6 +220,9 @@
     .nav-links { display: flex; gap: 26px; color: var(--t-muted, var(--muted)); font-size: .9rem; font-weight: 500; }
     .nav-links a { white-space: nowrap; transition: color .18s; }
     .nav-links a:hover { color: var(--t-text, var(--ink)); }
+    @keyframes navArrive { from { opacity: .42; } to { opacity: 1; } }
+    .nav-arrive { animation: navArrive .22s ease-out; }
+    @media (prefers-reduced-motion: reduce) { .nav-arrive { animation: none; } }
     .nav-xp {
       display: inline-flex;
       align-items: center;
@@ -1483,31 +1486,8 @@
   <script>
     var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    /* ---- 0. Custom Silky Smooth Anchor Scroll (replaces abrupt browser jump!) ---- */
+    /* ---- 0. Direct Anchor Navigation (jumps cleanly to section without fast-motion scrubbing intermediate animations) ---- */
     (function () {
-      var animId = null;
-      function cancel() { if (animId) { cancelAnimationFrame(animId); animId = null; } }
-      window.addEventListener("wheel", cancel, { passive: true });
-      window.addEventListener("touchstart", cancel, { passive: true });
-
-      function smoothScrollTo(targetY, duration) {
-        cancel();
-        if (REDUCED) { window.scrollTo(0, targetY); return; }
-        var startY = window.scrollY || window.pageYOffset || 0;
-        var diff = targetY - startY;
-        if (Math.abs(diff) < 2) return;
-        var start = performance.now();
-        var dur = duration || Math.min(920, Math.max(520, Math.abs(diff) * 0.42));
-        function easeInOutQuart(t) { return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2; }
-        function step(now) {
-          var t = Math.min(1, (now - start) / dur);
-          window.scrollTo(0, Math.round(startY + diff * easeInOutQuart(t)));
-          if (t < 1) animId = requestAnimationFrame(step);
-          else animId = null;
-        }
-        animId = requestAnimationFrame(step);
-      }
-
       document.addEventListener("click", function (e) {
         var a = e.target.closest && e.target.closest('a[href^="#"]');
         if (!a) return;
@@ -1517,8 +1497,21 @@
         if (!target) return;
         e.preventDefault();
         var navH = (document.getElementById("siteNav") || { offsetHeight: 68 }).offsetHeight;
-        var y = target.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - navH - 8;
-        smoothScrollTo(Math.max(0, y));
+        var y = Math.max(0, Math.round(target.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - navH - 8));
+        /* Reveal elements inside the destination section immediately so nothing waits on scroll-in */
+        if (target.classList.contains("reveal")) target.classList.add("in");
+        target.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); });
+        try { window.scrollTo({ top: y, left: 0, behavior: "instant" }); }
+        catch (_) { window.scrollTo(0, y); }
+        if (!REDUCED) {
+          target.classList.remove("nav-arrive");
+          void target.offsetWidth;
+          target.classList.add("nav-arrive");
+          target.addEventListener("animationend", function done() {
+            target.classList.remove("nav-arrive");
+            target.removeEventListener("animationend", done);
+          });
+        }
         if (history.replaceState) history.replaceState(null, "", "#" + id);
       });
     })();
