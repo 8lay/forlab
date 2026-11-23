@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-page="app-shell" data-loader="off">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ForLab">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <title>ForLab</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--t-bg, #ffffff);
+    }
+    #forlabFrame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: var(--t-bg, #ffffff);
+    }
+  </style>
+  <script>
+    window.FORLAB_GUARD = false;
+    window.FORLAB_PTR = false;
+  </script>
+  <script src="/theme.js"></script>
+</head>
+<body>
+  <iframe
+    id="forlabFrame"
+    name="forlab-app-frame"
+    title="ForLab Interactive"
+    allow="clipboard-read; clipboard-write; fullscreen; autoplay; microphone"
+    allowfullscreen
+  ></iframe>
+  <script>
+    (function () {
+      var localHost = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+      var targetOrigin = (localHost && window.FORLAB_INTERACTIVE_ORIGIN)
+        ? String(window.FORLAB_INTERACTIVE_ORIGIN).replace(/\/$/, "")
+        : "https://interactive.forlab.me";
+
+      function cleanPath(raw) {
+        if (!raw || typeof raw !== "string") return "/subjects/";
+        var s = raw.trim();
+        if (!s || s.charAt(0) !== "/" || s.indexOf("//") === 0) return "/subjects/";
+        return s;
+      }
+
+      var params = new URLSearchParams(location.search);
+      var initialPath = cleanPath(params.get("to") || "/subjects/");
+      var frame = document.getElementById("forlabFrame");
+      frame.src = targetOrigin + initialPath;
+
+      function updateChrome(bg, dark) {
+        if (bg) {
+          document.documentElement.style.background = bg;
+          document.body.style.background = bg;
+          frame.style.background = bg;
+          var tc = document.querySelector('meta[name="theme-color"]');
+          if (!tc) { tc = document.createElement("meta"); tc.name = "theme-color"; document.head.appendChild(tc); }
+          tc.content = bg;
+        }
+        var sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+        if (sb && typeof dark === "boolean") sb.content = dark ? "black-translucent" : "default";
+      }
+
+      window.addEventListener("message", function (e) {
+        if (e.origin !== targetOrigin || !e.data || typeof e.data !== "object") return;
+        var msg = e.data;
+        if (msg.type === "forlab:theme-color") {
+          updateChrome(msg.bg, msg.dark);
+        } else if (msg.type === "forlab:page") {
+          if (typeof msg.title === "string" && msg.title) document.title = msg.title;
+          var next = cleanPath(msg.path);
+          try {
+            var nextUrl = "/app/?to=" + encodeURIComponent(next);
+            if (location.pathname + location.search !== nextUrl) {
+              history.replaceState(null, "", nextUrl);
+            }
+          } catch (_) {}
+        } else if (msg.type === "forlab:top-nav" && typeof msg.href === "string") {
+          try {
+            var u = new URL(msg.href, location.origin);
+            if (u.origin === location.origin) {
+              window.location.href = u.href;
+            }
+          } catch (_) {}
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
