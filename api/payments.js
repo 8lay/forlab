@@ -1075,6 +1075,10 @@ export function registerPaymentRoutes(app, {
         title: "CliQ payment approved — Lectures 4.1+ unlocked",
         text: `Your payment (${existing.referenceCode}, ${formatJod(existing.amountFils)} JOD) for ${existing.subjectName} has been verified. You now have full access to Lectures 4.1 and above.`
       });
+      const accounts = getAccounts();
+      if (accounts && typeof accounts.addFavouriteSubject === "function") {
+        await accounts.addFavouriteSubject(existing.userId, existing.subjectId).catch(() => {});
+      }
 
       const updated = await ordersCol.findOne({ _id });
       const entitlement = await entitlementsCol.findOne({ userId: existing.userId, subjectId: existing.subjectId });
@@ -1255,6 +1259,9 @@ export function registerPaymentRoutes(app, {
         title: `${subject.name} unlocked`,
         text: `An admin granted you full access to ${subject.name} (Lectures 4.1 and above).${reason ? " Note: " + reason : ""}`
       });
+      if (accounts && typeof accounts.addFavouriteSubject === "function") {
+        await accounts.addFavouriteSubject(String(user._id), subject.id).catch(() => {});
+      }
 
       const entitlement = await entitlementsCol.findOne({ userId: String(user._id), subjectId: subject.id });
       return res.json({ ok: true, entitlement });
