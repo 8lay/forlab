@@ -146,26 +146,24 @@ window.LECTURE = {
               },
               "after": {
                 "tag": "Passive function patterns (two equivalent forms!)",
-                "tokens": [
+                "lanes": [
                   {
-                    "text": "It is used to",
-                    "role": "aux",
-                    "note": "+ base verb"
+                    "label": "Form 1 · used to + base verb",
+                    "tone": "blue",
+                    "tokens": [
+                      { "text": "It is used to", "role": "aux", "note": "+ base verb" },
+                      { "text": "execute", "role": "verb", "note": "infinitive (NO -ing!)" },
+                      { "text": "program instructions.", "role": "obj", "note": "function" }
+                    ]
                   },
                   {
-                    "text": "execute",
-                    "role": "verb",
-                    "note": "infinitive (NO -ing!)"
-                  },
-                  {
-                    "text": "/ used for",
-                    "role": "aux",
-                    "note": "+ -ing form"
-                  },
-                  {
-                    "text": "executing",
-                    "role": "obj",
-                    "note": "gerund"
+                    "label": "Form 2 · used for + -ing",
+                    "tone": "rose",
+                    "tokens": [
+                      { "text": "It is used for", "role": "aux", "note": "+ -ing form" },
+                      { "text": "executing", "role": "verb", "note": "gerund (-ing)" },
+                      { "text": "program instructions.", "role": "obj", "note": "function" }
+                    ]
                   }
                 ],
                 "why": "<b>Classic trap:</b> Never mix them! Write <i>is used to execute</i> OR <i>is used for executing</i> — never <s>is used for execute</s>."
@@ -173,7 +171,7 @@ window.LECTURE = {
             },
             {
               "label": "PSU (power supply unit)",
-              "goLabel": "Switch to 'responsible for' ⇄",
+              "goLabel": "Switch to 'The function of X is to' ⇄",
               "backLabel": "← Back to relative clause",
               "before": {
                 "tag": "Defining relative clause",

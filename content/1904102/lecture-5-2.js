@@ -178,6 +178,7 @@ window.LECTURE = {
               "backLabel": "← Show bug",
               "before": {
                 "tag": "Buggy formula (Problem 2)",
+                "join": "→",
                 "tokens": [
                   { "text": "C = 5 / 9 * (F - 32)", "note": "5 / 9 = 0 in integer math!", "role": "obj" },
                   { "text": "Output: 0", "note": "wrong for every F", "role": "aux" }
@@ -185,10 +186,26 @@ window.LECTURE = {
                 "why": "In languages with whole-number division, <b>5 / 9</b> truncates to <b>0</b> before multiplying by (F − 32)."
               },
               "after": {
-                "tag": "Fixed formula",
-                "tokens": [
-                  { "text": "C = 5.0 / 9 * (F - 32)", "note": "floating-point division", "role": "verb" },
-                  { "text": "or (F - 32) * 5 / 9", "note": "multiply before dividing", "role": "subj" }
+                "tag": "Fixed formula (two safe options)",
+                "lanes": [
+                  {
+                    "label": "Option A · Use decimal 5.0",
+                    "tone": "mint",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "C = 5.0 / 9 * (F - 32)", "note": "floating-point division", "role": "verb" },
+                      { "text": "212 °F → 100 °C", "note": "exact result", "role": "subj" }
+                    ]
+                  },
+                  {
+                    "label": "Option B · Multiply before dividing",
+                    "tone": "blue",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "C = (F - 32) * 5 / 9", "note": "numerator multiplied first", "role": "verb" },
+                      { "text": "212 °F → 100 °C", "note": "exact result", "role": "subj" }
+                    ]
+                  }
                 ],
                 "why": "Using <b>5.0 / 9</b> or multiplying first preserves the decimal value so 212 °F → <b>100 °C</b>."
               }
@@ -199,6 +216,7 @@ window.LECTURE = {
               "backLabel": "← Show bug",
               "before": {
                 "tag": "Buggy flowchart (Problem 5)",
+                "join": "→",
                 "tokens": [
                   { "text": "Parallelogram", "note": "Input / Output shape", "role": "obj" },
                   { "text": "I = I + 2", "note": "calculation inside I/O!", "role": "aux" }
@@ -207,6 +225,7 @@ window.LECTURE = {
               },
               "after": {
                 "tag": "Fixed symbol",
+                "join": "→",
                 "tokens": [
                   { "text": "Rectangle", "note": "Process shape", "role": "verb" },
                   { "text": "I = I + 2", "note": "calculation / assignment", "role": "subj" }
@@ -220,6 +239,7 @@ window.LECTURE = {
               "backLabel": "← Show bug",
               "before": {
                 "tag": "Buggy loop (Problems 6–7)",
+                "join": "→",
                 "tokens": [
                   { "text": "WHILE I < n DO", "note": "S and W never set!", "role": "obj" },
                   { "text": "S = S + I", "note": "undefined starting value", "role": "aux" }
@@ -228,6 +248,7 @@ window.LECTURE = {
               },
               "after": {
                 "tag": "Initialised before loop",
+                "join": "→",
                 "tokens": [
                   { "text": "SET S = 0", "note": "total starts at 0", "role": "verb" },
                   { "text": "SET W = 0", "note": "counter starts at 0", "role": "verb" },
@@ -241,18 +262,50 @@ window.LECTURE = {
               "goLabel": "Apply fix ⇄",
               "backLabel": "← Show bug",
               "before": {
-                "tag": "Boundary issue (Problems 4 & 6)",
-                "tokens": [
-                  { "text": "A = 4, B = 4", "note": "A > B is False → prints 4", "role": "obj" },
-                  { "text": "I < 9 vs I <= 9", "note": "9 excluded by <", "role": "aux" }
+                "tag": "Two boundary traps (Problems 4 & 6)",
+                "lanes": [
+                  {
+                    "label": "Problem 4 · Equal inputs (tie)",
+                    "tone": "rose",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "A = 4, B = 4", "note": "equal pair", "role": "obj" },
+                      { "text": "A > B is False", "note": "silently prints 4", "role": "aux" }
+                    ]
+                  },
+                  {
+                    "label": "Problem 6 · Strict loop bound",
+                    "tone": "purple",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "n = 9", "note": "odd upper limit", "role": "obj" },
+                      { "text": "WHILE I < 9", "note": "excludes 9, stops at 7", "role": "aux" }
+                    ]
+                  }
                 ],
                 "why": "Boundary values (equal numbers, exact upper limits, negative inputs, division by 0) expose silent logic flaws."
               },
               "after": {
-                "tag": "Boundary handled explicitly",
-                "tokens": [
-                  { "text": "IF A = B THEN PRINT \"Equal\"", "note": "handles tie", "role": "verb" },
-                  { "text": "Check < vs <=", "note": "matches specification", "role": "subj" }
+                "tag": "Boundaries handled explicitly",
+                "lanes": [
+                  {
+                    "label": "Problem 4 · Handle tie",
+                    "tone": "mint",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "IF A = B", "note": "check equality first", "role": "verb" },
+                      { "text": "PRINT \"Equal\"", "note": "clear tie output", "role": "subj" }
+                    ]
+                  },
+                  {
+                    "label": "Problem 6 · Match specification",
+                    "tone": "blue",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "Check < vs <=", "note": "strict vs inclusive", "role": "verb" },
+                      { "text": "Trace n = 9", "note": "verify final pass", "role": "subj" }
+                    ]
+                  }
                 ],
                 "why": "Always include <b>boundary values</b> in your trace table before writing a single line of real code."
               }
