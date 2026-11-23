@@ -80,7 +80,6 @@
       --stage-ink: var(--t-on-accent, var(--on-accent, #ffffff));
       --stage-spark: var(--t-spark, var(--spark));
       --stage-spark-glow: var(--t-spark-glow, rgba(255, 79, 31, .45));
-      --stage-word: color-mix(in srgb, var(--blush) 72%, var(--stage-ink));
     }
     html[data-themed="dark"], html[data-themed="midnight"] {
       --shadow: 0 24px 60px rgba(0, 0, 0, .38);
@@ -357,7 +356,7 @@
       border-radius: 28px;
       background: var(--stage-bg);
       color: var(--stage-ink);
-      padding: clamp(28px, 4.2vw, 52px) clamp(24px, 4.2vw, 52px) 0;
+      padding: clamp(28px, 4.2vw, 52px) clamp(24px, 4.2vw, 52px);
       overflow: hidden;
       box-shadow: 0 28px 72px color-mix(in srgb, var(--stage-bg) 26%, rgba(10, 18, 40, .2));
       isolation: isolate;
@@ -535,53 +534,6 @@
     .ml-out small { font-size: .78rem; opacity: .78; }
     .ml-out strong { font-size: 1.4rem; letter-spacing: -.02em; transition: transform .22s var(--spring); display: inline-block; }
     .ml-out strong.bump { transform: scale(1.14); }
-
-    /* Giant Baseline Wordmark — "ForLab." */
-    .baseline-floor {
-      position: relative;
-      margin-top: clamp(28px, 4.6vw, 52px);
-      padding-bottom: clamp(16px, 2.6vw, 28px);
-    }
-    .baseline-row {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      border-bottom: 1.5px solid color-mix(in srgb, var(--stage-ink) 30%, transparent);
-      overflow: hidden;
-    }
-    .kin-word {
-      display: flex;
-      align-items: flex-end;
-      font-weight: 700;
-      font-size: clamp(4.2rem, 15vw, 13.2rem);
-      line-height: .82;
-      letter-spacing: -.055em;
-      color: var(--stage-word);
-      user-select: none;
-      padding-top: .09em;
-    }
-    .kin-ch {
-      display: inline-block;
-      transform-origin: bottom center;
-      transition: transform .3s var(--spring), color .22s ease;
-      animation: kin-rise .72s var(--ease) both;
-      animation-delay: calc(var(--i) * 50ms);
-      cursor: default;
-    }
-    .kin-ch.is-dot { color: var(--stage-spark); }
-    @keyframes kin-rise {
-      from { opacity: 0; transform: translateY(65%); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .baseline-note {
-      flex: none;
-      padding-bottom: 14px;
-      text-align: right;
-      font: 500 .78rem/1.45 var(--mono);
-      opacity: .76;
-      max-width: 24ch;
-    }
 
     /* =========================================================================
        PURE-VECTOR ZOOMING SMALL TILE + KINETIC STUDIO SHOWCASE (#showcase)
@@ -1180,14 +1132,12 @@
 
     @media (max-width: 900px) {
       .stage-grid, .method-grid, .path-box { grid-template-columns: 1fr; }
-      .baseline-note { display: none; }
     }
     @media (max-width: 640px) {
       .wrap { width: calc(100% - 28px); }
       .top-bar-copy { white-space: normal; }
       .steps { grid-template-columns: 1fr; }
       .stage { border-radius: 22px; }
-      .kin-word { font-size: clamp(3.3rem, 18vw, 6rem); }
       .showcase { height: 200vh; }
       .sc-word { font-size: clamp(3.4rem, 18vw, 6.4rem); }
       .sc-hud { gap: 8px; padding: 6px 11px; font-size: .62rem; }
@@ -1286,15 +1236,6 @@
               <small id="mlSum">4 + 1</small>
               <strong id="mlDec">= 5</strong>
             </div>
-          </div>
-        </div>
-
-        <div class="baseline-floor">
-          <div class="baseline-row">
-            <div class="kin-word" id="heroWordmark" aria-hidden="true">
-              <span class="kin-ch" style="--i:0">F</span><span class="kin-ch" style="--i:1">o</span><span class="kin-ch" style="--i:2">r</span><span class="kin-ch" style="--i:3">L</span><span class="kin-ch" style="--i:4">a</span><span class="kin-ch" style="--i:5">b</span><span class="kin-ch is-dot" style="--i:6">.</span>
-            </div>
-            <div class="baseline-note">Visual lectures · Voice tutor · Active recall · Extra quiz games</div>
           </div>
         </div>
       </div>
@@ -1582,27 +1523,15 @@
       });
     })();
 
-    /* ---- 1. Harmonize Hero Wordmark + Pointer Spotlight ---- */
+    /* ---- 1. Hero Pointer Spotlight ---- */
     (function () {
       var stage = document.getElementById("heroStage");
-      if (!stage) return;
-      function syncStageWord() {
-        var on = getComputedStyle(document.documentElement).getPropertyValue("--t-on-accent").trim() ||
-                 getComputedStyle(document.documentElement).getPropertyValue("--on-accent").trim();
-        var lightBg = on === "#111827" || on === "rgb(17, 24, 39)";
-        var want = lightBg ? "rgba(15, 23, 42, .86)" : "#ffb4c8";
-        if (stage.style.getPropertyValue("--stage-word") !== want) stage.style.setProperty("--stage-word", want);
-      }
-      syncStageWord();
-      new MutationObserver(syncStageWord).observe(document.documentElement, { attributes: true, attributeFilter: ["style", "data-themed"] });
-
-      if (!REDUCED) {
-        stage.addEventListener("pointermove", function (e) {
-          var r = stage.getBoundingClientRect();
-          stage.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
-          stage.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
-        }, { passive: true });
-      }
+      if (!stage || REDUCED) return;
+      stage.addEventListener("pointermove", function (e) {
+        var r = stage.getBoundingClientRect();
+        stage.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+        stage.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+      }, { passive: true });
     })();
 
     /* ---- 2. Crisp Jumping Spark Dot Protagonist ---- */
@@ -1727,25 +1656,7 @@
       window.addEventListener("resize", alignHome, { passive: true });
     })();
 
-    /* ---- 3. Magnetic Wave on Hero "ForLab." Baseline Wordmark ---- */
-    (function () {
-      if (REDUCED) return;
-      var wm = document.getElementById("heroWordmark");
-      if (!wm) return;
-      var chars = Array.prototype.slice.call(wm.querySelectorAll(".kin-ch"));
-      wm.addEventListener("pointermove", function (e) {
-        chars.forEach(function (ch) {
-          var r = ch.getBoundingClientRect();
-          var amt = Math.max(0, 1 - Math.abs(e.clientX - (r.left + r.width * 0.5)) / 150);
-          ch.style.transform = "translateY(" + (-amt * 14).toFixed(1) + "px) scaleY(" + (1 + amt * 0.08).toFixed(3) + ")";
-        });
-      }, { passive: true });
-      wm.addEventListener("pointerleave", function () {
-        chars.forEach(function (ch) { ch.style.transform = ""; });
-      });
-    })();
-
-    /* ---- 4. Pure-Vector Zooming Small Tile + Kinetic Studio Showcase Choreography ---- */
+    /* ---- 3. Pure-Vector Zooming Small Tile + Kinetic Studio Showcase Choreography ---- */
     (function () {
       var railFill = document.getElementById("scrollRailFill");
       var showcase = document.getElementById("showcase");
