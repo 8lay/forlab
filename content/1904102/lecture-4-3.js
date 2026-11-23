@@ -25,7 +25,10 @@ window.LECTURE = {
     "href": "../lecture-4-2/",
     "label": "Lecture 4.2"
   },
-  "next": null,
+  "next": {
+    "href": "../lecture-5-1/",
+    "label": "Lecture 5.1"
+  },
   "scenes": [
     {
       "extra": true,
