@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const subDir = path.join(root, "content", "1904102");
 const files = fs.readdirSync(subDir).filter((f) => /^lecture-\d+-\d+\.js$/.test(f)).sort();
-assert.equal(files.length, 12, "Expected 12 lecture files");
+assert.equal(files.length, 13, "Expected 13 lecture files");
 
 let totalQuizQuestions = 0;
 let blendedQuestions = 0;
@@ -47,9 +47,9 @@ for (const file of files) {
   }
 }
 
-assert.equal(totalQuizQuestions, 280, `Expected 280 total blended quiz questions across 12 lectures, found ${totalQuizQuestions}`);
-assert.equal(blendedQuestions, 72, `Expected 72 blended exam questions, found ${blendedQuestions}`);
-assert.ok(strictlyLongestCorrect <= 18, `Longest-answer bias detected: ${strictlyLongestCorrect}/72`);
+assert.equal(totalQuizQuestions, 304, `Expected 304 total blended quiz questions across 13 lectures, found ${totalQuizQuestions}`);
+assert.equal(blendedQuestions, 78, `Expected 78 blended exam questions, found ${blendedQuestions}`);
+assert.ok(strictlyLongestCorrect <= 19, `Longest-answer bias detected: ${strictlyLongestCorrect}/78`);
 
-console.log(`test-mock-bank.mjs: verified ${totalQuizQuestions} blended quiz questions across 12 lectures (72 exam questions integrated, 0 separate mock arrays, longest-is-correct=${strictlyLongestCorrect}/72).`);
+console.log(`test-mock-bank.mjs: verified ${totalQuizQuestions} blended quiz questions across 13 lectures (78 exam questions integrated, 0 separate mock arrays, longest-is-correct=${strictlyLongestCorrect}/78).`);
 

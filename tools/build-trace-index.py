@@ -31,6 +31,21 @@ def main():
         def __init__(self, *a, **kw):
             super().__init__(*a, directory=SITE_DIR, **kw)
 
+        def do_GET(self):
+            if self.path.startswith("/__src/"):
+                code = self.path[len("/__src/"):].split("?")[0]
+                if code in sources:
+                    body = sources[code].encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/javascript; charset=utf-8")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                self.send_error(404)
+                return
+            super().do_GET()
+
         def log_message(self, *a):
             pass
 
@@ -39,53 +54,59 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
 
     index = {}
+    launch_args = ["--disable-dev-shm-usage", "--disable-gpu", "--no-sandbox"]
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True, args=["--disable-dev-shm-usage", "--disable-gpu"])
-        page = browser.new_page(viewport={"width": 1280, "height": 900})
-        page.add_init_script("window.FORLAB_GATE = false;")
-
-        def handle_api(route):
-            url = route.request.url
-            m = re.search(r"/api/lectures/\d+/(\d+\.\d+)$", url)
-            if m and m.group(1) in sources:
-                route.fulfill(
-                    status=200,
-                    content_type="application/json",
-                    body=json.dumps({"source": sources[m.group(1)]}),
-                )
-                return
-            route.fulfill(status=200, content_type="application/json", body="{}")
-
-        page.route("**/*azurewebsites.net/**", handle_api)
-
+        browser = p.chromium.launch(headless=True, args=launch_args)
         for code in codes:
             slug = "lecture-" + code.replace(".", "-")
-            page.goto(f"http://127.0.0.1:{port}/subjects/1904102/{slug}/", wait_until="networkidle")
-            page.wait_for_selector(".scene", state="attached", timeout=10000)
-            items = page.evaluate("""() => {
-                const WIDE = "\\u2004", MIN_GAPS = 6;
-                const targets = Array.from(document.querySelectorAll(".scene p, .scene li"))
-                    .filter(e => !(e.tagName === "LI" && e.querySelector("p")));
-                const out = [];
-                targets.forEach((e, idx) => {
-                    const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, null);
-                    let n, full = "";
-                    while ((n = w.nextNode())) full += n.nodeValue;
-                    const list = [];
-                    for (let i = 1; i < full.length - 1; i++) {
-                        const c = full.charAt(i);
-                        if ((c === " " || c === WIDE) && /\\S/.test(full.charAt(i - 1)) && /\\S/.test(full.charAt(i + 1))) list.push(i);
-                    }
-                    if (list.length >= MIN_GAPS) {
-                        const scene = e.closest(".scene");
-                        const sec = scene ? Number(scene.dataset.i) + 1 : 0;
-                        out.push({ i: idx, s: sec, c: list.length, t: full.replace(/\\u2004/g, " ") });
-                    }
-                });
-                return out;
-            }""")
-            index[code] = items
-            print(f"Lecture {code}: {len(items)} markable targets")
+            for attempt in range(2):
+                ctx = None
+                try:
+                    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+                    page = ctx.new_page()
+                    page.add_init_script("window.FORLAB_GATE = false; window.FORLAB_LECTURES_FROM = '/__src/';")
+                    page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(f"http://127.0.0.1:{port}/") else route.abort())
+                    page.goto(f"http://127.0.0.1:{port}/subjects/1904102/{slug}/", wait_until="domcontentloaded")
+                    page.wait_for_selector(".scene", state="attached", timeout=10000)
+                    items = page.evaluate("""() => {
+                        const WIDE = "\\u2004", MIN_GAPS = 6;
+                        const targets = Array.from(document.querySelectorAll(".scene p, .scene li"))
+                            .filter(e => !(e.tagName === "LI" && e.querySelector("p")));
+                        const out = [];
+                        targets.forEach((e, idx) => {
+                            const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, null);
+                            let n, full = "";
+                            while ((n = w.nextNode())) full += n.nodeValue;
+                            const list = [];
+                            for (let i = 1; i < full.length - 1; i++) {
+                                const c = full.charAt(i);
+                                if ((c === " " || c === WIDE) && /\\S/.test(full.charAt(i - 1)) && /\\S/.test(full.charAt(i + 1))) list.push(i);
+                            }
+                            if (list.length >= MIN_GAPS) {
+                                const scene = e.closest(".scene");
+                                const sec = scene ? Number(scene.dataset.i) + 1 : 0;
+                                out.push({ i: idx, s: sec, c: list.length, t: full.replace(/\\u2004/g, " ") });
+                            }
+                        });
+                        return out;
+                    }""")
+                    index[code] = items
+                    print(f"Lecture {code}: {len(items)} markable targets")
+                    ctx.close()
+                    break
+                except Exception:
+                    if ctx:
+                        try:
+                            ctx.close()
+                        except Exception:
+                            pass
+                    if attempt == 1:
+                        raise
+                    try:
+                        browser.close()
+                    except Exception:
+                        pass
+                    browser = p.chromium.launch(headless=True, args=launch_args)
         browser.close()
 
     out_path = os.path.join(CONTENT_DIR, "trace-index.json")
