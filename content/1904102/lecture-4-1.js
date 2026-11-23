@@ -1310,90 +1310,78 @@ window.LECTURE = {
       "answer": 0,
       "why": "A compound adjective before a noun takes no -s: a three-digit number.",
       "topic": "number vs digit"
+    },
+    {
+      "q": "A student sees four notations during a Linux and web development lab:<br>(1) <code>chmod 755</code> · (2) <code>#FF0000</code> · (3) <code>0b10110</code> · (4) <code>0x3C</code><br>Which number systems do (1) and (2) use, what are (3) and (4) in decimal, and how is <code>0b10110</code> read aloud?",
+      "options": [
+        "(1) decimal, (2) binary; 0b10110 = 10,110 and 0x3C = 312; read “ten thousand one hundred and ten”.",
+        "(1) octal, (2) hexadecimal; 0b10110 = 22 and 0x3C = 60; read “binary one-zero-one-one-zero”.",
+        "(1) hexadecimal, (2) octal; 0b10110 = 11 and 0x3C = 48; read “zero B one hundred and ten”.",
+        "(1) binary, (2) decimal; 0b10110 = 44 and 0x3C = 36; read “base two eleven thousand and ten”."
+      ],
+      "answer": 1,
+      "why": "Linux file permissions (chmod 755) use octal (base 8); CSS colour codes (#FF0000) use hexadecimal (base 16); 0b10110 = 16 + 4 + 2 = 22 (read digit by digit: “one-zero-one-one-zero base two”); 0x3C = (3 × 16) + 12 = 60.",
+      "topic": "four systems"
+    },
+    {
+      "q": "A lab worksheet lists four candidate numbers and asks which one is invalid in its stated base:<br>• <b>A:</b> <code>10110₂</code> · <b>B:</b> <code>739₈</code> · <b>C:</b> <code>352₁₀</code> · <b>D:</b> <code>2F₁₆</code><br>Which number cannot exist in its stated base, why, and what is the MSB's place value in <code>10110₂</code>?",
+      "options": [
+        "2F₁₆ is invalid because letters cannot be digits in base 16; in 10110₂, the rightmost 0 is the MSB worth 1.",
+        "10110₂ is invalid because binary numbers allow at most 4 bits; in 10110₂, the leftmost 1 is the LSB worth 32.",
+        "739₈ is invalid because base 8 uses only digits 0–7; in 10110₂, the leftmost 1 is the MSB with place value 16.",
+        "352₁₀ is invalid because decimal forbids mixing odd and even digits; in 10110₂, every bit has place value 2."
+      ],
+      "answer": 2,
+      "why": "In base b, valid digits only run from 0 to b − 1. Octal (base 8) only allows digits 0–7, so 739₈ is invalid because 9 ≥ 8. In the 5-bit binary number 10110₂, the leftmost bit (MSB) is in the 2⁴ = 16s place.",
+      "topic": "key terms"
+    },
+    {
+      "q": "How is the 8-bit value <code>11111111₂</code> written across decimal, hexadecimal, and octal, and how do bits group into hex and octal?",
+      "options": [
+        "11111111₂ = 256₁₀ = 99₁₆ = 888₈; 1 hex digit groups 8 bits and 1 octal digit groups 4 bits.",
+        "11111111₂ = 128₁₀ = F0₁₆ = 777₈; 1 hex digit groups 2 bits and 1 octal digit groups 6 bits.",
+        "11111111₂ = 512₁₀ = EE₁₆ = 177₈; bits cannot be grouped into hex or octal without decimal.",
+        "11111111₂ = 255₁₀ = FF₁₆ = 377₈; 1 hex digit groups 4 bits and 1 octal digit groups 3 bits."
+      ],
+      "answer": 3,
+      "why": "Eight 1s equal 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = 255₁₀. Grouping into 4-bit nibbles (1111 1111) gives FF₁₆ (since 2⁴ = 16); grouping from the right into 3-bit groups (011 111 111) gives 377₈ (since 2³ = 8).",
+      "topic": "four systems"
+    },
+    {
+      "q": "Why does internal computer hardware use <b>binary</b> while programmers and engineers frequently read <b>hexadecimal</b>?",
+      "options": [
+        "Two physical states (on/off) are reliable for hardware to detect, while hex compresses each 4 bits into 1 digit.",
+        "CPUs actually calculate in hexadecimal natively, while monitors convert hex into binary so human users can count.",
+        "Binary numbers take fewer digits on paper than decimal ones, while hexadecimal quadruples an SSD's byte capacity.",
+        "Decimal digits cannot represent values above 255 on a chip, while hexadecimal removes the need for place values."
+      ],
+      "answer": 0,
+      "why": "Transistors and logic gates reliably distinguish two physical voltage states (on/off = 1/0), making binary ideal for hardware; hexadecimal packs every 4 bits into a single character (so 1 byte is just 2 hex digits), making binary data compact and easy for humans to read.",
+      "topic": "why binary"
+    },
+    {
+      "q": "Review these word-part and spoken-notation rules:<br>• Prefix pair: <code>hexa-</code> + <code>deci-</code> → <code>hexadecimal</code>, and <code>oct-</code> → <code>octet</code><br>• Notations: <code>2⁵</code>, <code>10³</code>, and <i>“352 is a three-___ number”</i><br>Which option explains the word parts, exponents, and compound noun form with zero errors?",
+      "options": [
+        "hexa- (6) + deci- (10) = 16; octet = 8 bits; 5 is the exponent (32); 10³ is “ten cubed”; write “three-digit”.",
+        "hexa- (6) × deci- (10) = 60; octet = 8 bytes; 5 is the base (10); 10³ is “ten tripled”; write “three-digits”.",
+        "hexa- (16) − deci- (10) = 6; octet = 8 hex digits; 2 is the exponent (25); 10³ is “three tenth”; write “three-figure”.",
+        "hexa- (8) + deci- (8) = 16; octet = 8 KB; 5 means 2 ÷ 5; 10³ is “ten squared”; write “an three-digit number”."
+      ],
+      "answer": 0,
+      "why": "“hexa-” (6) + “deci-” (10) = 16; “oct-” (8) gives “octal” and “octet” (an 8-bit group); 2⁵ is read “two to the power of five” and 10³ is “ten cubed” (or “ten to the power of three”); a hyphenated number modifier before a noun stays singular (“a three-digit number”).",
+      "topic": "word parts"
+    },
+    {
+      "q": "What are the decimal values of the leftmost digit <code>1</code> in <code>100₂</code>, <code>100₈</code>, <code>100₁₀</code>, and <code>100₁₆</code>, and how does <code>10110₂</code> (22) change if you append one <code>0</code> on the right (<code>101100₂</code>) versus on the left (<code>010110₂</code>)?",
+      "options": [
+        "Values: 2, 8, 10, 16; a right 0 multiplies 10110₂ by ten to 220, while a left 0 halves it to 11.",
+        "Values: 8, 512, 1,000, 4,096; a 0 on either side leaves the decimal value of 10110₂ unchanged at 26.",
+        "Values: 4, 64, 100, 256; a right 0 doubles 10110₂ from 22 to 44, while a left 0 leaves 22 unchanged.",
+        "Values: 1 in all four bases; a right 0 adds 1 to the value, while a left 0 converts it into octal."
+      ],
+      "answer": 2,
+      "why": "In 100_b, the leftmost 1 is in the b² column: 2² = 4, 8² = 64, 10² = 100, and 16² = 256. Appending a 0 on the right of a binary number shifts every bit one column left and multiplies the value by the base 2 (22 → 44), whereas a leading 0 on the left adds 0 and leaves the value unchanged (22).",
+      "topic": "place value"
     }
-  ],
-  "mock": [
-      {
-          "kind": "scenario",
-          "stem": "A student sees four notations during a Linux and web development lab:<br>(1) <code>chmod 755</code> · (2) <code>#FF0000</code> · (3) <code>0b10110</code> · (4) <code>0x3C</code>",
-          "q": "Based on Lecture 4.1, which number systems do (1) and (2) use, what are (3) and (4) in decimal, and how is <code>0b10110</code> read aloud?",
-          "options": [
-              "(1) decimal, (2) binary; 0b10110 = 10,110 and 0x3C = 312; read “ten thousand one hundred and ten”.",
-              "(1) octal, (2) hexadecimal; 0b10110 = 22 and 0x3C = 60; read “binary one-zero-one-one-zero”.",
-              "(1) hexadecimal, (2) octal; 0b10110 = 11 and 0x3C = 48; read “zero B one hundred and ten”.",
-              "(1) binary, (2) decimal; 0b10110 = 44 and 0x3C = 36; read “base two eleven thousand and ten”."
-          ],
-          "answer": 1,
-          "why": "In Lecture 4.1, Linux permissions (chmod 755) use octal, web colour codes (#FF0000) use hexadecimal, 10110₂ = 16 + 4 + 2 = 22, 0x3C = (3 × 16) + 12 = 60, and binary numbers are read digit by digit ('binary one-zero-one-one-zero').",
-          "topic": "notations"
-      },
-      {
-          "kind": "scenario",
-          "stem": "A lab worksheet lists four candidate numbers and asks which one is invalid in its stated base:<br>• <b>A:</b> <code>10110₂</code> · <b>B:</b> <code>739₈</code> · <b>C:</b> <code>352₁₀</code> · <b>D:</b> <code>2F₁₆</code>",
-          "q": "Which number cannot exist in its stated base, why, and what is the MSB's place value in <code>10110₂</code>?",
-          "options": [
-              "2F₁₆ is invalid because letters cannot be digits in base 16; in 10110₂, the rightmost 0 is the MSB worth 1.",
-              "10110₂ is invalid because binary numbers allow at most 4 bits; in 10110₂, the leftmost 1 is the LSB worth 32.",
-              "739₈ is invalid because base 8 uses only digits 0–7; in 10110₂, the leftmost 1 is the MSB with place value 16.",
-              "352₁₀ is invalid because decimal forbids mixing odd and even digits; in 10110₂, every bit has place value 2."
-          ],
-          "answer": 2,
-          "why": "In Lecture 4.1, the base (radix) tells you how many distinct digits a system uses (from 0 up to base − 1), so octal (base 8) only has 0–7 and cannot contain 9; in 10110₂, the leftmost bit is the MSB in the 2⁴ = 16 column.",
-          "topic": "valid-digits"
-      },
-      {
-          "kind": "compare",
-          "q": "Compare how the 8-bit value <code>11111111₂</code> is written across decimal, hexadecimal, and octal in Lecture 4.1, and how bits group into hex and octal.",
-          "options": [
-              "11111111₂ = 256₁₀ = 99₁₆ = 888₈; 1 hex digit groups 8 bits and 1 octal digit groups 4 bits.",
-              "11111111₂ = 128₁₀ = F0₁₆ = 777₈; 1 hex digit groups 2 bits and 1 octal digit groups 6 bits.",
-              "11111111₂ = 512₁₀ = EE₁₆ = 177₈; bits cannot be grouped into hex or octal without decimal.",
-              "11111111₂ = 255₁₀ = FF₁₆ = 377₈; 1 hex digit groups 4 bits and 1 octal digit groups 3 bits."
-          ],
-          "answer": 3,
-          "why": "In Lecture 4.1, eight 1s (11111111₂) equal 255 in decimal, FF in hexadecimal (two 4-bit groups: 1111 1111), and 377 in octal (grouped into threes from the right: 011 111 111).",
-          "topic": "bit-grouping"
-      },
-      {
-          "kind": "compare",
-          "q": "Compare why internal computer hardware uses <b>binary</b> while programmers and engineers frequently read <b>hexadecimal</b>.",
-          "options": [
-              "Two physical states (on/off) are reliable for hardware to detect, while hex compresses each 4 bits into 1 digit.",
-              "CPUs actually calculate in hexadecimal natively, while monitors convert hex into binary so human users can count.",
-              "Binary numbers take fewer digits on paper than decimal ones, while hexadecimal quadruples an SSD's byte capacity.",
-              "Decimal digits cannot represent values above 255 on a chip, while hexadecimal removes the need for place values."
-          ],
-          "answer": 0,
-          "why": "Lecture 4.1's reading explains that two physical states (on/off, high/low voltage) are much easier and more reliable for hardware to detect than ten voltage levels, while hexadecimal gives humans a compact 4-bits-per-digit shorthand.",
-          "topic": "why-binary-hex"
-      },
-      {
-          "kind": "analysis",
-          "stem": "Review the word-part and spoken-notation rules in Lecture 4.1:<br>• Prefix pair: <code>hexa-</code> + <code>deci-</code> → <code>hexadecimal</code>, and <code>oct-</code> → <code>octet</code><br>• Notations: <code>2⁵</code>, <code>10³</code>, and <i>“352 is a three-___ number”</i>",
-          "q": "Which option explains the word parts, exponents, and compound noun form with zero errors?",
-          "options": [
-              "hexa- (6) + deci- (10) = 16; octet = 8 bits; 5 is the exponent (32); 10³ is “ten cubed”; write “three-digit”.",
-              "hexa- (6) × deci- (10) = 60; octet = 8 bytes; 5 is the base (10); 10³ is “ten tripled”; write “three-digits”.",
-              "hexa- (16) − deci- (10) = 6; octet = 8 hex digits; 2 is the exponent (25); 10³ is “three tenth”; write “three-figure”.",
-              "hexa- (8) + deci- (8) = 16; octet = 8 KB; 5 means 2 ÷ 5; 10³ is “ten squared”; write “an three-digit number”."
-          ],
-          "answer": 0,
-          "why": "In Lecture 4.1: hexa- (6) + deci- (10) names base 16; an octet is 8 bits; in 2⁵, 5 is the exponent (2 × 2 × 2 × 2 × 2 = 32); 10³ is 'ten cubed' (10² is 'ten squared'); and hyphenated number modifiers before a noun stay singular ('a three-digit number').",
-          "topic": "word-parts"
-      },
-      {
-          "kind": "analysis",
-          "stem": "Compare the leftmost digit <code>1</code> in <code>100₂</code>, <code>100₈</code>, <code>100₁₀</code>, and <code>100₁₆</code>, and compare how <code>10110₂</code> (22) changes if you append one <code>0</code> on the right (<code>101100₂</code>) versus on the left (<code>010110₂</code>).",
-          "q": "What are the decimal values of that leftmost <code>1</code> across the four bases, and what do the two appended zeros do?",
-          "options": [
-              "Values: 2, 8, 10, 16; a right 0 multiplies 10110₂ by ten to 220, while a left 0 halves it to 11.",
-              "Values: 8, 512, 1,000, 4,096; a 0 on either side leaves the decimal value of 10110₂ unchanged at 26.",
-              "Values: 4, 64, 100, 256; a right 0 doubles 10110₂ from 22 to 44, while a left 0 leaves 22 unchanged.",
-              "Values: 1 in all four bases; a right 0 adds 1 to the value, while a left 0 converts it into octal."
-          ],
-          "answer": 2,
-          "why": "In position 2 (base²), the digit 1 is worth 2² = 4, 8² = 64, 10² = 100, and 16² = 256; shifting a binary number left by appending 0 on the right multiplies every bit's place value by 2 (22 → 44), while a leading zero on the left adds 0 × 2⁵ = 0.",
-          "topic": "place-value"
-      }
   ]
 };

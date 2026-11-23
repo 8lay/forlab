@@ -1155,90 +1155,78 @@ window.LECTURE = {
       "answer": 2,
       "why": "She writes reports and explains risks to non-technical managers, so a technical job still needs soft skills.",
       "topic": "conversation"
+    },
+    {
+      "q": "During enrolment week at university, two issues happen at once: (1) power cuts corrupt a student records table and yesterday's backup must be restored; (2) a newly hired lecturer needs a staff account and email password set up. Which two IT professionals handle issue (1) and issue (2), in order?",
+      "options": [
+        "Systems analyst for (1) · Web developer for issue (2)",
+        "Network administrator for (1) · QA analyst / tester for (2)",
+        "Database administrator for (1) · IT support specialist for (2)",
+        "Information security analyst for (1) · Software developer for (2)"
+      ],
+      "answer": 2,
+      "why": "A database administrator (DBA) manages database backups, recovery, and data integrity; an IT support technician sets up user accounts, resets passwords, and helps staff and students.",
+      "topic": "roles"
+    },
+    {
+      "q": "At a university careers day, Rana (an information security analyst) tells Omar: <i>“In my team, we run pen tests on our client networks every month.”</i> Omar does not know what <i>pen tests</i> means. Which response uses natural clarification and confirmation language?",
+      "options": [
+        "“What does a typical day look like in your team, and what university degree do I need to apply?”",
+        "“I'm good at SQL and teamwork, so I'd like to work as a network administrator after my degree.”",
+        "“Why do you use difficult abbreviations in a talk? Please repeat your presentation from the start.”",
+        "“Sorry, what do you mean by ‘pen tests’? So you mean that you test systems by trying to break in?”"
+      ],
+      "answer": 3,
+      "why": "To ask for meaning politely, use “What do you mean by…?” or “Could you explain what a … is?”, and to confirm understanding, paraphrase with “So, in other words, …?”.",
+      "topic": "conversation"
+    },
+    {
+      "q": "Which job-description profile line follows every present-simple and preposition pattern without error?",
+      "options": [
+        "A QA tester is responsible to test new releases, and her main job is report software bugs.",
+        "A QA tester is responsible for testing new releases, and her main job is to report bugs.",
+        "A QA tester is responsible of testing new releases, and she work as QA tester on the team.",
+        "A QA tester responsible for test new releases, and her main job is reporting of new bugs."
+      ],
+      "answer": 1,
+      "why": "In job descriptions: “is responsible for + verb-ing” (monitoring), “works with + noun” (developers), “makes sure that + clause” (systems run), and third-person singular present simple takes “-s” (“designs”).",
+      "topic": "describing jobs"
+    },
+    {
+      "q": "Which group of third-person singular verbs matches the <b>-s</b> ending pronunciations <b>/s/ · /z/ · /ɪz/</b> in exact order?",
+      "options": [
+        "checks · designs · manages",
+        "manages · checks · configures",
+        "designs · supports · fixes",
+        "supports · fixes · builds"
+      ],
+      "answer": 0,
+      "why": "After voiceless consonants like /t/ in “tests”, -s is pronounced /s/; after voiced sounds like /n/ in “maintains”, it is /z/; after sibilants like /ʃ/ in “pushes” or /dʒ/ in “manages”, it is /ɪz/.",
+      "topic": "pronouncing -s"
+    },
+    {
+      "q": "A first-year student categorizes six items on her CV:<br>• <b>Group A:</b> <code>SQL, Python, Linux</code><br>• <b>Group B:</b> <code>teamwork, time management, communication</code><br>• <b>Group C:</b> <code>patient, detail-oriented, analytical</code><br>How are Group A, Group B, and Group C classified, and which grammar pattern fits Group C?",
+      "options": [
+        "A: soft skills · B: hard skills · C: job titles (used after the phrase 'I work as a…')",
+        "A: personal qualities · B: hard skills · C: soft skills (used after 'I am good at…')",
+        "A: technical skills · B: soft skills · C: personal qualities (adjectives after 'I am…')",
+        "A: degree modules · B: personal qualities · C: technical skills (used after 'I can…')"
+      ],
+      "answer": 2,
+      "why": "Tools and languages (SQL, Python, Linux) are technical skills; interpersonal/work habits (teamwork, time management) are soft skills; adjectives (patient, detail-oriented, analytical) are personal qualities used after “I am…”.",
+      "topic": "skills"
+    },
+    {
+      "q": "Read four self-introduction sentences written for a 30-second careers-day role-play:<br>1. <i>I'm a first-year student in the Department of Computer Science.</i><br>2. <i>I'm good at finding bugs and I'm able to write clear test reports.</i><br>3. <i>I'm good to solve problems and I can to configure Linux servers.</i><br>4. <i>After my degree, I'd like to work as a systems analyst.</i><br>Which sentence breaks the skill-expression grammar rules, and why?",
+      "options": [
+        "Sentence 1, because 'Department of' must be followed by a job title rather than an academic field.",
+        "Sentence 2, because 'good at' can only be followed by a base verb, never by a gerund (-ing) form.",
+        "Sentence 3, because 'good' requires 'at + -ing/noun' and modal 'can' takes a base verb without 'to'.",
+        "Sentence 4, because 'work as a' is ungrammatical in English and must be replaced with 'work like a'."
+      ],
+      "answer": 2,
+      "why": "“Good at” must be followed by a noun or verb-ing (“good at solving problems”), and the modal verb “can” is followed directly by a bare infinitive without “to” (“can configure”).",
+      "topic": "your studies"
     }
-  ],
-  "mock": [
-      {
-          "kind": "scenario",
-          "stem": "During enrolment week at university, two issues happen at once: (1) power cuts corrupt a student records table and yesterday's backup must be restored; (2) a newly hired lecturer needs a staff account and email password set up.",
-          "q": "Which two IT professionals from Lecture 1.3 handle issue (1) and issue (2), in order?",
-          "options": [
-              "Systems analyst for (1) · Web developer for issue (2)",
-              "Network administrator for (1) · QA analyst / tester for (2)",
-              "Database administrator for (1) · IT support specialist for (2)",
-              "Information security analyst for (1) · Software developer for (2)"
-          ],
-          "answer": 2,
-          "why": "In Lecture 1.3, a database administrator (DBA) manages databases, backups, and data integrity, while an IT support specialist sets up new user accounts and helps staff resolve day-to-day issues.",
-          "topic": "roles"
-      },
-      {
-          "kind": "scenario",
-          "stem": "At a university careers day, Rana (an information security analyst) tells Omar: <i>“In my team, we run pen tests on our client networks every month.”</i> Omar does not know what <i>pen tests</i> means.",
-          "q": "Which response uses the exact clarification and confirmation language taught in Lecture 1.3?",
-          "options": [
-              "“What does a typical day look like in your team, and what university degree do I need to apply?”",
-              "“I'm good at SQL and teamwork, so I'd like to work as a network administrator after my degree.”",
-              "“Why do you use difficult abbreviations in a talk? Please repeat your presentation from the start.”",
-              "“Sorry, what do you mean by ‘pen tests’? So you mean that you test systems by trying to break in?”"
-          ],
-          "answer": 3,
-          "why": "Lecture 1.3 teaches asking for clarification with 'Sorry, what do you mean by…?' or 'Could you explain what … means?' and checking understanding with 'So you mean that…?'.",
-          "topic": "clarification"
-      },
-      {
-          "kind": "compare",
-          "q": "Compare the job-description grammar in these four profile lines. Which sentence follows every pattern in Lecture 1.3 without error?",
-          "options": [
-              "A QA tester is responsible to test new releases, and her main job is report software bugs.",
-              "A QA tester is responsible for testing new releases, and her main job is to report bugs.",
-              "A QA tester is responsible of testing new releases, and she work as QA tester on the team.",
-              "A QA tester responsible for test new releases, and her main job is reporting of new bugs."
-          ],
-          "answer": 1,
-          "why": "Lecture 1.3 teaches three core job-duty structures: 'is responsible for + -ing', 'His/Her main job is to + base verb', and 'works as a/an + job title'.",
-          "topic": "job-grammar"
-      },
-      {
-          "kind": "compare",
-          "q": "Compare how the third-person singular <b>-s</b> ending is pronounced in present-simple job descriptions. Which group matches <b>/s/ · /z/ · /ɪz/</b> in exact order?",
-          "options": [
-              "checks · designs · manages",
-              "manages · checks · configures",
-              "designs · supports · fixes",
-              "supports · fixes · builds"
-          ],
-          "answer": 0,
-          "why": "In Lecture 1.3, -s is pronounced /s/ after voiceless sounds (checks, supports), /z/ after voiced sounds (designs, builds, configures), and /ɪz/ after sibilant sounds (manages, fixes).",
-          "topic": "pronunciation"
-      },
-      {
-          "kind": "analysis",
-          "stem": "A first-year student categorizes six items on her CV:<br>• <b>Group A:</b> <code>SQL, Python, Linux</code><br>• <b>Group B:</b> <code>teamwork, time management, communication</code><br>• <b>Group C:</b> <code>patient, detail-oriented, analytical</code>",
-          "q": "How does Lecture 1.3 classify Group A, Group B, and Group C, and which grammar pattern fits Group C?",
-          "options": [
-              "A: soft skills · B: hard skills · C: job titles (used after the phrase 'I work as a…')",
-              "A: personal qualities · B: hard skills · C: soft skills (used after 'I am good at…')",
-              "A: technical skills · B: soft skills · C: personal qualities (adjectives after 'I am…')",
-              "A: degree modules · B: personal qualities · C: technical skills (used after 'I can…')"
-          ],
-          "answer": 2,
-          "why": "Lecture 1.3 separates technical/hard skills (SQL, Python), soft/professional skills (teamwork, time management, communication — nouns used with 'good at'), and personal qualities (patient, detail-oriented, analytical — adjectives used with 'I am').",
-          "topic": "skills"
-      },
-      {
-          "kind": "analysis",
-          "stem": "Read four self-introduction sentences written for the 30-second careers-day role-play:<br>1. <i>I'm a first-year student in the Department of Computer Science.</i><br>2. <i>I'm good at finding bugs and I'm able to write clear test reports.</i><br>3. <i>I'm good to solve problems and I can to configure Linux servers.</i><br>4. <i>After my degree, I'd like to work as a systems analyst.</i>",
-          "q": "Which sentence breaks the skill-expression rules taught in Lecture 1.3, and why?",
-          "options": [
-              "Sentence 1, because 'Department of' must be followed by a job title rather than an academic field.",
-              "Sentence 2, because 'good at' can only be followed by a base verb, never by a gerund (-ing) form.",
-              "Sentence 3, because 'good' requires 'at + -ing/noun' and modal 'can' takes a base verb without 'to'.",
-              "Sentence 4, because 'work as a' is ungrammatical in English and must be replaced with 'work like a'."
-          ],
-          "answer": 2,
-          "why": "In Lecture 1.3, skills use 'good at + -ing / noun' ('good at solving problems'), and modal 'can' takes a base verb without 'to' ('I can configure', or 'I am able to configure').",
-          "topic": "self-intro"
-      }
   ]
 };

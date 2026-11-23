@@ -1538,90 +1538,78 @@ window.LECTURE = {
       "answer": 2,
       "why": "Check the budget first: only the Atlas 13 is under JD 400, and it is the lightest. The last option has the wrong data.",
       "topic": "recommendation"
+    },
+    {
+      "q": "A laptop product page prints in large text: <i>“Blazing-fast performance — up to 2× faster* and up to 16 hours of battery life** in a 1.35 kg body!”</i> The footnotes read: <i>*Compared with our 2019 model. **Tested at 150 nits brightness with Wi-Fi off.</i> Which analysis accurately separates the verifiable fact, the marketing claim, and the small print?",
+      "options": [
+        "“1.35 kg” is a measurable fact; “Blazing-fast” is a claim; the footnotes reveal a dim screen test and an old 2019 baseline.",
+        "“Up to 16 hours” is a guaranteed minimum duration; “1.35 kg” is a subjective claim; “150 nits” means maximum outdoor brightness.",
+        "“Up to 2× faster” proves it beats every current laptop on sale; “Blazing-fast” is a tested fact; “150 nits” measures battery Wh.",
+        "Every number on the advert is an unconditional fact, whereas the footnotes are legal text that never affects everyday battery life."
+      ],
+      "answer": 0,
+      "why": "“1.35 kg” is a verifiable fact, “blazing-fast” is a persuasive marketing claim, “up to” states a ceiling tested under ideal conditions (150 nits is a dim screen with Wi-Fi off), and the 2× comparison is only against an old 2019 model.",
+      "topic": "facts and claims"
+    },
+    {
+      "q": "Review the three course laptops:<br>• <b>Atlas 13:</b> 4-core CPU, 8 GB RAM, 256 GB SSD, 1.20 kg, JD 390<br>• <b>NovaBook 14:</b> 8-core CPU, 16 GB RAM, 512 GB SSD, 1.35 kg, JD 520<br>• <b>Orion 16:</b> 12-core CPU, 32 GB RAM, dedicated GPU, 2.10 kg, JD 1,150<br>Which pairing fits (1) Lina (budget JD 400, carries it all day for Moodle) and (2) Rami (edits 4K video at a home desk), and what must a strong recommendation include?",
+      "options": [
+        "NovaBook 14 for Lina and Atlas 13 for Rami, while hiding all drawbacks so the buyer feels confident.",
+        "Atlas 13 for Lina and Orion 16 for Rami, while backing each choice with specs and one honest limitation.",
+        "Orion 16 for both Lina and Rami, while copying every single specification from all three table columns.",
+        "Atlas 13 for both students because base GHz is similar, while leaving out all price and weight figures."
+      ],
+      "answer": 1,
+      "why": "Lina needs the Atlas 13 (JD 390 ≤ JD 400, 1.20 kg) with the honest limitation of 8 GB RAM / 256 GB SSD, whereas Rami needs the Orion 16 (dedicated GPU + 12 cores) with the limitation of high price and 2.10 kg weight.",
+      "topic": "recommendation"
+    },
+    {
+      "q": "Which row shows the accurate spoken and written forms for specifications and quantity expressions?",
+      "options": [
+        "Say “thirteen comma three inches, twenty-five sixty times sixteen hundred”; write “three times as much cores as”.",
+        "Say “thirteen point thirty-inch, two five six zero cross sixteen hundred”; write “more faster than” and “most lightest”.",
+        "Say “thirteen point three-inch, twenty-five sixty by sixteen hundred”; write “three times as many cores as”.",
+        "Say “thirteen dot three-inches, twenty-five sixty by sixteen hundred”; write “twice as many RAM as” and “cheaper from”."
+      ],
+      "answer": 2,
+      "why": "Decimals use “point” with single digits (“thirteen point three-inch”, hyphenated singular before a noun), dimensions use “by” (“twenty-five sixty by sixteen hundred”), countable nouns take “as many cores as”, and uncountable nouns take “as much RAM as”.",
+      "topic": "numbers aloud"
+    },
+    {
+      "q": "What is the theoretical bit rate of a <b>3 GHz, 32-bit</b> CPU doing one operation per cycle, and why can one <b>4.4 GHz</b> CPU outperform another <b>4.4 GHz</b> CPU?",
+      "options": [
+        "35 billion bits/s; one 4.4 GHz CPU outperforms another only when paired with a brighter 120 Hz display.",
+        "12 billion bits/s; all 4.4 GHz CPUs perform identically because GHz is the sole measure of CPU speed.",
+        "64 billion bits/s; a 64-bit processor always contains 64 physical cores running in parallel at 4.4 GHz.",
+        "96 billion bits/s; one 4.4 GHz CPU can have more cores, larger cache, and more operations per cycle."
+      ],
+      "answer": 3,
+      "why": "A 3 GHz (3 billion cycles/s) 32-bit processor doing 1 operation per cycle handles 3 × 32 = 96 billion bits/s (and 64-bit means 8 bytes per operation, not 64 cores); two 4.4 GHz CPUs differ in core count, cache, and operations per cycle.",
+      "topic": "processor speed"
+    },
+    {
+      "q": "Two laptop displays have these specifications:<br>• <b>Screen A:</b> <code>14-inch · 1920 × 1200 · 60 Hz · 400 nits</code><br>• <b>Screen B:</b> <code>14-inch · 2560 × 1600 · 120 Hz · 300 nits · Wi-Fi 6E</code><br>What do the specs prove about Screen B relative to Screen A, and what does the <b>E</b> in <b>Wi-Fi 6E</b> stand for?",
+      "options": [
+        "Screen B is sharper and smoother (120 Hz), though dimmer; E stands for Extended (adds the 6 GHz band).",
+        "Screen B is brighter outdoors (120 Hz) and physically wider; E stands for Express (doubles cable speed).",
+        "Screen B uses half the battery power and refreshes 300 times/s; E stands for Extra (adds a second antenna).",
+        "Screen A updates twice as often (400 nits) and is sharper; E stands for Enhanced (replaces system RAM)."
+      ],
+      "answer": 0,
+      "why": "Resolution (2560 × 1600) controls image sharpness, refresh rate (120 Hz vs 60 Hz) updates the image twice as often for smoother motion, nits measure brightness (300 vs 400), and the E in Wi-Fi 6E stands for Extended (the 6 GHz band).",
+      "topic": "reading specs"
+    },
+    {
+      "q": "Examine these four sentences about the three course laptops:<br>1. <i>The Atlas 13 is more lighter than the NovaBook 14, whereas the Orion 16 is the heavest.</i><br>2. <i>The Atlas 13 is lighter than the NovaBook 14, whereas the Orion 16 is the most powerful.</i><br>3. <i>The NovaBook 14 is not as expensive than the Orion 16, and it is faster from the Atlas 13.</i><br>4. <i>The Orion 16 is the most cheapest laptop, while the Atlas 13 is powerfuler than it.</i><br>Which sentence obeys all comparative and superlative grammar rules, and why?",
+      "options": [
+        "Sentence 1, because two-syllable adjectives in -y take both 'more' and '-er' for added emphasis.",
+        "Sentence 2, because short adjectives take '-er than' while three-syllable ones take 'the most'.",
+        "Sentence 3, because negative equality uses 'not as + adjective + than' and comparatives take 'from'.",
+        "Sentence 4, because one-syllable adjectives take 'the most -est' and long adjectives take '-er'."
+      ],
+      "answer": 1,
+      "why": "Short adjectives form comparatives with “-er than” (lighter than), long adjectives (3+ syllables like powerful, expensive) take “more / the most”, equality takes “as … as”, and double comparatives (“more lighter”, “most cheapest”) are errors.",
+      "topic": "comparison"
     }
-  ],
-  "mock": [
-      {
-          "kind": "scenario",
-          "stem": "A laptop product page prints in large text: <i>“Blazing-fast performance — up to 2× faster* and up to 16 hours of battery life** in a 1.35 kg body!”</i> The footnotes read: <i>*Compared with our 2019 model. **Tested at 150 nits brightness with Wi-Fi off.</i>",
-          "q": "Applying the critical-reading rules from Lecture 2.3, which analysis accurately separates the verifiable fact, the marketing claim, and the small print?",
-          "options": [
-              "“1.35 kg” is a measurable fact; “Blazing-fast” is a claim; the footnotes reveal a dim screen test and an old 2019 baseline.",
-              "“Up to 16 hours” is a guaranteed minimum duration; “1.35 kg” is a subjective claim; “150 nits” means maximum outdoor brightness.",
-              "“Up to 2× faster” proves it beats every current laptop on sale; “Blazing-fast” is a tested fact; “150 nits” measures battery Wh.",
-              "Every number on the advert is an unconditional fact, whereas the footnotes are legal text that never affects everyday battery life."
-          ],
-          "answer": 0,
-          "why": "In Lecture 2.3, '1.35 kg' is a verifiable fact, 'blazing-fast' is a persuasive marketing claim, 'up to' states a ceiling tested under ideal conditions (150 nits is a dim screen with Wi-Fi off), and the 2× comparison is only against an old 2019 model.",
-          "topic": "claims-facts"
-      },
-      {
-          "kind": "scenario",
-          "stem": "Review the three laptops from Lecture 2.3:<br>• <b>Atlas 13:</b> 4-core CPU, 8 GB RAM, 256 GB SSD, 1.20 kg, JD 390<br>• <b>NovaBook 14:</b> 8-core CPU, 16 GB RAM, 512 GB SSD, 1.35 kg, JD 520<br>• <b>Orion 16:</b> 12-core CPU, 32 GB RAM, dedicated GPU, 2.10 kg, JD 1,150",
-          "q": "Which pairing fits (1) Lina (budget JD 400, carries it all day for Moodle) and (2) Rami (edits 4K video at a home desk), and what must a strong recommendation include?",
-          "options": [
-              "NovaBook 14 for Lina and Atlas 13 for Rami, while hiding all drawbacks so the buyer feels confident.",
-              "Atlas 13 for Lina and Orion 16 for Rami, while backing each choice with specs and one honest limitation.",
-              "Orion 16 for both Lina and Rami, while copying every single specification from all three table columns.",
-              "Atlas 13 for both students because base GHz is similar, while leaving out all price and weight figures."
-          ],
-          "answer": 1,
-          "why": "In Lecture 2.3, Lina needs the Atlas 13 (JD 390 ≤ JD 400, 1.20 kg) with the honest limitation of 8 GB RAM / 256 GB SSD, whereas Rami needs the Orion 16 (dedicated GPU + 12 cores) with the limitation of high price and 2.10 kg weight.",
-          "topic": "recommendations"
-      },
-      {
-          "kind": "compare",
-          "q": "Compare how specifications and comparisons are spoken and written in Lecture 2.3. Which row is 100% accurate?",
-          "options": [
-              "Say “thirteen comma three inches, twenty-five sixty times sixteen hundred”; write “three times as much cores as”.",
-              "Say “thirteen point thirty-inch, two five six zero cross sixteen hundred”; write “more faster than” and “most lightest”.",
-              "Say “thirteen point three-inch, twenty-five sixty by sixteen hundred”; write “three times as many cores as”.",
-              "Say “thirteen dot three-inches, twenty-five sixty by sixteen hundred”; write “twice as many RAM as” and “cheaper from”."
-          ],
-          "answer": 2,
-          "why": "In Lecture 2.3, decimals use 'point' with single digits ('thirteen point three-inch', hyphenated singular before a noun), dimensions use 'by' ('twenty-five sixty by sixteen hundred'), countable nouns take 'as many cores as', and uncountable nouns take 'as much RAM as'.",
-          "topic": "speaking-specs"
-      },
-      {
-          "kind": "compare",
-          "q": "Based on Lecture 2.3, what is the theoretical bit rate of a <b>3 GHz, 32-bit</b> CPU doing one operation per cycle, and why can one <b>4.4 GHz</b> CPU outperform another <b>4.4 GHz</b> CPU?",
-          "options": [
-              "35 billion bits/s; one 4.4 GHz CPU outperforms another only when paired with a brighter 120 Hz display.",
-              "12 billion bits/s; all 4.4 GHz CPUs perform identically because GHz is the sole measure of CPU speed.",
-              "64 billion bits/s; a 64-bit processor always contains 64 physical cores running in parallel at 4.4 GHz.",
-              "96 billion bits/s; one 4.4 GHz CPU can have more cores, larger cache, and more operations per cycle."
-          ],
-          "answer": 3,
-          "why": "In Lecture 2.3, a 3 GHz (3 billion cycles/s) 32-bit processor doing 1 operation per cycle handles 3 × 32 = 96 billion bits/s (and 64-bit means 8 bytes per operation, not 64 cores); two 4.4 GHz CPUs differ in core count, cache, and instructions/operations per cycle.",
-          "topic": "cpu-performance"
-      },
-      {
-          "kind": "analysis",
-          "stem": "A student compares display and wireless specs across two laptops:<br>• <b>Screen A:</b> <code>14-inch · 1920 × 1200 · 60 Hz · 400 nits</code><br>• <b>Screen B:</b> <code>14-inch · 2560 × 1600 · 120 Hz · 300 nits · Wi-Fi 6E</code>",
-          "q": "What do the specs prove about Screen B compared with Screen A, and what does the <b>E</b> in <b>Wi-Fi 6E</b> stand for?",
-          "options": [
-              "Screen B is sharper and smoother (120 Hz), though dimmer; E stands for Extended (adds the 6 GHz band).",
-              "Screen B is brighter outdoors (120 Hz) and physically wider; E stands for Express (doubles cable speed).",
-              "Screen B uses half the battery power and refreshes 300 times/s; E stands for Extra (adds a second antenna).",
-              "Screen A updates twice as often (400 nits) and is sharper; E stands for Enhanced (replaces system RAM)."
-          ],
-          "answer": 0,
-          "why": "In Lecture 2.3, resolution (2560 × 1600) controls image sharpness, refresh rate (120 Hz vs 60 Hz) updates the image twice as often for smoother motion, nits measure brightness (300 vs 400), and the E in Wi-Fi 6E stands for Extended (the 6 GHz band).",
-          "topic": "display-wifi"
-      },
-      {
-          "kind": "analysis",
-          "stem": "Examine these four comparative sentences written about the three course laptops:<br>1. <i>The Atlas 13 is more lighter than the NovaBook 14, whereas the Orion 16 is the heavest.</i><br>2. <i>The Atlas 13 is lighter than the NovaBook 14, whereas the Orion 16 is the most powerful.</i><br>3. <i>The NovaBook 14 is not as expensive than the Orion 16, and it is faster from the Atlas 13.</i><br>4. <i>The Orion 16 is the most cheapest laptop, while the Atlas 13 is powerfuler than it.</i>",
-          "q": "Which sentence obeys all comparative and superlative rules from Lecture 2.3, and why?",
-          "options": [
-              "Sentence 1, because two-syllable adjectives in -y take both 'more' and '-er' for added emphasis.",
-              "Sentence 2, because short adjectives take '-er than' while three-syllable ones take 'the most'.",
-              "Sentence 3, because negative equality uses 'not as + adjective + than' and comparatives take 'from'.",
-              "Sentence 4, because one-syllable adjectives take 'the most -est' and long adjectives take '-er'."
-          ],
-          "answer": 1,
-          "why": "Short adjectives form comparatives with '-er than' (lighter than), long adjectives (3+ syllables like powerful, expensive) take 'more / the most', equality takes 'as … as', and double comparatives ('more lighter', 'most cheapest') are errors.",
-          "topic": "comparatives"
-      }
   ]
 };

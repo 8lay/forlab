@@ -1389,91 +1389,78 @@ window.LECTURE = {
       "answer": 1,
       "why": "The model order: definition and main function → key features → platforms and licence → installation. Imperatives are for instructions, not descriptions.",
       "topic": "writing"
+    },
+    {
+      "q": "Review the system requirements for <b>Lumen Photo Studio</b>:<br>• <b>Minimum:</b> Windows 10 (64-bit), 4-core CPU, 8 GB RAM, 4 GB free disk space<br>• <b>Recommended:</b> Windows 11 (64-bit), 8-core CPU, 16 GB RAM, NVMe SSD with 10 GB free space, dedicated GPU<br>Tariq's laptop has Windows 11 (64-bit), a 6-core CPU, 8 GB RAM, integrated graphics, and an SSD with 2.5 GB free space. Can Tariq install and run Lumen Photo Studio right now, and what happens once he frees 6 GB of disk space?",
+      "options": [
+        "Yes, it installs right now because Windows 11 and 6 cores compensate for having only 2.5 GB of free disk space.",
+        "No, even after freeing 6 GB it will never launch because his laptop lacks 16 GB RAM and a dedicated GPU card.",
+        "Yes, it runs at full recommended speed right now because 8 GB RAM and 2.5 GB free space meet every target.",
+        "No, 2.5 GB is below the 4 GB minimum; freeing 6 GB lets it run, though heavy tasks run slower than recommended."
+      ],
+      "answer": 3,
+      "why": "Right now his 2.5 GB of free space is below the 4 GB minimum requirement, so installation fails; once he has 8.5 GB free, his laptop meets all minimum requirements (so it runs) but falls below recommended RAM/CPU/GPU (so heavy tasks may run slower).",
+      "topic": "requirements"
+    },
+    {
+      "q": "In the model description of <b>PageNest</b> (a cloud note-taking app with offline mode), a student edits a lecture notebook on her laptop during a bus ride with no Wi-Fi, then immediately checks the PageNest app on her phone, which also has mobile data turned off. Will her new laptop edits appear on her phone right away, and which category of software description does <i>“synchronises notebooks across devices”</i> belong to?",
+      "options": [
+        "Not yet: offline edits sync only after both devices reconnect; 'synchronises notebooks' is a function.",
+        "Yes: PageNest copies notes via UEFI firmware without Internet; 'synchronises notebooks' is a requirement.",
+        "No: PageNest deletes any note typed offline when the lid closes; 'synchronises notebooks' is a licence.",
+        "Yes, as a read-only PDF file on the phone; 'synchronises notebooks' is the operating system platform."
+      ],
+      "answer": 0,
+      "why": "Offline mode saves edits locally on the laptop, but cloud synchronisation requires an Internet connection on both devices to upload and download the changes; “synchronises notebooks across devices” is a key feature supporting the main purpose.",
+      "topic": "reading"
+    },
+    {
+      "q": "Which sentence describing what a piece of software does is 100% grammatically accurate?",
+      "options": [
+        "PageNest lets users to record audio, allows teams edit the same notebook, and supports to export PDFs.",
+        "PageNest lets users record audio, allows teams to edit the same notebook, and supports PDF export.",
+        "PageNest lets users recording audio, allows to edit the same notebook, and supports for PDF files.",
+        "PageNest is a note-taking app who store notes in the cloud and lets to organise lecture folders."
+      ],
+      "answer": 1,
+      "why": "After “lets”, use object + bare infinitive without “to” (“lets students record”); after “allows” or “enables”, use object + to + infinitive (“enables teams to share”); after “is used for”, use verb-ing (“for editing”).",
+      "topic": "describing software"
+    },
+    {
+      "q": "Look at the four statements in a software overview for <b>Lumen Photo</b>:<br>(1) <i>Removes red-eye from portraits</i> · (2) <i>Includes more than 40 colour filters</i> · (3) <i>Runs on Windows and macOS</i> · (4) <i>Requires 8 GB of RAM</i><br>Which row labels statements (1), (2), (3), and (4) in exact order?",
+      "options": [
+        "(1) Feature · (2) Function · (3) Requirement · (4) Platform",
+        "(1) Requirement · (2) Platform · (3) Feature · (4) Function",
+        "(1) Function · (2) Feature · (3) Platform · (4) Requirement",
+        "(1) Platform · (2) Licence · (3) Function · (4) Feature"
+      ],
+      "answer": 2,
+      "why": "(1) states an action the software performs for the user (Function); (2) states a built-in tool or capability it contains (Feature); (3) states supported operating systems (Compatibility); (4) states hardware needed to run (System requirement).",
+      "topic": "function or feature"
+    },
+    {
+      "q": "A student writes an installation description:<br><i>“First, the installer downloads from the website. Next, the licence agreement accepted, and the program files copied into the Applications folder. Finally, the computer must restarted.”</i><br>What does <i>“the program files copied”</i> mistakenly say, and how should all four verbs be corrected in the passive?",
+      "options": [
+        "It means the file copy failed partway; fix to: was download · was accept · were copy · must restarted.",
+        "It means a technician copied them manually; fix to: downloads · accepts · copies · must restarts.",
+        "It is already valid technical passive; fix only the last verb to: must is restarted after setup.",
+        "It says the files copied themselves; fix to: is downloaded · is accepted · are copied · must be restarted."
+      ],
+      "answer": 3,
+      "why": "Without “are”, “the program files copied” is active past simple (as if the files copied something themselves). Present passive needs am/is/are + past participle (“is downloaded”, “is accepted”, “are copied”) and modal passive needs modal + be + past participle (“must be restarted”).",
+      "topic": "passive"
+    },
+    {
+      "q": "Why does installing a mobile app from an app store feel like one tap rather than the 8-step desktop process, and how should a 100–130 word written software description begin?",
+      "options": [
+        "The app store automates steps 2–6 behind one tap; start a written description with the definition and main function.",
+        "Mobile apps have no files, requirements, or updates; start a written description with the 8 installation imperatives.",
+        "Desktop PCs cannot check system requirements; start a written description with the monthly price and end with the name.",
+        "The app store runs every mobile app inside a PDF; start a written description by removing all sequence linkers."
+      ],
+      "answer": 0,
+      "why": "An app store performs the same underlying stages (checking space, downloading, verifying permissions, copying files, creating the icon) automatically in the background; a written software description always begins by naming the software, its type, and its main purpose.",
+      "topic": "installation"
     }
-  ],
-  "mock": [
-      {
-          "kind": "scenario",
-          "stem": "Review the system requirements for <b>Lumen Photo Studio</b>:<br>• <b>Minimum:</b> Windows 10 (64-bit), 4-core CPU, 8 GB RAM, 4 GB free disk space<br>• <b>Recommended:</b> Windows 11 (64-bit), 8-core CPU, 16 GB RAM, NVMe SSD with 10 GB free space, dedicated GPU<br>Tariq's laptop has Windows 11 (64-bit), a 6-core CPU, 8 GB RAM, integrated graphics, and an SSD with 2.5 GB free space.",
-          "q": "Can Tariq install and run Lumen Photo Studio right now, and what happens once he frees 6 GB of disk space?",
-          "options": [
-              "Yes, it installs right now because Windows 11 and 6 cores compensate for having only 2.5 GB of free disk space.",
-              "No, even after freeing 6 GB it will never launch because his laptop lacks 16 GB RAM and a dedicated GPU card.",
-              "Yes, it runs at full recommended speed right now because 8 GB RAM and 2.5 GB free space meet every target.",
-              "No, 2.5 GB is below the 4 GB minimum; freeing 6 GB lets it run, though heavy tasks run slower than recommended."
-          ],
-          "answer": 3,
-          "why": "In Lecture 3.3, a computer must meet EVERY minimum requirement to install and run the software at all (2.5 GB < 4 GB minimum blocks installation); once minimum disk space is met, it runs, while recommended specs determine how smoothly heavy tasks perform.",
-          "topic": "requirements"
-      },
-      {
-          "kind": "scenario",
-          "stem": "In the Lecture 3.3 model description of <b>PageNest</b> (a cloud note-taking app with offline mode), a student edits a lecture notebook on her laptop during a bus ride with no Wi-Fi, then immediately checks the PageNest app on her phone, which also has mobile data turned off.",
-          "q": "Will her new laptop edits appear on her phone right away, and which category of software description does <i>“synchronises notebooks across devices”</i> belong to?",
-          "options": [
-              "Not yet: offline edits sync only after both devices reconnect; 'synchronises notebooks' is a function.",
-              "Yes: PageNest copies notes via UEFI firmware without Internet; 'synchronises notebooks' is a requirement.",
-              "No: PageNest deletes any note typed offline when the lid closes; 'synchronises notebooks' is a licence.",
-              "Yes, as a read-only PDF file on the phone; 'synchronises notebooks' is the operating system platform."
-          ],
-          "answer": 0,
-          "why": "In the Lecture 3.3 PageNest reading, users can edit offline and changes are synchronised to the cloud once an Internet connection returns; an action that the software performs is a function.",
-          "topic": "offline-sync"
-      },
-      {
-          "kind": "compare",
-          "q": "Compare the four software-function patterns in Lecture 3.3. Which sentence is 100% grammatically accurate?",
-          "options": [
-              "PageNest lets users to record audio, allows teams edit the same notebook, and supports to export PDFs.",
-              "PageNest lets users record audio, allows teams to edit the same notebook, and supports PDF export.",
-              "PageNest lets users recording audio, allows to edit the same notebook, and supports for PDF files.",
-              "PageNest is a note-taking app who store notes in the cloud and lets to organise lecture folders."
-          ],
-          "answer": 1,
-          "why": "Lecture 3.3 contrasts the exact complement structures: 'lets + object + base verb' (lets users record), 'allows/enables + object + to + base verb' (allows teams to edit), and 'supports + noun phrase' (supports PDF export).",
-          "topic": "function-grammar"
-      },
-      {
-          "kind": "compare",
-          "stem": "Compare the information categories in a software overview from Lecture 3.3 for <b>Lumen Photo</b>:<br>(1) <i>Removes red-eye from portraits</i> · (2) <i>Includes more than 40 colour filters</i> · (3) <i>Runs on Windows and macOS</i> · (4) <i>Requires 8 GB of RAM</i>",
-          "q": "Which row labels statements (1), (2), (3), and (4) in exact order?",
-          "options": [
-              "(1) Feature · (2) Function · (3) Requirement · (4) Platform",
-              "(1) Requirement · (2) Platform · (3) Feature · (4) Function",
-              "(1) Function · (2) Feature · (3) Platform · (4) Requirement",
-              "(1) Platform · (2) Licence · (3) Function · (4) Feature"
-          ],
-          "answer": 2,
-          "why": "In Lecture 3.3: what the software does is a function (1), a built-in tool/property it has is a feature (2), the operating systems it runs on are its platform (3), and the hardware/OS it needs is a requirement (4).",
-          "topic": "software-categories"
-      },
-      {
-          "kind": "analysis",
-          "stem": "A student writes an installation description:<br><i>“First, the installer downloads from the website. Next, the licence agreement accepted, and the program files copied into the Applications folder. Finally, the computer must restarted.”</i>",
-          "q": "What does <i>“the program files copied”</i> mistakenly say, and how should all four verbs be corrected in the passive?",
-          "options": [
-              "It means the file copy failed partway; fix to: was download · was accept · were copy · must restarted.",
-              "It means a technician copied them manually; fix to: downloads · accepts · copies · must restarts.",
-              "It is already valid technical passive; fix only the last verb to: must is restarted after setup.",
-              "It says the files copied themselves; fix to: is downloaded · is accepted · are copied · must be restarted."
-          ],
-          "answer": 3,
-          "why": "Lecture 3.3 teaches that omitting 'are' in 'the files copied' turns it into an active clause meaning the files performed the action themselves, and process descriptions require present/modal passive: is downloaded, is accepted, are copied, must be restarted.",
-          "topic": "passive-install"
-      },
-      {
-          "kind": "analysis",
-          "stem": "Compare installing a desktop program from a website with installing a mobile app from an app store, and review how a 100–130 word software description is organised in Lecture 3.3.",
-          "q": "Why does an app store installation feel like one tap compared with the 8-step desktop process, and how should a written software description begin?",
-          "options": [
-              "The app store automates steps 2–6 behind one tap; start a written description with the definition and main function.",
-              "Mobile apps have no files, requirements, or updates; start a written description with the 8 installation imperatives.",
-              "Desktop PCs cannot check system requirements; start a written description with the monthly price and end with the name.",
-              "The app store runs every mobile app inside a PDF; start a written description by removing all sequence linkers."
-          ],
-          "answer": 0,
-          "why": "In Lecture 3.3, the 8-step installation flow still happens on mobile, but the app store automates steps 2–6 behind a single tap; when writing a software description, you start with the definition and main function before features, platform/requirements, and licence.",
-          "topic": "description-structure"
-      }
   ]
 };

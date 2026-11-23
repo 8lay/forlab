@@ -1253,90 +1253,78 @@ window.LECTURE = {
       "answer": 2,
       "why": "SATA, RAM and ROM are acronyms (said as words). NVMe, SSD and CPU are initialisms.",
       "topic": "abbreviations"
+    },
+    {
+      "q": "A student opens a video call, a code compiler, and 20 browser tabs on a laptop with a 12-core CPU, a 512 GB NVMe SSD, and 4 GB of RAM. The laptop becomes sluggish even though 400 GB of storage is still free. Why is the laptop slowing down and which upgrade resolves the bottleneck?",
+      "options": [
+        "The 512 GB NVMe SSD is too slow for booting; replace it with a larger 2 TB mechanical hard drive.",
+        "The 4 GB RAM is full, forcing the OS to swap data to slower storage; upgrade the RAM to 16 GB.",
+        "The 12-core CPU lacks an arithmetic logic unit; replace the motherboard and power supply unit.",
+        "The CPU cache lost its BIOS firmware; reinstall the operating system onto an optical DVD disc."
+      ],
+      "answer": 1,
+      "why": "Running programs and open tabs live in RAM (working memory), not in long-term storage. When 4 GB of RAM fills up, the system slows down; upgrading RAM to 16 GB resolves the bottleneck.",
+      "topic": "memory or storage"
+    },
+    {
+      "q": "A student is typing an essay when a power cut shuts down the desktop PC before she saves the file. Earlier that morning, she saved her lecture slides to the internal M.2 SSD. What happens to the unsaved essay versus the saved slides when power returns, and where are the PC's UEFI start-up instructions kept?",
+      "options": [
+        "The essay is lost from volatile RAM; the slides stay on the non-volatile SSD; UEFI stays in firmware on a chip.",
+        "Both the essay and slides are lost because RAM and SSDs are volatile; UEFI is reloaded from the HDD platter.",
+        "The essay survives inside the CPU cache; the slides are lost from the SSD; UEFI is kept inside the power supply.",
+        "Both the essay and slides survive on the M.2 SSD; UEFI is held in system RAM while the computer is switched off."
+      ],
+      "answer": 0,
+      "why": "RAM is volatile (loses its contents when power turns off, so the unsaved essay is lost), the SSD is non-volatile storage (keeps the saved slides), and ROM/flash on the motherboard holds the non-volatile BIOS/UEFI start-up firmware.",
+      "topic": "memory or storage"
+    },
+    {
+      "q": "Which statement accurately distinguishes the roles of the parts inside a CPU and the graphics subsystem?",
+      "options": [
+        "The control unit performs maths and comparisons, whereas the ALU fetches and coordinates instructions.",
+        "Integrated graphics has its own separate 8 GB VRAM card, whereas a dedicated GPU shares system RAM.",
+        "The ALU performs calculations and logical comparisons, whereas cache is very fast memory inside the CPU.",
+        "A CPU core stores files permanently when power is off, whereas an M.2 SSD only holds active instructions."
+      ],
+      "answer": 2,
+      "why": "Inside the CPU, the ALU performs arithmetic and logic, the control unit directs instructions, registers hold immediate working values, and cache stores frequently used data; for graphics, a dedicated GPU uses its own VRAM whereas integrated graphics shares system RAM.",
+      "topic": "CPU"
+    },
+    {
+      "q": "Which statement about the speed, mechanics, and pronunciation of <b>NVMe SSD</b>, <b>SATA SSD</b>, and <b>HDD</b> is completely accurate?",
+      "options": [
+        "Speed: SATA SSD > NVMe SSD > HDD; both SSDs have moving read/write heads; NVMe is pronounced as one word.",
+        "Speed: NVMe SSD > HDD > SATA SSD; only the NVMe SSD uses magnetic platters; SSD is pronounced as one word.",
+        "Speed: HDD > SATA SSD > NVMe SSD; none of the three has moving parts; SATA is spoken letter by letter.",
+        "Speed: NVMe SSD > SATA SSD > HDD; only the HDD has spinning platters; SATA is pronounced as one word."
+      ],
+      "answer": 3,
+      "why": "An HDD uses spinning magnetic platters (slowest, ~150 MB/s), a SATA SSD uses flash memory (~550 MB/s), and an NVMe SSD connects over PCIe (~3,500–7,000 MB/s); SATA is an acronym (/ˈsætə/) while HDD and SSD are initialisms.",
+      "topic": "storage devices"
+    },
+    {
+      "q": "A student has a <b>100 Mbps</b> home Internet connection and wants to back up a folder containing <b>500 photos</b> (each photo is <b>3 MB</b>) to cloud storage. What is the total folder size and the theoretical minimum upload time at 100 Mbps?",
+      "options": [
+        "1.5 GB total (1,500 MB); at 100 Mbps (12.5 MB/s), uploading 1,500 MB takes about 120 seconds.",
+        "15 GB total (15,000 MB); at 100 Mbps (100 MB/s), uploading 15,000 MB takes about 150 seconds.",
+        "1.5 GB total (1,500 MB); at 100 Mbps (100 MB/s), uploading 1,500 MB takes about 15 seconds.",
+        "150 MB total (0.15 GB); at 100 Mbps (12.5 MB/s), uploading 150 MB takes about 12 seconds."
+      ],
+      "answer": 0,
+      "why": "500 × 3 MB = 1,500 MB (1.5 GB). Because 1 byte = 8 bits, 100 Mbps (megabits per second) ÷ 8 = 12.5 MB/s (megabytes per second). Dividing 1,500 MB by 12.5 MB/s gives 120 seconds (2 minutes).",
+      "topic": "units"
+    },
+    {
+      "q": "A lecturer connects her laptop to a classroom display, charges the laptop, and transfers files from an external SSD — all through a single cable plugged into a touchscreen monitor hub. Which port carries power, data, and video on one cable, and how is the touchscreen classified?",
+      "options": [
+        "HDMI port; the touchscreen is classified purely as an output device like a standard monitor.",
+        "USB-A port; the touchscreen is classified purely as an input device like a desktop keyboard.",
+        "USB-C port; the touchscreen is classified as both an input and an output hardware device.",
+        "Ethernet port; the touchscreen is classified as a non-volatile secondary storage peripheral."
+      ],
+      "answer": 2,
+      "why": "USB-C carries data, video output, and charging power over one reversible cable; a touchscreen both displays images (output) and detects finger touches (input), making it a combined input/output (I/O) device.",
+      "topic": "ports"
     }
-  ],
-  "mock": [
-      {
-          "kind": "scenario",
-          "stem": "A student opens a video call, a code compiler, and 20 browser tabs on a laptop with a 12-core CPU, a 512 GB NVMe SSD, and 4 GB of RAM. The laptop becomes sluggish even though 400 GB of storage is still free.",
-          "q": "Based on Lecture 2.1, why is the laptop slowing down and which upgrade resolves the bottleneck?",
-          "options": [
-              "The 512 GB NVMe SSD is too slow for booting; replace it with a larger 2 TB mechanical hard drive.",
-              "The 4 GB RAM is full, forcing the OS to swap data to slower storage; upgrade the RAM to 16 GB.",
-              "The 12-core CPU lacks an arithmetic logic unit; replace the motherboard and power supply unit.",
-              "The CPU cache lost its BIOS firmware; reinstall the operating system onto an optical DVD disc."
-          ],
-          "answer": 1,
-          "why": "Running programs and open tabs live in RAM. When 4 GB RAM fills up, the system must swap data back and forth to storage, which is much slower than RAM; upgrading to 16 GB RAM fixes the bottleneck.",
-          "topic": "ram-storage"
-      },
-      {
-          "kind": "scenario",
-          "stem": "A student is typing an essay when a power cut shuts down the desktop PC before she saves the file. Earlier that morning, she saved her lecture slides to the internal M.2 SSD.",
-          "q": "What happens to the unsaved essay versus the saved slides when power returns, and where are the PC's UEFI start-up instructions kept?",
-          "options": [
-              "The essay is lost from volatile RAM; the slides stay on the non-volatile SSD; UEFI stays in firmware on a chip.",
-              "Both the essay and slides are lost because RAM and SSDs are volatile; UEFI is reloaded from the HDD platter.",
-              "The essay survives inside the CPU cache; the slides are lost from the SSD; UEFI is kept inside the power supply.",
-              "Both the essay and slides survive on the M.2 SSD; UEFI is held in system RAM while the computer is switched off."
-          ],
-          "answer": 0,
-          "why": "RAM is volatile (loses data when power is off), SSD storage is non-volatile (keeps saved files), and start-up instructions (BIOS/UEFI) live permanently as firmware on a motherboard chip.",
-          "topic": "volatility"
-      },
-      {
-          "kind": "compare",
-          "q": "Compare the parts inside a CPU and graphics subsystem from Lecture 2.1. Which statement accurately distinguishes their roles?",
-          "options": [
-              "The control unit performs maths and comparisons, whereas the ALU fetches and coordinates instructions.",
-              "Integrated graphics has its own separate 8 GB VRAM card, whereas a dedicated GPU shares system RAM.",
-              "The ALU performs calculations and logical comparisons, whereas cache is very fast memory inside the CPU.",
-              "A CPU core stores files permanently when power is off, whereas an M.2 SSD only holds active instructions."
-          ],
-          "answer": 2,
-          "why": "Inside the CPU, the Arithmetic Logic Unit (ALU) handles arithmetic and comparisons (such as checking if two values match), the Control Unit (CU) directs instruction flow, and cache is ultra-fast on-chip memory.",
-          "topic": "cpu-gpu"
-      },
-      {
-          "kind": "compare",
-          "q": "Compare <b>NVMe SSD</b>, <b>SATA SSD</b>, and <b>HDD</b> from Lecture 2.1. Which comparison of speed, mechanics, and pronunciation is completely accurate?",
-          "options": [
-              "Speed: SATA SSD > NVMe SSD > HDD; both SSDs have moving read/write heads; NVMe is pronounced as one word.",
-              "Speed: NVMe SSD > HDD > SATA SSD; only the NVMe SSD uses magnetic platters; SSD is pronounced as one word.",
-              "Speed: HDD > SATA SSD > NVMe SSD; none of the three has moving parts; SATA is spoken letter by letter.",
-              "Speed: NVMe SSD > SATA SSD > HDD; only the HDD has spinning platters; SATA is pronounced as one word."
-          ],
-          "answer": 3,
-          "why": "Lecture 2.1 ranks storage speed as NVMe SSD (fastest, PCIe/M.2) > SATA SSD > HDD (slowest, spinning platters and moving head, best for cheap bulk archive), and notes SATA is an acronym said as a word.",
-          "topic": "storage-types"
-      },
-      {
-          "kind": "analysis",
-          "stem": "A student has a <b>100 Mbps</b> home Internet connection and wants to back up a folder containing <b>500 photos</b> (each photo is <b>3 MB</b>) to cloud storage.",
-          "q": "Using the capacity and speed rules in Lecture 2.1, what is the total folder size and the theoretical minimum upload time at 100 Mbps?",
-          "options": [
-              "1.5 GB total (1,500 MB); at 100 Mbps (12.5 MB/s), uploading 1,500 MB takes about 120 seconds.",
-              "15 GB total (15,000 MB); at 100 Mbps (100 MB/s), uploading 15,000 MB takes about 150 seconds.",
-              "1.5 GB total (1,500 MB); at 100 Mbps (100 MB/s), uploading 1,500 MB takes about 15 seconds.",
-              "150 MB total (0.15 GB); at 100 Mbps (12.5 MB/s), uploading 150 MB takes about 12 seconds."
-          ],
-          "answer": 0,
-          "why": "500 photos × 3 MB = 1,500 MB ≈ 1.5 GB. Since lowercase 'b' in 100 Mbps means megabits per second and 8 bits = 1 byte, 100 Mbps ÷ 8 = 12.5 MB/s; 1,500 MB ÷ 12.5 MB/s = 120 seconds.",
-          "topic": "capacity-speed"
-      },
-      {
-          "kind": "analysis",
-          "stem": "A lecturer connects her laptop to a classroom display, charges the laptop, and transfers files from an external SSD — all through a single cable plugged into a touchscreen monitor hub.",
-          "q": "Which port carries power, data, and video on one cable, and how is the touchscreen classified?",
-          "options": [
-              "HDMI port; the touchscreen is classified purely as an output device like a standard monitor.",
-              "USB-A port; the touchscreen is classified purely as an input device like a desktop keyboard.",
-              "USB-C port; the touchscreen is classified as both an input and an output hardware device.",
-              "Ethernet port; the touchscreen is classified as a non-volatile secondary storage peripheral."
-          ],
-          "answer": 2,
-          "why": "In Lecture 2.1, USB-C can carry power (charging), data, and video over a single cable, while a touchscreen both displays images (output) and registers touch selections (input).",
-          "topic": "ports-io"
-      }
   ]
 };
