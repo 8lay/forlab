@@ -685,36 +685,32 @@ window.LECTURE = {
               "before": {
                 "tag": "Base verb + prefix (same word class!)",
                 "tokens": [
-                  {
-                    "text": "un-",
-                    "role": "aux",
-                    "note": "prefix · reverses meaning"
-                  },
-                  {
-                    "text": "install",
-                    "role": "verb",
-                    "note": "verb · stays a verb!"
-                  }
+                  { "text": "un-", "role": "aux", "note": "prefix · reverses meaning" },
+                  { "text": "install", "role": "verb", "note": "verb root", "sep": "+" },
+                  { "text": "uninstall", "role": "subj", "note": "still a verb!", "sep": "→" }
                 ],
                 "why": "<b>Prefix rule:</b> Adding <i>un-</i> reverses the meaning (remove software), but the word class <b>stays a verb</b>."
               },
               "after": {
                 "tag": "Root + suffix (word class changes!)",
-                "tokens": [
+                "lanes": [
                   {
-                    "text": "install",
-                    "role": "verb",
-                    "note": "verb root"
+                    "label": "Process noun (-ation)",
+                    "tone": "rose",
+                    "tokens": [
+                      { "text": "install", "role": "verb", "note": "verb root" },
+                      { "text": "-ation", "role": "obj", "note": "noun suffix · process", "sep": "+" },
+                      { "text": "installation", "role": "subj", "note": "noun · the process", "sep": "→" }
+                    ]
                   },
                   {
-                    "text": "-ation",
-                    "role": "obj",
-                    "note": "noun suffix · process"
-                  },
-                  {
-                    "text": "/ -er",
-                    "role": "subj",
-                    "note": "noun suffix · tool/program"
+                    "label": "Program / tool noun (-er)",
+                    "tone": "blue",
+                    "tokens": [
+                      { "text": "install", "role": "verb", "note": "verb root" },
+                      { "text": "-er", "role": "obj", "note": "noun suffix · tool/program", "sep": "+" },
+                      { "text": "installer", "role": "subj", "note": "noun · setup program", "sep": "→" }
+                    ]
                   }
                 ],
                 "why": "<b>Suffix rule:</b> <i>installation</i> names the process (noun); <i>installer</i> names the setup program (noun)."
@@ -727,37 +723,18 @@ window.LECTURE = {
               "before": {
                 "tag": "Prefix de- reverses the action",
                 "tokens": [
-                  {
-                    "text": "de-",
-                    "role": "aux",
-                    "note": "prefix · reverse action"
-                  },
-                  {
-                    "text": "compress",
-                    "role": "verb",
-                    "note": "verb · stays a verb"
-                  }
+                  { "text": "de-", "role": "aux", "note": "prefix · reverse action" },
+                  { "text": "compress", "role": "verb", "note": "verb root", "sep": "+" },
+                  { "text": "decompress", "role": "subj", "note": "still a verb", "sep": "→" }
                 ],
                 "why": "<i>compress</i> makes a ZIP file smaller; <i>decompress</i> returns it to full size. Both remain verbs."
               },
               "after": {
                 "tag": "Suffix -ion creates the process noun",
                 "tokens": [
-                  {
-                    "text": "compress",
-                    "role": "verb",
-                    "note": "action verb"
-                  },
-                  {
-                    "text": "-ion",
-                    "role": "obj",
-                    "note": "noun suffix · process"
-                  },
-                  {
-                    "text": "→ compression",
-                    "role": "subj",
-                    "note": "process noun"
-                  }
+                  { "text": "compress", "role": "verb", "note": "action verb" },
+                  { "text": "-ion", "role": "obj", "note": "noun suffix · process", "sep": "+" },
+                  { "text": "compression", "role": "subj", "note": "process noun", "sep": "→" }
                 ],
                 "why": "Suffix <i>-ion</i> changes the verb into a noun naming the process: <i>file compression</i>."
               }
@@ -769,31 +746,32 @@ window.LECTURE = {
               "before": {
                 "tag": "Prefix re- = do again",
                 "tokens": [
-                  {
-                    "text": "re-",
-                    "role": "aux",
-                    "note": "prefix · again"
-                  },
-                  {
-                    "text": "configure",
-                    "role": "verb",
-                    "note": "verb · set up options"
-                  }
+                  { "text": "re-", "role": "aux", "note": "prefix · again" },
+                  { "text": "configure", "role": "verb", "note": "verb · set up options", "sep": "+" },
+                  { "text": "reconfigure", "role": "subj", "note": "still a verb", "sep": "→" }
                 ],
                 "why": "<i>reconfigure</i> means to set up again after a change — still a verb."
               },
               "after": {
                 "tag": "Suffixes create noun & adjective",
-                "tokens": [
+                "lanes": [
                   {
-                    "text": "configuration",
-                    "role": "subj",
-                    "note": "noun · the settings"
+                    "label": "Noun (-ation)",
+                    "tone": "blue",
+                    "tokens": [
+                      { "text": "configur-", "role": "verb", "note": "verb root" },
+                      { "text": "-ation", "role": "obj", "note": "noun suffix", "sep": "+" },
+                      { "text": "configuration", "role": "subj", "note": "noun · the settings", "sep": "→" }
+                    ]
                   },
                   {
-                    "text": "configurable",
-                    "role": "obj",
-                    "note": "adj · can be customized"
+                    "label": "Adjective (-able)",
+                    "tone": "rose",
+                    "tokens": [
+                      { "text": "configur-", "role": "verb", "note": "verb root" },
+                      { "text": "-able", "role": "obj", "note": "adjective suffix", "sep": "+" },
+                      { "text": "configurable", "role": "subj", "note": "adj · can be customized", "sep": "→" }
+                    ]
                   }
                 ],
                 "why": "<i>-ation</i> creates the noun (<i>check the router configuration</i>); <i>-able</i> creates the adjective (<i>a configurable firewall</i>)."

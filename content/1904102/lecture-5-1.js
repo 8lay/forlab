@@ -189,69 +189,165 @@ window.LECTURE = {
           "cases": [
             {
               "label": "Binary (base 2)",
-              "goLabel": "Carry / borrow in base 2 ⇄",
-              "backLabel": "← Back to column",
+              "goLabel": "Show base-2 results ⇄",
+              "backLabel": "← Back to column setup",
               "before": {
-                "tag": "Column reaches base 2",
-                "tokens": [
-                  { "text": "1 + 1 + 1", "note": "sum = 3", "role": "subj" },
-                  { "text": "3 ≥ 2", "note": "carry triggered", "role": "aux" },
-                  { "text": "0 − 1", "note": "top < bottom", "role": "obj" }
+                "tag": "Column triggers in base 2",
+                "lanes": [
+                  {
+                    "label": "Addition · Carry (sum ≥ 2)",
+                    "tone": "blue",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "1 + 1 + 1", "note": "column sum = 3", "role": "subj" },
+                      { "text": "3 ≥ 2", "note": "carry triggered", "role": "aux" }
+                    ]
+                  },
+                  {
+                    "label": "Subtraction · Borrow (top < bottom)",
+                    "tone": "rose",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "0 − 1", "note": "top < bottom", "role": "obj" },
+                      { "text": "borrow 1", "note": "adds +2 in base 2", "role": "aux" }
+                    ]
+                  }
                 ],
                 "why": "In binary, the largest single digit is 1. Any sum of 2 or 3 carries 1; any 0 − 1 borrows 2."
               },
               "after": {
                 "tag": "Result in base 2",
-                "tokens": [
-                  { "text": "write 1, carry 1", "note": "3 = 2 + 1", "role": "verb" },
-                  { "text": "borrow 2 → 2 − 1 = 1", "note": "10₂ − 1 = 1", "role": "verb" },
-                  { "text": "0 that lent → 1", "note": "base − 1", "role": "aux" }
+                "lanes": [
+                  {
+                    "label": "Addition · Carry result",
+                    "tone": "blue",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "3 = 2 + 1", "note": "split by base 2", "role": "subj" },
+                      { "text": "write 1", "note": "column digit", "role": "verb" },
+                      { "text": "carry 1", "note": "to next column", "role": "aux" }
+                    ]
+                  },
+                  {
+                    "label": "Subtraction · Borrow result",
+                    "tone": "rose",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "0 + 2 = 2", "note": "borrowed 2", "role": "obj" },
+                      { "text": "2 − 1 = 1", "note": "write 1", "role": "verb" },
+                      { "text": "neighbor − 1", "note": "lent 1 to us", "role": "aux" }
+                    ]
+                  }
                 ],
                 "why": "A 0 that has already lent 1 borrows 2 and keeps 2 − 1 = <b>1</b>."
               }
             },
             {
               "label": "Octal (base 8)",
-              "goLabel": "Carry / borrow in base 8 ⇄",
-              "backLabel": "← Back to column",
+              "goLabel": "Show base-8 results ⇄",
+              "backLabel": "← Back to column setup",
               "before": {
-                "tag": "Column reaches base 8",
-                "tokens": [
-                  { "text": "7 + 5", "note": "sum = 12", "role": "subj" },
-                  { "text": "12 ≥ 8", "note": "carry triggered", "role": "aux" },
-                  { "text": "4 − 6", "note": "top < bottom", "role": "obj" }
+                "tag": "Column triggers in base 8",
+                "lanes": [
+                  {
+                    "label": "Addition · Carry (sum ≥ 8)",
+                    "tone": "blue",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "7 + 5", "note": "column sum = 12", "role": "subj" },
+                      { "text": "12 ≥ 8", "note": "carry triggered", "role": "aux" }
+                    ]
+                  },
+                  {
+                    "label": "Subtraction · Borrow (top < bottom)",
+                    "tone": "rose",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "4 − 6", "note": "top < bottom", "role": "obj" },
+                      { "text": "borrow 1", "note": "adds +8 in base 8", "role": "aux" }
+                    ]
+                  }
                 ],
                 "why": "In octal, only digits 0–7 exist. A sum of 8 or more carries 1; borrowing adds 8."
               },
               "after": {
                 "tag": "Result in base 8",
-                "tokens": [
-                  { "text": "write 4, carry 1", "note": "12 = 8 + 4", "role": "verb" },
-                  { "text": "4 + 8 = 12 → 12 − 6 = 6", "note": "borrow 1 = 8", "role": "verb" },
-                  { "text": "0 that lent → 7", "note": "base − 1", "role": "aux" }
+                "lanes": [
+                  {
+                    "label": "Addition · Carry result",
+                    "tone": "blue",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "12 = 8 + 4", "note": "split by base 8", "role": "subj" },
+                      { "text": "write 4", "note": "column digit", "role": "verb" },
+                      { "text": "carry 1", "note": "to next column", "role": "aux" }
+                    ]
+                  },
+                  {
+                    "label": "Subtraction · Borrow result",
+                    "tone": "rose",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "4 + 8 = 12", "note": "borrowed 8", "role": "obj" },
+                      { "text": "12 − 6 = 6", "note": "write 6", "role": "verb" },
+                      { "text": "neighbor − 1", "note": "lent 1 to us", "role": "aux" }
+                    ]
+                  }
                 ],
                 "why": "A 0 that has lent borrows 8 and becomes 8 − 1 = <b>7</b> (just as 0 becomes 9 in decimal)."
               }
             },
             {
               "label": "Hex (base 16)",
-              "goLabel": "Carry / borrow in base 16 ⇄",
-              "backLabel": "← Back to column",
+              "goLabel": "Show base-16 results ⇄",
+              "backLabel": "← Back to column setup",
               "before": {
-                "tag": "Column reaches base 16",
-                "tokens": [
-                  { "text": "A(10) + C(12) + 1", "note": "sum = 23", "role": "subj" },
-                  { "text": "23 ≥ 16", "note": "carry triggered", "role": "aux" },
-                  { "text": "4 − 7", "note": "top < bottom", "role": "obj" }
+                "tag": "Column triggers in base 16",
+                "lanes": [
+                  {
+                    "label": "Addition · Carry (sum ≥ 16)",
+                    "tone": "blue",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "A(10) + C(12) + 1", "note": "column sum = 23", "role": "subj" },
+                      { "text": "23 ≥ 16", "note": "carry triggered", "role": "aux" }
+                    ]
+                  },
+                  {
+                    "label": "Subtraction · Borrow (top < bottom)",
+                    "tone": "rose",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "4 − 7", "note": "top < bottom", "role": "obj" },
+                      { "text": "borrow 1", "note": "adds +16 in base 16", "role": "aux" }
+                    ]
+                  }
                 ],
                 "why": "In hexadecimal, convert letters to 10–15 first. A sum of 16 or more carries 1; borrowing adds 16."
               },
               "after": {
                 "tag": "Result in base 16",
-                "tokens": [
-                  { "text": "write 7, carry 1", "note": "23 = 16 + 7", "role": "verb" },
-                  { "text": "4 + 16 = 20 → 20 − 7 = D(13)", "note": "borrow 1 = 16", "role": "verb" },
-                  { "text": "0 that lent → F(15)", "note": "base − 1", "role": "aux" }
+                "lanes": [
+                  {
+                    "label": "Addition · Carry result",
+                    "tone": "blue",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "23 = 16 + 7", "note": "split by base 16", "role": "subj" },
+                      { "text": "write 7", "note": "column digit", "role": "verb" },
+                      { "text": "carry 1", "note": "to next column", "role": "aux" }
+                    ]
+                  },
+                  {
+                    "label": "Subtraction · Borrow result",
+                    "tone": "rose",
+                    "join": "→",
+                    "tokens": [
+                      { "text": "4 + 16 = 20", "note": "borrowed 16", "role": "obj" },
+                      { "text": "20 − 7 = D(13)", "note": "write D", "role": "verb" },
+                      { "text": "neighbor − 1", "note": "lent 1 to us", "role": "aux" }
+                    ]
+                  }
                 ],
                 "why": "A 0 that has lent borrows 16 and becomes 16 − 1 = 15, written as <b>F</b>."
               }
