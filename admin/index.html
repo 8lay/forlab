@@ -174,7 +174,7 @@
     /* ---- forensic screenshot spacing detector */
     .det-card { margin-bottom: 18px; display: grid; gap: 14px; }
     .det-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .det-head > div { flex: 1; min-width: 260px; }
+    .det-head > div { flex: 1; min-width: 0; }
     .det-head p { margin: 4px 0 0; }
     .det-controls { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 1.2fr) auto; gap: 8px; align-items: center; }
     @media (max-width: 780px) { .det-controls { grid-template-columns: 1fr; } }
@@ -194,11 +194,15 @@
     .det-toolbar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text); font-weight: 500; }
     .det-toolbar .btn { padding: 4px 10px; font-size: .8rem; }
     .det-toolbar .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-    .det-stage { position: relative; border: 1px solid var(--line); border-radius: var(--r); background: var(--sunk); overflow: auto; max-height: 520px; display: grid; place-items: center; }
+    .det-crop-hint { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); color: var(--text); font-size: .82rem; }
+    .det-crop-hint > span { flex: 1; min-width: 0; line-height: 1.4; }
+    .det-crop-hint .btn { flex: none; padding: 5px 11px; font-size: .8rem; }
+    .det-stage { position: relative; border: 1px solid var(--line); border-radius: var(--r); background: var(--sunk); overflow: auto; max-height: 520px; display: grid; place-items: center; -webkit-overflow-scrolling: touch; }
+    .det-stage.is-crop { touch-action: none; overscroll-behavior: contain; border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
     .det-canvas-wrap { position: relative; display: inline-block; line-height: 0; max-width: 100%; }
-    .det-canvas-wrap canvas { display: block; max-width: 100%; height: auto; }
-    .det-canvas-wrap canvas.mode-crop { cursor: crosshair; }
-    .det-canvas-wrap canvas.mode-pick { cursor: pointer; }
+    .det-canvas-wrap canvas { display: block; max-width: 100%; height: auto; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; }
+    .det-canvas-wrap canvas.mode-crop { cursor: crosshair; touch-action: none; }
+    .det-canvas-wrap canvas.mode-pick { cursor: pointer; touch-action: pan-y pinch-zoom; }
     .det-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 13px 16px; border-radius: var(--r); border: 1px solid color-mix(in srgb, var(--ok) 40%, var(--line)); background: var(--ok-soft); color: var(--ok); }
     .det-summary.warn { border-color: color-mix(in srgb, #d97706 40%, var(--line)); background: color-mix(in srgb, #d97706 10%, var(--surface)); color: #9a5b00; }
     .det-summary.muted-box { border-color: var(--line); background: var(--sunk); color: var(--muted); }
@@ -382,6 +386,15 @@
       .msg .avatar { display: none; }
       .msg-time { margin-left: 0; width: 100%; }
       .bar .input { max-width: none; }
+      main { padding: 18px 12px 64px; }
+      .card { padding: 14px; }
+      .cards { grid-template-columns: 1fr; }
+      .det-drop { padding: 20px 14px; }
+      .det-drop.compact { flex-direction: column; align-items: flex-start; gap: 2px; }
+      .det-toolbar { padding: 8px 10px; gap: 8px; }
+      .det-toolbar .btn { padding: 7px 11px; font-size: .82rem; min-height: 36px; }
+      .det-stage { max-height: 62dvh; }
+      .det-summary { padding: 12px; }
     }
     /* the Downloads tab */
     .dl-form { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; margin-bottom: 8px; }
@@ -570,8 +583,8 @@
           </div>
 
           <label class="det-drop" id="det-drop">
-            <input id="det-file" type="file" accept="image/png,image/jpeg,image/webp" multiple aria-label="Upload lecture screenshot">
-            <b id="det-drop-title">Drop screenshot(s) here, click to browse, or press Ctrl+V to paste</b>
+            <input id="det-file" type="file" accept="image/*" multiple aria-label="Upload lecture screenshot">
+            <b id="det-drop-title">Tap to choose screenshot(s), drop here, or press Ctrl+V to paste</b>
             <span id="det-drop-sub">Supports PNG, JPG &amp; WebP · Works on Light, Dark, Midnight &amp; Sepia themes · Stack multiple screenshots from the same leak to reach 99.9% certainty</span>
           </label>
 
@@ -579,7 +592,7 @@
 
           <div class="det-toolbar" id="det-toolbar" hidden>
             <div class="det-toolbar-group">
-              <button class="btn" id="det-mode-pick" type="button" aria-pressed="true" title="Click any measured word space on the image to lock or unlock it">Click gap to lock</button>
+              <button class="btn" id="det-mode-pick" type="button" aria-pressed="true" title="Tap or click any measured word space on the image to lock or unlock it">Tap gap to lock</button>
               <button class="btn" id="det-mode-crop" type="button" aria-pressed="false" title="Drag a box around a specific paragraph to analyze only that region">Drag to crop</button>
               <button class="btn" id="det-crop-reset" type="button" hidden>Reset crop</button>
               <button class="btn" id="det-reanalyze" type="button">Re-scan</button>
@@ -588,6 +601,11 @@
               <label><input id="det-show-gaps" type="checkbox" checked> Spacing bars</label>
               <label><input id="det-show-pred" type="checkbox" checked> Suspect marks</label>
             </div>
+          </div>
+
+          <div class="det-crop-hint" id="det-crop-hint" hidden>
+            <span><b>Crop mode:</b> Drag across the image to box a paragraph (page scroll is paused while dragging).</span>
+            <button class="btn" id="det-crop-cancel" type="button">Done</button>
           </div>
 
           <div class="det-stage" id="det-stage" hidden>
@@ -1556,7 +1574,7 @@
     /* Windows hands Print Screen to the page only when the key comes up */
     window.addEventListener("keyup", (e) => { if ((e.key === "PrintScreen" || e.code === "PrintScreen")) onShortcut(e); }, true);
     for (const type of ["copy", "cut"]) document.addEventListener(type, (e) => { if (guarded() && !inField(e.target)) { e.preventDefault(); caught("copy", "Copying from the user directory isn't allowed."); } }, true);
-    document.addEventListener("contextmenu", (e) => { if (guarded() && !inField(e.target)) { e.preventDefault(); caught("menu", "The right-click menu is turned off here."); } }, true);
+    document.addEventListener("contextmenu", (e) => { if (e.target === $("#det-canvas")) { e.preventDefault(); return; } if (guarded() && !inField(e.target)) { e.preventDefault(); caught("menu", "The right-click menu is turned off here."); } }, true);
     document.addEventListener("dragstart", (e) => { if (guarded() && !inField(e.target)) e.preventDefault(); }, true);
     window.addEventListener("beforeprint", () => { if (guarded()) caught("print", "Printing the user directory isn't allowed."); });
 
@@ -1647,6 +1665,7 @@
       const resultsEl = $("#det-results"), rankingEl = $("#det-ranking"), parasEl = $("#det-paras");
       const rankMeta = $("#det-rank-meta"), paraMeta = $("#det-para-meta");
       const modePickBtn = $("#det-mode-pick"), modeCropBtn = $("#det-mode-crop");
+      const cropHintEl = $("#det-crop-hint"), cropCancelBtn = $("#det-crop-cancel");
       const cropResetBtn = $("#det-crop-reset"), reanalyzeBtn = $("#det-reanalyze");
       const showGapsCb = $("#det-show-gaps"), showPredCb = $("#det-show-pred");
 
@@ -1657,6 +1676,7 @@
       let selectedUser = null;
       let mode = "pick"; /* "pick" | "crop" */
       let dragState = null;
+      let tapState = null;
 
       subSel.innerHTML = SUBJECTS.map((x) => `<option value="${x.id}">${x.name}</option>`).join("");
       function fillLectures() {
@@ -1781,13 +1801,18 @@
 
       function setMode(next) {
         mode = next;
+        dragState = null;
+        tapState = null;
         modePickBtn.setAttribute("aria-pressed", String(mode === "pick"));
         modeCropBtn.setAttribute("aria-pressed", String(mode === "crop"));
         canvasEl.classList.toggle("mode-pick", mode === "pick");
         canvasEl.classList.toggle("mode-crop", mode === "crop");
+        stageEl.classList.toggle("is-crop", mode === "crop");
+        cropHintEl.hidden = !(mode === "crop" && sessions.length > 0);
       }
       modePickBtn.addEventListener("click", () => setMode("pick"));
-      modeCropBtn.addEventListener("click", () => setMode("crop"));
+      modeCropBtn.addEventListener("click", () => setMode(mode === "crop" ? "pick" : "crop"));
+      cropCancelBtn.addEventListener("click", () => setMode("pick"));
       cropResetBtn.addEventListener("click", () => {
         const s = activeSession();
         if (!s) return;
@@ -1803,6 +1828,7 @@
         activeId = null;
         selectedUser = null;
         fileInput.value = "";
+        setMode("pick");
         renderAll();
       });
 
@@ -1834,32 +1860,39 @@
         }
       });
 
-      function canvasCoords(ev) {
+      function canvasCoords(clientX, clientY) {
         const r = canvasEl.getBoundingClientRect();
+        const scaleX = canvasEl.width / Math.max(1, r.width);
+        const scaleY = canvasEl.height / Math.max(1, r.height);
         return {
-          x: (ev.clientX - r.left) * (canvasEl.width / Math.max(1, r.width)),
-          y: (ev.clientY - r.top) * (canvasEl.height / Math.max(1, r.height))
+          x: Math.max(0, Math.min(canvasEl.width, (clientX - r.left) * scaleX)),
+          y: Math.max(0, Math.min(canvasEl.height, (clientY - r.top) * scaleY)),
+          scale: Math.max(scaleX, scaleY)
         };
       }
 
-      canvasEl.addEventListener("pointerdown", (ev) => {
+      /* Prevent iOS Safari / Android Chrome from hijacking single-finger crop drags as scroll */
+      function preventCropScroll(ev) {
+        if (mode === "crop" && ev.touches && ev.touches.length === 1) {
+          ev.preventDefault();
+        }
+      }
+      canvasEl.addEventListener("touchstart", preventCropScroll, { passive: false });
+      canvasEl.addEventListener("touchmove", preventCropScroll, { passive: false });
+
+      function lockGapAt(pt, isTouch) {
         const s = activeSession();
         if (!s) return;
-        const pt = canvasCoords(ev);
-        if (mode === "crop") {
-          dragState = { x0: pt.x, y0: pt.y, x1: pt.x, y1: pt.y };
-          canvasEl.setPointerCapture(ev.pointerId);
-          drawCanvas();
-          return;
-        }
-        /* Click-to-lock gap mode: find nearest measured word space in any matched paragraph */
         const paras = (s.analysis && s.analysis.paragraphs) || [];
-        let bestP = null, bestG = null, bestDist = 28;
+        const scale = pt.scale || 1;
+        let bestP = null, bestG = null;
+        let bestDist = isTouch ? Math.max(28, 24 * scale) : Math.max(28, 16 * scale);
         for (const p of paras) {
           for (const g of p.visibleGaps) {
             const cx = g.x + g.w * 0.5, cy = g.y + g.h * 0.5;
             const d = Math.hypot(pt.x - cx, pt.y - cy);
-            if (d < bestDist && Math.abs(pt.y - cy) <= Math.max(18, g.h * 0.9)) {
+            const maxY = isTouch ? Math.max(18, g.h * 0.95, 22 * scale) : Math.max(18, g.h * 0.9, 14 * scale);
+            if (d < bestDist && Math.abs(pt.y - cy) <= maxY) {
               bestDist = d; bestP = p; bestG = g;
             }
           }
@@ -1869,24 +1902,21 @@
           bestP.enabled = true;
           renderAll();
         }
-      });
+      }
 
-      canvasEl.addEventListener("pointermove", (ev) => {
+      function finishCrop(ev, cancelled) {
         if (!dragState) return;
-        const pt = canvasCoords(ev);
-        dragState.x1 = pt.x; dragState.y1 = pt.y;
-        drawCanvas();
-      });
-
-      canvasEl.addEventListener("pointerup", () => {
-        if (!dragState) return;
+        if (ev && ev.pointerId != null && dragState.pointerId !== ev.pointerId) return;
+        if (ev && ev.pointerId != null) {
+          try { if (canvasEl.hasPointerCapture(ev.pointerId)) canvasEl.releasePointerCapture(ev.pointerId); } catch (_) {}
+        }
         const s = activeSession();
         const x = Math.min(dragState.x0, dragState.x1);
         const y = Math.min(dragState.y0, dragState.y1);
         const w = Math.abs(dragState.x1 - dragState.x0);
         const h = Math.abs(dragState.y1 - dragState.y0);
         dragState = null;
-        if (s && w >= 60 && h >= 18) {
+        if (!cancelled && s && w >= 28 && h >= 14) {
           s.cropRect = { x, y, w, h };
           analyzeOne(s);
           setMode("pick");
@@ -1894,6 +1924,57 @@
         } else {
           drawCanvas();
         }
+      }
+
+      canvasEl.addEventListener("pointerdown", (ev) => {
+        const s = activeSession();
+        if (!s) return;
+        if (ev.pointerType === "mouse" && ev.button !== 0) return;
+        const pt = canvasCoords(ev.clientX, ev.clientY);
+        if (mode === "crop") {
+          if (dragState) return;
+          ev.preventDefault();
+          dragState = { pointerId: ev.pointerId, x0: pt.x, y0: pt.y, x1: pt.x, y1: pt.y };
+          try { canvasEl.setPointerCapture(ev.pointerId); } catch (_) {}
+          drawCanvas();
+          return;
+        }
+        /* Tap-to-lock gap mode: commit on pointerup only if the user didn't scroll */
+        tapState = { pointerId: ev.pointerId, clientX: ev.clientX, clientY: ev.clientY, pointerType: ev.pointerType };
+      });
+
+      canvasEl.addEventListener("pointermove", (ev) => {
+        if (!dragState || dragState.pointerId !== ev.pointerId) return;
+        ev.preventDefault();
+        const pt = canvasCoords(ev.clientX, ev.clientY);
+        dragState.x1 = pt.x; dragState.y1 = pt.y;
+        drawCanvas();
+      });
+
+      canvasEl.addEventListener("pointerup", (ev) => {
+        if (dragState && dragState.pointerId === ev.pointerId) {
+          const pt = canvasCoords(ev.clientX, ev.clientY);
+          dragState.x1 = pt.x; dragState.y1 = pt.y;
+          finishCrop(ev, false);
+          return;
+        }
+        if (tapState && tapState.pointerId === ev.pointerId) {
+          const moved = Math.hypot(ev.clientX - tapState.clientX, ev.clientY - tapState.clientY);
+          const isTouch = tapState.pointerType === "touch";
+          tapState = null;
+          if (moved <= 10) {
+            lockGapAt(canvasCoords(ev.clientX, ev.clientY), isTouch);
+          }
+        }
+      });
+
+      canvasEl.addEventListener("pointercancel", (ev) => {
+        if (tapState && tapState.pointerId === ev.pointerId) tapState = null;
+        if (dragState && dragState.pointerId === ev.pointerId) finishCrop(ev, false);
+      });
+
+      canvasEl.addEventListener("lostpointercapture", (ev) => {
+        if (dragState && dragState.pointerId === ev.pointerId) finishCrop(ev, false);
       });
 
       function drawCanvas() {
@@ -2012,11 +2093,28 @@
           const w = Math.abs(dragState.x1 - dragState.x0);
           const h = Math.abs(dragState.y1 - dragState.y0);
           ctx.save();
-          ctx.fillStyle = "rgba(37, 99, 235, 0.16)";
+          ctx.fillStyle = "rgba(10, 14, 25, 0.38)";
+          ctx.fillRect(0, 0, canvasEl.width, y);
+          ctx.fillRect(0, y + h, canvasEl.width, canvasEl.height - y - h);
+          ctx.fillRect(0, y, x, h);
+          ctx.fillRect(x + w, y, canvasEl.width - x - w, h);
+          ctx.fillStyle = "rgba(37, 99, 235, 0.14)";
           ctx.strokeStyle = "#2563eb";
-          ctx.lineWidth = Math.max(2, lw * 1.4);
+          ctx.lineWidth = Math.max(2, lw * 1.6);
           ctx.fillRect(x, y, w, h);
           ctx.strokeRect(x, y, w, h);
+          /* High-contrast corner brackets so selection edges stay clear around a fingertip */
+          const arm = Math.min(18, Math.max(8, canvasEl.width / 45), w * 0.35, h * 0.35);
+          if (arm >= 4) {
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = Math.max(3, lw * 2.2);
+            ctx.beginPath();
+            ctx.moveTo(x, y + arm); ctx.lineTo(x, y); ctx.lineTo(x + arm, y);
+            ctx.moveTo(x + w - arm, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + arm);
+            ctx.moveTo(x, y + h - arm); ctx.lineTo(x, y + h); ctx.lineTo(x + arm, y + h);
+            ctx.moveTo(x + w - arm, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - arm);
+            ctx.stroke();
+          }
           ctx.restore();
         }
       }
@@ -2048,13 +2146,14 @@
         clearBtn.hidden = !has;
         tabsEl.hidden = !has;
         toolbarEl.hidden = !has;
+        cropHintEl.hidden = !(has && mode === "crop");
         stageEl.hidden = !has;
         summaryEl.hidden = !has;
         resultsEl.hidden = !has;
         dropZone.classList.toggle("compact", has);
         $("#det-drop-title").textContent = has
-          ? "Add another screenshot from the same leak (or press Ctrl+V)"
-          : "Drop screenshot(s) here, click to browse, or press Ctrl+V to paste";
+          ? "Tap to add another screenshot from the same leak"
+          : "Tap to choose screenshot(s), drop here, or press Ctrl+V to paste";
         $("#det-drop-sub").textContent = has
           ? "Combines spacing evidence across all uploaded screenshots"
           : "Supports PNG, JPG & WebP · Works on Light, Dark, Midnight & Sepia themes · Stack multiple screenshots from the same leak to reach 99.9% certainty";
