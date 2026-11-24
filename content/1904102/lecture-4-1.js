@@ -31,56 +31,6 @@ window.LECTURE = {
   },
   "scenes": [
     {
-      "extra": true,
-      "nav": "Warm-up",
-      "kicker": "Warm-up",
-      "title": "Numbers you see in computing",
-      "blocks": [
-        {
-          "t": "callout",
-          "tone": "todo",
-          "title": "What to do",
-          "steps": [
-            "Look at the five examples.",
-            "Where would you see each one?",
-            "Which ones are <b>not</b> normal decimal numbers? How do you know?"
-          ],
-          "foot": "<b>Expected output:</b> a place and a guess for each example. Guess first, then tap to check."
-        },
-        {
-          "t": "reveal",
-          "style": "msg",
-          "cta": "Which system?",
-          "items": [
-            {
-              "q": "#1F4E79 (in a web page's style sheet)",
-              "a": "<b>Hexadecimal</b> — a colour code. The # sign and the letters (F, E) show that it is hex."
-            },
-            {
-              "q": "192.168.1.10 (on a Wi-Fi router label)",
-              "a": "<b>Decimal</b> — an address made of four decimal numbers separated by dots. It uses only the digits 0–9."
-            },
-            {
-              "q": "chmod 755 (in a Linux terminal)",
-              "a": "<b>Octal</b> — a file-permission code in Linux. Octal uses only the digits 0–7."
-            },
-            {
-              "q": "01001000 01101001 (in a textbook)",
-              "a": "<b>Binary</b> — only the digits 0 and 1, in groups of eight bits."
-            },
-            {
-              "q": "0x7FFF (in C or Python code)",
-              "a": "<b>Hexadecimal</b> — the prefix 0x in code means hex."
-            }
-          ]
-        },
-        {
-          "t": "p",
-          "html": "<small><i>The slide gives the examples only; these answers follow the rules taught later in this lecture.</i></small>"
-        }
-      ]
-    },
-    {
       "nav": "Key terms",
       "kicker": "Vocabulary",
       "title": "Key terms for number systems",
@@ -275,70 +225,125 @@ window.LECTURE = {
       ]
     },
     {
+      "nav": "Numbers in computing",
+      "kicker": "Real examples",
+      "title": "Numbers you see in computing",
+      "blocks": [
+        {
+          "t": "callout",
+          "tone": "todo",
+          "title": "What to do",
+          "steps": [
+            "Look at the five examples.",
+            "Where would you see each one?",
+            "Which ones are <b>not</b> normal decimal numbers? How do you know?"
+          ],
+          "foot": "<b>Expected output:</b> a place and a guess for each example. Guess first, then tap to check."
+        },
+        {
+          "t": "p",
+          "html": "Each number below appears just as it would on the screen or on paper. Guess the system first, then check: the answer shows the digits that give it away, and a live tool to try."
+        },
+        {
+          "t": "wild",
+          "items": [
+            {
+              "kind": "css",
+              "value": "#1F4E79",
+              "where": "In a web page's style sheet",
+              "answer": "hex",
+              "a": "<b>Hexadecimal</b> — a colour code. The # sign and the letters (F, E) show that it is hex."
+            },
+            {
+              "kind": "router",
+              "value": "192.168.1.10",
+              "where": "On a Wi-Fi router label",
+              "answer": "dec",
+              "a": "<b>Decimal</b> — an address made of four decimal numbers separated by dots. It uses only the digits 0–9."
+            },
+            {
+              "kind": "terminal",
+              "value": "chmod 755",
+              "where": "In a Linux terminal",
+              "answer": "oct",
+              "a": "<b>Octal</b> — a file-permission code in Linux. Octal uses only the digits 0–7."
+            },
+            {
+              "kind": "book",
+              "value": "01001000 01101001",
+              "where": "In a textbook",
+              "answer": "bin",
+              "a": "<b>Binary</b> — only the digits 0 and 1, in groups of eight bits."
+            },
+            {
+              "kind": "code",
+              "value": "0x7FFF",
+              "where": "In C or Python code",
+              "answer": "hex",
+              "a": "<b>Hexadecimal</b> — the prefix 0x in code means hex."
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "html": "<small><i>The slide gives the examples only; the answers follow the rules taught in this lecture.</i></small>"
+        }
+      ]
+    },
+    {
       "nav": "Place value",
       "kicker": "What each position is worth",
       "title": "Place value",
       "blocks": [
         {
-          "t": "sub",
-          "html": "Decimal (base 10): 352"
+          "t": "p",
+          "html": "Press <b>Play</b> (or <b>Next step</b>) to see how each digit gets its value: count the positions, find the place values, multiply, then add."
+        },
+        {
+          "t": "placewalk",
+          "items": [
+            {
+              "base": 10,
+              "value": "352",
+              "label": "Decimal (base 10)"
+            },
+            {
+              "base": 2,
+              "value": "1011",
+              "label": "Binary (base 2)"
+            },
+            {
+              "base": 16,
+              "value": "2F",
+              "label": "Hex (base 16)"
+            }
+          ]
         },
         {
           "t": "table",
           "plain": true,
           "head": [
-            "10²",
-            "10¹",
-            "10⁰"
+            "Number",
+            "Digit × place value",
+            "Value"
           ],
           "rows": [
             [
-              "100",
-              "10",
-              "1"
+              "352 (decimal)",
+              "3 × 100 + 5 × 10 + 2 × 1",
+              "<b>352</b>"
             ],
             [
-              "<b>3</b>",
-              "<b>5</b>",
-              "<b>2</b>"
-            ]
-          ]
-        },
-        {
-          "t": "p",
-          "html": "3 × 100 + 5 × 10 + 2 × 1 = <b>352</b>"
-        },
-        {
-          "t": "sub",
-          "html": "Binary (base 2): 1011"
-        },
-        {
-          "t": "table",
-          "plain": true,
-          "head": [
-            "2³",
-            "2²",
-            "2¹",
-            "2⁰"
-          ],
-          "rows": [
-            [
-              "8",
-              "4",
-              "2",
-              "1"
+              "1011 (binary)",
+              "1 × 8 + 0 × 4 + 1 × 2 + 1 × 1",
+              "<b>11</b> in decimal"
             ],
             [
-              "<b>1</b>",
-              "<b>0</b>",
-              "<b>1</b>",
-              "<b>1</b>"
+              "2F (hex)",
+              "2 × 16 + 15 × 1",
+              "<b>47</b> in decimal"
             ]
           ]
-        },
-        {
-          "t": "p",
-          "html": "1 × 8 + 0 × 4 + 1 × 2 + 1 × 1 = <b>11</b> in decimal"
         },
         {
           "t": "callout",
