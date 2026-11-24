@@ -83,7 +83,14 @@ try {
   assert.equal((await req("POST", "/api/lectures/1904102/1.1/study-notes", "student-free", { s: 0, q: "CPU", n: 0, t: "Note" })).status, 403);
 
   // 3. Validation checks for admin
-  assert.equal((await req("POST", "/api/lectures/1904102/1.1/study-notes", "admin-tok", { s: 0, q: "CPU", n: 0, t: "   " })).status, 400);
+  assert.equal((await req("POST", "/api/lectures/1904102/1.1/study-notes", "admin-tok", { s: 0, q: "   ", n: 0, t: "Note" })).status, 400);
+  assert.equal((await req("POST", "/api/lectures/1904102/1.1/study-notes", "admin-tok", { s: 0, q: "CPU", n: 0, t: "x".repeat(1001) })).status, 400);
+  // an empty note is a highlight for all students
+  const hl = await req("POST", "/api/lectures/1904102/1.1/study-notes", "admin-tok", { s: 0, q: "CPU", n: 0, t: "   " });
+  assert.equal(hl.status, 201);
+  const hlNote = (await hl.json()).note;
+  assert.equal(hlNote.t, "");
+  assert.equal((await req("DELETE", "/api/lectures/1904102/1.1/study-notes/" + hlNote.id, "admin-tok")).status, 200);
   assert.equal((await req("POST", "/api/lectures/1904102/9.9/study-notes", "admin-tok", { s: 0, q: "CPU", n: 0, t: "Note" })).status, 404);
 
   // 4. Admin creates a universal study note -> student sees it immediately
