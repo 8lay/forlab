@@ -133,6 +133,7 @@ Each block is `{ t: "<type>", … }`. Copy a real one from the lecture named in 
 | `table` | `head: [..]`, `rows: [[..]]`, `plain?` | 1.1 |
 | `callout` | `tone` (`tip warn info teacher todo guide plus`), `title?`, `html?` \| `steps?` \| `list?`, `foot?`, `icon?` | 1.1 |
 | `reading` | `label`, `paras: ["…"]`: a reading text | 1.1 |
+| `video` | `src` (an .mp4 address), `title?`, `caption?`, `poster?`: a 16:9 video with its own controls, protected (no download or picture-in-picture, no right-click, paused and covered when the reader leaves the tab) and watermarked with the reader's name | 4.1 |
 | `glossary` | `note`, `items: [{ term, cls, def, ex, ar }]`: with *Test yourself* | 1.1 |
 
 ### Practice

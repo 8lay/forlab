@@ -729,6 +729,11 @@ window.LECTURE = {
           ]
         },
         {
+          "t": "video",
+          "src": "https://pub-798a288241234a42babe6126dd768134.r2.dev/explaining-numeric-systems.mp4",
+          "title": "Explaining numeric systems"
+        },
+        {
           "t": "p",
           "plus": true,
           "html": "Try it: paragraph 3 says that 200 is <b>11001000</b> in binary, which is <b>C8</b> in hex. Type 200, then any number up to 255."
