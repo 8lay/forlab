@@ -26,7 +26,8 @@ accounts, roles, strikes, admin, payments, voice, study notes, and the **lecture
 - `node tools/new-lecture.mjs 5.3 "Short" "Full title"`: starts a lecture (see the `add-lecture` skill).
 - Local API for browser tests: `env PORT=3999 VOICE_FAKE=1 node docs/session/dev/fake-api.mjs 3999` (run it in
   the background). It serves the content from `content/` and fakes the voice. More in HANDOFF, "Local testing".
-- `theme.js` must be **byte-identical** to `../forlab-interactive/theme.js`. Change both and ship both.
+- `theme.js` must be **byte-identical** to `../forlab-interactive/theme.js`. Change both and ship both. The same goes for
+  `ar-hints.js` (AR Hints: Arabic meanings above English terms) and `dictionary.js` (its terms).
 - The project hooks in `.claude/settings.json` run the content check after an edit to a lecture file, run
   `node --check` after an edit to the API or tools, warn when `theme.js` stops matching, and refuse edits to `.env`
   files and `package-lock.json`.

@@ -141,8 +141,9 @@ export function registerLectureRoutes(app, {
       if (!quote || quote.length > 400) {
         return res.status(400).json({ error: "Selected text must be between 1 and 400 characters." });
       }
-      if (!text || text.length > 1000) {
-        return res.status(400).json({ error: "Study note must be between 1 and 1,000 characters." });
+      /* an empty note is a highlight for all students, with nothing to read */
+      if (text.length > 1000) {
+        return res.status(400).json({ error: "A study note can be at most 1,000 characters." });
       }
 
       const now = Date.now();
@@ -178,8 +179,9 @@ export function registerLectureRoutes(app, {
       if (!id || id.length > 64) return res.status(400).json({ error: "Invalid note ID." });
 
       const text = typeof req.body?.t === "string" ? req.body.t.trim() : "";
-      if (!text || text.length > 1000) {
-        return res.status(400).json({ error: "Study note must be between 1 and 1,000 characters." });
+      /* an empty note is a highlight for all students, with nothing to read */
+      if (text.length > 1000) {
+        return res.status(400).json({ error: "A study note can be at most 1,000 characters." });
       }
 
       const col = await studyNotesCol();

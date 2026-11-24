@@ -512,8 +512,8 @@ window.LECTURE = {
               "parts": [
                 [
                   "oct",
-                  "prefix",
-                  "eight"
+                  "root",
+                  "eight (Latin <i>octo</i>; the same root as <i>oct-</i>)"
                 ],
                 [
                   "al",
@@ -1218,6 +1218,18 @@ window.LECTURE = {
       ],
       "answer": 0,
       "why": "3 × 16 + C (12) = 48 + 12 = 60. 48 forgets the C.",
+      "topic": "place value"
+    },
+    {
+      "q": "What is the MSB value of 0xF15, given that it has a fixed data width (4 bits for each hex digit)?",
+      "options": [
+        "1, with place value 2¹¹ = 2048",
+        "0, because 0x starts with a zero",
+        "F, with place value 16² = 256",
+        "1, with place value 2⁸ = 256"
+      ],
+      "answer": 0,
+      "why": "Fixed width: 3 hex digits × 4 bits = 12 bits. F15 = 1111 0001 0101, so the MSB (the leftmost bit) is 1. Counting positions from 0 on the right, it is position 11: 2¹¹ = 2048. The 0x prefix only says “hex”; it is not a digit.",
       "topic": "place value"
     },
     {
