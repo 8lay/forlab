@@ -469,74 +469,61 @@
       margin-top: 26px;
     }
 
-    /* Live Interactive 4-Bit Binary Mini-Lab */
-    .mini-lab {
-      position: relative;
-      padding: 20px;
-      border-radius: 20px;
-      background: rgba(10, 15, 30, .22);
-      border: 1px solid color-mix(in srgb, var(--stage-ink) 20%, transparent);
+    /* ---- Hero: open layout on the page background, illustration on the right ---- */
+    .stage {
+      background: transparent;
+      color: var(--t-text, var(--ink));
+      box-shadow: none;
+      border-radius: 0;
+      overflow: visible;
+      padding: clamp(18px, 3vw, 40px) 0 clamp(10px, 2vw, 24px);
     }
-    .ml-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      font: 600 .72rem/1.3 var(--mono);
-      letter-spacing: .04em;
-      text-transform: uppercase;
-      opacity: .86;
+    .stage::before { display: none; }
+    .stage-meta { opacity: 1; font: 600 .72rem/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--t-muted, var(--muted)); }
+    .sm-l { display: inline-flex; align-items: center; gap: 10px; }
+    .sm-l i { width: 9px; height: 9px; border-radius: 50%; background: var(--stage-spark); box-shadow: 0 0 0 4px color-mix(in srgb, var(--stage-spark) 18%, transparent); }
+    .sm-r b { font-weight: 400; margin: 0 .45em; opacity: .55; }
+    .stage h1 { color: var(--t-text, var(--ink)); font-weight: 650; letter-spacing: -.04em; }
+    .hw.is-home { color: var(--t-accent-text, var(--accent-ink, var(--blue))); }
+    .stage-copy { color: var(--t-muted, var(--muted)); opacity: 1; }
+    .pill.on-stage { background: var(--t-accent, var(--accent, var(--blue))); color: var(--t-on-accent, var(--on-accent)); border-color: transparent; border-radius: 10px; padding-inline: 22px; box-shadow: 0 10px 24px color-mix(in srgb, var(--t-accent, var(--accent, var(--blue))) 28%, transparent); }
+    .pill.on-stage:hover { box-shadow: 0 14px 30px color-mix(in srgb, var(--t-accent, var(--accent, var(--blue))) 36%, transparent); }
+    .pill.stage-ghost { background: transparent; border-color: transparent; color: var(--t-text, var(--ink)); padding-inline: 14px; }
+    .pill.stage-ghost:hover { background: color-mix(in srgb, var(--t-text, var(--ink)) 6%, transparent); }
+    .hero-art { position: relative; width: 100%; max-width: 520px; justify-self: end; }
+    .hero-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .ha-blob { fill: color-mix(in srgb, var(--t-accent, var(--accent, var(--blue))) 9%, transparent); }
+    .ha-ring { fill: none; stroke: color-mix(in srgb, var(--t-accent, var(--accent, var(--blue))) 30%, transparent); stroke-width: 1.6; stroke-dasharray: 2 8; stroke-linecap: round; animation: ha-spin 60s linear infinite; transform-origin: 292px 222px; }
+    .ha-dots circle { fill: color-mix(in srgb, var(--t-accent, var(--accent, var(--blue))) 35%, transparent); }
+    .ha-sheet { fill: var(--t-surface, var(--card)); stroke: color-mix(in srgb, var(--t-text, var(--ink)) 16%, transparent); stroke-width: 1.4; filter: drop-shadow(0 14px 22px rgba(15, 23, 42, .08)); }
+    html[data-themed="dark"] .ha-sheet, html[data-themed="midnight"] .ha-sheet { filter: drop-shadow(0 14px 24px rgba(0, 0, 0, .35)); }
+    .ha-card { animation: ha-float 7s var(--ease) infinite; }
+    .ha-c2 { animation-delay: -2.3s; } .ha-c3 { animation-delay: -4.6s; }
+    .ha-sw { cursor: pointer; }
+    .ha-track { fill: var(--t-surface, var(--card)); stroke: color-mix(in srgb, var(--t-text, var(--ink)) 28%, transparent); stroke-width: 1.6; transition: fill .35s var(--ease), stroke .35s; }
+    .ha-knob { fill: color-mix(in srgb, var(--t-text, var(--ink)) 22%, var(--t-surface, var(--card))); transition: transform .45s var(--spring), fill .35s; }
+    .ha-sw.on .ha-track { fill: var(--t-accent, var(--accent, var(--blue))); stroke: var(--t-accent, var(--accent, var(--blue))); }
+    .ha-sw.on .ha-knob { fill: var(--t-on-accent, #fff); transform: translateX(26px); }
+    .ha-bar { fill: color-mix(in srgb, var(--t-text, var(--ink)) 12%, transparent); }
+    .ha-wire { fill: none; stroke: color-mix(in srgb, var(--t-accent, var(--accent, var(--blue))) 55%, transparent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .ha-node { fill: var(--t-surface, var(--card)); stroke: var(--t-accent, var(--accent, var(--blue))); stroke-width: 2.2; }
+    .ha-dia { fill: var(--stage-spark); }
+    .ha-token { fill: var(--stage-spark); }
+    .ha-check { fill: none; stroke: var(--t-accent, var(--accent, var(--blue))); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 110; stroke-dashoffset: 110; animation: ha-draw 5s var(--ease) infinite; }
+    .ha-star { fill: var(--stage-spark); transform-origin: 308px 284px; animation: ha-twinkle 2.6s ease-in-out infinite; }
+    @keyframes ha-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes ha-spin { to { transform: rotate(360deg); } }
+    @keyframes ha-draw { 0% { stroke-dashoffset: 110; opacity: 1; } 20%, 88% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+    @keyframes ha-twinkle { 0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; } 50% { transform: scale(.7) rotate(25deg); opacity: .65; } }
+    @media (prefers-reduced-motion: reduce) {
+      .ha-card, .ha-ring, .ha-star { animation: none; }
+      .ha-check { animation: none; stroke-dashoffset: 0; }
+      .ha-token { display: none; }
     }
-    .ml-live { display: inline-flex; align-items: center; gap: 7px; }
-    .ml-live i {
-      width: 9px;
-      height: 5px;
-      border-radius: 999px;
-      background: var(--stage-spark);
-      transform: rotate(-22deg);
-      display: inline-block;
+    @media (max-width: 860px) {
+      .hero-art { justify-self: center; max-width: 420px; margin-top: 8px; }
     }
-    .ml-bits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
-    .ml-bit {
-      appearance: none;
-      border: 1px solid color-mix(in srgb, var(--stage-ink) 24%, transparent);
-      border-radius: 13px;
-      background: color-mix(in srgb, var(--stage-ink) 8%, transparent);
-      color: var(--stage-ink);
-      padding: 12px 6px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-family: var(--mono);
-      transition: transform .22s var(--spring), background .18s, border-color .18s, color .18s;
-    }
-    .ml-bit:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--stage-ink) 15%, transparent); }
-    .ml-bit:active { transform: scale(.94); }
-    .ml-bit b { font-size: 1.38rem; line-height: 1.1; }
-    .ml-bit span { font-size: .7rem; opacity: .72; }
-    .ml-bit.on {
-      background: #ffffff;
-      color: #0f172a;
-      border-color: #ffffff;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, .16);
-    }
-    .ml-bit.on span { opacity: .66; }
-    .ml-out {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid color-mix(in srgb, var(--stage-ink) 16%, transparent);
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-      font-family: var(--mono);
-    }
-    .ml-out small { font-size: .78rem; opacity: .78; }
-    .ml-out strong { font-size: 1.4rem; letter-spacing: -.02em; transition: transform .22s var(--spring); display: inline-block; }
-    .ml-out strong.bump { transform: scale(1.14); }
+
 
     /* =========================================================================
        PURE-VECTOR ZOOMING SMALL TILE + KINETIC STUDIO SHOWCASE (#showcase)
@@ -1200,8 +1187,8 @@
     <section class="wrap hero-sec">
       <div class="stage" id="heroStage">
         <div class="stage-meta">
-          <span>Interactive learning studio</span>
-          <span>Visual · Tactile · Self-paced</span>
+          <span class="sm-l"><i aria-hidden="true"></i>Interactive learning studio</span>
+          <span class="sm-r">Visual <b>/</b> Tactile <b>/</b> Self-paced</span>
         </div>
 
         <div class="stage-grid">
@@ -1224,21 +1211,40 @@
             </div>
           </div>
 
-          <div class="mini-lab" aria-label="Try flipping binary bits">
-            <div class="ml-head">
-              <span class="ml-live"><i></i> Try it right here · 4-bit binary</span>
-              <span id="mlBin">0101₂</span>
-            </div>
-            <div class="ml-bits" id="mlBits">
-              <button type="button" class="ml-bit" data-v="8" aria-pressed="false"><b>0</b><span>8</span></button>
-              <button type="button" class="ml-bit on" data-v="4" aria-pressed="true"><b>1</b><span>4</span></button>
-              <button type="button" class="ml-bit" data-v="2" aria-pressed="false"><b>0</b><span>2</span></button>
-              <button type="button" class="ml-bit on" data-v="1" aria-pressed="true"><b>1</b><span>1</span></button>
-            </div>
-            <div class="ml-out">
-              <small id="mlSum">4 + 1</small>
-              <strong id="mlDec">= 5</strong>
-            </div>
+          <div class="hero-art" id="heroArt" aria-hidden="true">
+            <svg viewBox="0 0 520 440" focusable="false">
+              <circle class="ha-blob" cx="300" cy="215" r="165"/>
+              <circle class="ha-ring" cx="292" cy="222" r="196"/>
+              <g class="ha-dots" transform="translate(452 58)"><circle cx="0" cy="0" r="2.4"/><circle cx="14" cy="0" r="2.4"/><circle cx="28" cy="0" r="2.4"/><circle cx="0" cy="14" r="2.4"/><circle cx="14" cy="14" r="2.4"/><circle cx="28" cy="14" r="2.4"/><circle cx="0" cy="28" r="2.4"/><circle cx="14" cy="28" r="2.4"/><circle cx="28" cy="28" r="2.4"/></g>
+              <g class="ha-dots" transform="translate(70 330)"><circle cx="0" cy="0" r="2.4"/><circle cx="14" cy="0" r="2.4"/><circle cx="28" cy="0" r="2.4"/><circle cx="0" cy="14" r="2.4"/><circle cx="14" cy="14" r="2.4"/><circle cx="28" cy="14" r="2.4"/></g>
+              <!-- switches -->
+              <g class="ha-card ha-c1"><g transform="rotate(-7 165 135)">
+                <rect class="ha-sheet" x="44" y="78" width="250" height="118" rx="14"/>
+                <g class="ha-sw on" data-x="74" transform="translate(74 112)"><rect class="ha-track" width="54" height="28" rx="14"/><circle class="ha-knob" cx="14" cy="14" r="10"/></g>
+                <g class="ha-sw" transform="translate(136 112)"><rect class="ha-track" width="54" height="28" rx="14"/><circle class="ha-knob" cx="14" cy="14" r="10"/></g>
+                <g class="ha-sw on" transform="translate(74 150)"><rect class="ha-track" width="54" height="28" rx="14"/><circle class="ha-knob" cx="14" cy="14" r="10"/></g>
+                <g class="ha-sw" transform="translate(136 150)"><rect class="ha-track" width="54" height="28" rx="14"/><circle class="ha-knob" cx="14" cy="14" r="10"/></g>
+                <rect class="ha-bar" x="210" y="118" width="60" height="7" rx="3.5"/><rect class="ha-bar" x="210" y="156" width="44" height="7" rx="3.5"/>
+              </g></g>
+              <!-- flowchart -->
+              <g class="ha-card ha-c2"><g transform="rotate(4 395 225)">
+                <rect class="ha-sheet" x="302" y="106" width="190" height="236" rx="14"/>
+                <path class="ha-wire" d="M397 148v28M397 214v14M397 228h-44v26M397 228h44v26M353 282v18h44M441 282v18h-44M397 300v8"/>
+                <circle class="ha-node" cx="397" cy="136" r="12"/>
+                <rect class="ha-dia" x="383" y="181" width="28" height="28" rx="3" transform="rotate(45 397 195)"/>
+                <rect class="ha-node" x="331" y="254" width="44" height="28" rx="6"/>
+                <rect class="ha-node" x="419" y="254" width="44" height="28" rx="6"/>
+                <circle class="ha-node" cx="397" cy="320" r="12"/>
+                <circle class="ha-token" r="5"><animateMotion dur="4.8s" repeatCount="indefinite" path="M397 148v28 M397 214v14h44v26M441 282v18h-44v8"/></circle>
+              </g></g>
+              <!-- check -->
+              <g class="ha-card ha-c3"><g transform="rotate(-4 245 320)">
+                <rect class="ha-sheet" x="150" y="252" width="196" height="132" rx="14"/>
+                <path class="ha-check" d="M212 318l22 22 42-48"/>
+                <path class="ha-star" d="M308 270l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+              </g></g>
+            </svg>
+          </div>
           </div>
         </div>
       </div>
@@ -1918,6 +1924,24 @@
       window.addEventListener("forlab:xp", paintState);
       window.addEventListener("forlab:progress", paintState);
       window.addEventListener("forlab:account", paintState);
+    })();
+
+    /* ---- Hero illustration: the switches flip now and then, and when tapped ---- */
+    (function () {
+      var art = document.getElementById("heroArt");
+      if (!art) return;
+      var sws = art.querySelectorAll(".ha-sw");
+      art.addEventListener("click", function (e) {
+        var sw = e.target.closest ? e.target.closest(".ha-sw") : null;
+        if (sw) sw.classList.toggle("on");
+      });
+      if (REDUCED || !sws.length) return;
+      var k = 0;
+      setInterval(function () {
+        if (document.hidden) return;
+        sws[k % sws.length].classList.toggle("on");
+        k += 3;
+      }, 1600);
     })();
 
     /* ---- 8. Interactive Mini-Labs ---- */
