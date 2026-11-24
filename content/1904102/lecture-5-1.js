@@ -353,6 +353,25 @@ window.LECTURE = {
               }
             }
           ]
+        },
+        {
+          "t": "sub",
+          "html": "Try it: carry and borrow, one column at a time",
+          "hint": "Choose a base and + or −, load one of the lecture examples (or your own numbers), then step from right to left. Turn on Practice to work out each column yourself."
+        },
+        {
+          "t": "colstep",
+          "presets": [
+            { "base": 2, "op": "+", "a": "1011", "b": "0111" },
+            { "base": 2, "op": "−", "a": "101000", "b": "010011" },
+            { "base": 8, "op": "+", "a": "467", "b": "235" },
+            { "base": 8, "op": "−", "a": "724", "b": "356" },
+            { "base": 8, "op": "−", "a": "5020", "b": "1647" },
+            { "base": 16, "op": "+", "a": "3A7", "b": "1C9" },
+            { "base": 16, "op": "−", "a": "9C4", "b": "3E7" },
+            { "base": 16, "op": "−", "a": "A000", "b": "2B7F" },
+            { "base": 10, "op": "−", "a": "4086", "b": "1597" }
+          ]
         }
       ]
     },

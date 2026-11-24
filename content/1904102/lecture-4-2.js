@@ -211,6 +211,16 @@ window.LECTURE = {
         },
         {
           "t": "sub",
+          "html": "Try it: the download race",
+          "hint": "Choose a plan and a file, then start the download. Watch why the time is 8 times longer than a quick guess."
+        },
+        {
+          "t": "race",
+          "plan": 100,
+          "file": 100
+        },
+        {
+          "t": "sub",
           "html": "Quick check",
           "hint": "Small or capital: the letter changes the unit."
         },
@@ -705,6 +715,24 @@ window.LECTURE = {
             "<span class='pn'>2</span>One of the first standards was ASCII (American Standard Code for Information Interchange), published in 1963. ASCII uses 7 bits per character, so it can represent 128 different characters: the English letters, the digits 0 to 9, punctuation marks and some control codes. For example, the capital letter A is 65 in decimal, 41 in hexadecimal and 1000001 in binary.",
             "<span class='pn'>3</span>However, 128 characters are not enough for the world's languages. Arabic, Chinese and many other scripts need many more characters. Unicode solves this problem by giving every character a unique number, called a code point, which is usually written in hexadecimal with the prefix U+. The Arabic letter alif, for example, is U+0627.",
             "<span class='pn'>4</span>The most common way to store Unicode text is UTF-8. It uses one byte for ASCII characters and two to four bytes for other characters, so an Arabic letter normally takes two bytes. Today, UTF-8 is used by about 99% of websites."
+          ]
+        },
+        {
+          "t": "sub",
+          "html": "Try it: pack text into UTF-8 bytes",
+          "hint": "Paragraph 4: one byte for ASCII characters, two to four bytes for other characters. Type English, Arabic or emoji and count the bytes."
+        },
+        {
+          "t": "utf8",
+          "start": "Hi بيت 🚀",
+          "quick": [
+            "A",
+            "z",
+            "ب",
+            "ي",
+            "ت",
+            "🚀",
+            "💻"
           ]
         },
         {
