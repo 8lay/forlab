@@ -56,7 +56,7 @@ def main():
     index = {}
     launch_args = ["--disable-dev-shm-usage", "--disable-gpu", "--no-sandbox"]
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True, args=launch_args)
+        browser = p.chromium.launch(headless=True, args=launch_args, executable_path=os.environ.get("FORLAB_CHROMIUM") or None)
         for code in codes:
             slug = "lecture-" + code.replace(".", "-")
             for attempt in range(2):
@@ -106,7 +106,7 @@ def main():
                         browser.close()
                     except Exception:
                         pass
-                    browser = p.chromium.launch(headless=True, args=launch_args)
+                    browser = p.chromium.launch(headless=True, args=launch_args, executable_path=os.environ.get("FORLAB_CHROMIUM") or None)
         browser.close()
 
     out_path = os.path.join(CONTENT_DIR, "trace-index.json")
