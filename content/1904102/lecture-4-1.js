@@ -843,7 +843,6 @@ window.LECTURE = {
       ]
     },
     {
-      "extra": true,
       "nav": "Mini-explanations",
       "kicker": "Speaking",
       "title": "Speaking: mini-explanations",
