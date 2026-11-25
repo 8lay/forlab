@@ -736,7 +736,16 @@ window.LECTURE = {
         {
           "t": "video",
           "src": "https://pub-798a288241234a42babe6126dd768134.r2.dev/explaining-numeric-systems.mp4",
-          "title": "Explaining numeric systems"
+          "title": "Explaining numeric systems",
+          "cover": {
+            "title": "Why do computers <em>use binary?</em>",
+            "tag": "Explaining numeric systems",
+            "chip": ["ON", "1", "OFF", "0"],
+            "vs": [
+              { "name": "Decimal", "big": "10 digits", "small": "(0–9)" },
+              { "name": "Binary", "big": "2 digits", "small": "(0–1)" }
+            ]
+          }
         },
         {
           "t": "p",
