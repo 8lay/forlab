@@ -723,6 +723,20 @@ window.LECTURE = {
           ]
         },
         {
+          "t": "video",
+          "src": "https://pub-798a288241234a42babe6126dd768134.r2.dev/char_encoding.mp4",
+          "title": "Character encoding",
+          "cover": {
+            "title": "How is text <em>stored?</em>",
+            "tag": "Character encoding",
+            "chip": ["Letter", "A", "Decimal", "65"],
+            "vs": [
+              { "name": "ASCII", "big": "7 bits", "small": "(128 characters)" },
+              { "name": "Unicode", "big": "U+0627", "small": "(a code point)" }
+            ]
+          }
+        },
+        {
           "t": "sub",
           "html": "Try it: pack text into UTF-8 bytes",
           "hint": "Paragraph 4: one byte for ASCII characters, two to four bytes for other characters. Type English, Arabic or emoji and count the bytes."
