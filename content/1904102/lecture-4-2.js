@@ -481,22 +481,27 @@ window.LECTURE = {
       "title": "Binary and hexadecimal",
       "blocks": [
         {
-          "t": "cards",
-          "cols": 2,
-          "items": [
-            {
-              "icon": "👉",
-              "title": "Binary → hex",
-              "tone": "blue",
-              "html": "Split the bits into <b>groups of four</b>, starting from the <b>right</b>.<br>Add <b>leading zeros</b> if needed: <span class='mono'>101101 → <b>0010 1101</b></span>.<br>Convert each group: <span class='mono'>0010</span> = <b>2</b>, <span class='mono'>1101</span> = <b>D</b>.<br>Answer: <b>2D</b> (= 45)."
-            },
-            {
-              "icon": "🔁",
-              "title": "Hex → binary",
-              "tone": "sun",
-              "html": "Replace <b>each</b> hex digit with <b>four bits</b>.<br><span class='mono'>0x3A</span> → 3 = <span class='mono'><b>0011</b></span>, A = <span class='mono'><b>1010</b></span>.<br>Answer: <span class='mono'><b>0011 1010</b></span>.<br>Useful: <span class='mono'>1000</span> = 8 · <span class='mono'>1010</span> = A · <span class='mono'>1111</span> = F"
-            }
-          ]
+          "t": "nibmap",
+          "start": "00101101",
+          "examples": [
+            { "label": "101101 → hex", "bits": "101101" },
+            { "label": "0x3A → binary", "hex": "3A" },
+            { "label": "1000 = 8", "bits": "1000" },
+            { "label": "1010 = A", "bits": "1010" },
+            { "label": "1111 = F", "bits": "1111" }
+          ],
+          "steps": {
+            "b2h": [
+              "Split the bits into <b>groups of four</b>, starting from the <b>right</b>.",
+              "Add <b>leading zeros</b> if needed: <span class='mono'>101101 → <b>0010 1101</b></span>.",
+              "Convert each group: <span class='mono'>0010</span> = <b>2</b>, <span class='mono'>1101</span> = <b>D</b>. Answer: <b>2D</b> (= 45)."
+            ],
+            "h2b": [
+              "Replace <b>each</b> hex digit with <b>four bits</b>.",
+              "<span class='mono'>0x3A</span> → 3 = <span class='mono'><b>0011</b></span>, A = <span class='mono'><b>1010</b></span>. Answer: <span class='mono'><b>0011 1010</b></span>.",
+              "Useful: <span class='mono'>1000</span> = 8 · <span class='mono'>1010</span> = A · <span class='mono'>1111</span> = F"
+            ]
+          }
         },
         {
           "t": "callout",
