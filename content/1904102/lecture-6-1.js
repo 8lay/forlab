@@ -170,10 +170,10 @@ window.LECTURE = {
       nav: "Reading", kicker: "Individual · 7 min", title: "Reading: security is everyone's job",
       blocks: [
         { t: "reading", label: "Reading text (original, written for this course) · about 170 words", paras: [
-          "[1] Many people think that cybersecurity is only the job of the IT department. In fact, every user is part of an organisation's defence. Attackers know that it is often easier to trick a person than to break through a firewall.",
-          "[2] Security professionals describe their goals with three words: confidentiality, integrity and availability. Confidentiality means that only authorised people can see information. Integrity means that the information is correct and has not been changed without permission. Availability means that systems work when people need them.",
-          "[3] To protect these goals, organisations use technical controls, such as firewalls, encryption and backups. However, technical controls are not enough. If an employee uses the same weak password everywhere, or opens an infected attachment, an attacker can get past the strongest firewall.",
-          "[4] For this reason, many universities and companies now run security awareness training. Students and staff learn to recognise suspicious messages, to use multi-factor authentication and to report incidents quickly. A short report sent in the first few minutes can stop a small incident from becoming a serious breach."
+          "<span class='pn'>1</span>Many people think that cybersecurity is only the job of the IT department. In fact, every user is part of an organisation's defence. Attackers know that it is often easier to trick a person than to break through a firewall.",
+          "<span class='pn'>2</span>Security professionals describe their goals with three words: confidentiality, integrity and availability. Confidentiality means that only authorised people can see information. Integrity means that the information is correct and has not been changed without permission. Availability means that systems work when people need them.",
+          "<span class='pn'>3</span>To protect these goals, organisations use technical controls, such as firewalls, encryption and backups. However, technical controls are not enough. If an employee uses the same weak password everywhere, or opens an infected attachment, an attacker can get past the strongest firewall.",
+          "<span class='pn'>4</span>For this reason, many universities and companies now run security awareness training. Students and staff learn to recognise suspicious messages, to use multi-factor authentication and to report incidents quickly. A short report sent in the first few minutes can stop a small incident from becoming a serious breach."
         ] },
         { t: "sub", html: "A. True, False or Not Given?" },
         { t: "pick", items: [
