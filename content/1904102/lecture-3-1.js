@@ -121,7 +121,7 @@ window.LECTURE = {
         },
         {
           "t": "conceptsim",
-          "kicker": "Interactive software stack tracer",
+          "kicker": "Software stack tracer",
           "title": "Trace a single Print command down the layers — and see what breaks without a driver",
           "nodes": [
             {

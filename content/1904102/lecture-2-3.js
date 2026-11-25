@@ -882,7 +882,7 @@ window.LECTURE = {
         {
           "t": "comparelab",
           "mode": "tradeoff",
-          "kicker": "Interactive spec-sheet evaluator",
+          "kicker": "Spec-sheet evaluator",
           "title": "Watch how the “best” laptop changes depending on user constraints",
           "profiles": [
             {

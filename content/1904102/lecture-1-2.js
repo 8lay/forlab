@@ -674,7 +674,7 @@ window.LECTURE = {
         {
           "t": "comparelab",
           "mode": "transform",
-          "kicker": "Interactive morpheme forge",
+          "kicker": "Morpheme forge",
           "title": "Watch prefixes change meaning while suffixes change word class",
           "toggleLabel": "Apply affix ⇄",
           "cases": [

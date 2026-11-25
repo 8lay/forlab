@@ -163,7 +163,7 @@ window.LECTURE = {
         },
         {
           "t": "conceptsim",
-          "kicker": "Interactive team pipeline · IT careers",
+          "kicker": "Team pipeline · IT careers",
           "title": "Watch how IT roles hand off real workplace problems",
           "nodes": [
             {

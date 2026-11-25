@@ -97,7 +97,7 @@ window.LECTURE = {
     },
     {
       "nav": "Selection (4)",
-      "kicker": "Interactive decision gate",
+      "kicker": "Decision gate",
       "title": "Problem 4: the greater of two numbers (and the A = B trap)",
       "blocks": [
         {
