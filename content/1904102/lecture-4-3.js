@@ -31,7 +31,6 @@ window.LECTURE = {
   },
   "scenes": [
     {
-      "extra": true,
       "nav": "Warm-up",
       "kicker": "Warm-up",
       "title": "An everyday algorithm",

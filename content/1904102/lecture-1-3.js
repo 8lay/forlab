@@ -346,7 +346,6 @@ window.LECTURE = {
       ]
     },
     {
-      "extra": true,
       "nav": "Who says this?",
       "kicker": "Guided practice",
       "title": "Who says this?",

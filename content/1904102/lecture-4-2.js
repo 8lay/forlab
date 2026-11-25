@@ -31,7 +31,6 @@ window.LECTURE = {
   },
   "scenes": [
     {
-      "extra": true,
       "nav": "Warm-up",
       "kicker": "Warm-up",
       "title": "From smallest to largest",
@@ -802,7 +801,6 @@ window.LECTURE = {
       ]
     },
     {
-      "extra": true,
       "nav": "Explain a conversion",
       "kicker": "Individual + pairs",
       "title": "Explain a conversion",

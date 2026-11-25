@@ -68,7 +68,12 @@ stage above the title). Choose words that are in the lecture: terms, phrases and
 
 **Sections (`scenes`):** each section is `{ nav, kicker, title, blocks: [ … ] }`.
 - `nav` is its name in the contents; the last one must be `"Summary"`.
-- Add `extra: true` to an optional section (the warm-up, the summary, challenges). Students do not need it to complete the lecture.
+- Add `extra: true` to an optional section. Students do not need it to complete the lecture. Optional is only for the
+  summary, the course overview, and class activities about the student (talk with a partner, speaking tasks, group
+  tasks). A warm-up or task that teaches or checks lecture content (a rule, an order, a worked example, a quiz-like
+  pick or sort) is **required**: leave out `extra`.
+- If a section stops being optional later, raise `requiredSections` and add its number to `"wasOptional"` in
+  forlab-interactive's `course.json`, so a read recorded while it was optional (`o:<n>`) still counts.
 
 **Summary page:** every lecture has an animated summary page (`lecture-x-y/summary/` on the site).
 - In this file: `summaryPage: "summary/"` (links it last in the contents and as a card after the extra quiz) and

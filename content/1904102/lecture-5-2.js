@@ -28,7 +28,6 @@ window.LECTURE = {
   "next": null,
   "scenes": [
     {
-      "extra": true,
       "nav": "Warm-up",
       "kicker": "Warm-up",
       "title": "Sort the seven worked problems first",
