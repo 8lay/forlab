@@ -47,7 +47,7 @@ for (const file of files) {
   }
 }
 
-assert.equal(totalQuizQuestions, 401, `Expected 401 total blended quiz questions across 17 lectures, found ${totalQuizQuestions}`);
+assert.equal(totalQuizQuestions, 503, `Expected 503 total blended quiz questions across 17 lectures, found ${totalQuizQuestions}`);
 assert.equal(blendedQuestions, 102, `Expected 102 blended exam questions, found ${blendedQuestions}`);
 assert.ok(strictlyLongestCorrect <= 25, `Longest-answer bias detected: ${strictlyLongestCorrect}/102`);
 

@@ -1342,6 +1342,78 @@ window.LECTURE = {
       "topic": "number vs digit"
     },
     {
+      "topic": "place value",
+      "q": "What is 0x1A in decimal?",
+      "options": [
+        "17",
+        "26",
+        "110",
+        "20"
+      ],
+      "answer": 1,
+      "why": "1 × 16 + A (10) × 1 = 26."
+    },
+    {
+      "topic": "four systems",
+      "q": "#1F4E79 is in a style sheet. What shows that it is hexadecimal?",
+      "options": [
+        "the # sign and the letters F and E",
+        "it has exactly six digits, like every colour code",
+        "it uses only the digits 0–7",
+        "it starts with the digit 1"
+      ],
+      "answer": 0,
+      "why": "The # in colour codes means hex, and only hex has the letters A–F."
+    },
+    {
+      "topic": "saying numbers",
+      "q": "How do you say the colour code #FF0000?",
+      "options": [
+        "hash F-F-oh-oh-oh-oh",
+        "hash F-F-zero-zero-zero-zero",
+        "hash two hundred fifty-five, zero, zero",
+        "hash FF million"
+      ],
+      "answer": 1,
+      "why": "Say each character: hash F-F-zero-zero-zero-zero (zero, not oh)."
+    },
+    {
+      "topic": "key terms",
+      "q": "Which notation shows that the number is binary?",
+      "options": [
+        "0x1011",
+        "0b1011",
+        "1011₈",
+        "1011₁₀"
+      ],
+      "answer": 1,
+      "why": "0b means binary; 0x means hex; the subscripts 8 and 10 mean octal and decimal."
+    },
+    {
+      "topic": "place value",
+      "q": "Place value is the base to the power of the position. In 352 (base 10), what is the place value of the position that holds the 3?",
+      "options": [
+        "3",
+        "1,000",
+        "100",
+        "10"
+      ],
+      "answer": 2,
+      "why": "The 3 is in position 2, so its place value is 10² = 100."
+    },
+    {
+      "topic": "why binary",
+      "q": "Why is 11001000 written C8 in hexadecimal?",
+      "options": [
+        "1100 = 12 = C, and 1000 = 8",
+        "1100 = 8, and 1000 = 12 = C",
+        "110 = 6, then 01000 = 8",
+        "1100 = C because C is the 12th letter"
+      ],
+      "answer": 0,
+      "why": "Split into groups of four bits: 1100 = 8 + 4 = 12 = C; 1000 = 8."
+    },
+    {
       "q": "A student sees four notations during a Linux and web development lab:<br>(1) <code>chmod 755</code> · (2) <code>#FF0000</code> · (3) <code>0b10110</code> · (4) <code>0x3C</code><br>Which number systems do (1) and (2) use, what are (3) and (4) in decimal, and how is <code>0b10110</code> read aloud?",
       "options": [
         "(1) decimal, (2) binary; 0b10110 = 10,110 and 0x3C = 312; read “ten thousand one hundred and ten”.",

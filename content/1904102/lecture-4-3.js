@@ -1340,6 +1340,78 @@ window.LECTURE = {
       "why": "Paragraph 4 states that flowcharts and pseudocode help a team <b>discuss the logic, find errors early and explain the solution to people who do not read program code</b>."
     },
     {
+      "topic": "symbols",
+      "q": "Which flowchart element shows the order of the steps?",
+      "options": [
+        "a connector (circle)",
+        "a flowline (arrow)",
+        "a decision (diamond)",
+        "a terminator (oval)"
+      ],
+      "answer": 1,
+      "why": "The flowline (arrow) connects each box to the next step and shows the order."
+    },
+    {
+      "topic": "language",
+      "q": "“If the stock is available, the item is added; ___, a message is shown.”",
+      "options": [
+        "until then",
+        "while",
+        "otherwise",
+        "then"
+      ],
+      "answer": 2,
+      "why": "For the other path of a decision, use otherwise: If … , … ; otherwise, …"
+    },
+    {
+      "topic": "structures",
+      "q": "In the login flowchart, the password is correct on the second try. What is the value of attempts when the dashboard opens?",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 2,
+      "why": "attempts is set to 0 and increases by 1 each time the user enters a username and password: 1, then 2."
+    },
+    {
+      "topic": "terms",
+      "q": "In the tea algorithm, which structure is the step “Is the water boiling? If not, wait.”, which may be repeated?",
+      "options": [
+        "sequence (steps in order)",
+        "iteration (a loop)",
+        "a variable",
+        "a connector"
+      ],
+      "answer": 1,
+      "why": "You check and wait repeatedly until the water boils: the step is repeated (iteration)."
+    },
+    {
+      "topic": "reading",
+      "q": "Which is one of the three properties of a good algorithm in the reading?",
+      "options": [
+        "It is written in program code before it is planned.",
+        "It is drawn as a flowchart.",
+        "It takes an input and produces an output.",
+        "It is shorter than ten steps."
+      ],
+      "answer": 2,
+      "why": "Every step is unambiguous; it ends after a limited number of steps; it takes an input and produces an output."
+    },
+    {
+      "topic": "pseudocode",
+      "q": "Why does the five-mark loop (REPEAT … UNTIL count = 5) stop?",
+      "options": [
+        "count reaches 5",
+        "total reaches 300",
+        "the user types 0",
+        "average is calculated"
+      ],
+      "answer": 0,
+      "why": "count ← count + 1 runs once per mark, and the loop ends UNTIL count = 5."
+    },
+    {
       "q": "Trace these two worked loops:<br>• <b>Loop A (bell loop):</b> <code>count ← 1</code>; while <code>count ≤ 3</code>, ring the bell and set <code>count ← count + 1</code>.<br>• <b>Loop B (five-mark average):</b> <code>SET total TO 0</code>, <code>SET count TO 0</code>; repeat <code>INPUT mark</code>, <code>total ← total + mark</code>, <code>count ← count + 1</code> <code>UNTIL count = 5</code>; <code>average ← total / 5</code> with inputs <code>60, 70, 80, 90, 100</code>.<br>What is the value of <code>count</code> when Loop A ends, how many marks does Loop B read, and what value is stored in <code>average</code>?",
       "options": [
         "Loop A ends with count = 3 (after 3 rings); Loop B reads 4 marks and stores 75 in average (300 ÷ 4).",
@@ -1372,7 +1444,7 @@ window.LECTURE = {
         "Rectangle: start/end · Wavy box: input/output · Parallelogram: decision · Oval: sub-process · Diamond: calculation step"
       ],
       "answer": 2,
-      "why": "By ISO 5807 convention: Oval (terminator) = Start/End; Parallelogram = Input/Output; Rectangle = Process (calculation or assignment); Diamond = Decision (a condition with labelled Yes/No branches); Arrow (flowline) = direction of flow.",
+      "why": "Rectangle: a process (an action or a calculation); parallelogram: input / output; diamond: a decision; circle: a connector that joins two parts of a flowchart; rectangle with side bars: a predefined process (a sub-process defined somewhere else).",
       "topic": "symbols"
     },
     {

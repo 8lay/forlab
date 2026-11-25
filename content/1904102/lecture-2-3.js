@@ -1540,6 +1540,78 @@ window.LECTURE = {
       "topic": "recommendation"
     },
     {
+      "topic": "reading specs",
+      "q": "Why does a drive sold as 1000 GB show only about 931 GB in Windows?",
+      "options": [
+        "The SSD loses space each time it is formatted.",
+        "Makers count in binary GiB, and Windows counts in decimal GB.",
+        "Windows counts binary GiB, which are about 7.4% larger.",
+        "Windows compresses every file by about 7.4%."
+      ],
+      "answer": 2,
+      "why": "Makers use decimal GB (10⁹ bytes); Windows uses binary GiB (2³⁰ bytes), which are about 7.4% larger."
+    },
+    {
+      "topic": "processor speed",
+      "q": "A 2.3 GHz, 64-bit processor does one 64-bit operation per cycle. In theory, how many bytes per second?",
+      "options": [
+        "147.2 billion",
+        "18.4 billion",
+        "2.3 billion",
+        "9.2 billion"
+      ],
+      "answer": 1,
+      "why": "64 × 2.3 billion = 147.2 billion bits per second; divided by 8, that is 18.4 billion bytes per second."
+    },
+    {
+      "topic": "numbers aloud",
+      "q": "How do you read 4.4 GHz?",
+      "options": [
+        "four comma four gigahertz",
+        "forty-four gigahertz",
+        "four point four gigahertz",
+        "four point four gigabytes"
+      ],
+      "answer": 2,
+      "why": "Decimal point: four point four (not comma); GHz = gigahertz."
+    },
+    {
+      "topic": "comparison",
+      "q": "Which sentence has no error?",
+      "options": [
+        "The Atlas 13 is more faster than the Orion 16.",
+        "The Atlas 13 is lighter from the Orion 16.",
+        "The Orion 16 has more RAMs than the Atlas 13.",
+        "The Atlas 13 is the cheapest of the three."
+      ],
+      "answer": 3,
+      "why": "the cheapest is right; faster (not more faster); lighter than (not from); RAM is uncountable (not RAMs)."
+    },
+    {
+      "topic": "comparison",
+      "q": "How much heavier is the Orion 16 than the NovaBook 14?",
+      "options": [
+        "0.9 kg",
+        "0.75 kg",
+        "0.15 kg",
+        "3.45 kg"
+      ],
+      "answer": 1,
+      "why": "2.10 kg − 1.35 kg = 0.75 kg. (0.9 kg is the difference from the Atlas 13.)"
+    },
+    {
+      "topic": "facts and claims",
+      "q": "On the NovaBook 14 product page, which claim does footnote 2 limit?",
+      "options": [
+        "“16 GB of fast DDR5 memory”",
+        "“up to 12 hours of battery life”",
+        "“A 512 GB SSD gives you room for your projects”",
+        "“At just 1.35 kg, it is lighter than most 15-inch laptops”"
+      ],
+      "answer": 2,
+      "why": "Footnote 2 (formatted capacity is less; 1 GB = 1 billion bytes) limits the 512 GB SSD claim. Footnote 1 limits the battery claim."
+    },
+    {
       "q": "A laptop product page prints in large text: <i>“Blazing-fast performance — up to 2× faster* and up to 16 hours of battery life** in a 1.35 kg body!”</i> The footnotes read: <i>*Compared with our 2019 model. **Tested at 150 nits brightness with Wi-Fi off.</i> Which analysis accurately separates the verifiable fact, the marketing claim, and the small print?",
       "options": [
         "“1.35 kg” is a measurable fact; “Blazing-fast” is a claim; the footnotes reveal a dim screen test and an old 2019 baseline.",

@@ -1251,7 +1251,79 @@ window.LECTURE = {
       "topic": "system messages"
     },
     {
-      "q": "A classmate looks at the StatCounter chart showing <b>Android 42.5%</b> and <b>Windows 27.9%</b> worldwide and concludes: <i>“42.5% of all computing devices sold in shops this year are Android phones, and Windows is dying on laptops.”</i> What two points correct this misinterpretation of the chart?",
+      "topic": "OS functions",
+      "q": "User accounts, passwords, permissions and security updates belong to which job of the OS?",
+      "options": [
+        "managing files and storage",
+        "protecting the system",
+        "controlling devices",
+        "running applications"
+      ],
+      "answer": 1,
+      "why": "Protects the system: user accounts, passwords, permissions and security updates."
+    },
+    {
+      "topic": "GUI",
+      "q": "Which control lets the user turn on several options at the same time?",
+      "options": [
+        "radio buttons",
+        "a drop-down list",
+        "checkboxes",
+        "a dialog box"
+      ],
+      "answer": 2,
+      "why": "Checkboxes turn options on or off, and you can select several; radio buttons allow one option only."
+    },
+    {
+      "topic": "UI verbs",
+      "q": "“Clear the Show hidden files checkbox.” What does the user want?",
+      "options": [
+        "to show the hidden files",
+        "to hide these files",
+        "to delete the hidden files",
+        "to move the files to a folder"
+      ],
+      "answer": 1,
+      "why": "Clear = remove the tick, so the hidden files are not shown."
+    },
+    {
+      "topic": "system messages",
+      "q": "“This file can't be opened. The file format is not supported.” What type of message is it?",
+      "options": [
+        "a warning",
+        "a confirmation",
+        "an error",
+        "a permission request"
+      ],
+      "answer": 2,
+      "why": "An error: the operation failed. The user can open the file in another program or convert it."
+    },
+    {
+      "topic": "help page",
+      "q": "In the Nimbus OS help page, what still appears in Focus mode?",
+      "options": [
+        "new messages, calendar events and system updates",
+        "alarms and calls from priority contacts",
+        "all notifications from every app",
+        "notifications older than seven days"
+      ],
+      "answer": 1,
+      "why": "Focus mode hides notifications, but alarms and calls from priority contacts still appear (and critical security alerts)."
+    },
+    {
+      "topic": "OS share",
+      "q": "In the StatCounter chart, what share do Linux desktops have?",
+      "options": [
+        "1.7%",
+        "6.4%",
+        "19.5%",
+        "29.0%"
+      ],
+      "answer": 0,
+      "why": "Linux desktop: 1.7%. (6.4% is macOS, 19.5% iOS and 29.0% Windows.)"
+    },
+    {
+      "q": "A classmate looks at the StatCounter chart showing <b>Android 42.5%</b> and <b>Windows 29.0%</b> worldwide and concludes: <i>“42.5% of all computing devices sold in shops this year are Android phones, and Windows is dying on laptops.”</i> What two points correct this misinterpretation of the chart?",
       "options": [
         "StatCounter only counts devices in North America; Windows is an open-source mobile OS inside the Android kernel.",
         "StatCounter measures web page views, not devices sold; phones browse heavily on Android, while Windows leads on PCs.",
@@ -1283,7 +1355,7 @@ window.LECTURE = {
         "Allocating RAM for a big file is done by BIOS without the OS; a cross-platform app can only run on one single operating system."
       ],
       "answer": 0,
-      "why": "The OS has five core functions (process, memory, file, device, and user-interface/security management), and applications come in four delivery models (desktop, mobile, web app in a browser, and cross-platform).",
+      "why": "The OS manages the CPU and memory, which allows multitasking. An app built for one platform, such as the iPhone with Apple’s tools, is a native app.",
       "topic": "OS functions"
     },
     {
@@ -1319,7 +1391,7 @@ window.LECTURE = {
         "Task 1: text box · Task 2: title bar; structure: Price list → Marketing claims → System requirements → Licence."
       ],
       "answer": 1,
-      "why": "Radio buttons (or a dropdown list) enforce a single mutually exclusive choice (Task 1), whereas checkboxes allow any number of independent selections (Task 2); a help page uses a clear goal title, numbered imperative steps, bold control labels, and a troubleshooting tip.",
+      "why": "Radio buttons: choose one option only (Task 1); checkboxes: you can select several (Task 2). A help page usually has a short heading, a one-sentence explanation, numbered steps and a note.",
       "topic": "GUI"
     }
   ]

@@ -1239,6 +1239,78 @@ window.LECTURE = {
       "topic": "explaining"
     },
     {
+      "topic": "definitions",
+      "q": "Which definition is correct?",
+      "options": [
+        "A monitor is an output device that display images.",
+        "A monitor is an output device that displays images.",
+        "A monitor is an output device who displays images.",
+        "A monitor is an output device that it displays images."
+      ],
+      "answer": 1,
+      "why": "Singular subject → displays; who is for people; every sentence needs a verb (is)."
+    },
+    {
+      "topic": "location",
+      "q": "Which sentence has an error?",
+      "options": [
+        "The RAM modules are inserted into slots on the motherboard.",
+        "The CPU is mounted on the motherboard.",
+        "The graphics card connected to the motherboard.",
+        "The power supply unit is at the top of the case."
+      ],
+      "answer": 2,
+      "why": "Passive = be + past participle: the graphics card is connected. Without is, the card does the connecting."
+    },
+    {
+      "topic": "function patterns",
+      "q": "In which sentence does <i>used to</i> mean a past habit, not a function?",
+      "options": [
+        "A scanner is used to copy documents.",
+        "A projector is used to display images.",
+        "He used to play football at school.",
+        "A webcam is used to make video calls."
+      ],
+      "answer": 2,
+      "why": "used to + verb on its own is a past habit; X is used to + verb describes a function."
+    },
+    {
+      "topic": "describing a component",
+      "q": "According to the model description, how does an NVMe SSD connect to the computer?",
+      "options": [
+        "through the PCIe interface",
+        "through the SATA interface, like older drives",
+        "through a USB-C port on the case",
+        "through the power supply unit"
+      ],
+      "answer": 0,
+      "why": "It connects to the computer through the PCIe interface, which makes it much faster than older SATA drives."
+    },
+    {
+      "topic": "verbs for functions",
+      "q": "“The monitor ___ text and images.”",
+      "options": [
+        "processes",
+        "displays",
+        "supplies",
+        "stores"
+      ],
+      "answer": 1,
+      "why": "The monitor displays text and images."
+    },
+    {
+      "topic": "describing a component",
+      "q": "According to the model description, how is an M.2 SSD held in place?",
+      "options": [
+        "by a small screw",
+        "by a metal heat sink",
+        "by a SATA cable",
+        "by the PCIe interface"
+      ],
+      "answer": 0,
+      "why": "It is inserted into an M.2 slot on the motherboard and held in place by a small screw."
+    },
+    {
       "q": "A student is editing four sentences for a hardware lab sheet:<br>1. <i>A scanner is used to copying documents into the computer.</i><br>2. <i>A scanner is used for copying documents into the computer.</i><br>3. <i>The function of a scanner is copying documents into the computer.</i><br>4. <i>A scanner allows users copy documents into the computer.</i><br>Which sentence is grammatically accurate and why?",
       "options": [
         "Sentence 1 is right; 'is used to' takes an -ing verb while 'is used for' takes a base verb.",

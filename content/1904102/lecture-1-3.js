@@ -1156,6 +1156,78 @@ window.LECTURE = {
       "topic": "conversation"
     },
     {
+      "topic": "roles",
+      "q": "Both build things. According to the lecture, what does a web developer do that a software developer is not described as doing?",
+      "options": [
+        "designs and builds computer programs",
+        "studies systems and designs improvements",
+        "fixes bugs and works with designers",
+        "monitors networks and systems for attacks and runs tests"
+      ],
+      "answer": 2,
+      "why": "A web developer creates and maintains websites, fixes bugs and works with designers; a software developer designs and builds programs."
+    },
+    {
+      "topic": "skills",
+      "q": "Which sentence is correct?",
+      "options": [
+        "I'm good at solve problems.",
+        "I can to build simple web pages.",
+        "I'd like to work as QA tester in a large software company.",
+        "I'm able to configure the computer system."
+      ],
+      "answer": 3,
+      "why": "be able to + verb. The others need good at + -ing, can + base verb, and work as a/an + job."
+    },
+    {
+      "topic": "pronouncing -s",
+      "q": "In which sentence is the -s of the verb pronounced /z/?",
+      "options": [
+        "She supports it.",
+        "She configures it.",
+        "She analyses it.",
+        "She tests and checks it."
+      ],
+      "answer": 1,
+      "why": "/z/ after voiced sounds: configures. supports, tests and checks end in /s/; analyses ends in /ɪz/."
+    },
+    {
+      "topic": "your studies",
+      "q": "Which pair are both people in your studies?",
+      "options": [
+        "semester · credit hours",
+        "lab session · quiz",
+        "instructor · classmate",
+        "degree · major"
+      ],
+      "answer": 2,
+      "why": "An instructor and a classmate are people; the other words name parts of a course or a degree."
+    },
+    {
+      "topic": "conversation",
+      "q": "Omar wants to check that he has understood Rana. Which phrase does he use?",
+      "options": [
+        "Thank you for your time.",
+        "So you mean that …?",
+        "That sounds interesting!",
+        "What does a typical day look like?"
+      ],
+      "answer": 1,
+      "why": "Asking for clarification: So you mean that …? (Omar: “So you mean you attack your own systems…?”)"
+    },
+    {
+      "topic": "describing jobs",
+      "q": "“A support specialist needs ___ patient.”",
+      "options": [
+        "to be",
+        "be",
+        "being",
+        "to being"
+      ],
+      "answer": 0,
+      "why": "needs to + verb: A support specialist needs to be patient."
+    },
+    {
       "q": "During enrolment week at university, two issues happen at once: (1) power cuts corrupt a student records table and yesterday's backup must be restored; (2) a newly hired lecturer needs a staff account and email password set up. Which two IT professionals handle issue (1) and issue (2), in order?",
       "options": [
         "Systems analyst for (1) · Web developer for issue (2)",
