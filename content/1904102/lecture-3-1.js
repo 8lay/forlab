@@ -1295,6 +1295,78 @@ window.LECTURE = {
       "topic": "word families"
     },
     {
+      "topic": "word families",
+      "q": "Which sentence is correct?",
+      "options": [
+        "This app is compatible to Android 12 or later.",
+        "Always keep your apps up-to-date.",
+        "I installed a software on my laptop this morning.",
+        "This app is compatible with Android 12 or later."
+      ],
+      "answer": 3,
+      "why": "compatible with; up to date after a verb (up-to-date before a noun); software is uncountable."
+    },
+    {
+      "topic": "licences",
+      "q": "Microsoft 365: users pay every month or year, and it often runs in the cloud. Which licence type is this?",
+      "options": [
+        "freemium",
+        "freeware",
+        "subscription",
+        "free trial / shareware"
+      ],
+      "answer": 2,
+      "why": "Subscription: users pay every month or year; often runs in the cloud (SaaS)."
+    },
+    {
+      "topic": "layers",
+      "q": "Which layer translates the operating system's general commands into signals that one printer model understands?",
+      "options": [
+        "the application",
+        "the device driver",
+        "the firmware (UEFI)",
+        "the operating system itself"
+      ],
+      "answer": 1,
+      "why": "The device driver translates generic OS commands into the signals that the specific printer model understands."
+    },
+    {
+      "topic": "classifying",
+      "q": "Which sentence uses such as correctly?",
+      "options": [
+        "Utilities, such as e.g. backup tools, maintain the system.",
+        "Utilities, such as backup tools, maintain the system.",
+        "Such as backup tools, utilities maintain the system.",
+        "Utilities maintain the system, such as."
+      ],
+      "answer": 1,
+      "why": "such as comes inside a sentence, before the examples; e.g. is only for notes and tables."
+    },
+    {
+      "topic": "key terms",
+      "q": "Which is the version of a program that the computer runs, produced by a compiler?",
+      "options": [
+        "the source code",
+        "an executable",
+        "a Python script written by a programmer",
+        "a code editor or IDE"
+      ],
+      "answer": 1,
+      "why": "Source code is human-readable; an executable is the version the computer runs (produced by a compiler)."
+    },
+    {
+      "topic": "licences",
+      "q": "Lina wants to learn Python with free tools that many developers use. Which licence type fits her best?",
+      "options": [
+        "a monthly subscription",
+        "a 30-day free trial",
+        "open source",
+        "proprietary, with a licence key"
+      ],
+      "answer": 2,
+      "why": "Open-source and free tools (a Python interpreter, a code editor, Git): no licence cost."
+    },
+    {
       "q": "A student clicks <b>Print</b> inside Moodle in her browser to print a worksheet on a USB printer. A week later, after an OS update, the same printer outputs garbled symbols from every application. What is the chain of software layers from top to bottom when printing, and which layer caused the garbled symbols?",
       "options": [
         "Chain: Moodle → printer driver → firmware → OS; the corrupted layer is the Moodle web application.",
@@ -1315,7 +1387,7 @@ window.LECTURE = {
         "Event A is a device driver; Event B is a disk backup utility inside the operating system."
       ],
       "answer": 1,
-      "why": "A small targeted update that fixes a specific bug or security flaw is a patch (or hotfix), whereas a tool that records code history and lets developers revert or merge changes is a version control system (such as Git).",
+      "why": "A small targeted update that fixes a specific bug or security flaw is a patch, whereas a tool that records code history and lets developers revert or merge changes is a version control system (such as Git).",
       "topic": "key terms"
     },
     {
@@ -1351,7 +1423,7 @@ window.LECTURE = {
         "Sentence 4, because 'is a kind of' cannot be followed by a defining relative clause with 'that'."
       ],
       "answer": 2,
-      "why": "Sentence 3 mixes two mistakes: “be divided into” must list all categories (not partial examples), and writing “such as” together with “e.g.” is redundant because both introduce examples.",
+      "why": "Sentence 3 is wrong: such as comes inside a sentence and e.g. belongs only in notes and tables, so the two cannot be used together.",
       "topic": "classifying"
     },
     {

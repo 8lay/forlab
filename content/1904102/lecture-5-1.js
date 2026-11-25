@@ -828,6 +828,78 @@ window.LECTURE = {
     },
     {
       "topic": "binary conversions",
+      "q": "Convert 1011011₂ to hexadecimal.",
+      "options": [
+        "B3₁₆",
+        "5B₁₆",
+        "133₁₆",
+        "91₁₆"
+      ],
+      "answer": 1,
+      "why": "Group in fours from the right: 0101 1011 → 5B (= 91). Grouping from the left gives the wrong B3."
+    },
+    {
+      "topic": "octal conversions",
+      "q": "What is 64₈ in decimal?",
+      "options": [
+        "52",
+        "48",
+        "64",
+        "34"
+      ],
+      "answer": 0,
+      "why": "6 × 8 + 4 × 1 = 52."
+    },
+    {
+      "topic": "hex conversions",
+      "q": "What is 1A4₁₆ in decimal?",
+      "options": [
+        "436",
+        "164",
+        "420",
+        "260"
+      ],
+      "answer": 2,
+      "why": "1 × 256 + 10 × 16 + 4 = 256 + 160 + 4 = 420."
+    },
+    {
+      "topic": "binary arithmetic",
+      "q": "Calculate 110110₂ + 101101₂.",
+      "options": [
+        "1100001₂",
+        "1011011₂",
+        "11100011₂",
+        "1100011₂"
+      ],
+      "answer": 3,
+      "why": "54 + 45 = 99 = 64 + 32 + 2 + 1 = 1100011₂."
+    },
+    {
+      "topic": "octal arithmetic",
+      "q": "Calculate 724₈ − 356₈.",
+      "options": [
+        "446₈",
+        "346₈",
+        "436₈",
+        "326₈"
+      ],
+      "answer": 1,
+      "why": "Borrowing adds 8: 724₈ − 356₈ = 346₈ (468 − 238 = 230 in decimal)."
+    },
+    {
+      "topic": "hex arithmetic",
+      "q": "In a hex subtraction column, the top digit is 4 and the bottom digit is 7. After borrowing, what digit is written?",
+      "options": [
+        "D",
+        "3",
+        "13",
+        "B"
+      ],
+      "answer": 0,
+      "why": "Borrowing adds 16: 4 + 16 = 20, and 20 − 7 = 13, written as D."
+    },
+    {
+      "topic": "binary conversions",
       "q": "A student converts <span class='mono'>1011101₂</span> to octal by splitting from the <b>left</b> into <span class='mono'>101 110 100</span> and writes <span class='mono'>564₈</span>. What caused the error?",
       "options": [
         "Grouping into three bits only works when converting to hex",

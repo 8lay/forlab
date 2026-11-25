@@ -1709,6 +1709,78 @@ window.LECTURE = {
       "topic": "compounds"
     },
     {
+      "topic": "collocations",
+      "q": "Which sentence uses the right collocation?",
+      "options": [
+        "Enter to the website to download the form.",
+        "I made a download of the file last night.",
+        "Double-click the icon to run the program.",
+        "Let's do the program and check the result."
+      ],
+      "answer": 2,
+      "why": "We run (or launch) a program; we go to a website; we use the verb download, not make a download."
+    },
+    {
+      "topic": "core terms",
+      "q": "Which sentence uses the core terms correctly?",
+      "options": [
+        "A web browser is an application, a kind of software.",
+        "A web browser is hardware that you can see on screen.",
+        "A web browser is a device that stores files in the cloud.",
+        "A web browser is a network that connects the labs."
+      ],
+      "answer": 0,
+      "why": "A web browser is an application: software that does a particular job. Hardware is the physical parts you can touch."
+    },
+    {
+      "topic": "compounds",
+      "q": "How do you say database?",
+      "options": [
+        "daTAbase",
+        "dataBASE",
+        "DAtabase",
+        "with equal stress on each part"
+      ],
+      "answer": 2,
+      "why": "Compound nouns are usually stressed on the first part: KEYboard, DAtabase, PASSword."
+    },
+    {
+      "topic": "countability",
+      "q": "Which sentence is correct?",
+      "options": [
+        "The new hardwares are very fast.",
+        "The new hardware is very fast.",
+        "The new hardwares is very fast.",
+        "The new hardware are very fast."
+      ],
+      "answer": 1,
+      "why": "hardware is uncountable: no -s, and the verb is singular (is)."
+    },
+    {
+      "topic": "abbreviations",
+      "q": "Which pair are both blends?",
+      "options": [
+        "malware and pixel",
+        "emoticon and admin",
+        "GUI and PIN",
+        "USB and PDF"
+      ],
+      "answer": 0,
+      "why": "malware = malicious + software; pixel = picture + element. emoticon is a blend, but admin is a clipping; GUI and PIN are acronyms; USB and PDF are initialisms."
+    },
+    {
+      "topic": "prefixes",
+      "q": "Which word has the prefix that means at a distance?",
+      "options": [
+        "interface",
+        "teleconference",
+        "multimedia",
+        "microcontroller"
+      ],
+      "answer": 1,
+      "why": "tele- = at a distance (telecommunications, teleconference). inter- = between; multi- = many; micro- = very small."
+    },
+    {
       "q": "A greenhouse sensor records <code>24.1, 24.8, 25.6</code> every minute in RAM. The CPU fetches the values, checks them against a limit, and displays: <i>“Warning: room warming — fan switched on.”</i> How are the raw numbers <code>24.1, 24.8, 25.6</code> distinguished from the message shown on screen?",
       "options": [
         "The raw numbers are information in storage; the warning message is unprocessed input data.",

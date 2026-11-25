@@ -731,6 +731,78 @@ window.LECTURE = {
       "why": "(45 + 80 + 62 + 30) ÷ 4 = 217 ÷ 4 = <b>54.25</b>; only 80 and 62 are ≥ 50, so <b>P = 2</b>."
     },
     {
+      "topic": "practice",
+      "q": "If Practice task 5 used WHILE I < 50 instead of I <= 50, what would the final sum S be?",
+      "options": [
+        "275",
+        "225",
+        "250",
+        "230"
+      ],
+      "answer": 1,
+      "why": "5 + 10 + … + 45 = 225: 50 is not less than 50, so it is not added."
+    },
+    {
+      "topic": "symbols",
+      "q": "Which pseudocode goes with the decision (diamond) symbol?",
+      "options": [
+        "WHILE … DO … END WHILE",
+        "IF … THEN … ELSE … END IF",
+        "INPUT · READ · PRINT · WRITE",
+        "START · END"
+      ],
+      "answer": 1,
+      "why": "Decision (diamond): IF … THEN … ELSE … END IF."
+    },
+    {
+      "topic": "errors",
+      "q": "Which spoken description is correct?",
+      "options": [
+        "The steps are repeated until I is less than n.",
+        "Each odd number is added with the total S.",
+        "The steps are repeated while I is less than n.",
+        "In a selection, both branches run before END."
+      ],
+      "answer": 2,
+      "why": "while + the condition that keeps the loop running; a value is added to a total; only one branch of a selection runs."
+    },
+    {
+      "topic": "iteration",
+      "q": "Problem 6 (odd numbers less than n) runs with n = 7. What are the final S and W?",
+      "options": [
+        "S = 16, W = 4",
+        "S = 9, W = 4",
+        "S = 12, W = 3",
+        "S = 9, W = 3"
+      ],
+      "answer": 3,
+      "why": "I < 7 gives 1, 3 and 5: S = 9 and W = 3. 7 itself is not less than 7."
+    },
+    {
+      "topic": "iteration",
+      "q": "In Problem 5 (even numbers between 9 and 100), why does I start at 10?",
+      "options": [
+        "10 is the number of passes",
+        "10 is the first even number after 9",
+        "the loop must run exactly 10 times",
+        "I = I + 2 needs a starting value of 10"
+      ],
+      "answer": 1,
+      "why": "I = 10 is the first even number after 9; the loop then adds 2 each time."
+    },
+    {
+      "topic": "practice",
+      "q": "Practice task 6 runs with N = 3 and the marks 50, 49 and 70. What are the average and the count of marks ≥ 50?",
+      "options": [
+        "Average = 56.33, count = 1",
+        "Average = 84.5, count = 2",
+        "Average = 56.33, count = 2",
+        "Average = 169, count = 2"
+      ],
+      "answer": 2,
+      "why": "Sum = 169, Av = 169 / 3 = 56.33; 50 and 70 are ≥ 50 (50 is the boundary and counts), so 2."
+    },
+    {
       "topic": "errors",
       "q": "A student codes Problem 2 as <span class='mono'>C = 5 / 9 * (F - 32)</span> in a language with integer division and gets <b>0</b> for <span class='mono'>F = 212</span>. Why did this happen?",
       "options": [

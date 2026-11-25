@@ -1391,6 +1391,78 @@ window.LECTURE = {
       "topic": "writing"
     },
     {
+      "topic": "requirements",
+      "q": "Omar installs CodeCanvas 3 on a laptop with no Internet connection. What can't he do?",
+      "options": [
+        "choose the install location",
+        "accept the licence agreement",
+        "activate the licence and install updates",
+        "copy the program files to the drive and create shortcuts"
+      ],
+      "answer": 2,
+      "why": "An Internet connection is required to activate the licence and install updates."
+    },
+    {
+      "topic": "requirements",
+      "q": "A laptop has a 2-core, 64-bit processor and 16 GB of RAM. How does it compare with CodeCanvas 3's requirements?",
+      "options": [
+        "It meets the minimum CPU, but not the recommended one.",
+        "It is below the minimum: four cores are required.",
+        "It meets every recommended level, for both the CPU and RAM.",
+        "It cannot run it: 64-bit CPUs are not supported."
+      ],
+      "answer": 0,
+      "why": "Minimum: 2-core, 64-bit; recommended: 4-core or better. The 16 GB of RAM meets the recommended level."
+    },
+    {
+      "topic": "passive",
+      "q": "Which sentence is correct?",
+      "options": [
+        "The updates is installed automatically.",
+        "The new version is install automatically.",
+        "The program files are wrote to the drive.",
+        "The updates are installed automatically."
+      ],
+      "answer": 3,
+      "why": "Plural subject → are; passive = be + past participle (installed, written)."
+    },
+    {
+      "topic": "installation",
+      "q": "Which is the last step of a typical desktop installation?",
+      "options": [
+        "The computer is restarted and the app is launched.",
+        "The licence is activated and updates are installed.",
+        "The program files are copied and shortcuts are created.",
+        "The installer is downloaded from an app store."
+      ],
+      "answer": 1,
+      "why": "… copy files → restart or launch → activate and update: the licence is activated and the latest updates are installed."
+    },
+    {
+      "topic": "describing software",
+      "q": "“It ___ users ___ offline.”",
+      "options": [
+        "lets · to work",
+        "enables · working",
+        "allows · to work",
+        "lets · working"
+      ],
+      "answer": 2,
+      "why": "allows + object + to + verb; lets + object + base verb (lets users work)."
+    },
+    {
+      "topic": "reading",
+      "q": "PageNest's basic version is free; PageNest Pro costs JD 3 a month. Which licence model is it?",
+      "options": [
+        "freeware",
+        "open source",
+        "free trial",
+        "freemium"
+      ],
+      "answer": 3,
+      "why": "Freemium: the basic version is free; extra features cost money."
+    },
+    {
       "q": "Review the system requirements for <b>Lumen Photo Studio</b>:<br>• <b>Minimum:</b> Windows 10 (64-bit), 4-core CPU, 8 GB RAM, 4 GB free disk space<br>• <b>Recommended:</b> Windows 11 (64-bit), 8-core CPU, 16 GB RAM, NVMe SSD with 10 GB free space, dedicated GPU<br>Tariq's laptop has Windows 11 (64-bit), a 6-core CPU, 8 GB RAM, integrated graphics, and an SSD with 2.5 GB free space. Can Tariq install and run Lumen Photo Studio right now, and what happens once he frees 6 GB of disk space?",
       "options": [
         "Yes, it installs right now because Windows 11 and 6 cores compensate for having only 2.5 GB of free disk space.",
@@ -1411,7 +1483,7 @@ window.LECTURE = {
         "Yes, as a read-only PDF file on the phone; 'synchronises notebooks' is the operating system platform."
       ],
       "answer": 0,
-      "why": "Offline mode saves edits locally on the laptop, but cloud synchronisation requires an Internet connection on both devices to upload and download the changes; “synchronises notebooks across devices” is a key feature supporting the main purpose.",
+      "why": "Offline mode saves edits locally on the laptop, but cloud synchronisation requires an Internet connection on both devices to upload and download the changes; “synchronises notebooks across devices” says what the software does, so it is a function.",
       "topic": "reading"
     },
     {
@@ -1423,7 +1495,7 @@ window.LECTURE = {
         "PageNest is a note-taking app who store notes in the cloud and lets to organise lecture folders."
       ],
       "answer": 1,
-      "why": "After “lets”, use object + bare infinitive without “to” (“lets students record”); after “allows” or “enables”, use object + to + infinitive (“enables teams to share”); after “is used for”, use verb-ing (“for editing”).",
+      "why": "After “lets”, use object + bare infinitive without “to” (“lets students record”); after “allows” or “enables”, use object + to + verb (“allows teams to edit”); “supports” takes a noun (“supports PDF export”).",
       "topic": "describing software"
     },
     {
@@ -1435,7 +1507,7 @@ window.LECTURE = {
         "(1) Platform · (2) Licence · (3) Function · (4) Feature"
       ],
       "answer": 2,
-      "why": "(1) states an action the software performs for the user (Function); (2) states a built-in tool or capability it contains (Feature); (3) states supported operating systems (Compatibility); (4) states hardware needed to run (System requirement).",
+      "why": "(1) states an action the software performs for the user (Function); (2) states a built-in tool or capability it contains (Feature); (3) states the operating systems it runs on (Platform); (4) states hardware needed to run (System requirement).",
       "topic": "function or feature"
     },
     {

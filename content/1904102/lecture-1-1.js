@@ -1348,6 +1348,78 @@ window.LECTURE = {
       "topic": "audience"
     },
     {
+      "topic": "on-screen language",
+      "q": "“Update available. Restart now?” Which two language features does this message use?",
+      "options": [
+        "an imperative and the passive voice",
+        "a short form and a short question",
+        "the passive and a short question",
+        "a short form and an imperative"
+      ],
+      "answer": 1,
+      "why": "“Update available” leaves out small words (a short form); “Restart now?” asks the user to decide (a short question)."
+    },
+    {
+      "topic": "on-screen language",
+      "q": "Which message does <b>not</b> contain an imperative?",
+      "options": [
+        "Incorrect password. Try again.",
+        "No Internet connection. Check your network settings.",
+        "Your changes have been saved.",
+        "Storage almost full. Delete files you no longer need."
+      ],
+      "answer": 2,
+      "why": "“Your changes have been saved” is the passive: it says what happened. The others give an instruction (Try, Check, Delete)."
+    },
+    {
+      "topic": "messages",
+      "q": "“The file you uploaded is too large. Maximum size: 10 MB.” What should the student do?",
+      "options": [
+        "compress the file or upload a smaller version",
+        "log in again and upload the same file",
+        "save a copy and upload the copy instead",
+        "delete files from the device to free up storage space"
+      ],
+      "answer": 0,
+      "why": "The file is bigger than 10 MB: compress it or upload a smaller version."
+    },
+    {
+      "topic": "code",
+      "q": "In the snippet, what does the line <span class='mono'># Check if the user is logged in</span> do?",
+      "options": [
+        "explains the code to other people",
+        "shows a message to the user on screen",
+        "checks whether the user is logged in",
+        "makes the program run faster"
+      ],
+      "answer": 0,
+      "why": "Comments start with # in Python: a short English note that explains the code to other people. The if line does the checking."
+    },
+    {
+      "topic": "code",
+      "q": "Lina writes the commit message “Fix crash when the user enters an empty password.” What does a commit message describe?",
+      "options": [
+        "a change she made to the code",
+        "a bug a user reported in a ticket",
+        "a feature the designer asked for in the meeting",
+        "an email reply to a client about the update"
+      ],
+      "answer": 0,
+      "why": "A commit message is a short English description of a change made to the code."
+    },
+    {
+      "topic": "verb or noun",
+      "q": "“The ___ is easy: just ___ your account.”",
+      "options": [
+        "set up · setup",
+        "setup · setup",
+        "setup · set up",
+        "set up · set up"
+      ],
+      "answer": 2,
+      "why": "After the we need a noun (one word: setup); an instruction needs the verb (two words: set up)."
+    },
+    {
       "q": "A student is completing a Moodle quiz on campus Wi-Fi when a dialog box appears: <i>“Session expired. Please log in again.”</i> What caused this message and how is its first sentence structured?",
       "options": [
         "The server ended an inactive login; it is a short form omitting 'Your' and 'has'.",

@@ -1255,6 +1255,78 @@ window.LECTURE = {
       "topic": "abbreviations"
     },
     {
+      "topic": "CPU",
+      "q": "Which part of the CPU directs and coordinates the flow of data?",
+      "options": [
+        "the arithmetic logic unit (ALU)",
+        "the control unit (CU)",
+        "the cache",
+        "the cooler"
+      ],
+      "answer": 1,
+      "why": "The control unit directs and coordinates the flow of data; the ALU does calculations and comparisons."
+    },
+    {
+      "topic": "GPU",
+      "q": "What does the GPU do?",
+      "options": [
+        "converts AC from the wall into DC",
+        "processes images, video and 3D graphics",
+        "holds data while programs are running",
+        "directs and coordinates the flow of data"
+      ],
+      "answer": 1,
+      "why": "The GPU (graphics processing unit) is a processor for images, video and 3D graphics."
+    },
+    {
+      "topic": "memory or storage",
+      "q": "Sara's 256 GB SSD is 98% full, and she edits videos. Which advice fits the problem?",
+      "options": [
+        "add RAM: 16 GB to 32 GB",
+        "a larger SSD, an external SSD or cloud",
+        "a dedicated GPU with its own video memory",
+        "a CPU with a higher clock speed"
+      ],
+      "answer": 1,
+      "why": "Her storage is nearly full, so she needs more storage: a larger SSD, an external SSD or cloud storage."
+    },
+    {
+      "topic": "abbreviations",
+      "q": "Which pair are both said letter by letter?",
+      "options": [
+        "CPU and SATA",
+        "HDMI and SATA",
+        "DDR5 and ROM",
+        "NVMe and PCIe"
+      ],
+      "answer": 3,
+      "why": "NVMe (N-V-M-E) and PCIe (P-C-I-E) are said letter by letter; SATA and ROM are said as words."
+    },
+    {
+      "topic": "units",
+      "q": "A laptop has sixteen gigabytes of RAM. How should it be written?",
+      "options": [
+        "16GB",
+        "16 Gb",
+        "16 gb",
+        "16 GB"
+      ],
+      "answer": 3,
+      "why": "Write a space, and use capital B for byte: 16 GB. A small b means bit."
+    },
+    {
+      "topic": "storage devices",
+      "q": "Which storage device reads and writes data with a laser?",
+      "options": [
+        "an optical disc",
+        "a hard disk drive",
+        "an NVMe SSD",
+        "a USB flash drive"
+      ],
+      "answer": 0,
+      "why": "Optical discs (CD, DVD, Blu-ray) use a laser. An HDD is magnetic; SSDs and flash drives use flash memory."
+    },
+    {
       "q": "A student opens a video call, a code compiler, and 20 browser tabs on a laptop with a 12-core CPU, a 512 GB NVMe SSD, and 4 GB of RAM. The laptop becomes sluggish even though 400 GB of storage is still free. Why is the laptop slowing down and which upgrade resolves the bottleneck?",
       "options": [
         "The 512 GB NVMe SSD is too slow for booting; replace it with a larger 2 TB mechanical hard drive.",

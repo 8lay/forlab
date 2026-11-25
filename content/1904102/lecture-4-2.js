@@ -1353,6 +1353,78 @@ window.LECTURE = {
       "why": "Unicode gives every character a unique number, a code point, usually written in hexadecimal with the prefix U+."
     },
     {
+      "topic": "units",
+      "q": "An internet plan offers 50 Mbps. About how many megabytes can it move each second?",
+      "options": [
+        "50",
+        "400",
+        "6.25",
+        "62.5"
+      ],
+      "answer": 2,
+      "why": "Small b = bits: 50 ÷ 8 = 6.25 MB per second."
+    },
+    {
+      "topic": "one byte",
+      "q": "In ASCII, A = 65. How is A written in hexadecimal?",
+      "options": [
+        "0x41",
+        "0x65",
+        "0x14",
+        "0xA"
+      ],
+      "answer": 0,
+      "why": "65 = 4 × 16 + 1 = 0x41 (01000001)."
+    },
+    {
+      "topic": "one byte",
+      "q": "Why can 192.168.1.300 not be a valid IPv4 address?",
+      "options": [
+        "Each part is one byte, so it must be 0–255.",
+        "An IPv4 address can have only three parts, not four.",
+        "IPv4 parts must be written in hexadecimal.",
+        "Each part is one bit, so it must be 0 or 1."
+      ],
+      "answer": 0,
+      "why": "An IPv4 address has four bytes (octets), and each part is 0–255."
+    },
+    {
+      "topic": "binary and hex",
+      "q": "What is 0101 1100₂ in hexadecimal?",
+      "options": [
+        "C5",
+        "5C",
+        "92",
+        "512"
+      ],
+      "answer": 1,
+      "why": "0101 = 5 and 1100 = C, so 5C (92 is its decimal value)."
+    },
+    {
+      "topic": "text encoding",
+      "q": "Why can ASCII represent only 128 characters?",
+      "options": [
+        "It uses 8 bits: 2⁸ = 128.",
+        "It uses 7 bits: 2⁷ = 128.",
+        "It uses one hex digit for each letter.",
+        "It stores only the digits 0 to 127."
+      ],
+      "answer": 1,
+      "why": "ASCII uses 7 bits per character, and 2⁷ = 128."
+    },
+    {
+      "topic": "explaining",
+      "q": "Which sentence has a grammar mistake?",
+      "options": [
+        "Multiply 4 by 3.",
+        "Add 4 to 16 to get 20.",
+        "Two to the power of three are eight.",
+        "This value uses eight bits, so it is exactly one byte."
+      ],
+      "answer": 2,
+      "why": "One result, present simple, singular: two to the power of three is eight."
+    },
+    {
       "q": "A student downloads a <b>400 MB</b> software archive over a steady <b>400 Mbps</b> connection, and inside the archive finds a chip specification listed as <b>16 KiB</b> and a <b>64-bit</b> CPU binary. What is the minimum download time, how many bytes are in <b>16 KiB</b>, and how many bytes does a <b>64-bit</b> register hold?",
       "options": [
         "1 second (400 ÷ 400); 16 KiB = 16,000 bytes (16 × 1,000); 64 bits = 64 bytes (1 bit = 1 byte).",
@@ -1397,7 +1469,7 @@ window.LECTURE = {
         "50₁₀ = 110001₂ · 1111000₂ = 240₁₀ · 0x5E = 0110 1110₂ · 0x9A = 169₁₀"
       ],
       "answer": 2,
-      "why": "10110110₂ = 1011 (B) + 0110 (6) = 0xB6 = 128 + 32 + 16 + 4 + 2 = 182₁₀; 0x9A = (9 × 16) + 10 = 154₁₀ = 10011010₂; and 100₁₀ = 64 + 32 + 4 = 01100100₂ = 0x64.",
+      "why": "50 = 32 + 16 + 2 = 110010₂; 1111000₂ = 64 + 32 + 16 + 8 = 120; 0x5E: 5 = 0101 and E = 1110, so 0101 1110₂; 0x9A = 9 × 16 + 10 = 154.",
       "topic": "binary and hex"
     },
     {
@@ -1421,7 +1493,7 @@ window.LECTURE = {
         "“90 divides by 2 is 45, remainder 0 (leftmost bit)”; 2 MB is largest (MB is always bigger than GB)."
       ],
       "answer": 0,
-      "why": "For 90, the largest power of 2 that fits is 64 (so we write 1 in the 64s column and subtract 64 from 90, leaving 26). Converting all four sizes to megabytes gives: 3,000 KB = 3 MB, 2 MB = 2 MB, 0.004 GB = 4 MB, and 20,000,000 bits ÷ 8 = 2.5 MB — so 0.004 GB (4 MB) is the largest.",
+      "why": "Divide by 2: 90 divided by 2 is 45, remainder 0, and the first remainder is the rightmost bit. Converting all four sizes to megabytes gives: 3,000 KB = 3 MB, 2 MB = 2 MB, 0.004 GB = 4 MB, and 20,000,000 bits ÷ 8 = 2.5 MB — so 0.004 GB (4 MB) is the largest.",
       "topic": "explaining"
     }
   ]
