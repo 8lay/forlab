@@ -869,7 +869,7 @@ window.LECTURE = {
             },
             {
               "q": "What is place value?",
-              "a": "The value of a position in a number: the 5 in 352 means 50. It is the base to the power of the position, counting from 0 on the right."
+              "a": "<b>Place value:</b> the value of a position in a number, equal to the base raised to the power of that position, counting from 0 at the rightmost digit.<br><br><b>Example:</b> in 352 (base 10), the 3 is in position 2, so its place value is 10² = 100."
             },
             {
               "q": "Why do computers use binary?",
