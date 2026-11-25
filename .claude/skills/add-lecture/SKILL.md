@@ -25,3 +25,7 @@ Follow `docs/ADDING-A-LECTURE.md` (the five steps, how a lecture file is built, 
 
 A new lecture usually also gets its own opening scene and, if the lecture needs one, a new block (see "A new kind of
 animation" in the guide and `docs/ENGINE.md` in forlab-interactive).
+
+**A new week always gets a design of its own** (do it without being asked): its own summary scene and colours
+(`tools/summary-scenes.mjs`, `assets/summary.css`), its own opening colours (`.op[data-week]` in `lecture.css`,
+`WEEK_COLOURS` in `09-opening.js`) and its own opening scene for every lecture. Never reuse an earlier week's design.
