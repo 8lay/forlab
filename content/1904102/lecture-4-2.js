@@ -159,6 +159,7 @@ window.LECTURE = {
           "profiles": [
             {
               "label": "100 Mbps internet → MB/s",
+              "winLabel": "Answer",
               "brief": "Your ISP advertises <b>100 Mbps</b> (megabits per second). How fast does a file actually download in <b>MB/s</b> (megabytes per second)?",
               "items": [
                 {
@@ -179,20 +180,21 @@ window.LECTURE = {
             },
             {
               "label": "16 KB vs 16 KiB (1000 vs 1024)",
+              "winLabel": "Larger",
               "brief": "Compare a decimal <b>16 KB</b> file size (16 × 1,000 bytes) with a binary <b>16 KiB</b> memory chip (16 × 1,024 bytes).",
               "items": [
+                {
+                  "name": "16 KB decimal prefix (16 × 10³ = 16 × 1,000)",
+                  "val": "16,000 bytes",
+                  "pct": 97.6,
+                  "note": "1 KB (kilobyte) = 1,000 bytes (10³), so 16 KB = 16,000 bytes."
+                },
                 {
                   "name": "16 KiB binary prefix (16 × 2¹⁰ = 16 × 1,024)",
                   "val": "16,384 bytes",
                   "pct": 100,
                   "win": true,
                   "note": "1 KiB (kibibyte) = 1,024 bytes (2¹⁰), so 16 KiB = 16,384 bytes."
-                },
-                {
-                  "name": "16 KB decimal prefix (16 × 10³ = 16 × 1,000)",
-                  "val": "16,000 bytes",
-                  "pct": 97.6,
-                  "note": "1 KB (kilobyte) = 1,000 bytes (10³), so 16 KB = 16,000 bytes."
                 }
               ],
               "verdict": "<b>Exam classic:</b> <b>1 KiB</b> (1,024 bytes) is larger than <b>1 KB</b> (1,000 bytes) because binary prefixes use powers of 2 (2¹⁰ = 1,024)."
