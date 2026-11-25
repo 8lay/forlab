@@ -46,29 +46,28 @@ window.LECTURE = {
           "foot": "<b>Expected output:</b> seven units in order and one answer."
         },
         {
-          "t": "chips",
+          "t": "order",
+          "label": "Tap the units from smallest to largest",
           "items": [
-            "1 GB",
-            "1 bit",
-            "1 TB",
-            "1 byte",
-            "1 KB",
-            "1 MB",
-            "1 nibble"
-          ]
+            { "k": "1 bit", "size": "one binary digit: 0 or 1" },
+            { "k": "1 nibble", "size": "4 bits = one hex digit" },
+            { "k": "1 byte", "size": "8 bits" },
+            { "k": "1 KB", "size": "1,000 bytes" },
+            { "k": "1 MB", "size": "1,000,000 bytes (10⁶)" },
+            { "k": "1 GB", "size": "10⁹ bytes" },
+            { "k": "1 TB", "size": "10¹² bytes" }
+          ],
+          "tray": [5, 0, 6, 2, 3, 4, 1],
+          "by": ["× 4", "× 2", "× 1,000", "× 1,000", "× 1,000", "× 1,000"]
         },
         {
-          "t": "reveal",
-          "style": "msg",
-          "cta": "Check",
+          "t": "pick",
           "items": [
             {
-              "q": "The order, from smallest to largest",
-              "a": "<b>1 bit → 1 nibble → 1 byte → 1 KB → 1 MB → 1 GB → 1 TB</b>"
-            },
-            {
-              "q": "128 GB or 1 TB: which is more?",
-              "a": "<b>1 TB is more.</b> 1 TB is 10¹² bytes and 1 GB is 10⁹ bytes, so 1 TB = 1,000 GB, and 128 GB is less."
+              "q": "A phone has <b>128 GB</b>. Is that more or less than <b>1 TB</b>?",
+              "options": ["Less than 1 TB", "More than 1 TB"],
+              "answer": 0,
+              "why": "1 TB is 10¹² bytes and 1 GB is 10⁹ bytes, so 1 TB = 1,000 GB, and 128 GB is less."
             }
           ]
         },
