@@ -110,7 +110,7 @@ window.LECTURE = {
         {
           "t": "comparelab",
           "mode": "transform",
-          "kicker": "Interactive grammar X-ray · Technical definitions",
+          "kicker": "Grammar X-ray · Technical definitions",
           "title": "Switch cleanly between defining relative clauses and passive function patterns",
           "toggleLabel": "Rewrite with function pattern ⇄",
           "cases": [

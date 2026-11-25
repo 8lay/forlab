@@ -210,7 +210,7 @@ window.LECTURE = {
         },
         {
           "t": "conceptsim",
-          "kicker": "Interactive signal trace · English in action",
+          "kicker": "Signal trace · English in action",
           "title": "Follow one click through all four layers of computing English",
           "nodes": [
             {

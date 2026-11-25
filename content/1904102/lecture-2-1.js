@@ -259,7 +259,7 @@ window.LECTURE = {
         },
         {
           "t": "conceptsim",
-          "kicker": "Interactive hardware architecture · Data bus",
+          "kicker": "Hardware architecture · Data bus",
           "title": "Trace data moving between Storage (SSD), RAM, CPU, and GPU",
           "nodes": [
             {

@@ -188,7 +188,7 @@ window.LECTURE = {
       "blocks": [
         {
           "t": "sub",
-          "html": "Interactive symbol studio",
+          "html": "Symbol studio",
           "hint": "Tap any ISO 5807 symbol to watch it animate, or switch to Flash quiz to test yourself on all eight shapes."
         },
         {
@@ -291,7 +291,7 @@ window.LECTURE = {
         },
         {
           "t": "conceptsim",
-          "kicker": "Interactive control-flow visualizer",
+          "kicker": "Control-flow visualizer",
           "title": "Watch the execution pointer move through Sequence, Selection, and Iteration",
           "nodes": [
             {
@@ -436,7 +436,7 @@ window.LECTURE = {
       "blocks": [
         {
           "t": "sub",
-          "html": "Interactive login portal &amp; flowchart",
+          "html": "Login portal &amp; flowchart",
           "hint": "Pick a scenario and press Play to watch the live login screen and flowchart stay in sync step by step."
         },
         {

@@ -60,7 +60,7 @@ window.LECTURE = {
     },
     {
       "nav": "Key facts 0–15",
-      "kicker": "Interactive sandbox",
+      "kicker": "Sandbox",
       "title": "One value, four systems — play with the bits",
       "blocks": [
         {
@@ -101,7 +101,7 @@ window.LECTURE = {
     },
     {
       "nav": "Octal ↔ Hex bridge",
-      "kicker": "Interactive bridge",
+      "kicker": "Bridge",
       "title": "Octal ↔ hexadecimal: slice & regroup through binary",
       "blocks": [
         {

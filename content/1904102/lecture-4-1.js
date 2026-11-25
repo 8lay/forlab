@@ -159,7 +159,7 @@ window.LECTURE = {
         {
           "t": "comparelab",
           "mode": "tradeoff",
-          "kicker": "Interactive radix compactness comparator",
+          "kicker": "Radix compactness comparator",
           "title": "Why programmers love Hexadecimal: compare digit length for the exact same value",
           "profiles": [
             {
