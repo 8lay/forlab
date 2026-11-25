@@ -75,6 +75,8 @@ const TONES = {
 };
 const RIGHT = /^(correct|well done|full marks|right|yes)\b/i, WRONG = /^(not quite|wrong|no\b|incorrect)/i;
 const isHD = (voice) => /DragonHD/i.test(voice);
+/* the name of a sound, for a voice that cannot say a phonetic spelling (the same list as the pages' device voice) */
+export const SOUND_NAMES = { s: "s", z: "z", "ɪz": "iz", f: "f", v: "v", k: "k", t: "t", d: "d", p: "p", b: "b", "ʃ": "sh", "θ": "th", "ð": "th", ks: "ks", ef: "ef", "eɪ": "ay", "iː": "ee" };
 
 export function escapeXml(text) {
   return String(text).replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;", "'": "&apos;" })[c]);
@@ -88,8 +90,19 @@ export function buildSsml(text, kind, speed, voice) {
   const tones = TONES[voice];
   const tone = tones && (kind === "feedback" ? (RIGHT.test(text.trim()) ? tones.right : WRONG.test(text.trim()) ? tones.wrong : tones.body) : tones[kind]);
   let body = escapeXml(text).split(/\s*…\s*/).join(" <break time=\"140ms\"/> ");
-  /* phonetic spellings: said as the sound where the voice supports it; the HD voice leaves them out */
-  body = body.replace(/\s*⟦ipa:([^⟧]{1,40})⟧/g, (m, ph) => (!isHD(voice) && /^[\p{L}\p{M}ˈˌːˑ.\s-]+$/u.test(ph) ? ` <phoneme alphabet="ipa" ph="${ph.trim()}">sound</phoneme>` : ""));
+  /* phonetic spellings: said as the sound where the voice supports it. A sound on its own (/s/, /z/, /ɪz/, as in "/s/
+     after p, t, k, f") gets a short pause before it and a clear one after it, and a single s, z, f, v, sh or th sound
+     is held a little ("sss… after"), so it is never glued to the next word ("safter"). The HD voice cannot say
+     phonetic spellings: a sound on its own is named instead ("the s sound"), and a whole word is left out. */
+  body = body.replace(/\s*⟦ipa:([^⟧]{1,40})⟧/g, (m, raw) => {
+    const ph = raw.trim(), alone = ph.replace(/[ˈˌː]/g, "").length <= 3;
+    if (!isHD(voice) && /^[\p{L}\p{M}ˈˌːˑ.\s-]+$/u.test(ph)) {
+      if (!alone) return ` <phoneme alphabet="ipa" ph="${ph}">sound</phoneme>`;
+      const held = /^[szfvʃʒθð]$/.test(ph) ? ph + "ː" : ph;
+      return ` <break time="150ms"/><phoneme alphabet="ipa" ph="${held}">sound</phoneme><break time="350ms"/> `;
+    }
+    return alone && SOUND_NAMES[ph] ? ` the ${SOUND_NAMES[ph]} sound, ` : "";
+  });
   /* a spelling left out leaves no empty brackets behind: "an HTML file (/eɪ/)" → "an HTML file" */
   body = body.replace(/\s*\(\s*[,;]?\s*\)/g, "").replace(/\(\s*[,;]\s*/g, "(");
   const said = `<prosody rate="${rate >= 0 ? "+" : ""}${rate}%">${body}</prosody>`;
