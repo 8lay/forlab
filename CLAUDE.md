@@ -28,7 +28,7 @@ accounts, roles, strikes, admin, payments, voice, study notes, and the **lecture
   the background). It serves the content from `content/` and fakes the voice. More in HANDOFF, "Local testing".
 - `theme.js` must be **byte-identical** to `../forlab-interactive/theme.js`. Change both and ship both. The same goes for
   `ar-hints.js` (AR Hints: Arabic meanings above English terms) and `dictionary.js` (its terms). After changing
-  either, raise the `?v=` number where theme.js loads `/ar-hints.js`. The Arabic font is Thmanyah Sans only where the
+  either, raise the `?v=` number where theme.js loads `/ar-hints.js`. All Arabic text (hints, text boxes, the rest of the page) uses Thmanyah Sans only where the
   reader has it installed (its licence forbids serving it from the site), else IBM Plex Sans Arabic from `fonts/`.
 - The project hooks in `.claude/settings.json` run the content check after an edit to a lecture file, run
   `node --check` after an edit to the API or tools, warn when `theme.js` stops matching, and refuse edits to `.env`
