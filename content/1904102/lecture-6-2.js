@@ -190,7 +190,7 @@ window.LECTURE = {
           { q: "5. Give three actions if you have already entered your password.", a: "Change it immediately, sign out of all devices and turn on multi-factor authentication (then contact the help desk)." }
         ] },
         { t: "sub", html: "B. Language" },
-        { t: "type", placeholder: "One word", items: [
+        { t: "type", single: true, placeholder: "One word", items: [
           { q: "Find a verb meaning <i>seem to</i> (paragraph 1).", answers: ["appear"], why: "<i>emails that <b>appear</b> to come from the Registration Office</i>" }
         ] }
       ]
