@@ -176,10 +176,10 @@ window.LECTURE = {
       blocks: [
         { t: "reading", label: "IT security alert (original; fictional details) · about 170 words", paras: [
           "<b>IT Security Alert: fake \"grade appeal\" emails</b>",
-          "[1] Since Monday, several students have received emails that appear to come from the Registration Office. The subject line is \"Grade appeal: action required\", and the message says that the student's grade in one course will be lowered unless they confirm their details within 12 hours.",
-          "[2] The email contains a link to a page that looks exactly like the student portal. However, the address of the page is grade-appeals-portal.com, not the university's domain. Students who entered their username and password on this page have had their accounts accessed by attackers, who then used them to send more phishing emails.",
-          "[3] The Registration Office never asks for passwords by email. If you receive this message, do not click the link. Report it to the IT help desk, and then delete it.",
-          "[4] If you have already entered your password, change it immediately, sign out of all devices and turn on multi-factor authentication. Then contact the help desk, so that we can check your account for unusual activity."
+          "<span class='pn'>1</span>Since Monday, several students have received emails that appear to come from the Registration Office. The subject line is \"Grade appeal: action required\", and the message says that the student's grade in one course will be lowered unless they confirm their details within 12 hours.",
+          "<span class='pn'>2</span>The email contains a link to a page that looks exactly like the student portal. However, the address of the page is grade-appeals-portal.com, not the university's domain. Students who entered their username and password on this page have had their accounts accessed by attackers, who then used them to send more phishing emails.",
+          "<span class='pn'>3</span>The Registration Office never asks for passwords by email. If you receive this message, do not click the link. Report it to the IT help desk, and then delete it.",
+          "<span class='pn'>4</span>If you have already entered your password, change it immediately, sign out of all devices and turn on multi-factor authentication. Then contact the help desk, so that we can check your account for unusual activity."
         ] },
         { t: "sub", html: "A. Answer the questions" },
         { t: "reveal", cta: "Check answer", items: [
