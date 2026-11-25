@@ -14,6 +14,11 @@ accounts, roles, strikes, admin, payments, voice, study notes, and the **lecture
 - **Curriculum only:** quiz, summary and lecture content come only from the lecture (slides, lecturer's notes,
   study-guide notes). Never invent facts, examples, mnemonics or grammar terms. Use the lecture's own wording when
   summarising. Run the `curriculum-checker` agent on new content.
+- **Every week looks unique, without being asked:** when you add a lecture from a new week, give that week its own
+  summary scene and colours (`tools/summary-scenes.mjs` and `html[data-week]` in `assets/summary.css`), its own opening
+  colours (`.op[data-week]` in `lecture.css`, and raise `WEEK_COLOURS` in `09-opening.js`), and give every lecture its
+  own opening scene (`OPENINGS`). Never reuse or recolour an earlier week's design. Check it in the browser next to the
+  earlier weeks.
 - **Secrets** live only in Azure app settings (`MONGODB_URI`, `SESSION_SECRET`, `SPEECH_KEY` …). Never put keys in
   code, files or chat.
 - Write for students: plain, clear English in the UI, comments, commits and PRs.

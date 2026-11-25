@@ -90,7 +90,11 @@ stage above the title). Choose words that are in the lecture: terms, phrases and
 - In the site repo's `course.json`: `"summary": { "word": "SOFTWARE", "screen": ["OS", "driver", "app.exe"] }`, the
   title word (4–9 capitals) and three short lines (up to 9 characters each) shown in the opening scene; then run
   `node tools/build-course.mjs`. Each week has its own scene and colours (week 1 a study, 2 a hardware lab, 3 a
-  desktop, 4 the cobalt room; week 5 starts again with week 1's): `tools/summary-scenes.mjs` in the site repo.
+  desktop, 4 the cobalt room, 5 the crimson atelier, 6 the vault): `tools/summary-scenes.mjs` in the site repo.
+- **A new week gets a design of its own, always, without being asked:** a new summary scene in
+  `tools/summary-scenes.mjs` (left, center with `#led`, right, decor), its colours and motion in `assets/summary.css`
+  (`html[data-week="N"]`), its opening colours in `lecture.css` (`.op[data-week="N"]`, then raise `WEEK_COLOURS` in
+  `09-opening.js`) and a new opening scene for each of its lectures. Never reuse or recolour an earlier week's.
 
 **Study notes:** in any text, `[[visible words::the note]]` underlines the words and shows the note on tap.
 
@@ -184,6 +188,18 @@ Each block is `{ t: "<type>", … }`. Copy a real one from the lecture named in 
 | `desktop` | a small Settings window that carries out the instructions, with a moving cursor; the reader can use it too | `app, start, menu: [..], panes: { Menu: [{ k, type: toggle \| check \| text \| button, label, on? }] }, tasks: [{ say, steps: [{ to: "menu:Privacy" \| key, set?, type? }] }], darkKey?` | 3.2 |
 | `installer` | an installer window, step by step, with the passive sentence for each step | `app`, `steps: [{ ui, title, say }]`; ui: `check download run licence options copy launch activate` (`check` takes `checks: [..]`) | 3.3 |
 | `morph` with `skin: "screens"` | the same message on the screen each audience sees | add `skin: "screens", frames: [title A, title B]` to a `morph` | 1.1 |
+| `order` | tap items in order | `items: [{ k, size? }]`, `label`, `tray?` (start order), `seq: true` for a sequence (steps, report sections) instead of smallest-to-largest | 4.2, 6.3 |
+| `riskscene` | a house or a network: the threat keeps trying until the control closes the vulnerability; a risk meter | `scenes: [{ art: "house" \| "network", name, asset, threat, vuln, risk, control, closed }]`, `note` | 6.1 |
+| `ciatriad` | the CIA triangle: tap a goal, tap a control to light the goals it protects, or decide which goal a situation harms | `goals: [{ k: c \| i \| a, name, means, ex, controls }]`, `controls: [{ name, does, protects }]`, `cases: [{ t, g }]`, `modes?: ["goals", "controls", "harmed"]` | 6.1 |
+| `inbox` | subject lines to mark real or suspicious | `items: [{ subject, verdict: "real" \| "suspicious", why }]` | 6.2 |
+| `malwarelab` | each type of malware animated (the keylogger records what the reader types) | `items: [{ k: virus \| worm \| trojan \| ransomware \| spyware \| keylogger \| botnet, name, how, effect }]`, `ransomNote?`, `spyItems?` | 6.2 |
+| `phishmail` | a phishing email: tap its red flags; the link shows where it really goes | `label, from, subject, greeting, body: [{ text, flag? }], button, link, sign: [..], flags: [{ k, text }]` (k: `from subject greet link sign` or a body flag) | 6.2 |
+| `authlab` | choose login factors: MFA or not; a password length check | `factors: [{ k: know \| have \| are, name, ex }]`, `methods: [{ label, f, pw? }]`, `alone`, `withMfa`, `rules`, `rulesTitle?` | 6.2 |
+| `cryptolab` | a message encrypted, sent past a listener and decrypted; symmetric or public-key; the wrong key | `plain`, `steps: [{ name, html }]` (5), `modes: [{ name, note }]` (2), `https?` | 6.2 |
+| `attacklab` | each cyberattack animated | `items: [{ k: ddos \| mitm \| brute \| stuffing \| sqli \| zeroday, name, what, ex }]`, `labels?` | 6.2 |
+| `incidentlab` | a lab PC through the response steps, with Back / Play / Next | `steps: [{ name, html }]`, `note?` | 6.3 |
+| `incidentdesk` | tap an incident for its immediate action and prevention | `items: [{ icon, incident, now, prevent }]` (now and prevent split on `;`) | 6.3 |
+| `writecheck` | a writing box with a word count and a checklist that ticks itself | `choices`, `checks: [{ k: when \| cont \| passive \| perfect \| recs \| words, label }]`, `min`, `max`, `placeholder?` | 6.3 |
 
 ## A new kind of animation
 
