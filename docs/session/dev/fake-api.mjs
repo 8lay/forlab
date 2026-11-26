@@ -7,6 +7,8 @@ import { ObjectId } from "mongodb";
 import { accountBodyParser, registerAccountRoutes } from "../../../api/accounts.js";
 import { ipKey, registerGuardRoutes } from "../../../api/guard.js";
 import { registerAdminRoutes } from "../../../api/admin.js";
+import { adminLogRecorder, createAdminLog } from "../../../api/adminLog.js";
+import { KIND_TEXT, duration as strikeDuration } from "../../../api/strikes.js";
 import { createAdminAuth } from "../../../api/adminAuth.js";
 import { registerVoiceRoutes } from "../../../api/voice.js";
 import { loadLectures, registerLectureRoutes } from "../../../api/lectures.js";
@@ -123,6 +125,31 @@ export function fakeCollection() {
   };
 }
 
+/* the admin log's store: inserts, and newest-first reads with the $or / $lt filter api/adminLog.js uses */
+export function fakeLogCollection() {
+  const docs = [];
+  const cmp = (a, b) => (a instanceof ObjectId || b instanceof ObjectId ? String(a).localeCompare(String(b)) : a < b ? -1 : a > b ? 1 : 0);
+  const test = (d, q) => Object.entries(q).every(([k, v]) => {
+    if (k === "$or") return v.some((sub) => test(d, sub));
+    if (v && typeof v === "object" && !(v instanceof ObjectId) && "$lt" in v) return cmp(d[k], v.$lt) < 0;
+    return cmp(d[k], v) === 0;
+  });
+  return {
+    docs,
+    async createIndex() { return "idx"; },
+    async insertOne(doc) { const _id = new ObjectId(); docs.push({ ...doc, _id }); return { insertedId: _id }; },
+    async findOne(q) { const d = docs.find((x) => test(x, q)); return d ? { ...d } : null; },
+    find(q = {}) {
+      let list = docs.filter((x) => test(x, q)).map((d) => ({ ...d }));
+      return {
+        sort(spec) { const keys = Object.entries(spec); list.sort((a, b) => { for (const [k, dir] of keys) { const c = cmp(a[k], b[k]); if (c) return c * dir; } return 0; }); return this; },
+        limit(n) { list = list.slice(0, n); return this; },
+        toArray: async () => list
+      };
+    }
+  };
+}
+
 export function makeApp(collection, secret = "test-secret", limits = { register: 1000, login: 1000, data: 100000, onlineMs: +process.env.ONLINE_MS || undefined }) {
   const app = express();
   /* tests can give a browser its own network with an X-Forwarded-For header */
@@ -150,12 +177,27 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
   let accounts = null;
   let payments = null;
   const durations = (process.env.GUARD_MS || "4000,8000,16000").split(",").map(Number);
-  const guard = registerGuardRoutes(app, { getCollection: async () => guardDocs, getSecret: () => secret, userFromRequest: (req) => accounts.userFromRequest(req), exemptUsers: () => ["owner_user"], accountStrike: async (req, kind) => { const user = await accounts.userFromRequest(req); return user ? accounts.shortcutStrike(user, kind) : null; }, durations, limits: { strike: 1000 } });
+  /* the admin log, as in server.js */
+  const logDocs = fakeLogCollection();
+  const adminLog = createAdminLog({ getCollection: async () => logDocs, getUsers: async () => collection, getSettings: async () => settingsDocs });
+  app.get("/debug/admin-log", (_req, res) => res.json(logDocs.docs));
+  const guard = registerGuardRoutes(app, { getCollection: async () => guardDocs, getSecret: () => secret, userFromRequest: (req) => accounts.userFromRequest(req), exemptUsers: () => ["owner_user"],
+    accountStrike: async (req, kind) => {
+      const user = await accounts.userFromRequest(req);
+      return user ? accounts.shortcutStrike(user, kind, (o, u) => adminLog.add({ actor: { kind: "system", username: null, id: null }, action: o.block ? "auto-block" : "auto-strike",
+        text: `Automatic strike for ${KIND_TEXT[kind] || kind} on a Forlab page (${o.strikes} of ${o.limit}).` + (o.block ? ` The account was blocked for ${strikeDuration(o.block.until - Date.now())}.` : ""),
+        target: { kind: "account", id: String(u._id), username: u.username }, details: { kind, strikes: o.strikes, blocked: !!o.block } })) : null;
+    },
+    onStrike: ({ id, kind, strikes, until }) => adminLog.add({ actor: { kind: "system", username: null, id: null }, action: until ? "auto-block" : "auto-strike",
+      text: `Automatic strike for ${KIND_TEXT[kind] || kind} on a Forlab page, from network ${String(id).slice(0, 6).toUpperCase()} (${strikes} of 3).` + (until ? ` The network was blocked for ${strikeDuration(until - Date.now())}.` : ""),
+      target: { kind: "network", id: String(id).slice(0, 6).toUpperCase(), label: "network " + String(id).slice(0, 6).toUpperCase() }, details: { kind, strikes, blocked: !!until } }),
+    durations, limits: { strike: 1000 } });
   app.post("/debug/guard-reset", (_req, res) => { guardDocs.docs.length = 0; res.json({ ok: true }); });
   app.get("/debug/guard", (_req, res) => res.json(guardDocs.docs));
   app.get("/debug/probe", guard.refuseBanned(), (_req, res) => res.json({ ok: true }));
   app.use(guard.refuseBanned({ skip: (req) => req.path.startsWith("/api/guard") || req.path.startsWith("/api/admin") || req.path.startsWith("/debug") }));
 
+  app.use("/api/admin", adminLogRecorder({ log: adminLog, getAccounts: () => accounts, ownerName: () => "admin", duration: strikeDuration }));
   accounts = registerAccountRoutes(app, { getSecret: () => secret, getUsers: async () => collection, getSettings: async () => settingsDocs, ipKeyOf: (req) => ipKey(secret, req.ip), limits, strikeDurations: durations });
   app.post("/api/admin/login", (req, res) => (req.body && req.body.username === "admin" && req.body.password === "admin-pass" ? res.json({ token: "admin-token", expiresIn: 28800 }) : res.status(401).json({ error: "Invalid username or password" })));
   const adminAuth = createAdminAuth({ getSecret: () => secret, ownerName: () => "admin", getAccounts: () => accounts });
@@ -173,7 +215,7 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
     limits: limits.payments || {}
   });
 
-  registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts: () => accounts, getPayments: () => payments, guard, voiceSettings: () => fakeSettings(), voiceSynthesize: (ssml, c) => fakeSynth(ssml, c) });
+  registerAdminRoutes(app, { requireAdmin, adminAuth, adminLog, getAccounts: () => accounts, getPayments: () => payments, guard, voiceSettings: () => fakeSettings(), voiceSynthesize: (ssml, c) => fakeSynth(ssml, c) });
   const inbox = [
     { _id: "m1", name: "Test sender", email: "sender@example.com", message: "Hello from the test inbox.", createdAt: new Date().toISOString() },
     { _id: "m2", name: "Lina Haddad", email: "lina@example.com", message: "Hi! The lecture on word formation helped a lot.\nCould you add more practice on suffixes like -tion and -ment?", createdAt: new Date(Date.now() - 3 * 3600e3).toISOString() },

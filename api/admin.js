@@ -5,7 +5,7 @@ import { VOICE_SETS, fixedVoice, makeSpeaker, speechSettings } from "./voice.js"
 /* The owner's routes for accounts: the trace tool's mark seeds, the users list, and blocking.
    requireAdmin: the admin-token middleware. getAccounts: () => what registerAccountRoutes returned.
    guard: what registerGuardRoutes returned. */
-export function registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts, getPayments = () => null, guard, contentDir = null, voiceSettings = null, voiceSynthesize = null }) {
+export function registerAdminRoutes(app, { requireAdmin, adminAuth, adminLog = null, getAccounts, getPayments = () => null, guard, contentDir = null, voiceSettings = null, voiceSynthesize = null }) {
   const accounts = getAccounts;
   /* the admin page can't act against the admin using it: their own account, or the network they are on */
   const SELF = "You can't do this to your own account.";
@@ -28,7 +28,23 @@ export function registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts,
     });
   }
   /* who is signed in to the admin page */
-  app.get("/api/admin/me", requireAdmin, (req, res) => res.json(req.admin));
+  app.get("/api/admin/me", requireAdmin, async (req, res) => {
+    let canReadLog = false;
+    try { canReadLog = !!(adminLog && await adminLog.canRead(req.admin)); } catch (error) { console.error("Admin log check failed", error); }
+    return res.json({ ...req.admin, canReadLog });
+  });
+
+  /* The admin log (api/adminLog.js): only the owner, solowarz and omaradel. Anyone else gets "Not found", the
+     same as a route that does not exist. ?before=<entry id> for older entries. There is no route that changes it. */
+  app.get("/api/admin/log", requireAdmin, async (req, res) => {
+    try {
+      if (!adminLog || !(await adminLog.canRead(req.admin))) return res.status(404).json({ error: "Not found" });
+      return res.json(await adminLog.list({ before: typeof req.query.before === "string" ? req.query.before : null }));
+    } catch (error) {
+      console.error("Failed to read the admin log", error);
+      return res.status(500).json({ error: "Unable to read the log" });
+    }
+  });
 
   /* A blocked shortcut on the admin page's user directory (copy, save, print, developer tools, a screenshot).
      Logged on the admin's own account when they signed in with one, and in the server log either way. */

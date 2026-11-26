@@ -36,7 +36,7 @@ export function duration(ms) {
   return `${d} day${d === 1 ? "" : "s"}`;
 }
 
-const KIND_TEXT = {
+export const KIND_TEXT = {
   devtools: "opening the developer tools", source: "viewing the page source", save: "saving the page",
   print: "printing the page", screenshot: "a screenshot shortcut", printscreen: "the Print Screen key"
 };

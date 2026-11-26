@@ -849,9 +849,11 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
   }
   /* a blocked shortcut on a page while signed in: the account's strike (the same count the admin page shows).
      Returns what the page shows: the count, and whether the account is now blocked. */
-  async function shortcutStrike(user, kind) {
+  /* onAdded(result, user): called once the strike is stored (the admin log) */
+  async function shortcutStrike(user, kind, onAdded = null) {
     const r = await change(user._id, (state) => Strikes.addStrike(state, { source: "shortcut", kind, weight: kind === "printscreen" ? Strikes.STRIKE_LIMIT : 1 }, { durations: strikeDurations }));
     if (!r) return null;
+    if (!r.out.error && onAdded) { try { onAdded(r.out, r.user); } catch (error) { console.error("Strike callback failed", error); } }
     if (r.out.error) {
       const b = blockOf(r.user);
       return b ? { scope: "account", banned: false, accountBlocked: true, until: b.until, permanent: b.permanent, reason: b.reason, strikes: Strikes.STRIKE_LIMIT, limit: Strikes.STRIKE_LIMIT } : null;
