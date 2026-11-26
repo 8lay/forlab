@@ -31,6 +31,9 @@ was built recently, and how to test it locally.
   sign-in. Check it with `node tools/check-content.mjs`. Adding a lecture: `docs/ADDING-A-LECTURE.md`.
 - **Lecture engine:** shared by every subject, built from `forlab-interactive/engine/lecture/NN-*.js` into `engine/lecture.js`
   with `node tools/build-lecture.mjs` (`--check` in CI).
+- **National Culture (الثقافة الوطنية, 3400100):** an Arabic subject grouped by units (`"period": "unit"`). Unit 4 is
+  lecture 4.1 (`content/3400100/`), paid like English for Computing (4.1+ needs the subject's own CliQ unlock). Its
+  source is the unit's PDF; its text layer is damaged, so always read the pages as images. `npm test` checks it.
 - **Arabic subjects:** `"lang": "ar"` in a subject's `course.json` draws it right to left (see "Arabic subjects" in
   forlab-interactive's `docs/ENGINE.md`). An Arabic test lecture for local checks is in `docs/session/dev/ar-fixture/`
   (fake API: `FAKE_EXTRA_CONTENT=docs/session/dev/ar-fixture`).

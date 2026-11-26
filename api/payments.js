@@ -31,7 +31,8 @@ const PAID_MAJOR = 4;
 const PAID_MINOR = 1;
 
 const KNOWN_SUBJECT_NAMES = {
-  "1904102": "English for Computing"
+  "1904102": "English for Computing",
+  "3400100": "الثقافة الوطنية"
 };
 
 export const ORDER_STATUSES = ["PENDING", "SUBMITTED", "APPROVED", "REJECTED", "CANCELLED"];
