@@ -46,7 +46,7 @@ export function normaliseIp(raw) {
   return ip.toLowerCase();
 }
 
-export function registerGuardRoutes(app, { getCollection, getSecret, userFromRequest, exemptUsers = () => [], screenshotUsers = () => [], accountStrike = null, durations = BAN_DURATIONS, limits = {} }) {
+export function registerGuardRoutes(app, { getCollection, getSecret, userFromRequest, exemptUsers = () => [], screenshotUsers = () => [], accountStrike = null, onStrike = null, durations = BAN_DURATIONS, limits = {} }) {
   const strikeLimiter = limiter({ windowMs: MINUTE, limit: limits.strike ?? 20 });
 
   function key(req) {
@@ -200,6 +200,8 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
         }
         const out = view({ _id: id, ...next }, now);
         if (next.bannedUntil) out.strikes = STRIKE_LIMIT;
+        /* a strike on a network with no signed-in account (the admin log): its count, and the block it caused */
+        if (onStrike) { try { onStrike({ id, kind, strikes: next.bannedUntil ? STRIKE_LIMIT : strikes, until: next.bannedUntil || 0 }); } catch (error) { console.error("Strike callback failed", error); } }
         return res.json(out);
       }
       return res.status(409).json({ error: "Please try again." });

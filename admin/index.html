@@ -217,6 +217,11 @@
     @media (prefers-reduced-motion: reduce) { .dot::after { animation: none; } }
     .online-now { color: #1d7a46; font-weight: 600; }
     .empty { padding: 28px 16px; color: var(--muted); text-align: center; }
+    /* the admin log */
+    .log-row .row-title { font-weight: 500; }
+    .log-time { font: 500 .8rem var(--mono); color: var(--muted); white-space: nowrap; }
+    .tag.sys { border-color: transparent; background: var(--sunk, var(--line)); color: var(--ink); }
+    .log-more { margin: 12px 0 0; text-align: center; }
     /* checkboxes: a small rounded box that fills with the accent colour and draws a tick */
     input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 18px; height: 18px; margin: 0; display: inline-grid; place-items: center;
       border: 1.5px solid color-mix(in srgb, var(--muted) 55%, var(--line)); border-radius: 5px; background: var(--surface); cursor: pointer;
@@ -575,6 +580,7 @@
             <button type="button" role="tab" id="tab-blocks" data-tab="blocks" data-label="Blocks" aria-selected="false"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="9" y1="9" x2="15" y2="15"/></svg>Blocks<span class="count" id="n-blocks"></span></button>
             <button type="button" role="tab" id="tab-trace" data-tab="trace" data-label="Trace" aria-selected="false"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>Trace</button>
             <button type="button" role="tab" id="tab-downloads" data-tab="downloads" data-label="Downloads" aria-selected="false"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Downloads<span class="count" id="n-downloads"></span></button>
+            <button type="button" role="tab" id="tab-log" data-tab="log" data-label="Admin log" aria-selected="false" hidden><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>Admin log</button>
           </nav>
         </div>
         <button id="nav-sheet-btn" class="nav-more" type="button" aria-label="All sections" aria-expanded="false" aria-controls="nav-sheet" title="All sections">
@@ -666,6 +672,24 @@
         </form>
         <p class="hint dl-sites" id="dl-status" role="status">Best quality can be 4K and above, often as WebM or MKV. MP4 plays on every device, but YouTube offers it only up to 1080p. Files are kept on the server for an hour.</p>
         <div class="list" id="dl-jobs"></div>
+      </section>
+
+      <section id="log-view" role="tabpanel" aria-labelledby="tab-log" hidden>
+        <h1>Admin log</h1>
+        <p class="lead">Every change made on this page (roles, access, blocks, strikes, resets, settings) and every strike or block the site gives by itself. Only you and omaradel can see it. Nothing in it can be changed or deleted.</p>
+        <div class="bar">
+          <select class="input" id="log-filter" aria-label="Show">
+            <option value="all">Everything</option>
+            <option value="perm">Roles and access</option>
+            <option value="disc">Blocks and strikes</option>
+            <option value="auto">Automatic only</option>
+            <option value="sign">Sign-ins to this page</option>
+            <option value="other">Other changes</option>
+          </select>
+          <input class="input" id="log-search" type="search" placeholder="Filter by username or network" aria-label="Filter by username or network" autocomplete="off">
+        </div>
+        <div id="log" class="list"></div>
+        <p class="log-more"><button type="button" class="btn" id="log-older" hidden>Show older entries</button></p>
       </section>
 
       <section id="trace-view" role="tabpanel" aria-labelledby="tab-trace" hidden>
@@ -974,7 +998,7 @@
       scrim.hidden = !show;
       if (!show) return;
       /* Mirror live tabs, icons, and count badges straight from #tabs */
-      sheet.replaceChildren(...Array.from(document.querySelectorAll("#tabs [data-tab]")).map((t) => {
+      sheet.replaceChildren(...Array.from(document.querySelectorAll("#tabs [data-tab]")).filter((t) => !t.hidden).map((t) => {
         const name = t.dataset.tab;
         const label = t.dataset.label || t.textContent.trim();
         const cntEl = t.querySelector(".count");
@@ -1014,7 +1038,8 @@
         requestAnimationFrame(updateTabFades);
         setTimeout(updateTabFades, 260);
       }
-      for (const v of ["inbox", "payments", "users", "blocks", "trace", "downloads"]) $(`#${v}-view`).hidden = v !== name;
+      for (const v of ["inbox", "payments", "users", "blocks", "trace", "downloads", "log"]) $(`#${v}-view`).hidden = v !== name;
+      if (name === "log") loadLog(true);
       if (name === "payments") loadPayments();
       if (name === "users") loadUsers();
       if (name === "blocks") loadBlocks();
@@ -1731,6 +1756,58 @@
     window.addEventListener("beforeprint", () => { if (guarded()) caught("print", "Printing the user directory isn't allowed."); });
 
     /* ---------------- blocks */
+    /* ---------------- the admin log (api/adminLog.js): newest first, 100 at a time */
+    let logEntries = [], logMore = false;
+    const LOG_GROUP = {
+      role: "perm", "access-grant": "perm", "access-revoke": "perm", "payment-reject": "perm", "switch-signups": "perm", "switch-signin": "perm", "payments-config": "perm", "payments-discount": "perm",
+      block: "disc", unblock: "disc", strike: "disc", "strike-revoke": "disc", "strikes-clear": "disc", "strikes-clear-history": "disc", "network-reset": "disc", "auto-strike": "disc", "auto-block": "disc",
+      "owner-signin": "sign", "admin-signin": "sign", "admin-signout": "sign", "admin-page-attempt": "sign"
+    };
+    const LOG_BAD = new Set(["block", "strike", "auto-strike", "auto-block", "access-revoke", "payment-reject", "admin-page-attempt", "progress-reset", "progress-reset-all"]);
+    const LOG_OK = new Set(["unblock", "strike-revoke", "strikes-clear", "access-grant"]);
+    async function loadLog(reset) {
+      const list = $("#log");
+      try {
+        if (reset) { logEntries = []; list.replaceChildren(el("div", "empty", "Loading…")); }
+        const before = !reset && logEntries.length ? `?before=${encodeURIComponent(logEntries[logEntries.length - 1].id)}` : "";
+        const r = await api("/api/admin/log" + before);
+        logEntries = logEntries.concat(r.entries || []);
+        logMore = !!r.more;
+        renderLog();
+      } catch (error) { report(list, error); $("#log-older").hidden = true; }
+    }
+    function renderLog() {
+      const list = $("#log"), f = $("#log-filter").value, q = $("#log-search").value.trim().toLowerCase();
+      const shown = logEntries.filter((e) => {
+        const group = LOG_GROUP[e.action] || "other";
+        if (f === "auto" ? !(e.actor && e.actor.kind === "system") : f !== "all" && group !== f) return false;
+        if (!q) return true;
+        const t = e.target || {}, a = e.actor || {};
+        return [t.username, t.label, t.id, a.username].some((x) => x && String(x).toLowerCase().includes(q));
+      });
+      list.replaceChildren();
+      $("#log-older").hidden = !logMore;
+      if (!shown.length) { list.append(el("div", "empty", logEntries.length ? "No entry matches." : "Nothing has been recorded yet.")); return; }
+      for (const e of shown) {
+        const row = el("article", "row log-row"), main = el("div", "row-main");
+        main.append(el("div", "row-title", e.text || e.action));
+        const tags = el("div", "tags"), a = e.actor || {}, t = e.target;
+        tags.append(a.kind === "system" ? el("span", "tag sys", "Automatic") : el("span", "tag admin", a.kind === "owner" ? `Owner${a.username ? " · " + a.username : ""}` : `By ${a.username || "an admin"}`));
+        if (t && t.kind === "account") tags.append(el("span", "tag", `Account: ${t.username || t.id || "?"}`));
+        else if (t && t.kind === "network") tags.append(el("span", "tag", t.label ? t.label.replace(/^./, (c) => c.toUpperCase()) : "Network"));
+        else if (t && t.kind === "order") tags.append(el("span", "tag", `Order ${t.id}`));
+        else if (t && t.kind === "site") tags.append(el("span", "tag", "Whole site"));
+        tags.append(el("span", "tag" + (LOG_BAD.has(e.action) ? " bad" : LOG_OK.has(e.action) ? " ok" : ""), e.action));
+        main.append(tags);
+        const time = el("time", "log-time", when(e.at)); time.dateTime = new Date(e.at).toISOString(); time.title = ago(e.at);
+        row.append(main, time);
+        list.append(row);
+      }
+    }
+    $("#log-filter").addEventListener("change", renderLog);
+    $("#log-search").addEventListener("input", renderLog);
+    $("#log-older").addEventListener("click", () => loadLog(false));
+
     async function loadBlocks() {
       try {
         const result = await api("/api/admin/blocks");
@@ -3011,6 +3088,9 @@
         const me = await api("/api/admin/me");
         box.replaceChildren(el("b", "wname", me.username || "Owner"), me.owner ? el("span", "fl-role fl-role-student", "Owner") : badge("admin"));
         box.title = me.owner ? "Signed in with the owner's password" : "Signed in with your Forlab account";
+        /* the Admin log tab: only for the owner, solowarz and omaradel (the server decides) */
+        $("#tab-log").hidden = !me.canReadLog;
+        if (!me.canReadLog && tab === "log") selectTab("inbox");
         box.hidden = false;
       } catch (e) { box.hidden = true; }
     }

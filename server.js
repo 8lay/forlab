@@ -7,6 +7,8 @@ import { accountBodyParser, registerAccountRoutes } from "./api/accounts.js";
 import { ipKey, registerGuardRoutes } from "./api/guard.js";
 import { registerAdminRoutes } from "./api/admin.js";
 import { createAdminAuth } from "./api/adminAuth.js";
+import { adminLogRecorder, createAdminLog } from "./api/adminLog.js";
+import { KIND_TEXT, duration } from "./api/strikes.js";
 import { jsonErrors, limiter, securityHeaders } from "./api/security.js";
 import { registerVoiceRoutes } from "./api/voice.js";
 import { registerLectureRoutes } from "./api/lectures.js";
@@ -75,6 +77,10 @@ const adminAuth = createAdminAuth({
 });
 const requireAdmin = adminAuth.requireAdmin;
 
+/* The admin log (api/adminLog.js): every change made on the admin page and every automatic strike or block.
+   Only the owner, solowarz and omaradel can read it. */
+const adminLog = createAdminLog({ getCollection: () => collection("admin_log"), getUsers: () => collection("users"), getSettings: () => collection("settings") });
+
 async function collection(name) {
   if (!client) {
     return null;
@@ -92,13 +98,28 @@ const guard = registerGuardRoutes(app, {
   getSecret: () => process.env.SESSION_SECRET,
   userFromRequest: (req) => (accounts ? accounts.userFromRequest(req) : null),
   /* a signed-in reader's attempt is a strike on their account (the count the admin page shows) */
-  accountStrike: async (req, kind) => { const user = accounts ? await accounts.userFromRequest(req) : null; return user ? accounts.shortcutStrike(user, kind) : null; },
+  accountStrike: async (req, kind) => {
+    const user = accounts ? await accounts.userFromRequest(req) : null;
+    return user ? accounts.shortcutStrike(user, kind, (o, u) => adminLog.add({
+      actor: { kind: "system", username: null, id: null }, action: o.block ? "auto-block" : "auto-strike",
+      text: `Automatic strike for ${KIND_TEXT[kind] || kind} on a Forlab page (${o.strikes} of ${o.limit}).` + (o.block ? ` The account was blocked for ${duration(o.block.until - Date.now())}.` : ""),
+      target: { kind: "account", id: String(u._id), username: u.username }, details: { kind, strikes: o.strikes, blocked: !!o.block, until: o.block ? o.block.until : null }
+    })) : null;
+  },
+  /* the same for a network with no signed-in account */
+  onStrike: ({ id, kind, strikes, until }) => adminLog.add({
+    actor: { kind: "system", username: null, id: null }, action: until ? "auto-block" : "auto-strike",
+    text: `Automatic strike for ${KIND_TEXT[kind] || kind} on a Forlab page, from network ${String(id).slice(0, 6).toUpperCase()} (${strikes} of 3).` + (until ? ` The network was blocked for ${duration(until - Date.now())}.` : ""),
+    target: { kind: "network", id: String(id).slice(0, 6).toUpperCase(), label: "network " + String(id).slice(0, 6).toUpperCase() }, details: { kind, strikes, blocked: !!until, until: until || null }
+  }),
   exemptUsers: () => (process.env.GUARD_EXEMPT_USERS || "").split(",").map((name) => name.trim().toLowerCase()).filter(Boolean),
   /* Only the solowarz account is allowed to take screenshots. */
   screenshotUsers: () => ["solowarz"]
 });
 // A banned address is refused by the public routes. The admin routes stay open so the owner is never locked out.
 app.use(guard.refuseBanned({ skip: (req) => req.path.startsWith("/api/admin") || req.path.startsWith("/api/guard") }));
+/* records each admin change that succeeds; installed before every /api/admin route */
+app.use("/api/admin", adminLogRecorder({ log: adminLog, getAccounts: () => accounts, ownerName: () => process.env.ADMIN_USERNAME || "owner", duration }));
 
 app.get("/api/messages", (_req, res) => {
   res.status(405).json({ error: "Method not allowed" });
@@ -259,7 +280,7 @@ async function startSession() {
 }
 
 let payments = null;
-registerAdminRoutes(app, { requireAdmin, adminAuth, getAccounts: () => accounts, getPayments: () => payments, guard, contentDir: path.join(currentDirectory, "content") });
+registerAdminRoutes(app, { requireAdmin, adminAuth, adminLog, getAccounts: () => accounts, getPayments: () => payments, guard, contentDir: path.join(currentDirectory, "content") });
 
 accounts = registerAccountRoutes(app, {
   ipKeyOf: (req) => ipKey(process.env.SESSION_SECRET, req.ip),
