@@ -34,6 +34,9 @@ was built recently, and how to test it locally.
 - **National Culture (الثقافة الوطنية, 3400100):** an Arabic subject grouped by units (`"period": "unit"`). Unit 4 is
   lecture 4.1 (`content/3400100/`), paid like English for Computing (4.1+ needs the subject's own CliQ unlock). Its
   source is the unit's PDF; its text layer is damaged, so always read the pages as images. `npm test` checks it.
+  The owner may ask for an **extra explanation** of a point: put it in an `explain` block (or `{{words}}` inside a
+  sentence), never into the lecture's own text. It is drawn in teal and labelled "توضيح إضافي", so students can tell it
+  apart. Its ordering activities use `time: true` (order of date, not steps) and the two slideshows `list: true`.
 - **Arabic subjects:** `"lang": "ar"` in a subject's `course.json` draws it right to left (see "Arabic subjects" in
   forlab-interactive's `docs/ENGINE.md`). An Arabic test lecture for local checks is in `docs/session/dev/ar-fixture/`
   (fake API: `FAKE_EXTRA_CONTENT=docs/session/dev/ar-fixture`).
