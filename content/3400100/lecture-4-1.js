@@ -110,7 +110,8 @@ window.LECTURE = {
           ]
         }
       ],
-      "icon": "book"
+      "icon": "book",
+      "art": "s01.webp"
     },
     {
       "nav": "المفهوم",
@@ -185,7 +186,8 @@ window.LECTURE = {
           ]
         }
       ],
-      "icon": "bulb"
+      "icon": "bulb",
+      "art": "s02.webp"
     },
     {
       "nav": "المستويات",
@@ -256,7 +258,8 @@ window.LECTURE = {
           ]
         }
       ],
-      "icon": "layers"
+      "icon": "layers",
+      "art": "s03.webp"
     },
     {
       "nav": "البعد العسكري",
@@ -354,7 +357,8 @@ window.LECTURE = {
           ]
         }
       ],
-      "icon": "shield"
+      "icon": "shield",
+      "art": "s04.webp"
     },
     {
       "nav": "الأبعاد الأخرى",
@@ -485,7 +489,8 @@ window.LECTURE = {
           ]
         }
       ],
-      "icon": "compare"
+      "icon": "compare",
+      "art": "s05.webp"
     },
     {
       "nav": "المرتكزات",
@@ -678,7 +683,8 @@ window.LECTURE = {
           ]
         }
       ],
-      "icon": "grid"
+      "icon": "grid",
+      "art": "s06.webp"
     },
     {
       "nav": "تحديات داخلية 1",
@@ -792,7 +798,8 @@ window.LECTURE = {
           ]
         }
       ],
-      "icon": "warn"
+      "icon": "warn",
+      "art": "s07.webp"
     },
     {
       "nav": "تحديات داخلية 2",
@@ -930,7 +937,8 @@ window.LECTURE = {
           ]
         }
       ],
-      "icon": "users"
+      "icon": "users",
+      "art": "s08.webp"
     },
     {
       "nav": "تحديات خارجية",
@@ -1000,7 +1008,8 @@ window.LECTURE = {
           "html": "لا يمكن أن يتحقق الأمن الوطني دون الدمج المتوازن لوسائل أساسية ثلاث هي: <b>وجود القوة العسكرية للدولة لردع التهديدات</b>، و<b>تحقيق الاحتياجات الأساسية للمواطنين</b> التي تؤدي للأمن والاستقرار، و<b>تحقيق الرفاه الاجتماعي والتنمية الشاملة</b>."
         }
       ],
-      "icon": "globe"
+      "icon": "globe",
+      "art": "s09.webp"
     },
     {
       "nav": "الإصلاح السياسي",
@@ -1087,7 +1096,8 @@ window.LECTURE = {
           ]
         }
       ],
-      "icon": "doc"
+      "icon": "doc",
+      "art": "s10.webp"
     },
     {
       "nav": "المواجهة الأمنية",
@@ -1149,7 +1159,8 @@ window.LECTURE = {
           ]
         }
       ],
-      "icon": "lock"
+      "icon": "lock",
+      "art": "s11.webp"
     },
     {
       "nav": "المواجهة الاقتصادية",
@@ -1257,7 +1268,8 @@ window.LECTURE = {
           ]
         }
       ],
-      "icon": "chart"
+      "icon": "chart",
+      "art": "s12.webp"
     },
     {
       "nav": "المواجهة الاجتماعية",
@@ -1305,7 +1317,8 @@ window.LECTURE = {
           ]
         }
       ],
-      "icon": "home"
+      "icon": "home",
+      "art": "s13.webp"
     },
     {
       "nav": "ملخص",
@@ -1380,7 +1393,8 @@ window.LECTURE = {
           ]
         }
       ],
-      "icon": "list"
+      "icon": "list",
+      "art": "s14.webp"
     }
   ],
   "quizSize": 12,
