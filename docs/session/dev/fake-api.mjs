@@ -245,7 +245,14 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
     limits: { perMinute: 100000 }
   });
   /* local tests that skip sign-in read the lecture files here */
-  app.get(["/debug/lectures/:code", "/debug/lectures/:code/:part"], (req, res) => { const src = loadLectures(CONTENT_DIR).get("1904102/" + req.params.code + (req.params.part ? "/extra" : "")); if (!src) return res.sendStatus(404); res.type("text/javascript").send(src); });
+  /* /debug/lectures/4.2[/extra] for English for Computing, /debug/lectures/<subject>/1.1[/extra] for any other subject */
+  app.get(["/debug/lectures/:a", "/debug/lectures/:a/:b", "/debug/lectures/:a/:b/:c"], (req, res) => {
+    const { a, b, c } = req.params, other = /^\d{4,10}$/.test(a);
+    const key = other ? `${a}/${b}${c ? "/extra" : ""}` : `1904102/${a}${b ? "/extra" : ""}`;
+    const src = (other && !b) ? null : loadLectures(CONTENT_DIR).get(key);
+    if (!src) return res.sendStatus(404);
+    res.type("text/javascript").send(src);
+  });
   /* the Downloads tab, with a stand-in yt-dlp (YTDLP_PATH) */
   registerVideoRoutes(app, { requireAdmin, binDir: null, workDir: "/tmp/forlab-fake-downloads" });
   app.post("/debug/voice-reset", (_req, res) => { spoken.length = 0; res.json({ ok: true }); });

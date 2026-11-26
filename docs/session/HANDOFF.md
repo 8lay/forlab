@@ -29,9 +29,10 @@ was built recently, and how to test it locally.
 - **`theme.js`:** must be byte-identical in both repos. Copy forlab → forlab-interactive and check with `cmp`.
 - **Lecture content:** `forlab/content/1904102/lecture-x-y.js` and `extra-x-y.js`, served by the API behind
   sign-in. Check it with `node tools/check-content.mjs`. Adding a lecture: `docs/ADDING-A-LECTURE.md`.
-- **Lecture engine:** built from `forlab-interactive/subjects/1904102/assets/lecture/NN-*.js` into `lecture.js`
+- **Lecture engine:** shared by every subject, built from `forlab-interactive/engine/lecture/NN-*.js` into `engine/lecture.js`
   with `node tools/build-lecture.mjs` (`--check` in CI).
-- **Course pages:** built from `subjects/1904102/course.json` with `node tools/build-course.mjs` (`--check`).
+- **Course pages:** built from each `subjects/<id>/course.json` with `node tools/build-course.mjs` (`--check`). Each page
+  carries `window.FORLAB_SUBJECT` (see "One engine, many subjects" in forlab-interactive's `docs/ENGINE.md`).
   This writes the lecture pages, the lecture list and the summary pages.
 
 ## Summary pages (`lecture-x-y/summary/`)
@@ -43,7 +44,7 @@ was built recently, and how to test it locally.
   - Never put a note before the exit question that gives its answer away.
 - **Opening scene:** one per week, from `tools/summary-scenes.mjs`. Week 1 is a green study, 2 a graphite
   hardware lab, 3 a violet desktop, 4 the cobalt room; week 5 starts again at week 1.
-  - Colours are set per `html[data-week]` in `assets/summary.css`.
+  - Colours are set per `html[data-week]` in `engine/summary.css`.
   - The opening dot sits on the centre object's `data-led` point.
 - **Colour variables:** the summary's own colours are named `--wk-*` so the site's theme picker cannot override
   them (it sets `--accent` and `--line`). Cards follow the theme's `--t-*` tokens, so Dark and Midnight stay
@@ -51,7 +52,7 @@ was built recently, and how to test it locally.
 - **Buttons:** "Take the final quiz" links to `../#quiz`. The lecture's `14-landing.js` lands on `#quiz` and
   `#sN` after building.
 
-## Lecture openings (`assets/lecture/09-opening.js` in forlab-interactive)
+## Lecture openings (`engine/lecture/09-opening.js` in forlab-interactive)
 
 - **What:** every lecture opens with its own animated title sequence (about 3 s) on a stage above its title, built from
   the lecture's `words`. One scene per lecture (1.1 `screen` … 4.1 `binary`). A new lecture gets its week's scene.
@@ -80,7 +81,7 @@ was built recently, and how to test it locally.
 - Content: `content/1904102/lecture-4-2.js` and `extra-4-2.js`, all from the lecture PDF. The 18 quiz questions
   and the extra quiz's final round are new worked problems (no repeats between them, every answer checked by
   computation, the right answer is never the only long option).
-- Engine (forlab-interactive): the `convlab` block in `assets/lecture/08-blocks-conversions.js`: binary →
+- Engine (forlab-interactive): the `convlab` block in `engine/lecture/08-blocks-conversions.js`: binary →
   decimal, decimal → binary, binary ↔ hex, each step animated and said in the lecture's words; the reader can
   type their own number. Opening scene `byte` in `09-opening.js`.
 

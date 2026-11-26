@@ -30,8 +30,9 @@ const FALLBACK_BLOCKS = "p sub list chips cards stats table callout toasts code 
 const ROUNDS = ["choice", "spot", "crossword", "sort"];
 
 let blockTypes = FALLBACK_BLOCKS, blockSource = "the built-in list (../forlab-interactive not found)";
-const parts = path.join(site, "subjects", subject, "assets", "lecture");
-if (fs.existsSync(parts)) {
+/* the shared lecture engine's parts (engine/lecture/ since 26 November 2026; subjects/<id>/assets/lecture/ before) */
+const parts = [path.join(site, "engine", "lecture"), path.join(site, "subjects", subject, "assets", "lecture")].find((d) => fs.existsSync(d)) || "";
+if (parts) {
   const found = new Set();
   for (const f of fs.readdirSync(parts)) for (const m of fs.readFileSync(path.join(parts, f), "utf8").matchAll(/^\s*B\.(\w+)\s*=\s*function/gm)) found.add(m[1]);
   if (found.size) { blockTypes = [...found]; blockSource = "the lecture engine"; }

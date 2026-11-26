@@ -5,7 +5,7 @@ A lecture lives in two repositories:
 | Repository | What is there | Who sees it |
 |---|---|---|
 | **forlab** (this one) | the lecture content and its extra quiz: `content/1904102/lecture-x-y.js`, `extra-x-y.js` | only signed-in students, through the API |
-| **forlab-interactive** | the engine that draws them, the pages, the lecture list (`subjects/1904102/course.json`) | everyone |
+| **forlab-interactive** | the engine that draws them, the pages, the lecture list (`subjects/1904102/course.json`; one `subjects/<id>/` per subject, all drawn by the shared `engine/`) | everyone |
 
 Keep both repositories side by side (`…/forlab` and `…/forlab-interactive`), so the tools in each can read the other.
 
@@ -97,7 +97,7 @@ stage above the title). Choose words that are in the lecture: terms, phrases and
   `node tools/build-course.mjs`. Each week has its own scene and colours (week 1 a study, 2 a hardware lab, 3 a
   desktop, 4 the cobalt room, 5 the crimson atelier, 6 the vault): `tools/summary-scenes.mjs` in the site repo.
 - **A new week gets a design of its own, always, without being asked:** a new summary scene in
-  `tools/summary-scenes.mjs` (left, center with `#led`, right, decor), its colours and motion in `assets/summary.css`
+  `tools/summary-scenes.mjs` (left, center with `#led`, right, decor), its colours and motion in `engine/summary.css`
   (`html[data-week="N"]`), its opening colours in `lecture.css` (`.op[data-week="N"]`, then raise `WEEK_COLOURS` in
   `09-opening.js`) and a new opening scene for each of its lectures. Never reuse or recolour an earlier week's.
 
