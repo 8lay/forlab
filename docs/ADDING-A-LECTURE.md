@@ -66,7 +66,7 @@ stage above the title). Choose words that are in the lecture: terms, phrases and
   and `#FF0000` a colour swatch. The other words get the scene's plain look.
 - To give it a scene of its own, see "The opening" in forlab-interactive's `docs/ENGINE.md`.
 
-**Sections (`scenes`):** each section is `{ nav, kicker, title, blocks: [ … ] }`.
+**Sections (`scenes`):** each section is `{ nav, kicker, title, blocks: [ … ] }`. A section may also have `icon` (a line icon before its number) and `art` (a picture in forlab-interactive's `subjects/<id>/art/`): with a picture the section opens on a cover, its title on the picture and three layers moving at different speeds as the page scrolls; under the cover, a section with three or more `sub` headings gets a numbered map that jumps to each.
 - `nav` is its name in the contents; the last one must be `"Summary"`.
 - Add `extra: true` to an optional section. Students do not need it to complete the lecture. Optional is only for the
   summary, the course overview, and class activities about the student (talk with a partner, speaking tasks, group
@@ -197,7 +197,8 @@ A scene may carry `icon` (an emoji badge before its number), and a year in runni
 | `installer` | an installer window, step by step, with the passive sentence for each step | `app`, `steps: [{ ui, title, say }]`; ui: `check download run licence options copy launch activate` (`check` takes `checks: [..]`) | 3.3 |
 | `morph` with `skin: "screens"` | the same message on the screen each audience sees | add `skin: "screens", frames: [title A, title B]` to a `morph` | 1.1 |
 | `paperstory` | a story on paper: each sheet unfolds from a crumpled ball as the reader scrolls, earlier sheets pile up behind, scraps and the big date drift (parallax); flat pages with less motion | `label?`, `items: [{ tag?, title, html }]` (tag: a date or short mark) | NC 4.1 |
-| `points` | a paragraph's sentences (or a list's items) as numbered tiles; a point may open with a few of its own words in bold. Nothing is added: the points read as the paragraph did | `cols?: 2`, `tone?: "warn"` (challenges, red), `items: [{ b?, html }]` (b + " " + html is the sentence) | NC 4.1 |
+| `points` | a paragraph's sentences (or a list's items) as tiles; a point may open with a few of its own words in bold. Nothing is added: the points read as the paragraph did. `numbered: true` numbers them; `count` (the lecture's words for what is listed) opens the list with how many there are, large | `cols?: 2`, `tone?: "warn"` (challenges, red), `numbered?`, `count?`, `items: [{ b?, html }]` (b + " " + html is the sentence) | NC 4.1 |
+| `recall` | flip cards at the end of a section: a question on the front, the lecture's answer on the back; the reader says whether they knew it, and a card not known goes to the back of the pile. A bar and dots show how many are known (kept on the device). Not counted as practice. Answers use the lecture's own words | `label?`, `items: [{ q, a }]` (a may hold an `<ol>`) | NC 4.1 |
 | `quote` | a pull quote, with a large quotation mark | `title?`, `html`, `by?` | NC 4.1 |
 | `timeline` | dated steps down a line that fills as the reader scrolls; tap a step to keep it lit | `label?`, `items: [{ when?, html }]` (`when: "—"` for a step without a date) | NC 4.1 |
 | `keynums` | a strip of the lecture's own numbers and dates, each with the lecture's words; scrolls sideways inside itself | `label?`, `items: [{ n, html }]` | NC 4.1 |
