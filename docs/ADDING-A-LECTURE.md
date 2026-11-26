@@ -66,7 +66,7 @@ stage above the title). Choose words that are in the lecture: terms, phrases and
   and `#FF0000` a colour swatch. The other words get the scene's plain look.
 - To give it a scene of its own, see "The opening" in forlab-interactive's `docs/ENGINE.md`.
 
-**Sections (`scenes`):** each section is `{ nav, kicker, title, blocks: [ … ] }`. A section may also have `icon` (a line icon before its number) and `art` (a picture in forlab-interactive's `subjects/<id>/art/`): with a picture the section opens on a cover, its title on the picture and three layers moving at different speeds as the page scrolls; under the cover, a section with three or more `sub` headings gets a numbered map that jumps to each.
+**Sections (`scenes`):** each section is `{ nav, kicker, title, blocks: [ … ] }`. A section may also have `icon` (a line icon before its number) and `art` (a picture in forlab-interactive's `subjects/<id>/art/`): with a picture the section opens on a cover, its title on the picture and three layers moving at different speeds as the page scrolls. `artFront` (the same scene's foreground, cut out on a transparent ground, the same size) lies over the picture with the big number between them, lifted by a shadow; keep the foreground in the picture too, since the two move only a few pixels apart; under the cover, a section with three or more `sub` headings gets a numbered map that jumps to each.
 - `nav` is its name in the contents; the last one must be `"Summary"`.
 - Add `extra: true` to an optional section. Students do not need it to complete the lecture. Optional is only for the
   summary, the course overview, and class activities about the student (talk with a partner, speaking tasks, group
