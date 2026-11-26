@@ -150,6 +150,9 @@ Each block is `{ t: "<type>", … }`. Copy a real one from the lecture named in 
 | `video` | `src` (an .mp4 address), `title?`, `caption?`, `poster?`, `cover?` (a thumbnail drawn in the site's theme colours, so it changes with the reader's theme: `{ title, tag, chip: [on, 1, off, 0], vs: [{ name, big, small }, …] }`, as in 4.1): a 16:9 video with its own controls, protected (no download or picture-in-picture, no right-click, paused and covered when the reader leaves the tab) and watermarked with the reader's name | 4.1 |
 | `glossary` | `note`, `items: [{ term, cls, def, ex, ar }]`: with *Test yourself* | 1.1 |
 
+A scene may carry `icon` (an emoji badge before its number), and a year in running text may be marked
+`<span class='lx-yr'>1989</span>` (a date badge; National Culture colours it amber).
+
 ### Practice
 
 `pick`, `type`, `reveal`, `surgery` and `sort` count toward the practice score on the lecture page; `builder` is for exploring.
@@ -194,6 +197,10 @@ Each block is `{ t: "<type>", … }`. Copy a real one from the lecture named in 
 | `installer` | an installer window, step by step, with the passive sentence for each step | `app`, `steps: [{ ui, title, say }]`; ui: `check download run licence options copy launch activate` (`check` takes `checks: [..]`) | 3.3 |
 | `morph` with `skin: "screens"` | the same message on the screen each audience sees | add `skin: "screens", frames: [title A, title B]` to a `morph` | 1.1 |
 | `paperstory` | a story on paper: each sheet unfolds from a crumpled ball as the reader scrolls, earlier sheets pile up behind, scraps and the big date drift (parallax); flat pages with less motion | `label?`, `items: [{ tag?, title, html }]` (tag: a date or short mark) | NC 4.1 |
+| `points` | a paragraph's sentences (or a list's items) as numbered tiles; a point may open with a few of its own words in bold. Nothing is added: the points read as the paragraph did | `cols?: 2`, `tone?: "warn"` (challenges, red), `items: [{ b?, html }]` (b + " " + html is the sentence) | NC 4.1 |
+| `quote` | a pull quote, with a large quotation mark | `title?`, `html`, `by?` | NC 4.1 |
+| `timeline` | dated steps down a line that fills as the reader scrolls; tap a step to keep it lit | `label?`, `items: [{ when?, html }]` (`when: "—"` for a step without a date) | NC 4.1 |
+| `keynums` | a strip of the lecture's own numbers and dates, each with the lecture's words; scrolls sideways inside itself | `label?`, `items: [{ n, html }]` | NC 4.1 |
 | `rings` | levels inside levels: tap a ring for its text | `label?`, `items: [{ name, html }]`, innermost first, 2–4 | NC 4.1 |
 | `order` | tap items in order | `items: [{ k, size? }]`, `label`, `tray?` (start order), `seq: true` for a sequence (steps, report sections) instead of smallest-to-largest | 4.2, 6.3 |
 | `riskscene` | a house or a network: the threat keeps trying until the control closes the vulnerability; a risk meter | `scenes: [{ art: "house" \| "network", name, asset, threat, vuln, risk, control, closed }]`, `note` | 6.1 |
