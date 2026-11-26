@@ -43,7 +43,12 @@ window.LECTURE = {
           { name: "Learn", html: "the cause is identified; changes are recommended" }
         ], note: "<b>Describing procedures:</b> use the passive (<i>the device is disconnected</i>) because the action matters more than the person." },
         { t: "order", seq: true, label: "Tap the six steps in order", items: [
-          { k: "Notice" }, { k: "Contain" }, { k: "Report" }, { k: "Fix" }, { k: "Recover" }, { k: "Learn" }
+          { k: "Notice", icon: "warn", html: "something unusual is detected" },
+          { k: "Contain", icon: "lock", html: "the device is disconnected; the account is locked" },
+          { k: "Report", icon: "headset", html: "the incident is reported to IT at once" },
+          { k: "Fix", icon: "wrench", html: "passwords are reset; malware is removed" },
+          { k: "Recover", icon: "drive", html: "data is restored from backups" },
+          { k: "Learn", icon: "search", html: "the cause is identified" }
         ], tray: [3, 0, 5, 2, 4, 1] }
       ]
     },
@@ -78,7 +83,12 @@ window.LECTURE = {
           { icon: "✅", title: "6. Recommendations", html: "How to prevent it in future: <i>should, must, we recommend…</i>" }
         ] },
         { t: "order", seq: true, label: "Tap the report sections in order", items: [
-          { k: "Summary" }, { k: "Timeline" }, { k: "Impact" }, { k: "Cause" }, { k: "Actions taken" }, { k: "Recommendations" }
+          { k: "Summary", icon: "list", html: "what happened, when, to which system" },
+          { k: "Timeline", icon: "clock", html: "events in order, with times" },
+          { k: "Impact", icon: "bolt", html: "who and what were affected" },
+          { k: "Cause", icon: "search", html: "why it happened" },
+          { k: "Actions taken", icon: "wrench", html: "what has been done" },
+          { k: "Recommendations", icon: "check", html: "how to prevent it in future" }
         ], tray: [4, 2, 0, 5, 1, 3] }
       ]
     },
