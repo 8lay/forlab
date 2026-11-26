@@ -286,6 +286,16 @@ try {
     assert.ok(r.json.source.length > 50);
   }
 
+  /* ...but paying for English for Computing does not open National Culture (3400100): its Unit 4 (4.1) is paid on its own */
+  for (const p of ["/api/lectures/3400100/4.1", "/api/lectures/3400100/4.1/extra"]) {
+    const r = await req("GET", p, { token: s1.json.token });
+    assert.equal(r.status, 403, `Expected 403 for ${p} without National Culture access`);
+    assert.equal(r.json.paymentRequired, true);
+    assert.equal(r.json.subjectId, "3400100");
+    assert.equal(r.json.source, undefined);
+  }
+  assert.equal((await req("GET", "/api/lectures/3400100/4.1", { token: ADMIN })).status, 200, "the owner can read National Culture 4.1");
+
   /* Student 1 received live approval notice */
   const n1 = await req("GET", "/api/account/notices", { token: s1.json.token });
   assert.ok(n1.json.notices.some((n) => n.kind === "payment_approved"));

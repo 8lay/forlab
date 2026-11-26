@@ -143,8 +143,9 @@ function lecture(code, i) {
       }
     });
   });
-  const summary = L.scenes.findIndex((s) => /^summary$/i.test(s.nav || ""));
-  if (summary === -1) bad(at, 'needs a last section with nav: "Summary"');
+  /* "Summary", or "ملخص" in an Arabic subject */
+  const summary = L.scenes.findIndex((s) => /^(summary|ملخص)$/i.test(s.nav || ""));
+  if (summary === -1) bad(at, 'needs a last section with nav: "Summary" (or "ملخص" in an Arabic subject)');
   else if (!L.scenes[summary].extra) bad(at, "the Summary section should be marked extra: true (it is optional)");
 
   if (!Array.isArray(L.quiz) || !L.quiz.length) bad(at, "has no final quiz");
@@ -190,7 +191,8 @@ function extra(code, L) {
       }
       if (r.type === "spot") {
         if (!it.text || !it.wrong) return bad(w, "needs text and wrong");
-        const toks = it.text.split(/\s+/).map((x) => x.replace(/^[^\w']+|[^\w']+$/g, ""));
+        /* the same as extra.js: punctuation off the ends of each word (letters of any script stay) */
+        const toks = it.text.split(/\s+/).map((x) => x.replace(/^[^\p{L}\p{N}_']+|[^\p{L}\p{N}_']+$/gu, ""));
         [it.wrong].concat(it.accept || []).forEach((ph) => {
           const want = ph.split(/\s+/); let found = 0;
           for (let k = 0; k + want.length <= toks.length; k++) if (want.every((x, j) => toks[k + j] === x)) found++;
@@ -246,7 +248,8 @@ if (fs.existsSync(coursePath)) {
 } else notes.push("../forlab-interactive not found: the lecture list (course.json) was not compared");
 
 const admin = path.join(root, "admin", "index.html");
-if (fs.existsSync(admin) && !only.length) {
+/* the admin board lists English for Computing's lectures */
+if (subject === "1904102" && fs.existsSync(admin) && !only.length) {
   const pairs = [...fs.readFileSync(admin, "utf8").matchAll(/\["(\d+\.\d+)","([^"]+)"\]/g)].map((m) => [m[1], m[2]]);
   const want = lectures.filter((c) => numbers[c]).map((c) => [c, numbers[c].short]);
   if (pairs.length && JSON.stringify(pairs) !== JSON.stringify(want)) bad("admin/index.html", `the lecture list should be: ${want.map((p) => JSON.stringify(p)).join(", ")}`);
