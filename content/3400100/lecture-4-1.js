@@ -137,7 +137,8 @@ window.LECTURE = {
         }
       ],
       "icon": "book",
-      "art": "s01.webp"
+      "art": "s01.webp",
+      "artFront": "s01-front.webp"
     },
     {
       "nav": "المفهوم",
@@ -241,7 +242,8 @@ window.LECTURE = {
         }
       ],
       "icon": "bulb",
-      "art": "s02.webp"
+      "art": "s02.webp",
+      "artFront": "s02-front.webp"
     },
     {
       "nav": "المستويات",
@@ -331,7 +333,8 @@ window.LECTURE = {
         }
       ],
       "icon": "layers",
-      "art": "s03.webp"
+      "art": "s03.webp",
+      "artFront": "s03-front.webp"
     },
     {
       "nav": "البعد العسكري",
@@ -452,7 +455,8 @@ window.LECTURE = {
         }
       ],
       "icon": "shield",
-      "art": "s04.webp"
+      "art": "s04.webp",
+      "artFront": "s04-front.webp"
     },
     {
       "nav": "الأبعاد الأخرى",
@@ -606,7 +610,8 @@ window.LECTURE = {
         }
       ],
       "icon": "compare",
-      "art": "s05.webp"
+      "art": "s05.webp",
+      "artFront": "s05-front.webp"
     },
     {
       "nav": "المرتكزات",
@@ -818,7 +823,8 @@ window.LECTURE = {
         }
       ],
       "icon": "grid",
-      "art": "s06.webp"
+      "art": "s06.webp",
+      "artFront": "s06-front.webp"
     },
     {
       "nav": "تحديات داخلية 1",
@@ -987,7 +993,8 @@ window.LECTURE = {
         }
       ],
       "icon": "warn",
-      "art": "s07.webp"
+      "art": "s07.webp",
+      "artFront": "s07-front.webp"
     },
     {
       "nav": "تحديات داخلية 2",
@@ -1154,7 +1161,8 @@ window.LECTURE = {
         }
       ],
       "icon": "users",
-      "art": "s08.webp"
+      "art": "s08.webp",
+      "artFront": "s08-front.webp"
     },
     {
       "nav": "تحديات خارجية",
@@ -1247,7 +1255,8 @@ window.LECTURE = {
         }
       ],
       "icon": "globe",
-      "art": "s09.webp"
+      "art": "s09.webp",
+      "artFront": "s09-front.webp"
     },
     {
       "nav": "الإصلاح السياسي",
@@ -1357,7 +1366,8 @@ window.LECTURE = {
         }
       ],
       "icon": "doc",
-      "art": "s10.webp"
+      "art": "s10.webp",
+      "artFront": "s10-front.webp"
     },
     {
       "nav": "المواجهة الأمنية",
@@ -1440,7 +1450,8 @@ window.LECTURE = {
         }
       ],
       "icon": "lock",
-      "art": "s11.webp"
+      "art": "s11.webp",
+      "artFront": "s11-front.webp"
     },
     {
       "nav": "المواجهة الاقتصادية",
@@ -1571,7 +1582,8 @@ window.LECTURE = {
         }
       ],
       "icon": "chart",
-      "art": "s12.webp"
+      "art": "s12.webp",
+      "artFront": "s12-front.webp"
     },
     {
       "nav": "المواجهة الاجتماعية",
@@ -1642,7 +1654,8 @@ window.LECTURE = {
         }
       ],
       "icon": "home",
-      "art": "s13.webp"
+      "art": "s13.webp",
+      "artFront": "s13-front.webp"
     },
     {
       "nav": "ملخص",
@@ -1733,7 +1746,8 @@ window.LECTURE = {
         }
       ],
       "icon": "list",
-      "art": "s14.webp"
+      "art": "s14.webp",
+      "artFront": "s14-front.webp"
     }
   ],
   "quizSize": 12,
