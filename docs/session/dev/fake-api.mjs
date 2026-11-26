@@ -249,7 +249,9 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
   app.get(["/debug/lectures/:a", "/debug/lectures/:a/:b", "/debug/lectures/:a/:b/:c"], (req, res) => {
     const { a, b, c } = req.params, other = /^\d{4,10}$/.test(a);
     const key = other ? `${a}/${b}${c ? "/extra" : ""}` : `1904102/${a}${b ? "/extra" : ""}`;
-    const src = (other && !b) ? null : loadLectures(CONTENT_DIR).get(key);
+    /* FAKE_EXTRA_CONTENT: another folder laid out like content/ (the Arabic test subject: docs/session/dev/ar-fixture) */
+    const extra = process.env.FAKE_EXTRA_CONTENT ? path.resolve(REPO_ROOT, process.env.FAKE_EXTRA_CONTENT) : null;
+    const src = (other && !b) ? null : (loadLectures(CONTENT_DIR).get(key) || (extra ? loadLectures(extra).get(key) : null));
     if (!src) return res.sendStatus(404);
     res.type("text/javascript").send(src);
   });
