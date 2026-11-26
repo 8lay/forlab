@@ -74,6 +74,11 @@ stage above the title). Choose words that are in the lecture: terms, phrases and
   pick or sort) is **required**: leave out `extra`.
 - If a section stops being optional later, raise `requiredSections` and add its number to `"wasOptional"` in
   forlab-interactive's `course.json`, so a read recorded while it was optional (`o:<n>`) still counts.
+- Whenever `requiredSections` goes up on a live lecture (a section becomes required, or a required section is added),
+  also add `{ "sections": <the old number>, "until": "<UTC time of the deploy plus 15 minutes>" }` to that lecture's
+  `"requiredBefore"` list in `course.json` (oldest first). A student who completed the lecture under the old rules
+  then stays completed. The lecture page also saves a `done` item once a lecture is completed, which keeps it
+  completed for anyone who opened it after that.
 
 **Summary page:** every lecture has an animated summary page (`lecture-x-y/summary/` on the site).
 - In this file: `summaryPage: "summary/"` (links it last in the contents and as a card after the extra quiz) and
