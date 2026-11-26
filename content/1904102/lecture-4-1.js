@@ -735,7 +735,7 @@ window.LECTURE = {
         },
         {
           "t": "video",
-          "src": "https://pub-798a288241234a42babe6126dd768134.r2.dev/explaining-numeric-systems.mp4",
+          "src": "https://pub-798a288241234a42babe6126dd768134.r2.dev/numer-systems.mp4",
           "title": "Explaining numeric systems",
           "cover": {
             "title": "Why do computers <em>use binary?</em>",
