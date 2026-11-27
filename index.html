@@ -1062,16 +1062,87 @@
     .cs-chips span { padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--t-on-accent, var(--on-accent, #ffffff)) 15%, transparent); font: 600 .73rem/1.3 var(--mono); }
     .cs-go { font-weight: 700; font-size: .94rem; display: inline-flex; align-items: center; gap: 6px; }
 
+    /* ---- Cinematic Bridge: #showcase -> #contact ---- */
+    .sc-to-contact {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: clamp(24px, 4vw, 44px) 16px clamp(14px, 2.6vw, 24px);
+      overflow: hidden;
+    }
+    .sc-to-contact::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(48% 58% at 50% 46%, color-mix(in srgb, var(--t-accent, var(--blue)) 11%, transparent), transparent 72%);
+      pointer-events: none;
+    }
+    .sc-bridge-stem {
+      width: 2px;
+      height: clamp(54px, 7vh, 84px);
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--t-accent, var(--blue)), color-mix(in srgb, var(--t-accent, var(--blue)) 24%, transparent));
+      transform-origin: top center;
+      transform: scaleY(0);
+      opacity: 0;
+      transition: transform .85s var(--ease), opacity .6s var(--ease);
+    }
+    .sc-to-contact.in .sc-bridge-stem { transform: scaleY(1); opacity: 1; }
+    .sc-bridge-pill {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--t-accent, var(--blue)) 32%, var(--t-line, var(--line)));
+      background: var(--t-surface, var(--card));
+      color: var(--t-muted, var(--muted));
+      font: 700 .7rem/1 var(--mono);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      box-shadow: 0 10px 26px -14px rgba(15, 23, 42, .25);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .65s .18s var(--ease), transform .75s .18s var(--ease);
+    }
+    .sc-to-contact.in .sc-bridge-pill { opacity: 1; transform: none; }
+    .sc-bridge-pill i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--t-accent, var(--blue));
+      box-shadow: 0 0 10px color-mix(in srgb, var(--t-accent, var(--blue)) 70%, transparent);
+    }
+    .sc-bridge-stem-low {
+      margin-top: 12px;
+      width: 1px;
+      height: clamp(24px, 3.6vh, 40px);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--t-accent, var(--blue)) 40%, transparent), transparent);
+      opacity: 0;
+      transform: scaleY(0);
+      transform-origin: top center;
+      transition: transform .65s .28s var(--ease), opacity .55s .28s var(--ease);
+    }
+    .sc-to-contact.in .sc-bridge-stem-low { transform: scaleY(1); opacity: 1; }
+    #contact.band { padding-top: clamp(8px, 1.5vw, 18px); }
+
     /* ---- Contact Studio ---- */
     .contact {
+      position: relative;
       width: min(760px, 100%);
       margin: 0 auto;
       padding: clamp(26px, 4vw, 42px);
       border: 1px solid var(--t-line, var(--line));
       border-radius: 26px;
-      background: var(--t-surface, var(--card));
+      background:
+        radial-gradient(70% 45% at 50% 0%, color-mix(in srgb, var(--t-accent, var(--blue)) 7%, transparent), transparent 72%),
+        var(--t-surface, var(--card));
       box-shadow: var(--shadow);
     }
+    .contact.reveal { transform: translateY(30px) scale(.985); transition: opacity .75s var(--ease), transform .85s var(--ease); }
+    .contact.reveal.in { transform: none; }
     .contact h2 { margin: 0 0 8px; font-size: clamp(2rem, 4.2vw, 3.2rem); line-height: 1; letter-spacing: -.035em; }
     .contact > p { margin: 0; color: var(--t-muted, var(--muted)); }
     .contact-form { margin-top: 24px; }
@@ -1161,8 +1232,6 @@
       <a class="logo" href="/">For<i>Lab</i><span class="dot" aria-hidden="true"></span></a>
       <div class="nav-links">
         <a href="#showcase">In motion</a>
-        <a href="#why">Why ForLab</a>
-        <a href="#path">Your path</a>
         <a href="#contact">Contact</a>
         <a href="https://github.com/8lay">GitHub ↗</a>
       </div>
@@ -1370,93 +1439,11 @@
       </div>
     </section>
 
-    <section class="wrap band" id="why">
-      <div class="sec-head reveal">
-        <div>
-          <div class="eyebrow">The ForLab method</div>
-          <h2>Learning should feel alive.</h2>
-        </div>
-        <p>Every lecture is built as a tactile journey: see the system move, touch the mechanics yourself, then prove it clicked with instant feedback.</p>
-      </div>
-
-      <div class="method-grid">
-        <article class="pillar reveal">
-          <div>
-            <div class="pillar-top"><span class="pillar-num">01</span><span class="pillar-tag">Live motion</span></div>
-            <div class="p-vis" aria-hidden="true" style="margin-top:16px">
-              <div class="p-pipe">
-                <span class="p-node n1">INPUT</span><span class="p-arr">→</span><span class="p-node n2">PROCESS</span><span class="p-arr">→</span><span class="p-node n3">OUTPUT</span>
-              </div>
-            </div>
-          </div>
-          <div>
-            <h3>See it move</h3>
-            <p>Purposeful animations and step-by-step voice walkthroughs turn invisible machines, bits, and flowcharts into ideas you can hold in your head.</p>
-          </div>
-        </article>
-
-        <article class="pillar reveal">
-          <div>
-            <div class="pillar-top"><span class="pillar-num">02</span><span class="pillar-tag">Tap to test</span></div>
-            <div class="p-vis" style="margin-top:16px">
-              <button type="button" class="p-switch on" id="demoSwitch" aria-pressed="true">Recall: ON</button>
-              <button type="button" class="p-blur-chip is-blurred" id="demoBlur" aria-label="Tap to reveal blurred term"><span>Binary</span></button>
-            </div>
-          </div>
-          <div>
-            <h3>Touch the idea</h3>
-            <p>Drag, flip, blur-and-recall, trace pseudocode, and run live simulations. Your hands are part of the explanation.</p>
-          </div>
-        </article>
-
-        <article class="pillar reveal">
-          <div>
-            <div class="pillar-top"><span class="pillar-num">03</span><span class="pillar-tag">Tap for XP</span></div>
-            <div class="p-vis" style="margin-top:16px">
-              <button type="button" class="p-xp-btn" id="demoXpBtn">
-                <span id="demoXpLabel">✓ Ready to master</span>
-                <span class="p-xp-pill">+25 XP</span>
-              </button>
-            </div>
-          </div>
-          <div>
-            <h3>Make it stick</h3>
-            <p>Speed flashcards, XP &amp; levels, streak-powered checks, final quizzes, and 5-round Extra Quiz games tell you immediately what clicked.</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="wrap band" id="path">
-      <div class="path-box reveal">
-        <div>
-          <div class="eyebrow" style="color:var(--blush)">Your next small win</div>
-          <h2>Pick a subject. Follow the spark.</h2>
-          <p class="p-lead">Step into interactive lectures built directly from your course slides — synced across devices with your theme, XP level, voice preference, and reading place.</p>
-          <div class="steps">
-            <div class="step"><strong>01</strong>Choose a subject</div>
-            <div class="step"><strong>02</strong>Explore &amp; practice</div>
-            <div class="step"><strong>03</strong>Ace the quiz</div>
-          </div>
-          <a class="pill on-stage" href="https://interactive.forlab.me/subjects/">Browse all subjects <span aria-hidden="true">↗</span></a>
-        </div>
-
-        <a class="course-spot" href="https://interactive.forlab.me/subjects/1904102/">
-          <div>
-            <span class="cs-code"><i aria-hidden="true"></i> Featured course · Live now</span>
-            <h3>English for Computing</h3>
-            <p>Interactive visual lectures covering IT vocabulary, hardware, software, number systems, and algorithms &amp; flowcharting.</p>
-          </div>
-          <div class="cs-chips">
-            <span>Visual Lectures</span>
-            <span>Voice Tutor</span>
-            <span>XP &amp; Levels</span>
-            <span>Extra Quiz Games</span>
-          </div>
-          <div class="cs-go">Enter course <span aria-hidden="true">↗</span></div>
-        </a>
-      </div>
-    </section>
+    <div class="sc-to-contact reveal" aria-hidden="true">
+      <span class="sc-bridge-stem"></span>
+      <span class="sc-bridge-pill"><i></i>Over to you</span>
+      <span class="sc-bridge-stem-low"></span>
+    </div>
 
     <section class="wrap band" id="contact">
       <div class="contact reveal">
