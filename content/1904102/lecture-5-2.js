@@ -91,7 +91,62 @@ window.LECTURE = {
       "blocks": [
         {
           "t": "p",
-          "html": "In a <b>sequence</b>, every step runs once in order. Test all three formulas live below: drag the circle radius below zero, turn on the famous <span class='mono'>5 / 9 = 0</span> integer-division bug on the thermometer, and test negative, decimal, and divide-by-zero inputs on Problem 3."
+          "html": "In a <b>sequence</b>, every step runs once in order. Study each problem's flowchart, pseudocode, and marginal notes below, then test all three formulas live in the formula machine underneath."
+        },
+        {
+          "t": "flowpair",
+          "id": "circle",
+          "title": "Problem 1: the area of a circle",
+          "tag": "SEQUENCE",
+          "how": [
+            "The user <b>enters</b> the radius <i>r</i>.",
+            "The area <b>is calculated</b>: <span class='mono'>3.14 × r × r</span>.",
+            "The result <b>is printed</b>.",
+            "Every step runs <b>once</b>, in order: this is a <b>sequence</b>."
+          ],
+          "say": "The algorithm reads the radius, calculates the area of the circle and prints it.",
+          "enrich": [
+            "<b>Units:</b> if <i>r</i> is in cm, the area is in cm².",
+            "<b>Accuracy:</b> use π (3.14159…) instead of 3.14 for a more exact answer.",
+            "<b>Extend:</b> also calculate the circumference: <i>C = 2 × 3.14 × r</i>.",
+            "<b>Check:</b> a negative radius makes no sense. Add a decision: <i>IF r &lt; 0 THEN PRINT \"Error\"</i>."
+          ]
+        },
+        {
+          "t": "flowpair",
+          "id": "temp",
+          "title": "Problem 2: Fahrenheit to Celsius",
+          "tag": "SEQUENCE",
+          "how": [
+            "The user <b>enters</b> a temperature in Fahrenheit (<i>F</i>).",
+            "32 <b>is subtracted</b> from <i>F</i>, and the result <b>is multiplied</b> by 5/9.",
+            "The temperature in Celsius (<i>C</i>) <b>is printed</b>."
+          ],
+          "say": "The algorithm converts a temperature from Fahrenheit to Celsius.",
+          "enrich": [
+            "<b>Test data:</b> 212 °F (water boils) → 100 °C; 32 °F (water freezes) → 0 °C.",
+            "<b>Watch out:</b> in some languages <b>5 / 9 = 0</b> (whole-number division). Write <i>5.0 / 9</i> or <i>(F − 32) × 5 / 9</i>.",
+            "<b>Extend:</b> write the reverse algorithm: <i>F = 9 / 5 × C + 32</i>.",
+            "−40 is the same in both scales."
+          ]
+        },
+        {
+          "t": "flowpair",
+          "id": "sum",
+          "title": "Problem 3: the sum of two numbers",
+          "tag": "SEQUENCE",
+          "how": [
+            "The user <b>enters</b> two numbers, <i>A</i> and <i>B</i>.",
+            "Their sum <b>is stored</b> in <i>C</i>.",
+            "<i>C</i> <b>is printed</b>."
+          ],
+          "say": "The algorithm reads two numbers, adds them and prints their sum.",
+          "enrich": [
+            "<b>Extend 1:</b> print the <b>average</b> too: <i>AV = (A + B) / 2</i>.",
+            "<b>Extend 2:</b> print the sum, difference, product and quotient.",
+            "<b>Watch out:</b> for the quotient, <i>B</i> must not be 0. Which structure do you need? (<b>selection</b>)",
+            "<b>Good test data:</b> positive, negative, zero and decimal values."
+          ]
         },
         {
           "t": "formulalab"
@@ -105,7 +160,26 @@ window.LECTURE = {
       "blocks": [
         {
           "t": "p",
-          "html": "In <b>selection</b>, a diamond splits flow into True and False paths — only <b>one</b> branch runs, and both meet again at END. Drop the slide test pairs <span class='mono'>(8, 3)</span>, <span class='mono'>(2, 9)</span> and the sneaky boundary tie <span class='mono'>(4, 4)</span> through the gate below."
+          "html": "In <b>selection</b>, a diamond splits flow into True and False paths — only <b>one</b> branch runs, and both meet again at END. Study the flowchart and pseudocode, then drop the slide test pairs <span class='mono'>(8, 3)</span>, <span class='mono'>(2, 9)</span> and the sneaky boundary tie <span class='mono'>(4, 4)</span> through the gate below."
+        },
+        {
+          "t": "flowpair",
+          "id": "greater",
+          "title": "Problem 4: the greater of two numbers",
+          "tag": "SELECTION (DECISION)",
+          "how": [
+            "The user <b>enters</b> two numbers.",
+            "The algorithm <b>checks whether</b> A is greater than B.",
+            "<b>If</b> it is, A <b>is printed</b>; <b>otherwise</b>, B <b>is printed</b>.",
+            "Only <b>one</b> branch runs. Both branches meet again at END."
+          ],
+          "say": "If A is greater than B, the algorithm prints A; otherwise, it prints B.",
+          "enrich": [
+            "<b>Equal values:</b> for 4 and 4, the algorithm prints 4, but neither number is greater.",
+            "<b>Improve it:</b> add a second decision: <i>IF A = B THEN PRINT \"Equal\"</i>.",
+            "<b>Extend:</b> find the greatest of <b>three</b> numbers (see the practice set).",
+            "<b>Good test data</b> covers every branch and the <b>boundary</b> (A = B)."
+          ]
         },
         {
           "t": "branchgate"
@@ -119,7 +193,26 @@ window.LECTURE = {
       "blocks": [
         {
           "t": "p",
-          "html": "Starting at <span class='mono'>I = 10</span> (the first even number after 9), the loop prints <span class='mono'>I</span> and runs <span class='mono'>I = I + 2</span> while <span class='mono'>I &lt;= 98</span> — stopping only when <span class='mono'>I</span> hits 100 after 45 passes. Run the odometer below, test the <span class='mono'>I &lt;= 100</span> boundary toggle, and pass the symbol check."
+          "html": "Starting at <span class='mono'>I = 10</span> (the first even number after 9), the loop prints <span class='mono'>I</span> and runs <span class='mono'>I = I + 2</span> while <span class='mono'>I &lt;= 98</span> — stopping only when <span class='mono'>I</span> hits 100 after 45 passes. Review the flowchart and pseudocode, then run the odometer below."
+        },
+        {
+          "t": "flowpair",
+          "id": "evens",
+          "title": "Problem 5: even numbers between 9 and 100",
+          "tag": "ITERATION (LOOP)",
+          "how": [
+            "<b>I</b> starts at 10, the first even number after 9.",
+            "I <b>is printed</b>, then <b>increased by 2</b>.",
+            "The steps <b>are repeated while</b> I is less than or equal to 98.",
+            "When I becomes 100, the loop <b>stops</b>."
+          ],
+          "say": "The algorithm prints the even numbers from 10 to 98.",
+          "enrich": [
+            "<b>Symbol check:</b> <i>I = I + 2</i> is a <b>process</b>, not input/output.",
+            "<b>Boundary:</b> is 100 \"between 9 and 100\"? If yes, use <i>I &lt;= 100</i>.",
+            "<b>Count:</b> (98 − 10) ÷ 2 + 1 = <b>45</b> numbers.",
+            "<b>Extend:</b> print the <b>odd</b> numbers between 0 and 50: start at 1."
+          ]
         },
         {
           "t": "loopmeter"
@@ -140,6 +233,25 @@ window.LECTURE = {
           "problems": ["odds"]
         },
         {
+          "t": "flowpair",
+          "onlyNotes": true,
+          "title": "Problem 6 notes",
+          "tag": "ITERATION + COUNTER + TOTAL",
+          "how": [
+            "<b>S</b> is a <b>total</b> (sum); <b>W</b> is a <b>counter</b>; <b>I</b> is the current odd number.",
+            "<b>While</b> I is less than n, I <b>is printed</b>, <b>added</b> to S and <b>counted</b> in W.",
+            "I <b>increases by 2</b> (1, 3, 5 …).",
+            "After the loop, S and W <b>are printed</b>."
+          ],
+          "say": "The algorithm prints the odd numbers below n, then their sum and how many there are.",
+          "enrich": [
+            "<b>Why initialise?</b> S and W must start at <b>0</b>, or the total and count are wrong.",
+            "<b>Condition check:</b> with n = 9, <i>I &lt;= n</i> prints 9; <i>I &lt; n</i> does not.",
+            "<b>Pattern:</b> the sum of the first k odd numbers is <b>k²</b> (5 numbers → 25).",
+            "<b>Extend:</b> also print the <b>average</b>: <i>AV = S / W</i> (if W &gt; 0)."
+          ]
+        },
+        {
           "t": "oddgrid"
         }
       ]
@@ -151,7 +263,26 @@ window.LECTURE = {
       "blocks": [
         {
           "t": "p",
-          "html": "Tracing 25 scores by hand is tedious — smart developers trace with <b>3 scores</b> (70, 85, 90) first, verify the exit condition and average, and then restore 25 (or generalise to <span class='mono'>N</span>). Fill in the four missing trace cells below to unlock the generalised and <span class='mono'>FOR</span>-loop versions."
+          "html": "Tracing 25 scores by hand is tedious — smart developers trace with <b>3 scores</b> (70, 85, 90) first, verify the exit condition and average, and then restore 25 (or generalise to <span class='mono'>N</span>). Study the flowchart and pseudocode below, then fill in the four missing trace cells."
+        },
+        {
+          "t": "flowpair",
+          "id": "scores25",
+          "title": "Problem 7: the average of 25 exam scores",
+          "tag": "ITERATION (COUNTED LOOP)",
+          "how": [
+            "<b>Sum</b> and the counter <b>C</b> are set to 0.",
+            "A score <b>is entered</b> and <b>added</b> to Sum; C <b>increases by 1</b>.",
+            "The steps <b>are repeated until</b> C equals 25.",
+            "Then the average <b>is calculated</b> and <b>printed</b>."
+          ],
+          "say": "The algorithm reads 25 scores, adds them up and prints their average.",
+          "enrich": [
+            "<b>Test small:</b> trace with 3 values, then change 3 back to 25.",
+            "<b>Generalise:</b> read <b>N</b> first and use <i>WHILE C &lt; N</i> and <i>Av = Sum / N</i>.",
+            "<b>Extend:</b> count the scores <b>≥ 50</b> (a counter inside an IF).",
+            "<b>FOR loop:</b> <i>FOR C = 1 TO 25 … END FOR</i>."
+          ]
         },
         {
           "t": "tracefill"

@@ -549,6 +549,12 @@ window.LECTURE = {
       "title": "From flowchart to pseudocode",
       "blocks": [
         {
+          "t": "flowpair",
+          "id": "avg5",
+          "title": "Average of five marks",
+          "tag": "ITERATION (REPEAT … UNTIL)"
+        },
+        {
           "t": "sub",
           "html": "Live pseudocode lab",
           "hint": "Pick a preset, hit Random, or edit any of the five marks yourself — then press Play to watch the bars, variables and average line update live."
