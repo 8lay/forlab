@@ -1,0 +1,19 @@
+{
+  "about": "National Culture's house shape, checked by tools/check-content.mjs --subject 3400100. The playbook beside this file explains each rule. Never add a new unit to exceptions.",
+  "words": 8,
+  "quizSize": 12,
+  "quizBank": 40,
+  "minTopics": 8,
+  "extraRounds": ["choice", "spot", "sort", "choice"],
+  "extraLevels": ["سهل", "متوسط", "صعب", "صعب جدًا"],
+  "summaryNav": "ملخص",
+  "sectionsEndWith": "recall",
+  "summaryStartsWith": "keynums",
+  "lineIcons": true,
+  "optionsNever": ["جميع ما ذكر", "جميع ما سبق", "لا شيء مما ذكر", "لا شيء مما سبق"],
+  "titleBefore": {
+    "title": "الملك",
+    "names": ["عبد الله الثاني", "عبدالله الثاني", "الحسين بن طلال", "عبد الله الأول", "عبدالله الأول", "طلال بن عبد الله", "طلال بن عبدالله"]
+  },
+  "exceptions": {}
+}
