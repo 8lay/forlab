@@ -139,9 +139,8 @@ export function registerAdminRoutes(app, { requireAdmin, adminAuth, adminLog = n
     }
   });
 
-  // Owner only: the two switches. "signups": new accounts. "signin": signing in and staying signed in (admin accounts
-  // always can; everyone else is signed out for now while it is off, and keeps their progress).
-  for (const [name, get, set] of [["signups", "signupsOpen", "setSignupsOpen"], ["signin", "signinOpen", "setSigninOpen"]]) {
+  // Owner/admin switches: "signups" (new accounts), "signin" (signing in and staying signed in), and "ads" (site-wide AdSense).
+  for (const [name, get, set] of [["signups", "signupsOpen", "setSignupsOpen"], ["signin", "signinOpen", "setSigninOpen"], ["ads", "adsOpen", "setAdsOpen"]]) {
     app.get(`/api/admin/${name}`, requireAdmin, async (_req, res) => {
       try {
         return res.json({ open: accounts() ? await accounts()[get]() : true });
@@ -160,6 +159,17 @@ export function registerAdminRoutes(app, { requireAdmin, adminAuth, adminLog = n
       }
     });
   }
+
+  // Public read-only setting: whether site-wide Google AdSense ads are enabled.
+  app.get("/api/ads", async (_req, res) => {
+    try {
+      res.setHeader("Cache-Control", "public, max-age=30");
+      return res.json({ enabled: accounts() ? await accounts().adsOpen() : true });
+    } catch (error) {
+      console.error("Failed to read the ads setting", error);
+      return res.json({ enabled: true });
+    }
+  });
 
   // Owner only: every account, with its reference, and the state of its account and network blocks.
   app.get("/api/admin/users", requireAdmin, async (req, res) => {

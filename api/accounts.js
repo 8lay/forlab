@@ -188,7 +188,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
   /* Two switches on the admin board, each a settings document: "signups" (new accounts) and "signin" (signing in
      and staying signed in). Both are on unless the owner turned them off; each is read at most every 30 seconds,
      and at once on this server when the owner changes it. */
-  const switches = { signups: { open: true, at: 0 }, signin: { open: true, at: 0 } };
+  const switches = { signups: { open: true, at: 0 }, signin: { open: true, at: 0 }, ads: { open: true, at: 0 } };
   async function switchOpen(name) {
     const s = switches[name];
     if (Date.now() - s.at < 30 * 1000) return s.open;
@@ -213,6 +213,8 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
   const setSignupsOpen = (open) => setSwitch("signups", open);
   const signinOpen = () => switchOpen("signin");
   const setSigninOpen = (open) => setSwitch("signin", open);
+  const adsOpen = () => switchOpen("ads");
+  const setAdsOpen = (open) => setSwitch("ads", open);
   /* signing in switched off: only admin accounts may be signed in */
   async function paused(user) { return !!user && user.role !== "admin" && !(await signinOpen()); }
   /* the same plain failure for a closed sign-up, a refused sign-in and a paused session; "paused" tells the page to
@@ -967,7 +969,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     return true;
   }
 
-  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, resetUserProgress, resetAllProgress, addFavouriteSubject, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, setAdmin, setRole, roleOf, addStrike, shortcutStrike, revokeStrike, clearStrikes, clearStrikeHistory, noteInfraction, addNotice };
+  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, resetUserProgress, resetAllProgress, addFavouriteSubject, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, adsOpen, setAdsOpen, setAdmin, setRole, roleOf, addStrike, shortcutStrike, revokeStrike, clearStrikes, clearStrikeHistory, noteInfraction, addNotice };
 }
 
 export const accountBodyParser = express.json({ limit: "100kb" });
