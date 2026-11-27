@@ -1,0 +1,19 @@
+{
+  "about": "English for Computing's house shape. tools/check-content.mjs checks every lecture against it. The playbook beside this file explains each rule. Older lectures that were made before a rule are listed under exceptions; never add a new lecture there.",
+  "words": 8,
+  "outcomes": 5,
+  "quizSize": 12,
+  "quizBank": 30,
+  "minTopics": 6,
+  "extraRounds": ["choice", "spot", "crossword", "sort", "choice"],
+  "extraLevels": ["Easy", "Medium", "Hard", "Hard", "Extreme"],
+  "summaryDeck": { "min": 4, "max": 7, "last": "exit" },
+  "headingsNeverStartWith": ["Interactive"],
+  "optionsNever": ["all of the above", "none of the above"],
+  "exceptions": {
+    "3.1": { "quizSize": 10, "quizBank": 28 },
+    "3.2": { "quizSize": 10, "quizBank": 28 },
+    "3.3": { "quizSize": 10, "quizBank": 28 },
+    "4.1": { "quizSize": 10, "quizBank": 29 }
+  }
+}

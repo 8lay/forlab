@@ -1,6 +1,6 @@
-/* Automated tests verifying that all 72 exam questions are blended directly into each lecture's L.quiz bank
-   (280 total quiz questions across 12 lectures), with no separate L.mock array, no kind/comparative badges,
-   and balanced option lengths across the 72 blended questions. */
+/* Checks that every lecture's six exam-style questions are blended into the end of its L.quiz bank, with no
+   separate L.mock array, no kind/comparative badges, and balanced option lengths. It counts the lectures itself,
+   so a new lecture needs no change here. */
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const subDir = path.join(root, "content", "1904102");
 const files = fs.readdirSync(subDir).filter((f) => /^lecture-\d+-\d+\.js$/.test(f)).sort();
-assert.equal(files.length, 17, "Expected 17 lecture files");
+assert.ok(files.length >= 17, `Expected at least 17 lecture files, found ${files.length}`);
 
 let totalQuizQuestions = 0;
 let blendedQuestions = 0;
@@ -47,9 +47,8 @@ for (const file of files) {
   }
 }
 
-assert.equal(totalQuizQuestions, 503, `Expected 503 total blended quiz questions across 17 lectures, found ${totalQuizQuestions}`);
-assert.equal(blendedQuestions, 102, `Expected 102 blended exam questions, found ${blendedQuestions}`);
-assert.ok(strictlyLongestCorrect <= 25, `Longest-answer bias detected: ${strictlyLongestCorrect}/102`);
+assert.equal(blendedQuestions, 6 * files.length, `Expected ${6 * files.length} blended exam questions, found ${blendedQuestions}`);
+assert.ok(strictlyLongestCorrect <= Math.floor(blendedQuestions / 4), `Longest-answer bias detected: ${strictlyLongestCorrect}/${blendedQuestions}`);
 
-console.log(`test-mock-bank.mjs: verified ${totalQuizQuestions} blended quiz questions across 17 lectures (102 exam questions integrated, 0 separate mock arrays, longest-is-correct=${strictlyLongestCorrect}/102).`);
+console.log(`test-mock-bank.mjs: verified ${totalQuizQuestions} blended quiz questions across ${files.length} lectures (${blendedQuestions} exam questions integrated, 0 separate mock arrays, longest-is-correct=${strictlyLongestCorrect}/${blendedQuestions}).`);
 

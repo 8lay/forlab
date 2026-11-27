@@ -1,31 +1,27 @@
 ---
 name: add-lecture
-description: Add a new lecture to English for Computing (1904102) from the lecturer's slides or PDF - content, quiz bank, extra quiz, summary, the lecture list and the pages, across forlab and forlab-interactive. Use when the user provides a new lecture (for example "add Lecture 5.3" with a PDF).
+description: Add a new lecture, chapter or unit to any subject on forlab (English for Computing 1904102, National Culture 3400100, or a new one) from the lecturer's slides, PDF or notes - content, quiz bank, extra quiz, summary, opening, week design, lecture list and pages, across forlab and forlab-interactive - by following that subject's own playbook in docs/subjects/<id>/PLAYBOOK.md. Use whenever the user sends a lecture file or says "add Lecture 7.1", "add unit 5", "new chapter", even with no other instructions.
 ---
 
-# Add a lecture
+# Add a lecture, chapter or unit
 
-Follow `docs/ADDING-A-LECTURE.md` (the five steps, how a lecture file is built, every block type). In short:
+Each subject has a playbook: the owner's standing instructions for adding to it. Follow it **completely, without
+being asked and without asking first**. The owner does not want to repeat any of it.
 
-1. **Read the whole lecture first** (every slide and note). Everything a student will read must come from it:
-   facts, examples, wording, grammar terms. Do not invent any, and use the lecture's own wording in summaries.
-2. **Start the files:** `node tools/new-lecture.mjs 5.3 "Short title" "The full title of the lecture"`. This creates
-   `content/1904102/lecture-5-3.js` and `extra-5-3.js` from the starter, fixes prev / next in the neighbours, and adds
-   the lecture to `../forlab-interactive/subjects/1904102/course.json`.
-3. **Write the lecture and the extra quiz.** Replace every TODO, and choose the block types that teach each part best
-   (the list is in the guide). Quiz questions must make the student work something out, not just recall a line:
-   no repeats between the quiz bank and the extra quiz, and the right answer must not stand out (for example by
-   being the only long option). Check every answer by working it out.
-4. **Check:** `node tools/check-content.mjs 5.3` until it says All good (the project hook also runs it after every
-   edit). Copy its three numbers into course.json, then in `../forlab-interactive` run `node tools/build-course.mjs`.
-5. **Review:** run the `curriculum-checker` agent on the new files against the lecture source, then the
-   `check-lecture` skill in forlab-interactive (all widths, themes, the extra quiz and the summary page).
-6. **Ship both repositories** (the `ship` skill in each). Merge the content (forlab) first, then the pages
-   (forlab-interactive).
+1. **Which subject?** From the user's words or the source (its title, course code, language). English for
+   Computing is `1904102`; National Culture (الثقافة الوطنية) is `3400100`. Ask only if it truly cannot be told.
+2. **Read the playbook:** `docs/subjects/<id>/PLAYBOOK.md`. Its numbers are in `rules.json` beside it, and
+   `node tools/check-content.mjs --subject <id> <code>` refuses a lecture that breaks them.
+3. **Read the general guide** for the block types: `docs/ADDING-A-LECTURE.md` (and `docs/ENGINE.md` in
+   forlab-interactive for openings and new blocks).
+4. **Do every step of the playbook,** in its order, through review and shipping both repositories. The rules in
+   `CLAUDE.md` (curriculum only, ship every change, a unique design for every week) always hold too.
+5. **Report** in a few lines: what was added, any new block or week design, anything from the source left out.
 
-A new lecture usually also gets its own opening scene and, if the lecture needs one, a new block (see "A new kind of
-animation" in the guide and `docs/ENGINE.md` in forlab-interactive).
+**No playbook for the subject yet?** Copy `docs/subjects/_template/` to `docs/subjects/<id>/`, fill it in from that
+subject's existing lectures, its `course.json`, the git history and what the owner says, and show it to the owner
+with the first lecture. Then follow it as above.
 
-**A new week always gets a design of its own** (do it without being asked): its own summary scene and colours
-(`tools/summary-scenes.mjs`, `engine/summary.css`), its own opening colours (`.op[data-week]` in `lecture.css`,
-`WEEK_COLOURS` in `09-opening.js`) and its own opening scene for every lecture. Never reuse an earlier week's design.
+**The owner gives a new standing rule** while adding a lecture ("always …", "never …", "from now on …")? Add it to
+that subject's playbook (and to `rules.json` if a script can check it) in the same change, so no one has to say it
+again.

@@ -10,8 +10,9 @@ no facts, examples, numbers, mnemonics or grammar terms that are not in the sour
 lecture's own wording. The owner checks this and is angry when something is "not in the slides".
 
 You are given a lecture code (for example 4.2) and the lecture source (a PDF or text file). Read the whole source
-first. Then read `content/1904102/lecture-x-y.js` and `content/1904102/extra-x-y.js` (the guide to their structure is
-`docs/ADDING-A-LECTURE.md`). Do not edit any file. Report only.
+first. Then read `content/<subject>/lecture-x-y.js` and `content/<subject>/extra-x-y.js` (English for Computing is
+`1904102`; the guide to their structure is `docs/ADDING-A-LECTURE.md`), and the subject's own rules in
+`docs/subjects/<subject>/PLAYBOOK.md` when there is one: report anything that breaks them too. Do not edit any file. Report only.
 
 Check, and report each finding with its location (section and block, or quiz question number) and the exact text:
 

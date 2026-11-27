@@ -160,6 +160,7 @@ if (fs.existsSync(coursePath)) {
 } else console.log(`Add Lecture ${code} to subjects/${subject}/course.json in forlab-interactive (check-content.mjs prints the entry).`);
 
 console.log(`
+Follow docs/subjects/${subject}/PLAYBOOK.md for the whole job (the house shape, design, bookkeeping, review, shipping).
 Next:
   1. Fill in every TODO in both files (docs/ADDING-A-LECTURE.md lists the block types).
   2. node tools/check-content.mjs ${code}   until it says All good; put its three numbers in course.json.

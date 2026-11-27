@@ -1,0 +1,4 @@
+{
+  "about": "<Subject>'s house shape, checked by tools/check-content.mjs --subject <code>. See PLAYBOOK.md beside this file.",
+  "exceptions": {}
+}

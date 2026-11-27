@@ -14,7 +14,11 @@
    its folder); without it the checker uses the list below and only notes unknown types.
 
    With ../forlab-interactive present it also compares subjects/<subject>/course.json there (the lecture list)
-   with the content, and the lecture list in admin/index.html. Exit code 1 if anything is wrong. */
+   with the content, and the lecture list in admin/index.html.
+
+   A subject with a playbook (docs/subjects/<subject>/rules.json) also has its house shape checked: how many opening
+   words, outcomes and quiz questions, the order of the extra-quiz rounds, the summary deck, headings and options it
+   never uses. Exit code 1 if anything is wrong. */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -214,6 +218,42 @@ function extra(code, L) {
   });
 }
 
+/* ---------------------------------------------------------------- the subject's house shape (its playbook) */
+const rulesPath = path.join(root, "docs", "subjects", subject, "rules.json");
+const rules = fs.existsSync(rulesPath) ? JSON.parse(fs.readFileSync(rulesPath, "utf8")) : null;
+function house(code, L, X) {
+  if (!rules || !L) return;
+  const R = Object.assign({}, rules, (rules.exceptions || {})[code]);
+  const at = `lecture ${code} (house shape, docs/subjects/${subject}/PLAYBOOK.md)`;
+  const count = (arr) => (Array.isArray(arr) ? arr.length : 0);
+  if (R.words && count(L.words) !== R.words) bad(at, `needs exactly ${R.words} opening words; it has ${count(L.words)}`);
+  if (R.outcomes && count(L.outcomes) !== R.outcomes) bad(at, `needs exactly ${R.outcomes} outcomes; it has ${count(L.outcomes)}`);
+  if (R.quizSize && L.quizSize !== R.quizSize) bad(at, `quizSize should be ${R.quizSize}; it is ${L.quizSize}`);
+  if (R.quizBank && count(L.quiz) < R.quizBank) bad(at, `the quiz bank needs ${R.quizBank} questions; it has ${count(L.quiz)}`);
+  if (R.minTopics && new Set((L.quiz || []).map((q) => q.topic)).size < R.minTopics) bad(at, `the quiz bank needs at least ${R.minTopics} topics`);
+  const deck = L.summaryDeck, D = R.summaryDeck;
+  if (D) {
+    if (L.summaryPage !== "summary/") bad(at, 'needs summaryPage: "summary/"');
+    if (!Array.isArray(deck) || deck.length < D.min || deck.length > D.max) bad(at, `the summaryDeck needs ${D.min} to ${D.max} stops; it has ${count(deck)}`);
+    else if (D.last && deck[deck.length - 1].t !== D.last) bad(at, `the summaryDeck must end with a "${D.last}" stop`);
+  }
+  for (const start of R.headingsNeverStartWith || []) {
+    const re = new RegExp("^\\s*" + start, "i");
+    (L.scenes || []).forEach((s, si) => {
+      const heads = [s.title].concat((s.blocks || []).filter((b) => b && b.t === "sub").map((b) => b.html));
+      for (const h of heads) if (h && re.test(strip(h))) bad(at, `section ${si + 1}: a heading starts with "${start}" ("${strip(h)}"); say what the block is instead`);
+    });
+  }
+  const choices = (L.quiz || []).map((q, i) => [`quiz question ${i + 1}`, q]);
+  if (X && Array.isArray(X.rounds)) X.rounds.forEach((r, ri) => { if (r.type === "choice") (r.items || []).forEach((q, i) => choices.push([`extra round ${ri + 1}, item ${i + 1}`, q])); });
+  for (const ban of R.optionsNever || []) for (const [w, q] of choices) if ((q.options || []).some((o) => strip(o).toLowerCase().includes(ban))) bad(at, `${w}: never use "${ban}" as an option`);
+  if (X && Array.isArray(X.rounds) && R.extraRounds) {
+    const have = X.rounds.map((r) => r.type).join(", "), want = R.extraRounds.join(", ");
+    if (have !== want) bad(at, `the extra quiz rounds should be ${want}; they are ${have}`);
+    else if (R.extraLevels) X.rounds.forEach((r, ri) => { if (r.level !== R.extraLevels[ri]) bad(at, `extra round ${ri + 1} (${r.name}) should be level "${R.extraLevels[ri]}"; it is "${r.level}"`); });
+  }
+}
+
 /* the starter files from new-lecture.mjs mark every place to fill in with TODO */
 function todos(kind, code) {
   const n = (fs.readFileSync(file(kind, code), "utf8").match(/TODO/g) || []).length;
@@ -230,6 +270,9 @@ for (const c of todo) {
   if (extras.includes(c)) todos("extra", c);
   if (!extras.includes(c)) bad(`lecture ${c}`, `has no extra quiz (content/${subject}/extra-${c.replace(".", "-")}.js)`);
   else extra(c, L);
+  let X = null;
+  try { if (extras.includes(c)) X = load(file("extra", c), "EXTRA"); } catch (e) { /* reported by extra() */ }
+  house(c, L, X);
 }
 for (const c of extras) if (!lectures.includes(c)) bad(`extra quiz ${c}`, "has no lecture");
 
@@ -255,7 +298,7 @@ if (subject === "1904102" && fs.existsSync(admin) && !only.length) {
   if (pairs.length && JSON.stringify(pairs) !== JSON.stringify(want)) bad("admin/index.html", `the lecture list should be: ${want.map((p) => JSON.stringify(p)).join(", ")}`);
 }
 
-console.log(`Checked ${todo.length} lecture${todo.length === 1 ? "" : "s"} of ${subject} (block types from ${blockSource}).`);
+console.log(`Checked ${todo.length} lecture${todo.length === 1 ? "" : "s"} of ${subject} (block types from ${blockSource}${rules ? `; house shape from docs/subjects/${subject}/rules.json` : ""}).`);
 console.log("\n  lecture  sections to read  summary section  quiz questions");
 for (const c of todo) if (numbers[c]) console.log(`  ${c.padEnd(8)} ${String(numbers[c].requiredSections).padEnd(16)} ${String(numbers[c].summarySection).padEnd(16)} ${numbers[c].quizQuestions}`);
 if (notes.length) console.log("\nNotes:\n  " + notes.join("\n  "));
