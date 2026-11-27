@@ -67,9 +67,24 @@ playground look, AR Hints, the voice) do not apply here.
 
 ## 5. Each unit gets its own design (never borrowed from another unit or subject)
 
-In forlab-interactive:
+**The subject's look is "the national archive"** (`lecture.css`, the section headed `"the national archive"`), and every
+unit uses it without any work:
 
-1. **Section pictures:** one editorial paper-cut illustration per section, with no text in it, in two layers: the
+- **Two surfaces.** The study surface is parchment (the theme tokens; a site theme the reader picks replaces it), where
+  all the unit's text is read. The archive stage is obsidian with a warm spotlight and a fine film grain: the unit's
+  opening panel, the section covers, the key numbers (`statgrid`), the levels (`rings`), the paper story's board, the
+  recall card, the quiz and the extra quiz's opening. It stays dark in every theme, like the pictures.
+- **Colours after the flag**, each naming a kind of text: gold for dates, numbers and facts; olive for definitions
+  (`anchor` concept); crimson for warnings and challenges. No other colours.
+- **Paper documents** lie on the page like files: the unit's aims, quotes (tape and a gold edge) and exam anchors
+  (an index card with a rubber stamp naming its kind).
+- **Annotations in braces**: section labels and small headings read `{ … }` in gold.
+- The site's fonts stay; buttons are pills (gold on the archive stage, ink on parchment).
+
+A new unit only adds its own opening scene, its opening colours and its section pictures:
+
+1. **Section pictures:** one editorial paper-cut illustration per section, with no text in it, lit like the archive
+   (a warm lamp, deep shadows, parchment, olive, crimson and gold accents), in two layers: the
    whole scene `sNN.webp` and its foreground cut out on a transparent ground `sNN-front.webp`, 1600 × 900, in
    `subjects/3400100/art/` (WebP, small). A new unit needs its own file names (for example `u5-s01.webp`) so it does
    not overwrite unit 4's. The owner usually makes the pictures; if they are not given, ask for them once, and ship
