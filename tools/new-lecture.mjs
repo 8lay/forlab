@@ -2,6 +2,7 @@
    lecture list.
 
      node tools/new-lecture.mjs 4.2 "Short title" "The full title of the lecture"
+     node tools/new-lecture.mjs --subject 3400100 5.1 "Short title" "The full title"      another subject
 
    It creates content/1904102/lecture-4-2.js and extra-4-2.js from a starter that already has every part a lecture
    needs (warm-up, teaching sections, practice, glossary, summary, a 16-question quiz bank, five extra-quiz rounds).
@@ -17,13 +18,22 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const [code, short, title] = process.argv.slice(2);
-const subject = "1904102";
+const argv = process.argv.slice(2);
+const si = argv.indexOf("--subject");
+const subject = si === -1 ? "1904102" : argv[si + 1];
+if (si !== -1) argv.splice(si, 2);
+const [code, short, title] = argv;
+if (!/^\d+$/.test(subject || "")) { console.error("--subject needs the subject's course code, for example 3400100"); process.exit(1); }
+if (!fs.existsSync(path.join(root, "docs", "subjects", subject, "PLAYBOOK.md"))) {
+  console.error(`Subject ${subject} has no playbook yet. Write docs/subjects/${subject}/PLAYBOOK.md and rules.json first (start from docs/subjects/_template/; the add-subject skill).`);
+  process.exit(1);
+}
 if (!/^\d+\.\d+$/.test(code || "") || !short || !title) {
-  console.error('Usage: node tools/new-lecture.mjs 4.2 "Short title" "The full title of the lecture"');
+  console.error('Usage: node tools/new-lecture.mjs [--subject <id>] 4.2 "Short title" "The full title of the lecture"');
   process.exit(1);
 }
 const dir = path.join(root, "content", subject);
+fs.mkdirSync(dir, { recursive: true });
 const slug = (c) => c.replace(".", "-");
 const lectureFile = path.join(dir, `lecture-${slug(code)}.js`), extraFile = path.join(dir, `extra-${slug(code)}.js`);
 for (const f of [lectureFile, extraFile]) if (fs.existsSync(f)) { console.error(`${path.relative(root, f)} already exists.`); process.exit(1); }
@@ -163,6 +173,6 @@ console.log(`
 Follow docs/subjects/${subject}/PLAYBOOK.md for the whole job (the house shape, design, bookkeeping, review, shipping).
 Next:
   1. Fill in every TODO in both files (docs/ADDING-A-LECTURE.md lists the block types).
-  2. node tools/check-content.mjs ${code}   until it says All good; put its three numbers in course.json.
-  3. Add ["${code}","${short}"] to the lecture list in admin/index.html.
+  2. node tools/check-content.mjs --subject ${subject} ${code}   until it says All good; put its three numbers in course.json.${subject === "1904102" ? `
+  3. Add ["${code}","${short}"] to the lecture list in admin/index.html.` : ""}
   4. In forlab-interactive: node tools/build-course.mjs   (makes the pages and the list entry), then commit both repositories.`);

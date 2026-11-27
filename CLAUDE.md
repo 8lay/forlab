@@ -28,7 +28,9 @@ accounts, roles, strikes, admin, payments, voice, study notes, and the **lecture
 ## Working here
 
 - **Adding a lecture, chapter or unit:** follow that subject's playbook, `docs/subjects/<id>/PLAYBOOK.md` (the
-  `add-lecture` skill), all of it, without being told. A new standing rule from the owner goes into the playbook.
+  `add-lecture` skill), all of it, without being told. **A new subject:** the `add-subject` skill (playbook first).
+  The `route-request.mjs` hook lists the playbooks whenever such work is asked for. A new standing rule from the owner
+  goes into that subject's playbook.
 - `npm test`: the content check plus the API tests (about 3 seconds). The deploy runs it too.
 - `node tools/check-content.mjs 4.2`: checks one lecture and prints the numbers `course.json` needs. It reads the block
   types from `../forlab-interactive`, so keep both repositories side by side.

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Claude Code hook (PostToolUse on Edit / MultiEdit / Write): catches mistakes right after an edit.
-     content/<subject>/lecture-x-y.js, extra-x-y.js  → node tools/check-content.mjs x.y  (what the deploy checks)
+     content/<subject>/lecture-x-y.js, extra-x-y.js  → node tools/check-content.mjs --subject <subject> x.y  (what the deploy checks)
+     docs/subjects/<id>/rules.json                   → node tools/test-playbooks.mjs  (only known rules)
      server.js, api/*.js, tools/*.mjs                → node --check  (the file still parses)
      theme.js                                        → compared with ../forlab-interactive/theme.js (byte-identical)
    A failure exits with code 2, so Claude sees the message and fixes it. */
@@ -27,8 +28,9 @@ function run(args, label) {
 }
 
 let problem = null;
-const lecture = rel.match(/^content\/[^/]+\/(?:lecture|extra)-(\d+)-(\d+)\.js$/);
-if (lecture) problem = run([path.join(root, "tools/check-content.mjs"), `${lecture[1]}.${lecture[2]}`], `check-content ${lecture[1]}.${lecture[2]}`);
+const lecture = rel.match(/^content\/([^/]+)\/(?:lecture|extra)-(\d+)-(\d+)\.js$/);
+if (lecture) problem = run([path.join(root, "tools/check-content.mjs"), "--subject", lecture[1], `${lecture[2]}.${lecture[3]}`], `check-content ${lecture[1]} ${lecture[2]}.${lecture[3]}`);
+else if (/^docs\/subjects\/[^/]+\/rules\.json$/.test(rel)) problem = run([path.join(root, "tools/test-playbooks.mjs")], "test-playbooks");
 else if (/^(server\.js|api\/[\w.-]+\.js|tools\/[\w.-]+\.mjs)$/.test(rel)) problem = run(["--check", file], "node --check");
 else if (rel === "theme.js") {
   const other = path.resolve(root, "../forlab-interactive/theme.js");

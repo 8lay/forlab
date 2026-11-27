@@ -4,6 +4,7 @@
      node tools/check-content.mjs                 check every lecture of 1904102
      node tools/check-content.mjs 4.2             check one lecture (and its extra quiz)
      node tools/check-content.mjs --subject 1904102
+     node tools/check-content.mjs --all           check every subject in content/ (npm test does this)
 
    It looks for mistakes the pages would only show to a student: an unknown block type, a quiz answer out of range,
    a duplicated option, a spot-the-error phrase that is not in its sentence (or is in it twice), a crossword word with
@@ -25,6 +26,17 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
+if (args.includes("--all")) {
+  /* every subject folder in content/, one after another; a new subject is checked as soon as its folder exists */
+  const { spawnSync } = await import("node:child_process");
+  let code = 0;
+  for (const id of fs.readdirSync(path.join(root, "content")).filter((d) => /^\d+$/.test(d)).sort()) {
+    console.log(`\n=== subject ${id}`);
+    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--subject", id], { stdio: "inherit" });
+    code = Math.max(code, r.status ?? 1);
+  }
+  process.exit(code);
+}
 const subject = args.includes("--subject") ? args[args.indexOf("--subject") + 1] : "1904102";
 const only = args.filter((a, i) => /^\d+\.\d+$/.test(a) && args[i - 1] !== "--subject");
 const dir = path.join(root, "content", subject);
@@ -221,6 +233,13 @@ function extra(code, L) {
 /* ---------------------------------------------------------------- the subject's house shape (its playbook) */
 const rulesPath = path.join(root, "docs", "subjects", subject, "rules.json");
 const rules = fs.existsSync(rulesPath) ? JSON.parse(fs.readFileSync(rulesPath, "utf8")) : null;
+let iconNames;
+function lineIcons() {
+  if (iconNames !== undefined) return iconNames;
+  const f = parts && path.join(parts, "04-icons.js");
+  iconNames = f && fs.existsSync(f) ? new Set([...fs.readFileSync(f, "utf8").matchAll(/^\s{4}([\w$]+):\s*'/gm)].map((m) => m[1])) : null;
+  return iconNames;
+}
 function house(code, L, X) {
   if (!rules || !L) return;
   const R = Object.assign({}, rules, (rules.exceptions || {})[code]);
@@ -247,6 +266,31 @@ function house(code, L, X) {
   const choices = (L.quiz || []).map((q, i) => [`quiz question ${i + 1}`, q]);
   if (X && Array.isArray(X.rounds)) X.rounds.forEach((r, ri) => { if (r.type === "choice") (r.items || []).forEach((q, i) => choices.push([`extra round ${ri + 1}, item ${i + 1}`, q])); });
   for (const ban of R.optionsNever || []) for (const [w, q] of choices) if ((q.options || []).some((o) => strip(o).toLowerCase().includes(ban))) bad(at, `${w}: never use "${ban}" as an option`);
+  const summaryAt = (L.scenes || []).findIndex((s) => /^(summary|ملخص)$/i.test(s.nav || ""));
+  if (R.summaryNav && summaryAt !== -1 && L.scenes[summaryAt].nav !== R.summaryNav) bad(at, `the summary section's nav should be "${R.summaryNav}"`);
+  if (R.summaryStartsWith && summaryAt !== -1 && ((L.scenes[summaryAt].blocks || [])[0] || {}).t !== R.summaryStartsWith) bad(at, `the summary section should open with a "${R.summaryStartsWith}" block`);
+  (L.scenes || []).forEach((s, si) => {
+    if (si === summaryAt) return;
+    const last = (s.blocks || [])[(s.blocks || []).length - 1];
+    if (R.sectionsEndWith && (!last || last.t !== R.sectionsEndWith)) bad(at, `section ${si + 1} (${s.nav}) should end with a "${R.sectionsEndWith}" block`);
+  });
+  if (R.lineIcons) {
+    const known = lineIcons();
+    (L.scenes || []).forEach((s, si) => {
+      if (!s.icon) bad(at, `section ${si + 1} (${s.nav}) needs an icon (one of the engine's line icons)`);
+      else if (known && !known.has(s.icon)) bad(at, `section ${si + 1} (${s.nav}): icon "${s.icon}" is not one of the engine's line icons (engine/lecture/04-icons.js), never an emoji`);
+    });
+  }
+  if (R.titleBefore) {
+    const text = fs.readFileSync(file("lecture", code), "utf8") + (X ? fs.readFileSync(file("extra", code), "utf8") : "");
+    for (const name of R.titleBefore.names) {
+      let i = -1;
+      while ((i = text.indexOf(name, i + 1)) !== -1) {
+        const before = text.slice(Math.max(0, i - R.titleBefore.title.length - 1), i);
+        if (before !== R.titleBefore.title + " ") bad(at, `"${name}" must always follow "${R.titleBefore.title}" (…${text.slice(Math.max(0, i - 15), i + name.length + 10).replace(/\s+/g, " ")}…)`);
+      }
+    }
+  }
   if (X && Array.isArray(X.rounds) && R.extraRounds) {
     const have = X.rounds.map((r) => r.type).join(", "), want = R.extraRounds.join(", ");
     if (have !== want) bad(at, `the extra quiz rounds should be ${want}; they are ${have}`);

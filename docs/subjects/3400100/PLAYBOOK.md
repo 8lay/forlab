@@ -1,0 +1,107 @@
+# National Culture / الثقافة الوطنية (3400100): how to add a unit
+
+The standing order for adding a unit to National Culture. The owner sends a unit (usually a PDF of the book's unit)
+and says "add unit 5", or just sends the file. **Do all of this without being asked and without asking first.**
+Every rule here was set by the owner; none of them needs to be repeated.
+
+The general guide is `docs/ADDING-A-LECTURE.md` (block types and fields). The engine's Arabic rules are in
+"Arabic subjects" in forlab-interactive's `docs/ENGINE.md`. The numbers below are in `rules.json` beside this file,
+and `node tools/check-content.mjs --subject 3400100` refuses a unit that breaks them.
+
+This subject never borrows English for Computing's designs, and English for Computing's rules (weeks, the
+playground look, AR Hints, the voice) do not apply here.
+
+## 0. Before you start
+
+- Work in both repositories (`forlab`, `forlab-interactive`), each on a fresh branch from `origin/main`.
+- The subject is grouped by **units** (`"period": "unit"`). Unit N is code `N.1` (Unit 4 is `4.1`, `week: 4`).
+  Everything a student reads says "الوحدة N", never "Lecture".
+- Read the **whole** unit. The book's PDFs have a damaged text layer: **always read the pages as images**, every
+  page.
+
+## 1. The unit's own text, every word of it
+
+- Everything a student reads comes from the unit, in its own Arabic wording. **Nothing is summarised away**: the
+  layout changes (points, cards, folding lists, timelines), the words do not. After laying it out, compare the text
+  word for word with the unit (every number, year, name and law kept).
+- No new facts, examples, dates or explanations. The only exception is an **extra explanation the owner asks for**:
+  it goes in an `explain` block (or `{{words}}` inside a sentence), drawn in teal with "توضيح إضافي", never into the
+  unit's text.
+- **Kings always carry their title:** "الملك عبد الله الثاني بن الحسين", "الملك الحسين بن طلال" … in text, quiz
+  options and quote credits; quote credits read "جلالة الملك …". The check refuses a king's name without it.
+
+## 2. The house shape
+
+| Part | Rule |
+|---|---|
+| `words` | exactly **8** of the unit's own words (the opening scene's paper scraps) |
+| `outcomes` | the unit's aims, each starting with a `<b>verb</b>` |
+| Sections | one per part of the unit, in its order, each with `icon` (one of the engine's **line icons**, never an emoji), `art: "sNN.webp"` and `artFront: "sNN-front.webp"`; the last is `"ملخص"` (`extra: true`) |
+| Each section | ends with a `recall` block (questions on the section, answers in the unit's words); the summary does not |
+| `quizSize` | **12** per attempt, from a bank of at least **40**, at least 8 `topic`s |
+| Extra quiz | four rounds: إحماء (`choice`, سهل), اكتشف الخطأ (`spot`, متوسط), a sort (`sort`, صعب, named for what is sorted), الجولة الدقيقة (`choice`, صعب جدًا) |
+| Summary | the `"ملخص"` section opens with `keynums` (the unit's key numbers and dates in its words), then `points`. No summary page (it needs this subject's own scenes first) |
+
+## 3. Laying out the text for study
+
+- Long paragraphs become `points` (each opening with a few of its own words in bold); dense paragraphs are split
+  into short ones.
+- Lists of parallel items are numbered (`numbered: true`) and open with their `count` when the unit names how many
+  (7 ways, 10 challenges). A lead-in sentence ("ويهدف أيضًا إلى … من خلال:") becomes a heading (`sub`), not a count.
+- Long numbered lists use `fold` (`kind: "list"`); stages of reform a `fold` with `kind: "stages"`.
+- Exam anchors (`anchor`): key definitions as `concept`, facts to fix as `fact`, traps as `warn`.
+- Key numbers open a section as a `statgrid`; quotes are `quote` cards; stories over time are `paperstory`;
+  dated measures a `timeline`; levels inside levels `rings`.
+- Ordering activities by date use `order` with `seq: true, time: true`, and every item needs its **own exact year**
+  from the unit (never "after 2012"). Slideshows of issues or challenges use `steps` with `list: true`.
+- Years in running text are date badges: `<span class='lx-yr'>1989</span>`; percentages and law numbers the same.
+- Tables become cards on a phone automatically; prefer `cards`, `points` or `timeline` to a wide table.
+- No voice, and no "Show lecture instructions" switch: the subject shows everything.
+
+## 4. Questions (in Arabic)
+
+- Four options, one right answer; wrong options are real confusions from the unit (a neighbouring year, a
+  different law, another dimension), about as long as the right one. Never "جميع ما ذكر" / "لا شيء مما ذكر".
+- No repeats between the quiz bank, the extra quiz and the section's `pick`/`sort` blocks.
+- `why` explains the answer in the unit's words.
+
+## 5. Each unit gets its own design (never borrowed from another unit or subject)
+
+In forlab-interactive:
+
+1. **Section pictures:** one editorial paper-cut illustration per section, with no text in it, in two layers: the
+   whole scene `sNN.webp` and its foreground cut out on a transparent ground `sNN-front.webp`, 1600 × 900, in
+   `subjects/3400100/art/` (WebP, small). A new unit needs its own file names (for example `u5-s01.webp`) so it does
+   not overwrite unit 4's. The owner usually makes the pictures; if they are not given, ask for them once, and ship
+   the unit without `art` until they come.
+2. **Opening scene:** `OPENINGS["3400100/N.1"]` in `engine/lecture/09-opening.js`, a scene of its own (unit 4 is
+   `papers`, an archive desk with a seal).
+3. **Opening colours:** `.op[data-subject="3400100"][data-week="N"]` in `engine/lecture.css`.
+4. New interface words in the engine need their Arabic in `engine/i18n-ar.js`, and new CSS uses logical
+   properties (right to left).
+
+## 6. The bookkeeping
+
+In **forlab**:
+
+1. `node tools/new-lecture.mjs --subject 3400100 N.1 "<short>" "الوحدة N: <title>"`.
+2. Write `content/3400100/lecture-N-1.js` and `extra-N-1.js` to the house shape (the summary section's `nav` is
+   `"ملخص"`).
+3. `node tools/check-content.mjs --subject 3400100 N.1` until "All good", then `npm test`.
+4. The unit is paid like unit 4 (its own CliQ unlock); nothing to change in `api/payments.js` for a new unit.
+
+In **forlab-interactive**:
+
+5. `subjects/3400100/course.json`: the unit's `blurb` in Arabic (from the unit), and the three numbers the check
+   printed. No `summary` entry.
+6. The pictures, the opening and its colours (section 5), then `node tools/build-course.mjs`.
+7. The subjects page card (`subjects/index.html`) and forlab.me's `subjects/index.html` name the units it has.
+
+## 7. Review, then ship
+
+1. Run the `curriculum-checker` agent with the unit's page images: everything from the unit, the kings' titles,
+   every answer right.
+2. Run the `check-lecture` skill with `SUBJECT=3400100`: five widths, light and dark themes, reduced motion, and
+   tap every button once (Arabic appears for every word shown after a tap; no English left except ForLab and CliQ).
+3. Ship both with the `ship` skill (forlab first), merge them yourself and confirm both deploys.
+4. Tell the owner, in a few lines, what the unit has and whether its pictures are still to come.
