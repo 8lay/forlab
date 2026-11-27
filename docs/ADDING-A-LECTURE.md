@@ -9,6 +9,10 @@ A lecture lives in two repositories:
 
 Keep both repositories side by side (`…/forlab` and `…/forlab-interactive`), so the tools in each can read the other.
 
+**Each subject has a playbook** with the owner's standing rules for it: `docs/subjects/<id>/PLAYBOOK.md` (English
+for Computing: [`docs/subjects/1904102/PLAYBOOK.md`](subjects/1904102/PLAYBOOK.md)). Follow it first; this guide is the reference for the
+steps and the block types.
+
 ## The five steps
 
 1. **Start the lecture** (in forlab):
