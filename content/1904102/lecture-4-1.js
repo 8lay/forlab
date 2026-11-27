@@ -869,7 +869,7 @@ window.LECTURE = {
         },
         {
           "t": "reveal",
-          "cta": "Ideas from this lecture",
+          "cta": "Key points",
           "items": [
             {
               "q": "What is a bit?",
