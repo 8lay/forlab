@@ -84,7 +84,11 @@ try {
 
   // 3. Validation checks for admin
   assert.equal((await req("POST", "/api/lectures/1904102/1.1/study-notes", "admin-tok", { s: 0, q: "   ", n: 0, t: "Note" })).status, 400);
-  assert.equal((await req("POST", "/api/lectures/1904102/1.1/study-notes", "admin-tok", { s: 0, q: "CPU", n: 0, t: "x".repeat(1001) })).status, 400);
+  const longOk = await req("POST", "/api/lectures/1904102/1.1/study-notes", "admin-tok", { s: 0, q: "CPU", n: 0, t: "x".repeat(3000) });
+  assert.equal(longOk.status, 201);
+  const longNote = (await longOk.json()).note;
+  assert.equal((await req("DELETE", `/api/lectures/1904102/1.1/study-notes/${longNote.id}`, "admin-tok")).status, 200);
+  assert.equal((await req("POST", "/api/lectures/1904102/1.1/study-notes", "admin-tok", { s: 0, q: "CPU", n: 0, t: "x".repeat(3001) })).status, 400);
   // an empty note is a highlight for all students
   const hl = await req("POST", "/api/lectures/1904102/1.1/study-notes", "admin-tok", { s: 0, q: "CPU", n: 0, t: "   " });
   assert.equal(hl.status, 201);
