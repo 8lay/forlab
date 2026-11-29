@@ -444,6 +444,14 @@ window.LECTURE = {
             [
               "word part",
               "prefix"
+            ],
+            [
+              "word",
+              "root"
+            ],
+            [
+              "suffix",
+              "suffix"
             ]
           ],
           "items": [
@@ -455,7 +463,7 @@ window.LECTURE = {
                 ]
               ],
               "result": "two",
-              "meaning": "→ binary, bit"
+              "meaning": "→ <i>binary, bit</i>"
             },
             {
               "parts": [
@@ -465,7 +473,7 @@ window.LECTURE = {
                 ]
               ],
               "result": "eight",
-              "meaning": "→ octal, octet (octet = 8 bits, in networking)"
+              "meaning": "→ <i>octal, octet</i>"
             },
             {
               "parts": [
@@ -475,21 +483,37 @@ window.LECTURE = {
                 ]
               ],
               "result": "ten",
-              "meaning": "→ decimal"
+              "meaning": "→ <i>decimal</i>"
             },
             {
               "parts": [
                 [
                   "hexa-",
                   "prefix"
-                ],
-                [
-                  "deci-",
-                  "prefix"
                 ]
               ],
-              "result": "6 + 10 = 16",
-              "meaning": "→ hexadecimal (hexa- = six)"
+              "result": "six",
+              "meaning": "→ hexa + deci = 6 + 10 = <b>16</b>"
+            },
+            {
+              "parts": [
+                [
+                  "octet",
+                  "root"
+                ]
+              ],
+              "result": "8 bits",
+              "meaning": "(networking)"
+            },
+            {
+              "parts": [
+                [
+                  "-ary / -al",
+                  "suffix"
+                ]
+              ],
+              "result": "adjectives",
+              "meaning": "→ <i>binary, octal</i>"
             }
           ]
         },
@@ -547,28 +571,24 @@ window.LECTURE = {
           ]
         },
         {
-          "t": "p",
-          "html": "<b>-ary / -al</b> → adjectives: <i>binary, octal</i>."
-        },
-        {
           "t": "sub",
           "html": "Useful sentences"
         },
         {
           "t": "list",
           "items": [
-            "Binary <b>uses only</b> two digits: 0 and 1.",
+            "Binary <b>uses</b> only two digits: 0 and 1.",
             "In hex, A–F <b>represent</b> the values 10 to 15.",
-            "Each position <b>is worth twice as much as</b> the position to its right.",
+            "Each position <b>is worth</b> twice as much as the position to its right.",
             "One hex digit <b>corresponds to</b> four bits.",
-            "Hex <b>is often used as</b> a short form of binary."
+            "Hex <b>is often used as a short form of</b> binary."
           ]
         },
         {
           "t": "callout",
           "tone": "warn",
           "title": "number vs digit",
-          "html": "352 is a three-<b>digit</b> <b>number</b>. A <b>figure</b> is a written number in a text (<i>sales figures</i>)."
+          "html": "352 is a three-<b>digit number</b>. A <i>figure</i> is a written number in a text (<i>sales figures</i>)."
         }
       ]
     },
