@@ -571,12 +571,11 @@ window.LECTURE = {
           ]
         },
         {
-          "t": "sub",
-          "html": "Useful sentences"
-        },
-        {
-          "t": "list",
-          "items": [
+          "t": "callout",
+          "tone": "info",
+          "icon": "💬",
+          "title": "Useful sentences",
+          "list": [
             "Binary <b>uses</b> only two digits: 0 and 1.",
             "In hex, A–F <b>represent</b> the values 10 to 15.",
             "Each position <b>is worth</b> twice as much as the position to its right.",
