@@ -331,8 +331,7 @@ window.LECTURE = {
         },
         {
           "t": "callout",
-          "tone": "plus",
-          "plus": true,
+          "tone": "info",
           "title": "Worked example: a 2.3 GHz, 64-bit processor",
           "html": "Here the word size is 64 bits = 8 bytes. Assuming one 64-bit operation per clock cycle (tick):<br><b>64 × 2.3 × 10<sup>9</sup> = 147.2 billion bits/second = 18.4 billion bytes/second</b> (theoretical)."
         },
