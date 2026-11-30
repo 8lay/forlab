@@ -110,120 +110,178 @@ window.LECTURE = {
         {
           "t": "comparelab",
           "mode": "transform",
-          "kicker": "Grammar X-ray · Technical definitions",
-          "title": "Relative clauses and passives",
-          "toggleLabel": "Rewrite with function pattern ⇄",
+          "title": "Defining a component & describing function",
+          "toggleLabel": "Switch pattern ⇄",
           "cases": [
             {
-              "label": "CPU (processor)",
+              "label": "SSD (storage device)",
               "goLabel": "Switch to 'is used to / for' ⇄",
-              "backLabel": "← Back to relative clause",
+              "backLabel": "← Back to definition formula",
               "before": {
-                "tag": "Defining relative clause (Class + that + verb)",
+                "tag": "A/An + term + is a/an + class + that / which + function",
                 "tokens": [
                   {
-                    "text": "A CPU",
+                    "text": "An SSD",
                     "role": "subj",
-                    "note": "term"
+                    "note": "A/An + term"
                   },
                   {
-                    "text": "is a processor",
+                    "text": "is a storage device",
                     "role": "aux",
-                    "note": "class word"
+                    "note": "is a/an + class"
                   },
                   {
-                    "text": "that executes",
+                    "text": "that",
                     "role": "verb",
-                    "note": "relative + 3rd-person -s"
+                    "note": "that / which"
                   },
                   {
-                    "text": "program instructions.",
+                    "text": "uses flash memory.",
                     "role": "obj",
                     "note": "function"
                   }
                 ],
-                "why": "<b>Exam check:</b> Singular subject (<i>a processor</i>) requires the <b>-s</b> ending on <i>executes</i>."
+                "why": "<b>The definition formula:</b> <i>A/An + term + is a/an + class + that / which + function</i>. Class word: <b>a storage device</b>."
               },
               "after": {
-                "tag": "Passive function patterns (two equivalent forms!)",
+                "tag": "X is used to + verb · X is used for + verb-ing",
                 "lanes": [
                   {
-                    "label": "Form 1 · used to + base verb",
+                    "label": "used to + verb",
                     "tone": "blue",
                     "tokens": [
-                      { "text": "It is used to", "role": "aux", "note": "+ base verb" },
-                      { "text": "execute", "role": "verb", "note": "infinitive (NO -ing!)" },
-                      { "text": "program instructions.", "role": "obj", "note": "function" }
+                      { "text": "An SSD", "role": "subj", "note": "X" },
+                      { "text": "is used to", "role": "aux", "note": "used to" },
+                      { "text": "store", "role": "verb", "note": "verb" },
+                      { "text": "data using flash memory.", "role": "obj", "note": "function" }
                     ]
                   },
                   {
-                    "label": "Form 2 · used for + -ing",
+                    "label": "used for + verb-ing",
                     "tone": "rose",
                     "tokens": [
-                      { "text": "It is used for", "role": "aux", "note": "+ -ing form" },
-                      { "text": "executing", "role": "verb", "note": "gerund (-ing)" },
-                      { "text": "program instructions.", "role": "obj", "note": "function" }
+                      { "text": "An SSD", "role": "subj", "note": "X" },
+                      { "text": "is used for", "role": "aux", "note": "used for" },
+                      { "text": "storing", "role": "verb", "note": "verb-ing" },
+                      { "text": "data using flash memory.", "role": "obj", "note": "function" }
                     ]
                   }
                 ],
-                "why": "<b>Classic trap:</b> Never mix them! Write <i>is used to execute</i> OR <i>is used for executing</i> — never <s>is used for execute</s>."
+                "why": "<i>used <b>to</b></i> + verb · <i>used <b>for</b></i> + <i>-ing</i>."
               }
             },
             {
-              "label": "PSU (power supply unit)",
-              "goLabel": "Switch to 'The function of X is to' ⇄",
-              "backLabel": "← Back to relative clause",
+              "label": "Monitor (output device)",
+              "goLabel": "Switch to 'is used to / for' ⇄",
+              "backLabel": "← Back to definition formula",
               "before": {
-                "tag": "Defining relative clause",
+                "tag": "A/An + term + is a/an + class + that / which + function",
                 "tokens": [
                   {
-                    "text": "A PSU",
+                    "text": "A monitor",
+                    "role": "subj",
+                    "note": "A/An + term"
+                  },
+                  {
+                    "text": "is an output device",
+                    "role": "aux",
+                    "note": "is a/an + class"
+                  },
+                  {
+                    "text": "that",
+                    "role": "verb",
+                    "note": "that / which"
+                  },
+                  {
+                    "text": "displays images.",
+                    "role": "obj",
+                    "note": "function"
+                  }
+                ],
+                "why": "<b>The definition formula:</b> <i>A/An + term + is a/an + class + that / which + function</i>. Class word: <b>an output device</b>."
+              },
+              "after": {
+                "tag": "X is used to + verb · X is used for + verb-ing",
+                "lanes": [
+                  {
+                    "label": "used to + verb",
+                    "tone": "blue",
+                    "tokens": [
+                      { "text": "A monitor", "role": "subj", "note": "X" },
+                      { "text": "is used to", "role": "aux", "note": "used to" },
+                      { "text": "display", "role": "verb", "note": "verb" },
+                      { "text": "images.", "role": "obj", "note": "function" }
+                    ]
+                  },
+                  {
+                    "label": "used for + verb-ing",
+                    "tone": "rose",
+                    "tokens": [
+                      { "text": "A monitor", "role": "subj", "note": "X" },
+                      { "text": "is used for", "role": "aux", "note": "used for" },
+                      { "text": "displaying", "role": "verb", "note": "verb-ing" },
+                      { "text": "images.", "role": "obj", "note": "function" }
+                    ]
+                  }
+                ],
+                "why": "<i>used <b>to</b></i> + verb · <i>used <b>for</b></i> + <i>-ing</i>."
+              }
+            },
+            {
+              "label": "Motherboard (circuit board)",
+              "goLabel": "Switch to 'The function of X is to' ⇄",
+              "backLabel": "← Back to definition formula",
+              "before": {
+                "tag": "A/An + term + is a/an + class + that / which + function",
+                "tokens": [
+                  {
+                    "text": "The motherboard",
                     "role": "subj",
                     "note": "term"
                   },
                   {
-                    "text": "is a component",
+                    "text": "is a circuit board",
                     "role": "aux",
-                    "note": "class word"
+                    "note": "is a/an + class"
                   },
                   {
-                    "text": "that converts",
+                    "text": "which",
                     "role": "verb",
-                    "note": "action verb"
+                    "note": "that / which"
                   },
                   {
-                    "text": "AC power into DC power.",
+                    "text": "connects all the parts.",
                     "role": "obj",
-                    "note": "result"
+                    "note": "function"
                   }
                 ],
-                "why": "Names the class (<i>component</i>) and defines its distinguishing technical action (<i>converts AC into DC</i>)."
+                "why": "<b>The definition formula:</b> <i>A/An + term + is a/an + class + that / which + function</i>. Class word: <b>a circuit board</b>."
               },
               "after": {
-                "tag": "Pattern 4: The function of X is to + verb",
+                "tag": "The function of X is to + verb",
                 "tokens": [
                   {
                     "text": "The function of",
                     "role": "aux",
-                    "note": "noun phrase"
+                    "note": "The function of"
                   },
                   {
-                    "text": "the PSU",
+                    "text": "the motherboard",
                     "role": "subj",
-                    "note": "component"
+                    "note": "X"
                   },
                   {
-                    "text": "is to supply",
+                    "text": "is to connect",
                     "role": "verb",
-                    "note": "is to + base verb"
+                    "note": "is to + verb"
                   },
                   {
-                    "text": "DC power to the motherboard.",
+                    "text": "all the parts.",
                     "role": "obj",
-                    "note": "purpose"
+                    "note": "function"
                   }
                 ],
-                "why": "<i>The function of X is to</i> is always followed by a <b>base verb</b> (<i>to supply</i>, <i>to convert</i>) — never an <i>-ing</i> form."
+                "why": "<b>The function of X is to + verb</b>: <i>The function of the motherboard is to connect all the parts.</i>"
               }
             }
           ]
