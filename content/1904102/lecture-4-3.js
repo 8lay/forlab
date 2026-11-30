@@ -364,6 +364,13 @@ window.LECTURE = {
               "label": "Iteration (while loop)",
               "steps": [
                 {
+                  "at": 0,
+                  "from": 0,
+                  "tone": "ok",
+                  "badge": "TERMINATOR",
+                  "say": "Execution begins at the <b>Start</b> oval before entering the loop."
+                },
+                {
                   "at": 1,
                   "from": 0,
                   "tone": "ok",
