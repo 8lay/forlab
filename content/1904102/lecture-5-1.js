@@ -280,10 +280,10 @@ window.LECTURE = {
             "Example"
           ],
           "rows": [
-            ["<b>decimal (10)</b>", "0–9", "10 or more: write sum − 10", "<b>10</b>", "<i>8 + 5 = 13 → 3, carry 1</i>"],
-            ["<b>binary (2)</b>", "0, 1", "2 or more: write sum − 2", "<b>2</b>", "<i>1 + 1 = 10₂ · 1 + 1 + 1 = 11₂ · 10₂ − 1 = 1</i>"],
-            ["<b>octal (8)</b>", "0–7", "8 or more: write sum − 8", "<b>8</b>", "<i>7 + 5 = 12 = 8 + 4 → 4, carry 1</i>"],
-            ["<b>hexadecimal (16)</b>", "0–9, A–F", "16 or more: write sum − 16", "<b>16</b>", "<i>A + C = 22 = 16 + 6 → 6, carry 1</i>"]
+            ["<b>decimal (10)</b>", "0–9", "<span style='white-space:nowrap'>10 or more: <span class='mono' style='background:var(--accent-soft);color:var(--accent-ink);padding:2px 7px;border-radius:6px;font-weight:700'>write sum − 10</span></span>", "<b>10</b>", "<i>8 + 5 = 13 → 3, carry 1</i>"],
+            ["<b>binary (2)</b>", "0, 1", "<span style='white-space:nowrap'>2 or more: <span class='mono' style='background:var(--accent-soft);color:var(--accent-ink);padding:2px 7px;border-radius:6px;font-weight:700'>write sum − 2</span></span>", "<b>2</b>", "<i>1 + 1 = 10₂ · 1 + 1 + 1 = 11₂ · 10₂ − 1 = 1</i>"],
+            ["<b>octal (8)</b>", "0–7", "<span style='white-space:nowrap'>8 or more: <span class='mono' style='background:var(--accent-soft);color:var(--accent-ink);padding:2px 7px;border-radius:6px;font-weight:700'>write sum − 8</span></span>", "<b>8</b>", "<i>7 + 5 = 12 = 8 + 4 → 4, carry 1</i>"],
+            ["<b>hexadecimal (16)</b>", "<span style='white-space:nowrap'>0–9, A–F</span>", "<span style='white-space:nowrap'>16 or more: <span class='mono' style='background:var(--accent-soft);color:var(--accent-ink);padding:2px 7px;border-radius:6px;font-weight:700'>write sum − 16</span></span>", "<b>16</b>", "<i>A + C = 22 = 16 + 6 → 6, carry 1</i>"]
           ]
         },
         {
