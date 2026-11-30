@@ -82,7 +82,7 @@ window.LECTURE = {
             {
               "n": "★",
               "q": "Wi-Fi (bonus)",
-              "a": "<b>Wireless Fidelity</b> — the full form given in the study guide. (Wi-Fi began as a brand name, so you may also read that it has no official full form.)"
+              "a": "<b>Wireless Fidelity</b> (Wi-Fi began as a brand name, so you may also read that it has no official full form.)"
             }
           ]
         }
