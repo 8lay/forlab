@@ -110,120 +110,173 @@ window.LECTURE = {
         {
           "t": "comparelab",
           "mode": "transform",
-          "kicker": "Grammar X-ray · Technical definitions",
-          "title": "Relative clauses and passives",
-          "toggleLabel": "Rewrite with function pattern ⇄",
+          "title": "Describing function: the five patterns",
+          "toggleLabel": "Switch pattern ⇄",
           "cases": [
             {
-              "label": "CPU (processor)",
-              "goLabel": "Switch to 'is used to / for' ⇄",
-              "backLabel": "← Back to relative clause",
+              "label": "Scanner (used to / used for)",
+              "goLabel": "Compare 'used to' vs 'used for' ⇄",
+              "backLabel": "← Back to 'is used to'",
               "before": {
-                "tag": "Defining relative clause (Class + that + verb)",
+                "tag": "X is used to + verb",
                 "tokens": [
                   {
-                    "text": "A CPU",
+                    "text": "A scanner",
                     "role": "subj",
-                    "note": "term"
+                    "note": "X"
                   },
                   {
-                    "text": "is a processor",
+                    "text": "is used to",
                     "role": "aux",
-                    "note": "class word"
+                    "note": "used to"
                   },
                   {
-                    "text": "that executes",
+                    "text": "copy",
                     "role": "verb",
-                    "note": "relative + 3rd-person -s"
+                    "note": "base verb"
                   },
                   {
-                    "text": "program instructions.",
+                    "text": "documents.",
                     "role": "obj",
-                    "note": "function"
+                    "note": "object"
                   }
                 ],
-                "why": "<b>Exam check:</b> Singular subject (<i>a processor</i>) requires the <b>-s</b> ending on <i>executes</i>."
+                "why": "Use <i>used <b>to</b></i> + verb: <i>A scanner is used to copy documents.</i> Not the same as <i>I used to play football</i> (a past habit)."
               },
               "after": {
-                "tag": "Passive function patterns (two equivalent forms!)",
+                "tag": "X is used to + verb · X is used for + verb-ing",
                 "lanes": [
                   {
-                    "label": "Form 1 · used to + base verb",
+                    "label": "used to + verb",
                     "tone": "blue",
                     "tokens": [
-                      { "text": "It is used to", "role": "aux", "note": "+ base verb" },
-                      { "text": "execute", "role": "verb", "note": "infinitive (NO -ing!)" },
-                      { "text": "program instructions.", "role": "obj", "note": "function" }
+                      { "text": "A scanner", "role": "subj", "note": "X" },
+                      { "text": "is used to", "role": "aux", "note": "used to" },
+                      { "text": "copy", "role": "verb", "note": "base verb" },
+                      { "text": "documents.", "role": "obj", "note": "object" }
                     ]
                   },
                   {
-                    "label": "Form 2 · used for + -ing",
+                    "label": "used for + verb-ing",
                     "tone": "rose",
                     "tokens": [
-                      { "text": "It is used for", "role": "aux", "note": "+ -ing form" },
-                      { "text": "executing", "role": "verb", "note": "gerund (-ing)" },
-                      { "text": "program instructions.", "role": "obj", "note": "function" }
+                      { "text": "A scanner", "role": "subj", "note": "X" },
+                      { "text": "is used for", "role": "aux", "note": "used for" },
+                      { "text": "copying", "role": "verb", "note": "verb-ing" },
+                      { "text": "documents.", "role": "obj", "note": "object" }
                     ]
                   }
                 ],
-                "why": "<b>Classic trap:</b> Never mix them! Write <i>is used to execute</i> OR <i>is used for executing</i> — never <s>is used for execute</s>."
+                "why": "<i>used <b>to</b></i> + verb · <i>used <b>for</b></i> + <i>-ing</i>. Never write <s>is used for copy</s>."
               }
             },
             {
-              "label": "PSU (power supply unit)",
+              "label": "CPU & RAM (present simple / The function of X)",
               "goLabel": "Switch to 'The function of X is to' ⇄",
-              "backLabel": "← Back to relative clause",
+              "backLabel": "← Back to present simple",
               "before": {
-                "tag": "Defining relative clause",
+                "tag": "X + verb (present simple)",
                 "tokens": [
                   {
-                    "text": "A PSU",
+                    "text": "The CPU",
                     "role": "subj",
-                    "note": "term"
+                    "note": "singular subject"
                   },
                   {
-                    "text": "is a component",
-                    "role": "aux",
-                    "note": "class word"
-                  },
-                  {
-                    "text": "that converts",
+                    "text": "processes",
                     "role": "verb",
-                    "note": "action verb"
+                    "note": "verb + -s"
                   },
                   {
-                    "text": "AC power into DC power.",
+                    "text": "instructions.",
                     "role": "obj",
-                    "note": "result"
+                    "note": "object"
                   }
                 ],
-                "why": "Names the class (<i>component</i>) and defines its distinguishing technical action (<i>converts AC into DC</i>)."
+                "why": "Use the <b>present simple</b>: it describes what a part always does. Singular subject → verb + <i>-s</i>: <i>The fan cool<b>s</b> the CPU.</i>"
               },
               "after": {
-                "tag": "Pattern 4: The function of X is to + verb",
+                "tag": "The function of X is to + verb",
                 "tokens": [
                   {
                     "text": "The function of",
                     "role": "aux",
-                    "note": "noun phrase"
+                    "note": "The function of"
                   },
                   {
-                    "text": "the PSU",
+                    "text": "RAM",
                     "role": "subj",
-                    "note": "component"
+                    "note": "X"
                   },
                   {
-                    "text": "is to supply",
+                    "text": "is to hold",
                     "role": "verb",
-                    "note": "is to + base verb"
+                    "note": "is to + verb"
                   },
                   {
-                    "text": "DC power to the motherboard.",
+                    "text": "data temporarily.",
                     "role": "obj",
-                    "note": "purpose"
+                    "note": "function"
                   }
                 ],
-                "why": "<i>The function of X is to</i> is always followed by a <b>base verb</b> (<i>to supply</i>, <i>to convert</i>) — never an <i>-ing</i> form."
+                "why": "<b>The function of X is to + verb</b>: <i>The function of RAM is to hold data temporarily.</i>"
+              }
+            },
+            {
+              "label": "Webcam (allows / enables users to)",
+              "goLabel": "Switch to 'is used to / for' ⇄",
+              "backLabel": "← Back to 'allows users to'",
+              "before": {
+                "tag": "X allows / enables users to + verb",
+                "tokens": [
+                  {
+                    "text": "A webcam",
+                    "role": "subj",
+                    "note": "X"
+                  },
+                  {
+                    "text": "allows users to",
+                    "role": "aux",
+                    "note": "allows / enables users to"
+                  },
+                  {
+                    "text": "make",
+                    "role": "verb",
+                    "note": "base verb"
+                  },
+                  {
+                    "text": "video calls.",
+                    "role": "obj",
+                    "note": "object"
+                  }
+                ],
+                "why": "<b>X allows / enables users to + verb</b>: <i>A webcam allows users to make video calls.</i>"
+              },
+              "after": {
+                "tag": "X is used to + verb · X is used for + verb-ing",
+                "lanes": [
+                  {
+                    "label": "used to + verb",
+                    "tone": "blue",
+                    "tokens": [
+                      { "text": "A webcam", "role": "subj", "note": "X" },
+                      { "text": "is used to", "role": "aux", "note": "used to" },
+                      { "text": "make", "role": "verb", "note": "base verb" },
+                      { "text": "video calls.", "role": "obj", "note": "object" }
+                    ]
+                  },
+                  {
+                    "label": "used for + verb-ing",
+                    "tone": "rose",
+                    "tokens": [
+                      { "text": "A webcam", "role": "subj", "note": "X" },
+                      { "text": "is used for", "role": "aux", "note": "used for" },
+                      { "text": "making", "role": "verb", "note": "verb-ing" },
+                      { "text": "video calls.", "role": "obj", "note": "object" }
+                    ]
+                  }
+                ],
+                "why": "<i>used <b>to</b></i> + verb · <i>used <b>for</b></i> + <i>-ing</i>."
               }
             }
           ]
