@@ -33,7 +33,7 @@ window.LECTURE = {
     {
       "nav": "Warm-up",
       "kicker": "Warm-up",
-      "title": "Sort the seven worked problems first",
+      "title": "Sort the seven problems",
       "blocks": [
         {
           "t": "p",
@@ -57,7 +57,7 @@ window.LECTURE = {
     {
       "nav": "Symbols & keywords",
       "kicker": "Symbols and pseudocode",
-      "title": "Match every flowchart symbol to pseudocode",
+      "title": "Symbols and pseudocode",
       "blocks": [
         {
           "t": "p",
@@ -96,7 +96,7 @@ window.LECTURE = {
         {
           "t": "flowpair",
           "id": "circle",
-          "title": "Problem 1: the area of a circle",
+          "title": "Problem 1: Area of a circle",
           "tag": "SEQUENCE",
           "how": [
             "The user <b>enters</b> the radius <i>r</i>.",
@@ -133,7 +133,7 @@ window.LECTURE = {
         {
           "t": "flowpair",
           "id": "sum",
-          "title": "Problem 3: the sum of two numbers",
+          "title": "Problem 3: Sum of two numbers",
           "tag": "SEQUENCE",
           "how": [
             "The user <b>enters</b> two numbers, <i>A</i> and <i>B</i>.",
@@ -165,7 +165,7 @@ window.LECTURE = {
         {
           "t": "flowpair",
           "id": "greater",
-          "title": "Problem 4: the greater of two numbers",
+          "title": "Problem 4: Greater of two numbers",
           "tag": "SELECTION (DECISION)",
           "how": [
             "The user <b>enters</b> two numbers.",
@@ -189,16 +189,16 @@ window.LECTURE = {
     {
       "nav": "Iteration: Evens (5)",
       "kicker": "Iteration",
-      "title": "Problem 5: Even numbers (10–98)",
+      "title": "Problem 5: Even numbers",
       "blocks": [
         {
           "t": "p",
-          "html": "Starting at <span class='mono'>I = 10</span> (the first even number after 9), the loop prints <span class='mono'>I</span> and runs <span class='mono'>I = I + 2</span> while <span class='mono'>I &lt;= 98</span> — stopping only when <span class='mono'>I</span> hits 100 after 45 passes. Review the flowchart and pseudocode, then run the odometer below."
+          "html": "Starting at <span class='mono'>I = 10</span> (the first even number after 9), the loop prints <span class='mono'>I</span> and runs <span class='mono'>I = I + 2</span> while <span class='mono'>I &lt;= 98</span> — stopping only when <span class='mono'>I</span> hits 100 after 45 passes. Review the flowchart and pseudocode, then step through the loop below."
         },
         {
           "t": "flowpair",
           "id": "evens",
-          "title": "Problem 5: even numbers between 9 and 100",
+          "title": "Problem 5: Even numbers",
           "tag": "ITERATION (LOOP)",
           "how": [
             "<b>I</b> starts at 10, the first even number after 9.",
@@ -222,7 +222,7 @@ window.LECTURE = {
     {
       "nav": "Counter & total (6)",
       "kicker": "Tracing a loop",
-      "title": "Problem 6: Odd numbers below n",
+      "title": "Problem 6: Odd numbers",
       "blocks": [
         {
           "t": "p",
@@ -268,7 +268,7 @@ window.LECTURE = {
         {
           "t": "flowpair",
           "id": "scores25",
-          "title": "Problem 7: the average of 25 exam scores",
+          "title": "Problem 7: Average of 25 scores",
           "tag": "ITERATION (COUNTED LOOP)",
           "how": [
             "<b>Sum</b> and the counter <b>C</b> are set to 0.",
@@ -302,7 +302,7 @@ window.LECTURE = {
           "t": "comparelab",
           "mode": "transform",
           "kicker": "Common mistakes",
-          "title": "Four classic flowchart & pseudocode mistakes",
+          "title": "Four common mistakes",
           "toggleLabel": "Fix the error ⇄",
           "cases": [
             {
@@ -458,7 +458,7 @@ window.LECTURE = {
     {
       "nav": "Practice: 6 tasks",
       "kicker": "Individual → Pairs · 30 min",
-      "title": "Practice: draw, write and trace",
+      "title": "Practice",
       "blocks": [
         {
           "t": "callout",
