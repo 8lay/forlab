@@ -298,7 +298,7 @@ window.LECTURE = {
         {
           "t": "conceptsim",
           "kicker": "Control flow",
-          "title": "Watch the execution pointer move through Sequence, Selection, and Iteration",
+          "title": "Sequence, Selection, and Iteration",
           "nodes": [
             {
               "tag": "OVAL",
@@ -445,7 +445,7 @@ window.LECTURE = {
     {
       "nav": "Worked example: login",
       "kicker": "Worked example",
-      "title": "Worked example: logging in to a student portal",
+      "title": "Logging in to a portal",
       "blocks": [
         {
           "t": "sub",

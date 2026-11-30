@@ -122,7 +122,7 @@ window.LECTURE = {
         {
           "t": "conceptsim",
           "kicker": "How a Print command travels",
-          "title": "Trace a single Print command down the layers — and see what breaks without a driver",
+          "title": "How a Print command works",
           "nodes": [
             {
               "tag": "LAYER 1",

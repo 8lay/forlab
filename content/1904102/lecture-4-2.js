@@ -152,7 +152,7 @@ window.LECTURE = {
         {
           "t": "comparelab",
           "mode": "tradeoff",
-          "title": "Expose the two classic exam traps: Bits vs Bytes (8×) and GB vs GiB (1000³ vs 1024³)",
+          "title": "Bits vs Bytes & GB vs GiB",
           "profiles": [
             {
               "label": "100 Mbps internet → MB/s",

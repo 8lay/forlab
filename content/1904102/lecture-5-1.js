@@ -61,7 +61,7 @@ window.LECTURE = {
     {
       "nav": "Key facts 0–15",
       "kicker": "Number systems",
-      "title": "One value, four systems — play with the bits",
+      "title": "Four number systems",
       "blocks": [
         {
           "t": "p",
@@ -164,7 +164,7 @@ window.LECTURE = {
     {
       "nav": "Octal ↔ Hex bridge",
       "kicker": "Octal ↔ hexadecimal",
-      "title": "Converting between octal and hexadecimal via binary",
+      "title": "Octal ↔ hexadecimal",
       "blocks": [
         {
           "t": "p",
@@ -185,7 +185,7 @@ window.LECTURE = {
     {
       "nav": "Octal & Hex → Decimal",
       "kicker": "Octal & hex to decimal",
-      "title": "Multiplying each digit by its place value",
+      "title": "Octal & hex to decimal",
       "blocks": [
         {
           "t": "p",
@@ -245,7 +245,7 @@ window.LECTURE = {
           "t": "comparelab",
           "mode": "transform",
           "kicker": "Column rules",
-          "title": "How carry and borrow change in Base 2, 8, and 16",
+          "title": "Carry and borrow rules",
           "toggleLabel": "Apply base rule ⇄",
           "cases": [
             {
@@ -439,7 +439,7 @@ window.LECTURE = {
     {
       "nav": "Binary & Octal Challenge",
       "kicker": "Binary & octal arithmetic",
-      "title": "Adding and subtracting in Base 2 and Base 8",
+      "title": "Base 2 & Base 8 arithmetic",
       "blocks": [
         {
           "t": "p",
@@ -460,7 +460,7 @@ window.LECTURE = {
     {
       "nav": "Hex + and −",
       "kicker": "Base 16",
-      "title": "Hexadecimal addition, subtraction & borrowing across zeros",
+      "title": "Hexadecimal addition & subtraction",
       "blocks": [
         {
           "t": "p",
@@ -480,7 +480,7 @@ window.LECTURE = {
     {
       "nav": "Speak the steps",
       "kicker": "English precision",
-      "title": "Fix the mistake in each spoken explanation",
+      "title": "Fix the spoken mistake",
       "blocks": [
         {
           "t": "p",

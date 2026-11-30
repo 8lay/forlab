@@ -160,7 +160,7 @@ window.LECTURE = {
           "t": "comparelab",
           "mode": "tradeoff",
           "kicker": "Comparing base lengths",
-          "title": "Why programmers love Hexadecimal: compare digit length for the exact same value",
+          "title": "Comparing digit lengths",
           "profiles": [
             {
               "label": "1 Byte max (255)",

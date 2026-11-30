@@ -87,7 +87,7 @@ window.LECTURE = {
     {
       "nav": "Sequence (1–3)",
       "kicker": "Sequence",
-      "title": "Problems 1–3: circle area, thermometer & sum",
+      "title": "Problems 1–3: Sequence",
       "blocks": [
         {
           "t": "p",
@@ -156,7 +156,7 @@ window.LECTURE = {
     {
       "nav": "Selection (4)",
       "kicker": "Selection",
-      "title": "Problem 4: the greater of two numbers (and the A = B trap)",
+      "title": "Problem 4: Greater of two numbers",
       "blocks": [
         {
           "t": "p",
@@ -189,7 +189,7 @@ window.LECTURE = {
     {
       "nav": "Iteration: Evens (5)",
       "kicker": "Iteration",
-      "title": "Problem 5: even numbers between 9 and 100",
+      "title": "Problem 5: Even numbers (10–98)",
       "blocks": [
         {
           "t": "p",
@@ -222,7 +222,7 @@ window.LECTURE = {
     {
       "nav": "Counter & total (6)",
       "kicker": "Tracing a loop",
-      "title": "Problem 6: odd numbers < n, running total S & counter W",
+      "title": "Problem 6: Odd numbers below n",
       "blocks": [
         {
           "t": "p",
@@ -259,7 +259,7 @@ window.LECTURE = {
     {
       "nav": "Counted loop (7)",
       "kicker": "Trace table",
-      "title": "Problem 7: average of 25 exam scores (test small first!)",
+      "title": "Problem 7: Average of 25 scores",
       "blocks": [
         {
           "t": "p",
@@ -292,7 +292,7 @@ window.LECTURE = {
     {
       "nav": "Debug & explain",
       "kicker": "Bugs & clear English",
-      "title": "Fix common errors & polish your spoken explanations",
+      "title": "Fix common errors",
       "blocks": [
         {
           "t": "p",
