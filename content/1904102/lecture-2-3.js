@@ -608,7 +608,7 @@ window.LECTURE = {
           "title": "Remark",
           "list": [
             "<b>Local playback:</b> video stored on your device.",
-            "<b>nits:</b> a unit used to measure screen brightness (cd/m²). 150 nits is a typical test setting and is dimmer than most people use indoors."
+            "<b>nits:</b> a unit used to measure screen brightness."
           ]
         },
         {
