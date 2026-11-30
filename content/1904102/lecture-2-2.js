@@ -110,38 +110,38 @@ window.LECTURE = {
         {
           "t": "comparelab",
           "mode": "transform",
-          "title": "Describing function: the five patterns",
+          "title": "Defining a component & describing function",
           "toggleLabel": "Switch pattern ⇄",
           "cases": [
             {
-              "label": "Scanner (used to / used for)",
-              "goLabel": "Compare 'used to' vs 'used for' ⇄",
-              "backLabel": "← Back to 'is used to'",
+              "label": "SSD (storage device)",
+              "goLabel": "Switch to 'is used to / for' ⇄",
+              "backLabel": "← Back to definition formula",
               "before": {
-                "tag": "X is used to + verb",
+                "tag": "A/An + term + is a/an + class + that / which + function",
                 "tokens": [
                   {
-                    "text": "A scanner",
+                    "text": "An SSD",
                     "role": "subj",
-                    "note": "X"
+                    "note": "A/An + term"
                   },
                   {
-                    "text": "is used to",
+                    "text": "is a storage device",
                     "role": "aux",
-                    "note": "used to"
+                    "note": "is a/an + class"
                   },
                   {
-                    "text": "copy",
+                    "text": "that",
                     "role": "verb",
-                    "note": "base verb"
+                    "note": "that / which"
                   },
                   {
-                    "text": "documents.",
+                    "text": "uses flash memory.",
                     "role": "obj",
-                    "note": "object"
+                    "note": "function"
                   }
                 ],
-                "why": "Use <i>used <b>to</b></i> + verb: <i>A scanner is used to copy documents.</i> Not the same as <i>I used to play football</i> (a past habit)."
+                "why": "<b>The definition formula:</b> <i>A/An + term + is a/an + class + that / which + function</i>. Class word: <b>a storage device</b>."
               },
               "after": {
                 "tag": "X is used to + verb · X is used for + verb-ing",
@@ -150,50 +150,112 @@ window.LECTURE = {
                     "label": "used to + verb",
                     "tone": "blue",
                     "tokens": [
-                      { "text": "A scanner", "role": "subj", "note": "X" },
+                      { "text": "An SSD", "role": "subj", "note": "X" },
                       { "text": "is used to", "role": "aux", "note": "used to" },
-                      { "text": "copy", "role": "verb", "note": "base verb" },
-                      { "text": "documents.", "role": "obj", "note": "object" }
+                      { "text": "store", "role": "verb", "note": "verb" },
+                      { "text": "data using flash memory.", "role": "obj", "note": "function" }
                     ]
                   },
                   {
                     "label": "used for + verb-ing",
                     "tone": "rose",
                     "tokens": [
-                      { "text": "A scanner", "role": "subj", "note": "X" },
+                      { "text": "An SSD", "role": "subj", "note": "X" },
                       { "text": "is used for", "role": "aux", "note": "used for" },
-                      { "text": "copying", "role": "verb", "note": "verb-ing" },
-                      { "text": "documents.", "role": "obj", "note": "object" }
+                      { "text": "storing", "role": "verb", "note": "verb-ing" },
+                      { "text": "data using flash memory.", "role": "obj", "note": "function" }
                     ]
                   }
                 ],
-                "why": "<i>used <b>to</b></i> + verb · <i>used <b>for</b></i> + <i>-ing</i>. Never write <s>is used for copy</s>."
+                "why": "<i>used <b>to</b></i> + verb · <i>used <b>for</b></i> + <i>-ing</i>."
               }
             },
             {
-              "label": "CPU & RAM (present simple / The function of X)",
-              "goLabel": "Switch to 'The function of X is to' ⇄",
-              "backLabel": "← Back to present simple",
+              "label": "Monitor (output device)",
+              "goLabel": "Switch to 'is used to / for' ⇄",
+              "backLabel": "← Back to definition formula",
               "before": {
-                "tag": "X + verb (present simple)",
+                "tag": "A/An + term + is a/an + class + that / which + function",
                 "tokens": [
                   {
-                    "text": "The CPU",
+                    "text": "A monitor",
                     "role": "subj",
-                    "note": "singular subject"
+                    "note": "A/An + term"
                   },
                   {
-                    "text": "processes",
+                    "text": "is an output device",
+                    "role": "aux",
+                    "note": "is a/an + class"
+                  },
+                  {
+                    "text": "that",
                     "role": "verb",
-                    "note": "verb + -s"
+                    "note": "that / which"
                   },
                   {
-                    "text": "instructions.",
+                    "text": "displays images.",
                     "role": "obj",
-                    "note": "object"
+                    "note": "function"
                   }
                 ],
-                "why": "Use the <b>present simple</b>: it describes what a part always does. Singular subject → verb + <i>-s</i>: <i>The fan cool<b>s</b> the CPU.</i>"
+                "why": "<b>The definition formula:</b> <i>A/An + term + is a/an + class + that / which + function</i>. Class word: <b>an output device</b>."
+              },
+              "after": {
+                "tag": "X is used to + verb · X is used for + verb-ing",
+                "lanes": [
+                  {
+                    "label": "used to + verb",
+                    "tone": "blue",
+                    "tokens": [
+                      { "text": "A monitor", "role": "subj", "note": "X" },
+                      { "text": "is used to", "role": "aux", "note": "used to" },
+                      { "text": "display", "role": "verb", "note": "verb" },
+                      { "text": "images.", "role": "obj", "note": "function" }
+                    ]
+                  },
+                  {
+                    "label": "used for + verb-ing",
+                    "tone": "rose",
+                    "tokens": [
+                      { "text": "A monitor", "role": "subj", "note": "X" },
+                      { "text": "is used for", "role": "aux", "note": "used for" },
+                      { "text": "displaying", "role": "verb", "note": "verb-ing" },
+                      { "text": "images.", "role": "obj", "note": "function" }
+                    ]
+                  }
+                ],
+                "why": "<i>used <b>to</b></i> + verb · <i>used <b>for</b></i> + <i>-ing</i>."
+              }
+            },
+            {
+              "label": "Motherboard (circuit board)",
+              "goLabel": "Switch to 'The function of X is to' ⇄",
+              "backLabel": "← Back to definition formula",
+              "before": {
+                "tag": "A/An + term + is a/an + class + that / which + function",
+                "tokens": [
+                  {
+                    "text": "The motherboard",
+                    "role": "subj",
+                    "note": "term"
+                  },
+                  {
+                    "text": "is a circuit board",
+                    "role": "aux",
+                    "note": "is a/an + class"
+                  },
+                  {
+                    "text": "which",
+                    "role": "verb",
+                    "note": "that / which"
+                  },
+                  {
+                    "text": "connects all the parts.",
+                    "role": "obj",
+                    "note": "function"
+                  }
+                ],
+                "why": "<b>The definition formula:</b> <i>A/An + term + is a/an + class + that / which + function</i>. Class word: <b>a circuit board</b>."
               },
               "after": {
                 "tag": "The function of X is to + verb",
@@ -204,79 +266,22 @@ window.LECTURE = {
                     "note": "The function of"
                   },
                   {
-                    "text": "RAM",
+                    "text": "the motherboard",
                     "role": "subj",
                     "note": "X"
                   },
                   {
-                    "text": "is to hold",
+                    "text": "is to connect",
                     "role": "verb",
                     "note": "is to + verb"
                   },
                   {
-                    "text": "data temporarily.",
+                    "text": "all the parts.",
                     "role": "obj",
                     "note": "function"
                   }
                 ],
-                "why": "<b>The function of X is to + verb</b>: <i>The function of RAM is to hold data temporarily.</i>"
-              }
-            },
-            {
-              "label": "Webcam (allows / enables users to)",
-              "goLabel": "Switch to 'is used to / for' ⇄",
-              "backLabel": "← Back to 'allows users to'",
-              "before": {
-                "tag": "X allows / enables users to + verb",
-                "tokens": [
-                  {
-                    "text": "A webcam",
-                    "role": "subj",
-                    "note": "X"
-                  },
-                  {
-                    "text": "allows users to",
-                    "role": "aux",
-                    "note": "allows / enables users to"
-                  },
-                  {
-                    "text": "make",
-                    "role": "verb",
-                    "note": "base verb"
-                  },
-                  {
-                    "text": "video calls.",
-                    "role": "obj",
-                    "note": "object"
-                  }
-                ],
-                "why": "<b>X allows / enables users to + verb</b>: <i>A webcam allows users to make video calls.</i>"
-              },
-              "after": {
-                "tag": "X is used to + verb · X is used for + verb-ing",
-                "lanes": [
-                  {
-                    "label": "used to + verb",
-                    "tone": "blue",
-                    "tokens": [
-                      { "text": "A webcam", "role": "subj", "note": "X" },
-                      { "text": "is used to", "role": "aux", "note": "used to" },
-                      { "text": "make", "role": "verb", "note": "base verb" },
-                      { "text": "video calls.", "role": "obj", "note": "object" }
-                    ]
-                  },
-                  {
-                    "label": "used for + verb-ing",
-                    "tone": "rose",
-                    "tokens": [
-                      { "text": "A webcam", "role": "subj", "note": "X" },
-                      { "text": "is used for", "role": "aux", "note": "used for" },
-                      { "text": "making", "role": "verb", "note": "verb-ing" },
-                      { "text": "video calls.", "role": "obj", "note": "object" }
-                    ]
-                  }
-                ],
-                "why": "<i>used <b>to</b></i> + verb · <i>used <b>for</b></i> + <i>-ing</i>."
+                "why": "<b>The function of X is to + verb</b>: <i>The function of the motherboard is to connect all the parts.</i>"
               }
             }
           ]
