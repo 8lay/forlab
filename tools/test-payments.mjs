@@ -330,6 +330,40 @@ try {
   assert.deepEqual(u1After.entitlements, ["1904102"]);
   assert.deepEqual(u2After.entitlements, []);
 
+  /* Dynamic global base price & per-subject pricing + 100% free access */
+  const baseUpd = await req("POST", "/api/admin/payments/discount", {
+    token: ADMIN,
+    body: { basePriceJod: 5.0, discountPercent: 20 }
+  });
+  assert.equal(baseUpd.status, 200);
+  assert.equal(baseUpd.json.config.baseAmountFils, 5000);
+  assert.equal(baseUpd.json.config.finalAmountFils, 4000);
+
+  const subSet = await req("POST", "/api/admin/payments/subject-pricing", {
+    token: ADMIN,
+    body: { subjectId: "3400100", basePriceJod: 10.0, discountPercent: 100 }
+  });
+  assert.equal(subSet.status, 200);
+  assert.equal(subSet.json.config.subjectPricing["3400100"].finalAmountFils, 0);
+  assert.equal(subSet.json.config.subjectPricing["3400100"].isFree, true);
+  assert.equal(subSet.json.config.subjectPricing["1904102"].finalAmountFils, 4000);
+
+  /* Student 2 has no entitlement for 3400100, but 100% discount grants free access */
+  assert.equal((await req("GET", "/api/lectures/3400100/4.1", { token: s2.json.token })).status, 200);
+
+  /* Resetting 3400100 pricing restores global price and 403 gate */
+  const subReset = await req("POST", "/api/admin/payments/subject-pricing", {
+    token: ADMIN,
+    body: { subjectId: "3400100", basePriceJod: null, discountPercent: null }
+  });
+  assert.equal(subReset.status, 200);
+  assert.equal(subReset.json.config.subjectPricing["3400100"].finalAmountFils, 4000);
+  assert.equal(subReset.json.config.subjectPricing["3400100"].isFree, false);
+  assert.equal((await req("GET", "/api/lectures/3400100/4.1", { token: s2.json.token })).status, 403);
+
+  const audit2 = await req("GET", "/api/admin/payments/audit", { token: ADMIN });
+  assert.ok(audit2.json.logs.some((l) => l.action === "SUBJECT_PRICING_UPDATED"));
+
   console.log("ALL PAYMENT, ANTI-FRAUD, GATING & AUDIT TESTS PASSED!");
 } finally {
   server.close();

@@ -58,12 +58,44 @@ export function parseDiscountPercent(value) {
   return { value: rounded };
 }
 
-/* Computes exact integer fils payable from BASE_PRICE_FILS and a validated discount %. */
+/* Strictly validates a base price in JOD (0–1000.000 JOD), returning integer fils. */
+export function parsePriceJod(value) {
+  if (typeof value === "boolean" || value === null || value === undefined || value === "") {
+    return { error: "Base price (JOD) must be a number between 0 and 1000." };
+  }
+  const n = typeof value === "number" ? value : Number(String(value).trim());
+  if (!Number.isFinite(n) || n < 0 || n > 1000) {
+    return { error: "Base price (JOD) must be between 0 and 1000." };
+  }
+  return { value: Math.round(n * 1000) };
+}
+
+/* Computes exact integer fils payable from a base price in fils and a validated discount %. */
 export function computePriceFils(discountPercent, baseFils = BASE_PRICE_FILS) {
   const parsed = parseDiscountPercent(discountPercent);
   if (parsed.error) throw new Error(parsed.error);
   const raw = Math.round((baseFils * (100 - parsed.value)) / 100);
   return Math.max(0, Math.min(baseFils, raw));
+}
+
+export function resolveSubjectPricing(globalBaseFils, globalDiscountPercent, subjectOverride = null, subjectId = null) {
+  const hasCustomBase = !!(subjectOverride && typeof subjectOverride.baseAmountFils === "number" && Number.isFinite(subjectOverride.baseAmountFils) && subjectOverride.baseAmountFils >= 0);
+  const hasCustomDisc = !!(subjectOverride && typeof subjectOverride.discountPercent === "number" && Number.isFinite(subjectOverride.discountPercent) && subjectOverride.discountPercent >= 0 && subjectOverride.discountPercent <= 100);
+  const baseAmountFils = hasCustomBase ? Math.round(subjectOverride.baseAmountFils) : globalBaseFils;
+  const discountPercent = hasCustomDisc ? Math.round(subjectOverride.discountPercent * 100) / 100 : globalDiscountPercent;
+  const finalAmountFils = computePriceFils(discountPercent, baseAmountFils);
+  return {
+    ...(subjectId ? { subjectId } : {}),
+    baseAmountFils,
+    baseAmountJod: formatJod(baseAmountFils),
+    discountPercent,
+    finalAmountFils,
+    finalAmountJod: formatJod(finalAmountFils),
+    isFree: finalAmountFils === 0,
+    customBase: hasCustomBase,
+    customDiscount: hasCustomDisc,
+    currency: CURRENCY
+  };
 }
 
 /* Strict lecture code comparator:
@@ -324,21 +356,31 @@ export function registerPaymentRoutes(app, {
     return indexesReady;
   }
 
-  /* Reads live CliQ configuration & global discount % from MongoDB (with optional env fallbacks). */
+  /* Reads live CliQ configuration, global base price & discount %, and per-subject overrides from MongoDB. */
   async function getConfig() {
     const settings = await getSettings();
     const doc = settings ? await settings.findOne({ _id: CONFIG_DOC_ID }) : null;
+    const baseAmountFils = doc && typeof doc.baseAmountFils === "number" && Number.isFinite(doc.baseAmountFils) && doc.baseAmountFils >= 0
+      ? Math.round(doc.baseAmountFils)
+      : BASE_PRICE_FILS;
     const discountPercent = doc && typeof doc.discountPercent === "number" ? doc.discountPercent : 0;
+    const rawSubjectPrices = (doc && doc.subjectPrices && typeof doc.subjectPrices === "object") ? doc.subjectPrices : {};
     const alias = ((doc && typeof doc.alias === "string" ? doc.alias : "") || (env.CLIQ_ALIAS || "")).trim();
     const receiverName = ((doc && typeof doc.receiverName === "string" ? doc.receiverName : "") || (env.CLIQ_RECEIVER_NAME || "")).trim();
     const bankName = ((doc && typeof doc.bankName === "string" ? doc.bankName : "") || (env.CLIQ_BANK_NAME || "")).trim();
-    const finalAmountFils = computePriceFils(discountPercent, BASE_PRICE_FILS);
+    const finalAmountFils = computePriceFils(discountPercent, baseAmountFils);
+    const subjectPricing = {};
+    for (const [id] of subjects) {
+      subjectPricing[id] = resolveSubjectPricing(baseAmountFils, discountPercent, rawSubjectPrices[id] || null, id);
+    }
     return {
-      baseAmountFils: BASE_PRICE_FILS,
-      baseAmountJod: formatJod(BASE_PRICE_FILS),
+      baseAmountFils,
+      baseAmountJod: formatJod(baseAmountFils),
       discountPercent,
       finalAmountFils,
       finalAmountJod: formatJod(finalAmountFils),
+      isFree: finalAmountFils === 0,
+      subjectPricing,
       currency: CURRENCY,
       alias,
       receiverName,
@@ -347,6 +389,18 @@ export function registerPaymentRoutes(app, {
       updatedAt: (doc && doc.updatedAt) || null,
       updatedBy: (doc && doc.updatedBy) || null
     };
+  }
+
+  function pricingForSubject(config, subjectId) {
+    if (subjectId && config && config.subjectPricing && config.subjectPricing[subjectId]) {
+      return config.subjectPricing[subjectId];
+    }
+    return resolveSubjectPricing(
+      config ? config.baseAmountFils : BASE_PRICE_FILS,
+      config ? config.discountPercent : 0,
+      null,
+      subjectId || null
+    );
   }
 
   async function writeAudit(entry, session = null) {
@@ -382,6 +436,8 @@ export function registerPaymentRoutes(app, {
 
   async function hasEntitlement(userId, subjectId) {
     if (!userId || !subjectId) return false;
+    const config = await getConfig();
+    if (pricingForSubject(config, String(subjectId)).isFree) return true;
     const entitlements = await getEntitlements();
     if (!entitlements) return false;
     await ensureIndexes();
@@ -482,18 +538,23 @@ export function registerPaymentRoutes(app, {
       ]);
       userOrders.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
 
+      const qSub = typeof req.query.subjectId === "string" ? req.query.subjectId.trim() : "";
+      const activePricing = qSub && subjects.has(qSub) ? pricingForSubject(config, qSub) : {
+        baseAmountFils: config.baseAmountFils,
+        baseAmountJod: config.baseAmountJod,
+        discountPercent: config.discountPercent,
+        finalAmountFils: config.finalAmountFils,
+        finalAmountJod: config.finalAmountJod,
+        isFree: config.isFree,
+        currency: config.currency
+      };
+
       return res.json({
         isAdmin,
         subjects: subjectList(),
         entitlements,
-        pricing: {
-          baseAmountFils: config.baseAmountFils,
-          baseAmountJod: config.baseAmountJod,
-          discountPercent: config.discountPercent,
-          finalAmountFils: config.finalAmountFils,
-          finalAmountJod: config.finalAmountJod,
-          currency: config.currency
-        },
+        pricing: activePricing,
+        subjectPricing: config.subjectPricing,
         cliqConfigured: config.configured,
         orders: userOrders.slice(0, 20).map((o) => toPublicOrder(o, false))
       });
@@ -533,7 +594,8 @@ export function registerPaymentRoutes(app, {
       }
 
       const config = await getConfig();
-      const amountFils = computePriceFils(config.discountPercent, BASE_PRICE_FILS);
+      const subPricing = pricingForSubject(config, subject.id);
+      const amountFils = subPricing.finalAmountFils;
       if (amountFils > 0 && !config.configured) {
         return res.status(503).json({ error: "CliQ payment details are not configured yet. Please check back soon or contact support." });
       }
@@ -548,8 +610,8 @@ export function registerPaymentRoutes(app, {
           username: req.user.username,
           subjectId: subject.id,
           subjectName: subject.name,
-          baseAmountFils: BASE_PRICE_FILS,
-          discountPercent: config.discountPercent,
+          baseAmountFils: subPricing.baseAmountFils,
+          discountPercent: subPricing.discountPercent,
           amountFils,
           amountJod: formatJod(amountFils),
           currency: CURRENCY,
@@ -787,32 +849,35 @@ export function registerPaymentRoutes(app, {
     }
   });
 
-  /* Global Discount % button endpoint: 0–100%, validated server-side.
-     Immediately affects new orders across all subjects; historical & pending orders stay locked. */
+  /* Global Base Price & Discount % endpoint: 0–1000 JOD & 0–100%, validated server-side.
+     Immediately affects new orders; historical & pending orders stay locked. */
   app.post("/api/admin/payments/discount", requireAdmin, async (req, res) => {
     try {
       const settings = await getSettings();
       if (!settings) return res.status(500).json({ error: "Database is not configured." });
       await ensureIndexes();
 
-      const parsed = parseDiscountPercent(req.body ? req.body.discountPercent : undefined);
-      if (parsed.error) return res.status(400).json({ error: parsed.error });
+      const body = req.body || {};
+      const hasDisc = body.discountPercent !== undefined;
+      const hasBase = body.basePriceJod !== undefined;
+      if (!hasDisc && !hasBase) {
+        return res.status(400).json({ error: "Provide discountPercent or basePriceJod." });
+      }
+
+      const updateFields = { updatedAt: new Date(), updatedBy: cleanAdminActor(req.admin) };
+      if (hasDisc) {
+        const parsedDisc = parseDiscountPercent(body.discountPercent);
+        if (parsedDisc.error) return res.status(400).json({ error: parsedDisc.error });
+        updateFields.discountPercent = parsedDisc.value;
+      }
+      if (hasBase) {
+        const parsedBase = parsePriceJod(body.basePriceJod);
+        if (parsedBase.error) return res.status(400).json({ error: parsedBase.error });
+        updateFields.baseAmountFils = parsedBase.value;
+      }
 
       const before = await getConfig();
-      const now = new Date();
-      const actor = cleanAdminActor(req.admin);
-
-      await settings.updateOne(
-        { _id: CONFIG_DOC_ID },
-        {
-          $set: {
-            discountPercent: parsed.value,
-            updatedAt: now,
-            updatedBy: actor
-          }
-        },
-        { upsert: true }
-      );
+      await settings.updateOne({ _id: CONFIG_DOC_ID }, { $set: updateFields }, { upsert: true });
 
       const after = await getConfig();
       await writeAudit({
@@ -820,6 +885,8 @@ export function registerPaymentRoutes(app, {
         admin: req.admin,
         amountFils: after.finalAmountFils,
         details: {
+          previousBaseJod: before.baseAmountJod,
+          newBaseJod: after.baseAmountJod,
           previousDiscountPercent: before.discountPercent,
           newDiscountPercent: after.discountPercent,
           previousAmountJod: before.finalAmountJod,
@@ -829,8 +896,75 @@ export function registerPaymentRoutes(app, {
 
       return res.json({ ok: true, config: after });
     } catch (err) {
-      console.error("Failed to update global discount", err);
-      return res.status(500).json({ error: "Unable to update global discount." });
+      console.error("Failed to update global pricing", err);
+      return res.status(500).json({ error: "Unable to update global pricing." });
+    }
+  });
+
+  /* Per-subject Base Price & Discount % override endpoint. Passing null/empty resets to global. */
+  app.post("/api/admin/payments/subject-pricing", requireAdmin, async (req, res) => {
+    try {
+      const settings = await getSettings();
+      if (!settings) return res.status(500).json({ error: "Database is not configured." });
+      await ensureIndexes();
+
+      const body = req.body || {};
+      const subjectId = typeof body.subjectId === "string" ? body.subjectId.trim() : "";
+      if (!subjects.has(subjectId)) return res.status(400).json({ error: "Unknown subject." });
+
+      const override = {};
+      if (body.basePriceJod !== undefined && body.basePriceJod !== null && body.basePriceJod !== "") {
+        const parsedBase = parsePriceJod(body.basePriceJod);
+        if (parsedBase.error) return res.status(400).json({ error: parsedBase.error });
+        override.baseAmountFils = parsedBase.value;
+      }
+      if (body.discountPercent !== undefined && body.discountPercent !== null && body.discountPercent !== "") {
+        const parsedDisc = parseDiscountPercent(body.discountPercent);
+        if (parsedDisc.error) return res.status(400).json({ error: parsedDisc.error });
+        override.discountPercent = parsedDisc.value;
+      }
+
+      const now = new Date();
+      const actor = cleanAdminActor(req.admin);
+      const before = await getConfig();
+      const existingDoc = await settings.findOne({ _id: CONFIG_DOC_ID });
+      const nextSubjectPrices = {
+        ...((existingDoc && existingDoc.subjectPrices && typeof existingDoc.subjectPrices === "object") ? existingDoc.subjectPrices : {})
+      };
+      if (Object.keys(override).length) {
+        nextSubjectPrices[subjectId] = override;
+      } else {
+        delete nextSubjectPrices[subjectId];
+      }
+
+      await settings.updateOne(
+        { _id: CONFIG_DOC_ID },
+        { $set: { subjectPrices: nextSubjectPrices, updatedAt: now, updatedBy: actor } },
+        { upsert: true }
+      );
+
+      const after = await getConfig();
+      const subAfter = pricingForSubject(after, subjectId);
+      const subBefore = pricingForSubject(before, subjectId);
+      await writeAudit({
+        action: "SUBJECT_PRICING_UPDATED",
+        admin: req.admin,
+        subjectId,
+        amountFils: subAfter.finalAmountFils,
+        details: {
+          previousBaseJod: subBefore.baseAmountJod,
+          newBaseJod: subAfter.baseAmountJod,
+          previousDiscountPercent: subBefore.discountPercent,
+          newDiscountPercent: subAfter.discountPercent,
+          newAmountJod: subAfter.finalAmountJod,
+          isFree: subAfter.isFree
+        }
+      });
+
+      return res.json({ ok: true, config: after, subjectPricing: subAfter });
+    } catch (err) {
+      console.error("Failed to update subject pricing", err);
+      return res.status(500).json({ error: "Unable to update subject pricing." });
     }
   });
 

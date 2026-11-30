@@ -149,7 +149,8 @@ export function describe({ method, path: p, body = {}, out = {}, pre = {}, durat
     const target = u || (body.userId ? { kind: "account", id: clean(body.userId, 40), username: e.username || null } : null);
     return { action: m[1] === "grant" ? "access-grant" : "access-revoke", text: `${m[1] === "grant" ? "Gave" : "Took away"} access to ${subject}${reason ? `. Reason: ${reason}` : ""}`, target, details: { subject, reason: reason || null } };
   }
-  if (method === "POST" && p === "/payments/discount") return { action: "payments-discount", text: `Set the payment discount to ${clean(body.discountPercent, 10)}%`, target: { kind: "site" } };
+  if (method === "POST" && p === "/payments/discount") return { action: "payments-discount", text: `Updated global pricing (${body.basePriceJod !== undefined ? clean(body.basePriceJod, 12) + " JOD, " : ""}${body.discountPercent !== undefined ? clean(body.discountPercent, 10) + "% off" : ""})`, target: { kind: "site" } };
+  if (method === "POST" && p === "/payments/subject-pricing") return { action: "payments-discount", text: `Updated pricing for subject ${clean(body.subjectId, 24)}`, target: { kind: "site" }, details: { subjectId: clean(body.subjectId, 24), basePriceJod: body.basePriceJod ?? null, discountPercent: body.discountPercent ?? null } };
   if (method === "POST" && p === "/payments/config") return { action: "payments-config", text: "Changed the payment settings", target: { kind: "site" }, details: { fields: Object.keys(body).slice(0, 20) } };
   if (method === "DELETE" && p === "/messages") return { action: "messages-delete", text: `Deleted ${Array.isArray(body.ids) ? body.ids.length : "some"} contact message(s)`, target: { kind: "site" } };
   if (method === "POST" && p === "/downloads") return { action: "download", text: "Started a video download", target: { kind: "site" }, details: { url: clean(body.url, 300) } };
