@@ -60,7 +60,7 @@ window.LECTURE = {
     },
     {
       "nav": "Key facts 0–15",
-      "kicker": "Sandbox",
+      "kicker": "Number systems",
       "title": "One value, four systems — play with the bits",
       "blocks": [
         {
@@ -397,7 +397,7 @@ window.LECTURE = {
     },
     {
       "nav": "Hex + and −",
-      "kicker": "Base 16 studio",
+      "kicker": "Base 16",
       "title": "Hexadecimal addition, subtraction & borrowing across zeros",
       "blocks": [
         {

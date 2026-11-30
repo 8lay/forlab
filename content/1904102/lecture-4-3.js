@@ -187,9 +187,8 @@ window.LECTURE = {
       "title": "Standard flowchart symbols",
       "blocks": [
         {
-          "t": "sub",
-          "html": "Symbol studio",
-          "hint": "Tap any ISO 5807 symbol to watch it animate, or switch to Flash quiz to test yourself on all eight shapes."
+          "t": "p",
+          "html": "Tap any ISO 5807 symbol to watch it animate, or switch to Flash quiz to test yourself on all eight shapes."
         },
         {
           "t": "symbols",
@@ -555,9 +554,8 @@ window.LECTURE = {
           "tag": "ITERATION (REPEAT … UNTIL)"
         },
         {
-          "t": "sub",
-          "html": "Live pseudocode lab",
-          "hint": "Pick a preset, hit Random, or edit any of the five marks yourself — then press Play to watch the bars, variables and average line update live."
+          "t": "p",
+          "html": "Pick a preset, hit Random, or edit any of the five marks yourself — then press Play to watch the bars, variables and average line update live."
         },
         {
           "t": "pseudolab"
