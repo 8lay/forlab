@@ -1528,7 +1528,7 @@ window.LECTURE = {
       "topic": "data and information"
     },
     {
-      "q": "A folder named <i>Projects</i> holds 12 reports. Which statement is right?",
+      "q": "On your laptop, <i>Projects</i> contains 12 saved reports. Which statement is right?",
       "options": [
         "Projects is a network; the reports are users.",
         "Projects is a folder; the reports are files.",
