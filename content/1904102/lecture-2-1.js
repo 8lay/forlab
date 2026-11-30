@@ -791,21 +791,28 @@ window.LECTURE = {
             {
               "q": "the main circuit board that connects all the components",
               "answers": [
-                "motherboard"
+                "motherboard",
+                "mainboard",
+                "system board"
               ],
               "why": "<b>motherboard</b>"
             },
             {
               "q": "a protocol for fast SSDs that connect through PCIe",
               "answers": [
-                "NVMe"
+                "NVMe",
+                "Non-Volatile Memory Express",
+                "Non Volatile Memory Express"
               ],
               "why": "<b>NVMe</b> (Non-Volatile Memory Express)"
             },
             {
               "q": "the current mainstream generation of RAM",
               "answers": [
-                "DDR5"
+                "DDR5",
+                "DDR 5",
+                "Double Data Rate 5",
+                "Double Data Rate 5th generation"
               ],
               "why": "<b>DDR5</b> (double data rate, 5th generation)"
             },
@@ -819,28 +826,36 @@ window.LECTURE = {
             {
               "q": "very fast, small memory inside the CPU",
               "answers": [
-                "cache"
+                "cache",
+                "CPU cache",
+                "cache memory"
               ],
               "why": "<b>cache</b> (said like <i>cash</i>)"
             },
             {
               "q": "one processing unit inside the CPU",
               "answers": [
-                "core"
+                "core",
+                "CPU core",
+                "processor core"
               ],
               "why": "<b>core</b>"
             },
             {
               "q": "a processor for images, video and 3D graphics",
               "answers": [
-                "GPU"
+                "GPU",
+                "graphics processing unit",
+                "graphics card",
+                "video card"
               ],
               "why": "<b>GPU</b> (graphics processing unit)"
             },
             {
               "q": "a device outside the system unit that is connected to it",
               "answers": [
-                "peripheral"
+                "peripheral",
+                "peripheral device"
               ],
               "why": "<b>peripheral</b>"
             }
