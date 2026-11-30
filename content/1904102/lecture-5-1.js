@@ -162,6 +162,51 @@ window.LECTURE = {
       ]
     },
     {
+      "nav": "Octal & hex → binary",
+      "kicker": "To base 2",
+      "title": "Octal & hex → binary",
+      "blocks": [
+        {
+          "t": "p",
+          "html": "Expand each digit into its fixed-width bit group, then drop only the leading zeros:"
+        },
+        {
+          "t": "cards",
+          "cols": 2,
+          "items": [
+            {
+              "icon": "grid",
+              "title": "Octal → Binary",
+              "tone": "sun",
+              "html": "Replace each octal digit with <b>3 bits</b> (<span class='mono'>4-2-1</span>). Keep inner zeros.",
+              "list": [
+                "<span class='mono'>57₈ = 101 111 = 101111₂</span> (check: 47)",
+                "<span class='mono'>326₈ = 011 010 110 = 11010110₂</span> (check: 214)"
+              ]
+            },
+            {
+              "icon": "hash",
+              "title": "Hexadecimal → Binary",
+              "tone": "blue",
+              "html": "Replace each hex digit with <b>4 bits</b> (<span class='mono'>8-4-2-1</span>).",
+              "list": [
+                "<span class='mono'>9E₁₆ = 1001 1110 = 10011110₂</span> (check: 158)",
+                "<span class='mono'>4A7₁₆ = 0100 1010 0111 = 10010100111₂</span> (check: 1,191)"
+              ]
+            }
+          ]
+        },
+        {
+          "t": "convlab",
+          "modes": ["o2b", "h2b"],
+          "examples": {
+            "o2b": ["57", "326"],
+            "h2b": ["9E", "4A7"]
+          }
+        }
+      ]
+    },
+    {
       "nav": "Octal ↔ Hex bridge",
       "kicker": "Octal ↔ hexadecimal",
       "title": "Octal ↔ hexadecimal",
