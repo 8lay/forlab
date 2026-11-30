@@ -289,6 +289,13 @@ window.LECTURE = {
           "mode": "structures"
         },
         {
+          "t": "callout",
+          "tone": "sun",
+          "icon": "info",
+          "title": "Why rectangles here instead of parallelograms?",
+          "html": "Here we used <b>rectangles</b> because this diagram describes a <b>user workflow</b> (steps a person performs). In real <b>program algorithms</b> and formal flowcharts, use a <b>parallelogram</b> for input/output — for example, reading a password or opening/displaying the dashboard for the user."
+        },
+        {
           "t": "conceptsim",
           "kicker": "Control-flow visualizer",
           "title": "Watch the execution pointer move through Sequence, Selection, and Iteration",
