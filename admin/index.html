@@ -824,7 +824,7 @@
         <div class="pay-grid">
           <div class="pay-card">
             <div class="pay-card-head">
-              <h2>Global Discount %</h2>
+              <h2>Global Price &amp; Discount</h2>
               <span class="tag ok" id="pay-disc-badge">0% off</span>
             </div>
             <div class="pay-price-box">
@@ -833,21 +833,24 @@
               <span class="muted" style="font-size:.82rem" id="pay-price-note">Base price: 7.000 JOD</span>
             </div>
             <form id="pay-discount-form" class="pay-form-grid">
-              <label class="field">Discount percentage (0–100%)
-                <div class="inline">
+              <div class="pay-form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <label class="field">Base price (JOD)
+                  <input class="input mono" id="pay-base-input" type="number" min="0" max="1000" step="0.001" value="7.000" required>
+                </label>
+                <label class="field">Discount % (0–100%)
                   <input class="input mono" id="pay-discount-input" type="number" min="0" max="100" step="0.01" value="0" required>
-                  <button class="btn primary" id="pay-discount-save" type="submit">Apply Global Discount %</button>
-                </div>
-              </label>
+                </label>
+              </div>
+              <button class="btn primary" id="pay-discount-save" type="submit">Apply Global Price &amp; Discount</button>
               <div class="pay-presets" aria-label="Quick discount presets">
                 <button class="btn" type="button" data-preset="0">0%</button>
                 <button class="btn" type="button" data-preset="10">10%</button>
                 <button class="btn" type="button" data-preset="25">25%</button>
                 <button class="btn" type="button" data-preset="50">50%</button>
-                <button class="btn" type="button" data-preset="100">100%</button>
+                <button class="btn" type="button" data-preset="100">100% (Free)</button>
               </div>
             </form>
-            <p class="hint" style="margin:0">Applies immediately across all subjects for <b>new orders</b>. Existing pending and historical orders remain locked at their original quoted price.</p>
+            <p class="hint" style="margin:0">Applies to all subjects without a custom override. Setting discount to <b>100%</b> makes subjects <b>free to access</b>. Existing pending/historical orders keep their original quote.</p>
           </div>
 
           <div class="pay-card">
@@ -865,6 +868,15 @@
             </form>
             <p class="hint" style="margin:0">Changes take effect live on new checkout orders without redeploying code.</p>
           </div>
+        </div>
+
+        <div class="pay-card" style="margin-bottom:18px">
+          <div class="pay-card-head">
+            <h2>Subject Pricing &amp; Free Access</h2>
+            <span class="tag" id="pay-sub-price-badge">Per-subject overrides</span>
+          </div>
+          <p class="hint" style="margin:0 0 12px">Leave a field blank to inherit the global price or discount. Setting discount to <b>100%</b> makes that subject <b>free to access</b> for all signed-in students.</p>
+          <div id="pay-subject-prices" style="display:grid;gap:10px"></div>
         </div>
 
         <div class="pay-subtabs" id="pay-subtabs" role="tablist" aria-label="Payment views">
@@ -2654,22 +2666,114 @@
       const n = Math.max(0, Math.round(Number(fils) || 0));
       return Math.floor(n / 1000) + "." + String(n % 1000).padStart(3, "0");
     }
-    function updateDiscountPreview(pctRaw) {
-      const pct = Number(pctRaw);
-      const valid = Number.isFinite(pct) && pct >= 0 && pct <= 100;
-      const base = (payConfig && payConfig.baseAmountFils) || 7000;
-      const finalFils = valid ? Math.max(0, Math.min(base, Math.round((base * (100 - pct)) / 100))) : base;
-      $("#pay-live-price").textContent = fmtJod(finalFils) + " JOD";
-      $("#pay-old-price").hidden = !(valid && pct > 0);
+    function updateDiscountPreview(pctRaw, baseJodRaw) {
+      const pct = Number(pctRaw !== undefined ? pctRaw : $("#pay-discount-input").value);
+      const baseNum = Number(baseJodRaw !== undefined ? baseJodRaw : $("#pay-base-input").value);
+      const validPct = Number.isFinite(pct) && pct >= 0 && pct <= 100;
+      const validBase = Number.isFinite(baseNum) && baseNum >= 0 && baseNum <= 1000;
+      const base = validBase ? Math.round(baseNum * 1000) : ((payConfig && payConfig.baseAmountFils) || 7000);
+      const finalFils = validPct ? Math.max(0, Math.min(base, Math.round((base * (100 - pct)) / 100))) : base;
+      $("#pay-live-price").textContent = finalFils === 0 ? "FREE (0.000 JOD)" : fmtJod(finalFils) + " JOD";
+      $("#pay-old-price").hidden = !(validPct && pct > 0 && base > 0);
       $("#pay-old-price").textContent = fmtJod(base) + " JOD";
-      $("#pay-price-note").textContent = valid && pct > 0 ? `Base ${fmtJod(base)} JOD · ${pct}% off` : `Base price: ${fmtJod(base)} JOD`;
+      $("#pay-price-note").textContent = validPct && pct > 0 ? `Base ${fmtJod(base)} JOD · ${pct}% off` : `Base price: ${fmtJod(base)} JOD`;
+      const badge = $("#pay-disc-badge");
+      if (validPct) {
+        badge.textContent = pct === 100 || finalFils === 0 ? "FREE (100% off)" : `${pct}% off`;
+        badge.className = "tag " + (pct > 0 || finalFils === 0 ? "ok" : "");
+      }
+      document.querySelectorAll(".pay-presets [data-preset]").forEach((b) => {
+        b.classList.toggle("primary", validPct && Number(b.dataset.preset) === pct);
+      });
+    }
+    function renderSubjectPrices() {
+      const box = $("#pay-subject-prices");
+      if (!box || !payConfig) return;
+      const subs = (payConfig.subjects && payConfig.subjects.length) ? payConfig.subjects : SUBJECTS.map((s) => ({ id: s.id, name: s.name }));
+      const spMap = payConfig.subjectPricing || {};
+      box.replaceChildren(...subs.map((s) => {
+        const sp = spMap[s.id] || {
+          baseAmountFils: payConfig.baseAmountFils || 7000,
+          baseAmountJod: payConfig.baseAmountJod || "7.000",
+          discountPercent: payConfig.discountPercent || 0,
+          finalAmountFils: payConfig.finalAmountFils || 7000,
+          finalAmountJod: payConfig.finalAmountJod || "7.000",
+          isFree: false,
+          customBase: false,
+          customDiscount: false
+        };
+        const row = el("div", "card");
+        row.style.cssText = "padding:12px 14px;display:grid;grid-template-columns:minmax(160px,1.2fr) minmax(110px,.7fr) minmax(110px,.7fr) auto;gap:10px;align-items:end";
+        const info = el("div");
+        const title = el("div", null, `${s.name} `);
+        title.style.fontWeight = "700";
+        title.appendChild(el("span", "mono muted", `(${s.id})`));
+        const statusTag = el("span", "tag " + (sp.isFree ? "ok" : (sp.customBase || sp.customDiscount ? "warn" : "")),
+          sp.isFree ? `FREE · ${sp.discountPercent}% off` : `${sp.finalAmountJod} JOD` + (sp.discountPercent > 0 ? ` · ${sp.discountPercent}% off` : ""));
+        statusTag.style.marginTop = "4px";
+        info.append(title, statusTag);
+
+        const baseWrap = el("label", "field");
+        baseWrap.style.margin = "0";
+        baseWrap.textContent = "Base JOD";
+        const baseInp = el("input", "input mono");
+        baseInp.type = "number"; baseInp.min = "0"; baseInp.max = "1000"; baseInp.step = "0.001";
+        baseInp.placeholder = payConfig.baseAmountJod || "7.000";
+        baseInp.value = sp.customBase ? sp.baseAmountJod : "";
+        baseWrap.appendChild(baseInp);
+
+        const discWrap = el("label", "field");
+        discWrap.style.margin = "0";
+        discWrap.textContent = "Discount %";
+        const discInp = el("input", "input mono");
+        discInp.type = "number"; discInp.min = "0"; discInp.max = "100"; discInp.step = "0.01";
+        discInp.placeholder = String(payConfig.discountPercent ?? 0);
+        discInp.value = sp.customDiscount ? String(sp.discountPercent) : "";
+        discWrap.appendChild(discInp);
+
+        const acts = el("div");
+        acts.style.cssText = "display:flex;gap:6px";
+        const saveBtn = el("button", "btn primary", "Save");
+        saveBtn.type = "button";
+        const resetBtn = el("button", "btn", "Reset");
+        resetBtn.type = "button";
+        resetBtn.disabled = !(sp.customBase || sp.customDiscount);
+
+        async function submitOverride(baseVal, discVal, btn) {
+          btn.disabled = true;
+          try {
+            const res = await api("/api/admin/payments/subject-pricing", {
+              method: "POST",
+              body: JSON.stringify({
+                subjectId: s.id,
+                basePriceJod: baseVal === "" ? null : Number(baseVal),
+                discountPercent: discVal === "" ? null : Number(discVal)
+              })
+            });
+            payConfig = { ...payConfig, ...res.config };
+            renderPayConfig();
+            sfx("ok");
+            const after = res.subjectPricing;
+            toast(`${s.name} pricing updated`, after && after.isFree ? "This subject is now FREE to access (100% off)" : `Now ${after ? after.finalAmountJod : ""} JOD`);
+            loadPayAudit().catch(() => {});
+          } catch (err) {
+            toast("Could not update subject pricing", err.message, "bad");
+            sfx("warn");
+          } finally { btn.disabled = false; }
+        }
+        saveBtn.addEventListener("click", () => submitOverride(baseInp.value.trim(), discInp.value.trim(), saveBtn));
+        resetBtn.addEventListener("click", () => submitOverride("", "", resetBtn));
+        acts.append(saveBtn, resetBtn);
+        row.append(info, baseWrap, discWrap, acts);
+        return row;
+      }));
     }
     function renderPayConfig() {
       if (!payConfig) return;
-      $("#pay-disc-badge").textContent = `${payConfig.discountPercent}% off`;
-      $("#pay-disc-badge").className = "tag " + (payConfig.discountPercent > 0 ? "ok" : "");
+      $("#pay-base-input").value = payConfig.baseAmountJod || "7.000";
       $("#pay-discount-input").value = String(payConfig.discountPercent);
-      updateDiscountPreview(payConfig.discountPercent);
+      updateDiscountPreview(payConfig.discountPercent, payConfig.baseAmountJod);
+      renderSubjectPrices();
       $("#pay-alias").value = payConfig.alias || "";
       $("#pay-receiver").value = payConfig.receiverName || "";
       $("#pay-bank").value = payConfig.bankName || "";
@@ -3012,10 +3116,11 @@
     });
 
     /* payments form & tab event handlers */
-    $("#pay-discount-input").addEventListener("input", (e) => updateDiscountPreview(e.target.value));
+    $("#pay-base-input").addEventListener("input", () => updateDiscountPreview());
+    $("#pay-discount-input").addEventListener("input", () => updateDiscountPreview());
     document.querySelectorAll(".pay-presets [data-preset]").forEach((b) => b.addEventListener("click", () => {
       $("#pay-discount-input").value = b.dataset.preset;
-      updateDiscountPreview(b.dataset.preset);
+      updateDiscountPreview();
       sfx("tick");
     }));
     $("#pay-discount-form").addEventListener("submit", async (e) => {
@@ -3023,14 +3128,20 @@
       const btn = $("#pay-discount-save");
       btn.disabled = true;
       try {
-        const res = await api("/api/admin/payments/discount", { method: "POST", body: JSON.stringify({ discountPercent: Number($("#pay-discount-input").value) }) });
+        const res = await api("/api/admin/payments/discount", {
+          method: "POST",
+          body: JSON.stringify({
+            basePriceJod: Number($("#pay-base-input").value),
+            discountPercent: Number($("#pay-discount-input").value)
+          })
+        });
         payConfig = { ...payConfig, ...res.config };
         renderPayConfig();
         sfx("ok");
-        toast("Global discount updated", `New orders are now ${payConfig.finalAmountJod} JOD (${payConfig.discountPercent}% off)`);
+        toast("Global pricing updated", `New orders are now ${payConfig.finalAmountJod} JOD (${payConfig.discountPercent}% off ${payConfig.baseAmountJod} JOD)`);
         loadPayAudit().catch(() => {});
       } catch (err) {
-        toast("Could not update discount", err.message, "bad");
+        toast("Could not update pricing", err.message, "bad");
         sfx("warn");
       } finally { btn.disabled = false; }
     });
