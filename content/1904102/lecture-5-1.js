@@ -65,7 +65,33 @@ window.LECTURE = {
       "blocks": [
         {
           "t": "p",
-          "html": "Instead of memorising a static chart, flip any bit switch below (or tap any preset from 0 to 15) and watch decimal, binary, octal and hexadecimal update live. Place values grow by powers of the base from right to left: Base 2 (1, 2, 4, 8, 16, 32, 64, 128), Base 8 (1, 8, 64, 512, 4,096) and Base 16 (1, 16, 256, 4,096, 65,536)."
+          "html": "Flip any bit switch below (or tap any preset from 0 to 15) and watch decimal, binary, octal and hexadecimal update live."
+        },
+        {
+          "t": "cards",
+          "cols": 2,
+          "items": [
+            {
+              "icon": "layers",
+              "title": "Place values",
+              "tone": "blue",
+              "list": [
+                "<b>Base 2:</b> <span class='mono'>… 128 · 64 · 32 · 16 · 8 · 4 · 2 · 1</span>",
+                "<b>Base 8:</b> <span class='mono'>… 4,096 · 512 · 64 · 8 · 1</span>",
+                "<b>Base 16:</b> <span class='mono'>… 65,536 · 4,096 · 256 · 16 · 1</span>"
+              ]
+            },
+            {
+              "icon": "hash",
+              "title": "Grouping &amp; subscripts",
+              "tone": "sun",
+              "list": [
+                "<b>1 octal digit = 3 bits</b> (<span class='mono'>8 = 2³</span>)",
+                "<b>1 hex digit = 4 bits</b> (<span class='mono'>16 = 2⁴</span>)",
+                "<b>Subscripts show the base:</b> <span class='mono'>101₂ · 17₈ · 1F₁₆</span>"
+              ]
+            }
+          ]
         },
         {
           "t": "bitboard",
