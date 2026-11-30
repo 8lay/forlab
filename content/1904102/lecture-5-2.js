@@ -56,7 +56,7 @@ window.LECTURE = {
     },
     {
       "nav": "Symbols & keywords",
-      "kicker": "Reference & snap match",
+      "kicker": "Symbols and pseudocode",
       "title": "Match every flowchart symbol to pseudocode",
       "blocks": [
         {
@@ -86,7 +86,7 @@ window.LECTURE = {
     },
     {
       "nav": "Sequence (1–3)",
-      "kicker": "Live formula machines",
+      "kicker": "Sequence",
       "title": "Problems 1–3: circle area, thermometer & sum",
       "blocks": [
         {
@@ -155,7 +155,7 @@ window.LECTURE = {
     },
     {
       "nav": "Selection (4)",
-      "kicker": "Decision gate",
+      "kicker": "Selection",
       "title": "Problem 4: the greater of two numbers (and the A = B trap)",
       "blocks": [
         {
@@ -188,7 +188,7 @@ window.LECTURE = {
     },
     {
       "nav": "Iteration: Evens (5)",
-      "kicker": "Live loop odometer",
+      "kicker": "Iteration",
       "title": "Problem 5: even numbers between 9 and 100",
       "blocks": [
         {
@@ -221,7 +221,7 @@ window.LECTURE = {
     },
     {
       "nav": "Counter & total (6)",
-      "kicker": "Worked trace + geometric proof",
+      "kicker": "Tracing a loop",
       "title": "Problem 6: odd numbers < n, running total S & counter W",
       "blocks": [
         {
@@ -258,7 +258,7 @@ window.LECTURE = {
     },
     {
       "nav": "Counted loop (7)",
-      "kicker": "Fill the trace table",
+      "kicker": "Trace table",
       "title": "Problem 7: average of 25 exam scores (test small first!)",
       "blocks": [
         {
@@ -301,7 +301,7 @@ window.LECTURE = {
         {
           "t": "comparelab",
           "mode": "transform",
-          "kicker": "Bug → Fix",
+          "kicker": "Common mistakes",
           "title": "Four classic flowchart & pseudocode mistakes",
           "toggleLabel": "Fix the error ⇄",
           "cases": [

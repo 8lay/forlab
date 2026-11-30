@@ -121,7 +121,7 @@ window.LECTURE = {
         },
         {
           "t": "conceptsim",
-          "kicker": "Software stack tracer",
+          "kicker": "How a Print command travels",
           "title": "Trace a single Print command down the layers — and see what breaks without a driver",
           "nodes": [
             {

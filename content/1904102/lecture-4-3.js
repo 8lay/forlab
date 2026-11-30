@@ -297,7 +297,7 @@ window.LECTURE = {
         },
         {
           "t": "conceptsim",
-          "kicker": "Control-flow visualizer",
+          "kicker": "Control flow",
           "title": "Watch the execution pointer move through Sequence, Selection, and Iteration",
           "nodes": [
             {

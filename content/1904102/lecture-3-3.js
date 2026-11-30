@@ -500,7 +500,7 @@ window.LECTURE = {
         {
           "t": "comparelab",
           "mode": "transform",
-          "kicker": "Syntax animator · Technical writing",
+          "kicker": "Active and passive voice",
           "title": "Watch Subject, Verb, and Object swap cleanly from Active to Passive voice",
           "toggleLabel": "Convert to Passive voice ⇄",
           "cases": [

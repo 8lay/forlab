@@ -193,7 +193,7 @@ window.LECTURE = {
         },
         {
           "t": "conceptsim",
-          "kicker": "OS kernel & UI event tracer",
+          "kicker": "How the OS handles a request",
           "title": "See how an Operating System mediates apps, memory, permissions, and UI alerts",
           "nodes": [
             {
