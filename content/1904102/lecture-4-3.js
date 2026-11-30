@@ -290,7 +290,7 @@ window.LECTURE = {
         },
         {
           "t": "callout",
-          "tone": "sun",
+          "tone": "warn",
           "icon": "info",
           "title": "Why rectangles here instead of parallelograms?",
           "html": "Here we used <b>rectangles</b> because this diagram describes a <b>user workflow</b> (steps a person performs). In real <b>program algorithms</b> and formal flowcharts, use a <b>parallelogram</b> for input/output — for example, reading a password or opening/displaying the dashboard for the user."
