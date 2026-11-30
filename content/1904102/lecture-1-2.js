@@ -1039,7 +1039,7 @@ window.LECTURE = {
             [
               "install",
               "installation",
-              "installer†",
+              "installer*",
               "installed"
             ],
             [
@@ -1075,7 +1075,7 @@ window.LECTURE = {
           "list": [
             "Before you write, ask: do I need a <b>verb</b>, a <b>noun</b>, an <b>adjective</b> or a <b>person</b>?",
             "<i>The ___ of the app took five minutes.</i> → after <i>the</i>, we need a noun → <b>installation</b>",
-            "†An <i>installer</i> is usually a program that installs software, not a person."
+            "*An <i>installer</i> is usually a program that installs software, not a person."
           ]
         }
       ]
