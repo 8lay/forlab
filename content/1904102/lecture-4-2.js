@@ -152,7 +152,6 @@ window.LECTURE = {
         {
           "t": "comparelab",
           "mode": "tradeoff",
-          "kicker": "Unit trap exposer",
           "title": "Expose the two classic exam traps: Bits vs Bytes (8×) and GB vs GiB (1000³ vs 1024³)",
           "profiles": [
             {

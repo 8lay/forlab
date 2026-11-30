@@ -47,7 +47,7 @@ refuses a lecture that breaks them.
   the block that fits each idea (an order, a sort, a lab, a stepper, a surgery). Prefer a live, hands-on block to a
   table or a list of reveals. If no block fits, build a new one in the engine (`docs/ENGINE.md` in
   forlab-interactive) and add it to `docs/ADDING-A-LECTURE.md`.
-- **Headings** say what the block is ("Unit trap exposer", "Symbol studio"); never start one with "Interactive".
+- **Headings** should be clear, plain descriptions of the topic or task; avoid gimmicky AI-style labels ("studio", "forge", "sandbox", "exposer") and never start one with "Interactive".
 - **Reading texts:** paragraph numbers are badges, `<span class='pn'>1</span>`, never `[1]`.
 - **A box with only one question** uses `single: true`.
 - **Speaking or explain-it question lists** (`reveal`) use `cta: "Key points"`, not "Ideas from this lecture".
