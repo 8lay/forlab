@@ -106,7 +106,43 @@ window.LECTURE = {
       "blocks": [
         {
           "t": "p",
-          "html": "Starting from binary, choose your grouping by the target base: add the place values of the 1s for <b>decimal</b> (<span class='mono'>1100101₂ = 101</span>, <span class='mono'>11011010₂ = 218</span>), split into <b>groups of 3 from the right</b> for <b>octal</b> (<span class='mono'>1011101₂ = 135₈</span>, <span class='mono'>11100110₂ = 346₈</span>), or <b>groups of 4 from the right</b> for <b>hexadecimal</b> (<span class='mono'>1011011₂ = 5B₁₆</span>, <span class='mono'>111010011₂ = 1D3₁₆</span>)."
+          "html": "Starting from binary, pick the rule that matches your target base:"
+        },
+        {
+          "t": "cards",
+          "cols": 3,
+          "items": [
+            {
+              "icon": "calc",
+              "title": "Binary → Decimal",
+              "tone": "blue",
+              "html": "Add the place values of the <b>1</b>s.",
+              "list": [
+                "<span class='mono'>1100101₂ = 101</span>",
+                "<span class='mono'>11011010₂ = 218</span>"
+              ]
+            },
+            {
+              "icon": "grid",
+              "title": "Binary → Octal",
+              "tone": "sun",
+              "html": "Split into <b>groups of 3</b> from the right.",
+              "list": [
+                "<span class='mono'>1011101₂ = 135₈</span>",
+                "<span class='mono'>11100110₂ = 346₈</span>"
+              ]
+            },
+            {
+              "icon": "hash",
+              "title": "Binary → Hex",
+              "tone": "mint",
+              "html": "Split into <b>groups of 4</b> from the right.",
+              "list": [
+                "<span class='mono'>1011011₂ = 5B₁₆</span>",
+                "<span class='mono'>111010011₂ = 1D3₁₆</span>"
+              ]
+            }
+          ]
         },
         {
           "t": "convlab",
