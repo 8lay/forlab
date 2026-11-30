@@ -287,6 +287,19 @@ window.LECTURE = {
           ]
         },
         {
+          "t": "callout",
+          "tone": "warn",
+          "icon": "compare",
+          "title": "Same method, new base",
+          "list": [
+            "Work from the <b>right-hand column</b> to the left.",
+            "<b>Carry 1</b> to the next column when the sum reaches the base.",
+            "When the top digit is too small, <b>borrow 1</b> from the next column: it is worth <b>the base</b>.",
+            "Do the column sums in decimal if it helps, then write the digit in the new base.",
+            "<b>Check</b> in decimal."
+          ]
+        },
+        {
           "t": "comparelab",
           "mode": "transform",
           "kicker": "Column rules",
