@@ -164,7 +164,7 @@ window.LECTURE = {
         {
           "t": "conceptsim",
           "kicker": "Team pipeline · IT careers",
-          "title": "Watch how IT roles hand off real workplace problems",
+          "title": "How IT roles work together",
           "nodes": [
             {
               "tag": "SUPPORT",

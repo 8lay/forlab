@@ -75,7 +75,7 @@ window.LECTURE = {
     {
       "nav": "Facts, claims, small print",
       "kicker": "Read critically",
-      "title": "Scan a spec sheet and read a product page critically",
+      "title": "Scanning a spec sheet",
       "blocks": [
         {
           "t": "cards",
@@ -883,7 +883,7 @@ window.LECTURE = {
           "t": "comparelab",
           "mode": "tradeoff",
           "kicker": "Spec-sheet evaluator",
-          "title": "Watch how the “best” laptop changes depending on user constraints",
+          "title": "Choosing the right laptop",
           "profiles": [
             {
               "label": "Lina (Campus & Moodle · Budget JD 400)",

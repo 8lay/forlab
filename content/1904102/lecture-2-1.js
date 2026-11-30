@@ -260,7 +260,7 @@ window.LECTURE = {
         {
           "t": "conceptsim",
           "kicker": "Hardware architecture · Data bus",
-          "title": "Trace data moving between Storage (SSD), RAM, CPU, and GPU",
+          "title": "How data moves",
           "nodes": [
             {
               "tag": "NON-VOLATILE",
@@ -508,7 +508,7 @@ window.LECTURE = {
     {
       "nav": "Input, output, ports",
       "kicker": "Peripherals",
-      "title": "Input, output and the ports that connect them",
+      "title": "Input, output, and ports",
       "blocks": [
         {
           "t": "cards",
@@ -560,7 +560,7 @@ window.LECTURE = {
     {
       "nav": "Hardware abbreviations",
       "kicker": "Reading specs",
-      "title": "Hardware abbreviations you will see in specs",
+      "title": "Common hardware abbreviations",
       "blocks": [
         {
           "t": "table",

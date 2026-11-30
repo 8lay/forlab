@@ -211,7 +211,7 @@ window.LECTURE = {
         {
           "t": "conceptsim",
           "kicker": "Signal trace · English in action",
-          "title": "Follow one click through all four layers of computing English",
+          "title": "One click, four layers",
           "nodes": [
             {
               "tag": "01 · UI",
@@ -774,7 +774,7 @@ window.LECTURE = {
     {
       "nav": "Reading: a junior developer",
       "kicker": "Reading · Individual → pairs",
-      "title": "A day in the life of a junior developer",
+      "title": "A junior developer's day",
       "blocks": [
         {
           "t": "reading",
@@ -977,7 +977,7 @@ window.LECTURE = {
           "t": "callout",
           "tone": "plus",
           "plus": true,
-          "title": "Downloading a file vs installing an application",
+          "title": "Downloading vs installing",
           "list": [
             "<b>Downloading</b> a file means copying it from a remote Internet server, often in a compressed form.",
             "<b>Installing</b> an application starts a chain of operations: the compressed file from the download stage is unpacked and integrated into your operating system, so that it is ready to run."

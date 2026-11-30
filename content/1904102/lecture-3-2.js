@@ -194,7 +194,7 @@ window.LECTURE = {
         {
           "t": "conceptsim",
           "kicker": "How the OS handles a request",
-          "title": "See how an Operating System mediates apps, memory, permissions, and UI alerts",
+          "title": "How an OS handles requests",
           "nodes": [
             {
               "tag": "APP",

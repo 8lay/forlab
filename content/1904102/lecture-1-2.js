@@ -674,7 +674,7 @@ window.LECTURE = {
         {
           "t": "comparelab",
           "mode": "transform",
-          "title": "Watch prefixes change meaning while suffixes change word class",
+          "title": "Prefixes and suffixes",
           "toggleLabel": "Apply affix ⇄",
           "cases": [
             {
