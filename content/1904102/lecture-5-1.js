@@ -163,8 +163,8 @@ window.LECTURE = {
     },
     {
       "nav": "Octal ↔ Hex bridge",
-      "kicker": "Bridge",
-      "title": "Octal ↔ hexadecimal: slice & regroup through binary",
+      "kicker": "Octal ↔ hexadecimal",
+      "title": "Converting between octal and hexadecimal via binary",
       "blocks": [
         {
           "t": "p",
@@ -184,8 +184,8 @@ window.LECTURE = {
     },
     {
       "nav": "Octal & Hex → Decimal",
-      "kicker": "Place-value weigher",
-      "title": "Weighing powers of 8 and 16 (plus quick expansion drill)",
+      "kicker": "Octal & hex to decimal",
+      "title": "Multiplying each digit by its place value",
       "blocks": [
         {
           "t": "p",
@@ -244,8 +244,8 @@ window.LECTURE = {
         {
           "t": "comparelab",
           "mode": "transform",
-          "kicker": "Rule switcher",
-          "title": "Flip any column from decimal habits to Base 2, 8, or 16",
+          "kicker": "Column rules",
+          "title": "How carry and borrow change in Base 2, 8, and 16",
           "toggleLabel": "Apply base rule ⇄",
           "cases": [
             {
@@ -438,8 +438,8 @@ window.LECTURE = {
     },
     {
       "nav": "Binary & Octal Challenge",
-      "kicker": "You solve the columns",
-      "title": "Binary & octal addition and subtraction — hands-on",
+      "kicker": "Binary & octal arithmetic",
+      "title": "Adding and subtracting in Base 2 and Base 8",
       "blocks": [
         {
           "t": "p",
