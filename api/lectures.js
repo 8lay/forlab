@@ -13,7 +13,7 @@ export function loadLectures(dir) {
   if (!fs.existsSync(dir)) return out;
   for (const subject of fs.readdirSync(dir)) {
     const sub = path.join(dir, subject);
-    if (!/^\d{4,10}$/.test(subject) || !fs.statSync(sub).isDirectory()) continue;
+    if (!/^(?:discrete-math|\d{4,10})$/.test(subject) || !fs.statSync(sub).isDirectory()) continue;
     for (const file of fs.readdirSync(sub)) {
       /* lecture-1-2.js is the lecture, extra-1-2.js its extra quiz */
       const m = file.match(/^(lecture|extra)-(\d+)-(\d+)\.js$/);
