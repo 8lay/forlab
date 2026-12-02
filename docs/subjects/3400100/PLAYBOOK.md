@@ -81,6 +81,19 @@ unit uses it without any work:
 - **Annotations in braces**: section labels and small headings read `{ … }` in gold.
 - The site's fonts stay; buttons are pills (gold on the archive stage, ink on parchment).
 
+**Every unit is a film** (`"cinema": true` in its content, after `"week"`; the engine's `09-case-board.js`):
+
+- It opens on a fullscreen **case board**: every section is a photograph pinned to a dark evidence board (its
+  picture, number and short name), the unit's `keynums` are clippings behind them and a red string joins the sections
+  in order. A 3D camera flies to a photograph and types its title; there are a timeline, an auto tour, arrow keys, a
+  swipe and a full-screen button. Sections already read carry a "مقروء" stamp. Everything on it is the unit's own text.
+- Every section opens on a **fullscreen shot** of its picture, held while the page scrolls, with one of six camera
+  moves in turn (dolly, pan, crane, iris, pan, rack focus), so two sections in a row never move the same way.
+- The page has the whole screen: the contents are a drawer and the text a centred reading column.
+
+So a new unit needs its section pictures (both layers) and its `keynums`; without pictures its shots fall back to
+plain titles.
+
 A new unit only adds its own opening scene, its opening colours and its section pictures:
 
 1. **Section pictures:** one editorial paper-cut illustration per section, with no text in it, lit like the archive
