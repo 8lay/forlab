@@ -135,7 +135,9 @@ try {
     { id: "r4", at: nowMs - 7 * dayMs, kind: "info", title: "Recent 4", text: "Four", read: false, delivered: false },
     { id: "r5", at: nowMs - 6 * dayMs, kind: "info", title: "Recent 5", text: "Five", read: false, delivered: false },
     { id: "r6", at: nowMs - 5 * dayMs, kind: "info", title: "Recent 6", text: "Six", read: false, delivered: false },
-    { id: "r7", at: nowMs - 1 * dayMs, kind: "info", title: "Recent 7", text: "Seven", read: false, delivered: false }
+    { id: "r7", at: nowMs - 1 * dayMs, kind: "info", title: "Recent 7", text: "Seven", read: false, delivered: false },
+    /* a revoke notice sent before revoking became silent: never shown to the student */
+    { id: "rv", at: nowMs - 2 * 60 * 1000, kind: "access_revoked", title: "Access revoked", text: "Hidden", read: false, delivered: false }
   ];
 
   const userNotices = await req("GET", "/api/account/notices", { token: userTok });
@@ -143,13 +145,14 @@ try {
   assert.equal(userNotices.json.notices.length, 5, "User must only see up to 5 recent notices");
   assert.deepEqual(userNotices.json.notices.map((x) => x.id), ["r7", "r6", "r5", "r4", "r3"]);
   assert.equal(userNotices.json.unread, 5, "Unread count must only count visible notices");
-  assert.equal(nDoc.notices.length, 9, "Full notice history must remain untouched in DB for admin");
+  assert.equal(nDoc.notices.length, 10, "Full notice history must remain untouched in DB for admin");
 
   const pingRes = await req("POST", "/api/account/ping", { token: userTok, body: { tab: "tab_test_12345" } });
   assert.equal(pingRes.status, 200);
   assert.equal(pingRes.json.unread, 5);
   assert.equal(pingRes.json.notices.length, 5);
   assert.ok(!pingRes.json.notices.some((x) => x.id === "old1" || x.id === "old2" || x.id === "r1" || x.id === "r2"));
+  assert.ok(!pingRes.json.notices.some((x) => x.id === "rv") && !userNotices.json.notices.some((x) => x.id === "rv"), "A revoke notice is never shown to the student");
 
   /* ---- 4. User username change */
   const badName = await req("POST", "/api/account/username", { token: userTok, body: { username: "a" } });

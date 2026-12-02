@@ -314,6 +314,10 @@ try {
   });
   assert.equal(revoke2.status, 200);
   assert.equal((await req("GET", "/api/lectures/1904102/4.1", { token: s2.json.token })).status, 403);
+  /* revoking is silent: the student gets no notice of it */
+  const n2 = await req("GET", "/api/account/notices", { token: s2.json.token });
+  assert.ok(!n2.json.notices.some((n) => n.kind === "access_revoked"), "A revoke must not notify the student");
+  assert.ok(!(usersCol.docs.find((d) => d.username === "student_two").notices || []).some((n) => n.kind === "access_revoked"), "A revoke must not store a notice");
 
   /* Audit trail contains every single admin action */
   const audit = await req("GET", "/api/admin/payments/audit", { token: ADMIN });

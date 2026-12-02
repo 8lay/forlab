@@ -247,7 +247,8 @@ export const USER_NOTICE_LIMIT = 5;
 
 /* for the reader: only notices from the last 30 days, capped to the 5 most recent (full history stays in DB for admin) */
 export function noticesView(state, { now = Date.now(), limit = USER_NOTICE_LIMIT, maxAgeMs = USER_NOTICE_TTL_MS } = {}) {
-  const list = Array.isArray(state && state.notices) ? state.notices : [];
+  /* a student never sees that their access was revoked: notices sent before revoking became silent stay hidden */
+  const list = (Array.isArray(state && state.notices) ? state.notices : []).filter((n) => !(n && n.kind === "access_revoked"));
   const filtered = maxAgeMs > 0
     ? list.filter((n) => n && (now - (Number(n.at) || 0)) <= maxAgeMs)
     : list.slice();
