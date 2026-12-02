@@ -1453,11 +1453,7 @@ export function registerPaymentRoutes(app, {
         details: { reason }
       });
 
-      await notifyStudent(userId, {
-        kind: "access_revoked",
-        title: `${subject.name} access revoked`,
-        text: `An admin revoked access to ${subject.name} (Lectures 4.1 and above).${reason ? " Reason: " + reason : ""}`
-      });
+      /* revoking is silent: the student gets no notice (the owner's rule). The audit log above keeps the record. */
 
       const updated = await entitlementsCol.findOne({ userId, subjectId: subject.id });
       return res.json({ ok: true, entitlement: updated });
