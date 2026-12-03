@@ -27,6 +27,11 @@ playground look, AR Hints, the voice) do not apply here.
 - No new facts, examples, dates or explanations. The only exception is an **extra explanation the owner asks for**:
   it goes in an `explain` block (or `{{words}}` inside a sentence), drawn in teal with "توضيح إضافي", never into the
   unit's text.
+- **No lines that only say where a number comes from:** no `src` under a number ("الوحدة الرابعة") and no hint
+  such as "من أرقام الوحدة": the whole unit is the source, so they repeat it and clutter the card. The check refuses a
+  `src` (`noSourceLine`).
+- **No word left on its own in brackets after a sentence**, such as "(حوالي)" or "(تقريبًا)": work it into the
+  sentence ("معدل البطالة التقريبي في الأردن …", "العدد التقريبي للاجئين …"). The check refuses them (`textNever`).
 - **Kings always carry their title:** "الملك عبد الله الثاني بن الحسين", "الملك الحسين بن طلال" … in text, quiz
   options and quote credits; quote credits read "جلالة الملك …". The check refuses a king's name without it.
 

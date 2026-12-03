@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const site = path.resolve(root, process.env.FORLAB_SITE || "../forlab-interactive");
 const KNOWN = new Set(["about", "words", "outcomes", "quizSize", "quizBank", "minTopics", "extraRounds", "extraLevels", "summaryDeck",
-  "headingsNeverStartWith", "optionsNever", "summaryNav", "summaryStartsWith", "sectionsEndWith", "lineIcons", "titleBefore", "exceptions"]);
+  "headingsNeverStartWith", "optionsNever", "summaryNav", "summaryStartsWith", "sectionsEndWith", "lineIcons", "titleBefore", "noSourceLine", "textNever", "exceptions"]);
 
 const ids = new Set(fs.readdirSync(path.join(root, "content")).filter((d) => /^\d+$/.test(d)));
 const siteSubjects = path.join(site, "subjects");

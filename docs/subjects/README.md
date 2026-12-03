@@ -27,5 +27,6 @@ When the owner gives a new standing rule, add it to the playbook (and to `rules.
 `extraRounds` (round types in order), `extraLevels`, `summaryDeck` (`min`, `max`, `last`),
 `headingsNeverStartWith`, `optionsNever`, `summaryNav` (the summary section's name), `summaryStartsWith` (its first
 block), `sectionsEndWith` (the last block of every other section), `lineIcons` (every section has one of the engine's
-line icons), `titleBefore` (`{ title, names }`: each name always follows the title), and `exceptions` (`{ "<code>": { field: value } }` for lectures made
+line icons), `titleBefore` (`{ title, names }`: each name always follows the title), `noSourceLine` (no `src` line on any
+block item: the subject's text is all from one source), `textNever` (strings that never appear, such as "(حوالي)"), and `exceptions` (`{ "<code>": { field: value } }` for lectures made
 before a rule; never for a new one).
