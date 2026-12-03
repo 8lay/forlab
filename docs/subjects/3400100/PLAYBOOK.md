@@ -32,6 +32,9 @@ playground look, AR Hints, the voice) do not apply here.
   `src` (`noSourceLine`).
 - **No word left on its own in brackets after a sentence**, such as "(حوالي)" or "(تقريبًا)": work it into the
   sentence ("معدل البطالة التقريبي في الأردن …", "العدد التقريبي للاجئين …"). The check refuses them (`textNever`).
+- **Dates read one way:** "9 نوفمبر 2004", "مايو 1946", "عام 1988": the month by its name يناير … ديسمبر (never
+  أيار, تشرين الأول …), never "9/11/2004", and no "م" after a year (the owner, 2026-12-03). A day and month go inside
+  the year's pill with it (`<span class='lx-yr'>9 أبريل 1990</span>`). No brackets around a year or a law number: "رقم 55 لسنة 2006", not "رقم (55) لسنة (2006)". The check refuses the rest (`dateStyle`).
 - **Kings always carry their title:** "الملك عبد الله الثاني بن الحسين", "الملك الحسين بن طلال" … in text, quiz
   options and quote credits; quote credits read "جلالة الملك …". The check refuses a king's name without it.
 

@@ -304,6 +304,19 @@ function house(code, L, X) {
     const text = fs.readFileSync(file("lecture", code), "utf8") + (X ? fs.readFileSync(file("extra", code), "utf8") : "");
     for (const w of R.textNever) if (text.includes(w)) bad(at, `never write "${w}" on its own; work it into the sentence (…${text.slice(Math.max(0, text.indexOf(w) - 30), text.indexOf(w) + w.length).replace(/\s+/g, " ")})`);
   }
+  /* dateStyle: every date reads the same way, "9 نوفمبر 2004": a day, the month's name (يناير … ديسمبر, not أيار or
+     تشرين الأول), the year, and no "م" after the year; never "9/11/2004" */
+  if (R.dateStyle) {
+    const text = fs.readFileSync(file("lecture", code), "utf8") + (X ? fs.readFileSync(file("extra", code), "utf8") : "");
+    const A = "\\u0600-\\u06FF";
+    const near = (i, len) => text.slice(Math.max(0, i - 30), i + len + 10).replace(/\s+/g, " ");
+    const checks = [
+      [new RegExp(`(?<![${A}])(كانون الثاني|شباط|آذار|نيسان|أيار|حزيران|تموز|آب|أيلول|تشرين الأول|تشرين الثاني|كانون الأول)(?![${A}])`, "g"), (m) => `write the month as يناير … ديسمبر, not "${m}"`],
+      [/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g, (m) => `write "${m}" as day, month name, year ("9 نوفمبر 2004")`],
+      [new RegExp(`\\d{4}\\s?م(?![${A}])`, "g"), (m) => `no "م" after a year ("${m}")`],
+    ];
+    for (const [re, msg] of checks) for (const m of text.matchAll(re)) bad(at, `${msg(m[0])} (…${near(m.index, m[0].length)}…)`);
+  }
   if (X && Array.isArray(X.rounds) && R.extraRounds) {
     const have = X.rounds.map((r) => r.type).join(", "), want = R.extraRounds.join(", ");
     if (have !== want) bad(at, `the extra quiz rounds should be ${want}; they are ${have}`);
