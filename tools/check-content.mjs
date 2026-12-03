@@ -291,6 +291,19 @@ function house(code, L, X) {
       }
     }
   }
+  /* noSourceLine: every word is the unit's own, so a "src" line under a number ("الوحدة الرابعة") only repeats it */
+  if (R.noSourceLine) {
+    const walk = (v, where) => {
+      if (Array.isArray(v)) v.forEach((x, i) => walk(x, where));
+      else if (v && typeof v === "object") for (const k of Object.keys(v)) { if (k === "src" && typeof v[k] === "string" && v.t !== "video") bad(at, `${where}: no source line ("src": "${v[k]}"); the whole unit is the source`); else walk(v[k], where); }
+    };
+    (L.scenes || []).forEach((s, si) => walk(s.blocks, `section ${si + 1} (${s.nav})`));
+  }
+  /* textNever: words that never stand alone in brackets, such as "(حوالي)": they belong inside the sentence */
+  if (R.textNever) {
+    const text = fs.readFileSync(file("lecture", code), "utf8") + (X ? fs.readFileSync(file("extra", code), "utf8") : "");
+    for (const w of R.textNever) if (text.includes(w)) bad(at, `never write "${w}" on its own; work it into the sentence (…${text.slice(Math.max(0, text.indexOf(w) - 30), text.indexOf(w) + w.length).replace(/\s+/g, " ")})`);
+  }
   if (X && Array.isArray(X.rounds) && R.extraRounds) {
     const have = X.rounds.map((r) => r.type).join(", "), want = R.extraRounds.join(", ");
     if (have !== want) bad(at, `the extra quiz rounds should be ${want}; they are ${have}`);
