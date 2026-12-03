@@ -57,6 +57,9 @@ playground look, AR Hints, the voice) do not apply here.
 - Exam anchors (`anchor`): key definitions as `concept`, facts to fix as `fact`, traps as `warn`.
 - Key numbers open a section as a `statgrid`; quotes are `quote` cards; stories over time are `paperstory`;
   dated measures a `timeline`; levels inside levels `rings`.
+- **No words the booklet doesn't have** (the owner, 2026-12-03): no labels, headers, tags, hint lines or "how to use
+  this" lines that aren't in the original booklet. Designs speak through layout, numbers, photos and motion. In
+  particular, never tell students to scroll or to open the stages: the paper story and the stages do that by themselves.
 - Ordering activities by date use `order` with `seq: true, time: true`, and every item needs its **own exact year**
   from the unit (never "after 2012"). Slideshows of issues or challenges use `steps` with `list: true`.
 - Years in running text are date badges: `<span class='lx-yr'>1989</span>`; percentages and law numbers the same.
