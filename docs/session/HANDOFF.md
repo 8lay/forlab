@@ -137,6 +137,12 @@ was built recently, and how to test it locally.
 
 - **What:** the exam portal (`admin/examportal/`), the browser preview of the exam app (`admin/examportal/client/`) and
   the API (`api/exams.js`). Read `docs/exams/ARCHITECTURE.md` first.
+- **2026-12-04: the download was taken down.** Bitdefender's behaviour monitor called `ForlabExam.exe` 1.0.0 malware
+  (a keyboard hook, clipboard and folder watching, debugger checks, full-screen black windows, unsigned and new) and
+  then blocked the whole forlab.me site for serving it. `exam/ForlabExam.exe` was removed and `forlab.me/exam/` says
+  the app is being updated. **Never host an unsigned exam app on forlab.me again.** Before it comes back: drop the
+  spyware-like behaviour, sign it with the owner's certificate, submit it to Bitdefender and Microsoft as a false
+  positive, and host the download away from the main site.
 - **The Windows app** (`exam-client/`, C# WinForms on .NET Framework 4.8, one `.exe` of about 115 KB, nothing else to
   install). Students download it from `forlab.me/exam/` (`exam/index.html` and `exam/ForlabExam.exe`). It builds here
   too: `dotnet build exam-client/ForlabExam.csproj -c Release` (the .NET 8 SDK). To publish a new version, follow
