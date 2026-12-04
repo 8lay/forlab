@@ -116,8 +116,7 @@
       <h1>Exam portal</h1>
       <a href="/admin/" class="small">Back to the admin page</a>
       <span class="sp"></span>
-      <a id="app-link" class="small" href="/exam/" target="_blank" rel="noopener" hidden>The exam app for Windows</a>
-      <a id="preview-link" class="small" href="client/" target="_blank" rel="noopener" hidden>Open the exam app preview</a>
+      <a id="app-link" class="small" href="/exam/" target="_blank" rel="noopener" hidden>Open the exam app</a>
       <span class="ep-who" id="who"></span>
       <button class="btn small" id="sign-out" type="button" hidden>Sign out</button>
     </div>
@@ -277,7 +276,7 @@
     <section id="tab-results" data-panel="results" hidden>
       <div class="card">
         <h2>Exams taken</h2>
-        <p class="muted small">The newest 200. Preview means the exam was taken in the browser preview, not the Windows app.</p>
+        <p class="muted small">The newest 200. Web means the exam was taken in the exam app on the website (forlab.me/exam), not the Windows app.</p>
         <div class="tbl"><table><thead><tr><th>Student</th><th>Subject and exam</th><th>Started</th><th>Status</th><th>Answered</th><th>Score</th></tr></thead><tbody id="results"></tbody></table></div>
       </div>
     </section>
@@ -312,10 +311,10 @@
           <label>tamper<input type="number" id="set-min-tamper" min="1" max="5" style="width:6rem"></label>
         </div>
         <div class="row" style="margin-top:.5rem">
-          <label class="grow">Exams in the browser preview
+          <label class="grow">Exams on the website (forlab.me/exam)
             <select id="set-web">
+              <option value="everyone">Every student (the website cannot stop screenshots; Print Screen gives a warning)</option>
               <option value="staff">Admin and QA accounts only</option>
-              <option value="everyone">Everyone (for testing; the browser has none of the Windows app's protection)</option>
               <option value="off">Nobody</option>
             </select>
           </label>
@@ -717,7 +716,7 @@
         $("#results").replaceChildren(...r.sessions.map((s) => {
           const [label, kind] = STATUS[s.status] || [s.status, ""];
           return h("tr", null,
-            h("td", null, h("b", null, s.username), s.preview ? h("div", null, h("span", { class: "pill" }, "preview")) : null),
+            h("td", null, h("b", null, s.username), s.preview ? h("div", null, h("span", { class: "pill" }, "web")) : null),
             h("td", null, h("span", { dir: "auto" }, s.subjectName), h("div", { class: "muted small", dir: "auto" }, s.label)),
             h("td", { class: "small" }, when(s.startedAt)),
             h("td", null, h("span", { class: "pill " + kind }, label)),
@@ -842,7 +841,7 @@
         say($("#login-status"), "The exam portal could not load: " + e.message, "bad");
         return;
       }
-      $("#login").hidden = true; $("#tabs").hidden = false; $("#sign-out").hidden = false; $("#preview-link").hidden = false; $("#app-link").hidden = false;
+      $("#login").hidden = true; $("#tabs").hidden = false; $("#sign-out").hidden = false; $("#app-link").hidden = false;
       resetAuthor();
       selectTab(tab);
       loadSecurity();

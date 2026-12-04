@@ -135,7 +135,8 @@ was built recently, and how to test it locally.
 
 ## Exam system (2026-12-04)
 
-- **What:** the exam portal (`admin/examportal/`), the browser preview of the exam app (`admin/examportal/client/`) and
+- **What:** the exam portal (`admin/examportal/`), the exam app on the website (`exam/`, forlab.me/exam; the old preview path
+  `admin/examportal/client/` redirects there) and
   the API (`api/exams.js`). Read `docs/exams/ARCHITECTURE.md` first.
 - **2026-12-04: the download was taken down.** Bitdefender's behaviour monitor called `ForlabExam.exe` 1.0.0 malware
   (a keyboard hook, clipboard and folder watching, debugger checks, full-screen black windows, unsigned and new) and
@@ -143,8 +144,13 @@ was built recently, and how to test it locally.
   the app is being updated. **Never host an unsigned exam app on forlab.me again.** Before it comes back: drop the
   spyware-like behaviour, sign it with the owner's certificate, submit it to Bitdefender and Microsoft as a false
   positive, and host the download away from the main site.
+- **2026-12-04: the exam app moved onto the website.** `forlab.me/exam/` is now the exam app itself, open to every
+  student, drawn like the Windows app (title bar with its own minimise, full-screen and close buttons). It goes full
+  screen when an exam starts. Print Screen sends a `printscreen-key` report that the server answers with a warning
+  (status `warned`, no timeout). Settings: `webClient` is `everyone` by default; an older saved `staff` (from when it
+  was a preview) reads as `everyone` until an admin saves the settings again (`webClientV: 2`).
 - **The Windows app** (`exam-client/`, C# WinForms on .NET Framework 4.8, one `.exe` of about 115 KB, nothing else to
-  install). Students download it from `forlab.me/exam/` (`exam/index.html` and `exam/ForlabExam.exe`). It builds here
+  install). On hold: not on the site until it is signed (above). It builds here
   too: `dotnet build exam-client/ForlabExam.csproj -c Release` (the .NET 8 SDK). To publish a new version, follow
   "Publishing a new version of the app" in ARCHITECTURE: the `.exe` comes from a passing Windows run's artifact, and
   its SHA-256 goes on the download page. Not signed yet (SmartScreen warns the first time): signing needs the owner's

@@ -224,7 +224,10 @@ try {
   const log = await (await fetch(base + "/debug/admin-log")).json();
   ok(["exam-lift", "exam-dismiss", "exam-strikes-reset"].every((a) => log.some((e) => e.action === a)), "every override is in the admin log");
 
-  /* the browser preview: staff only when the setting says so */
+  /* the browser app: open to students by default; staff only when an admin says so */
+  eq(readSettings({ webClient: "staff" }).webClient, "everyone", "a setting saved before the browser app opened (the old default) reads as everyone");
+  eq(readSettings({ webClient: "staff", webClientV: 2 }).webClient, "staff", "a staff-only choice saved since then stands");
+  eq((await req("GET", "/api/exam/me", { token: paid })).status, 200, "a student can use the browser app");
   eq((await req("PUT", "/api/admin/exams/settings", { token: ADMIN, body: { webClient: "staff" } })).status, 200, "settings saved");
   eq((await req("GET", "/api/exam/me", { token: paid })).status, 426, "a student cannot use the browser preview when it is staff-only");
   eq((await req("GET", "/api/exam/me", { token: staff })).status, 200, "a QA account can");

@@ -7,7 +7,7 @@ namespace Forlab.Exam
 {
     /* The look: a Windows 7/10 program on a grey window, flat light-grey buttons that turn blue under the mouse,
        Tahoma for English and Arabic, square corners. The same colours as the browser preview
-       (admin/examportal/client/index.html). */
+       (exam/index.html, the exam app on the website). */
     static class Ui
     {
         public static readonly Color Win = Hex(0xF0F0F0), Btn = Hex(0xE1E1E1), BtnLine = Hex(0xADADAD), Blue = Hex(0x0078D7),

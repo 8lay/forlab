@@ -4,9 +4,12 @@ Two parts, one server:
 
 - **The exam portal**, `forlab.me/admin/examportal/` (`admin/examportal/index.html`): admins set up each subject's
   exams, write and import questions, see results, and run the security centre.
-- **The exam app for Windows** (`exam-client/`), where students sit exams. Students download it from
-  `forlab.me/exam/` (`exam/index.html`, the file is `exam/ForlabExam.exe`). The same screens also run in the browser as
-  a **preview** (`admin/examportal/client/`) for admins and QA; the app copies that layout.
+- **The exam app on the website**, `forlab.me/exam/` (`exam/index.html`), where students sit exams. It looks like the
+  Windows app (its own title bar, window buttons, grey window, Tahoma) and goes full screen when an exam starts. A web
+  page cannot stop screenshots: Print Screen gives a warning (the exam goes on), and copying, printing and the right-click
+  menu are blocked during an exam. The portal's settings can make it staff-only or switch it off.
+- **The exam app for Windows** (`exam-client/`): the same screens, with screenshot protection. **On hold:** not offered
+  for download until it is signed with the owner's certificate (HANDOFF, "Exam system").
 
 The server (`api/exams.js`, mounted by `server.js`) owns everything that matters: the question bank, the answer key,
 which units belong to which exam, drawing each exam, the clock, the marking, and every timeout and ban. The app shows
@@ -18,7 +21,7 @@ one question at a time, sends the chosen option, and reports what it detects. No
 |---|---|---|
 | Server | The existing Express API on Azure, MongoDB Atlas | Accounts, roles, entitlements (CliQ payments), the admin sign-in and the admin log already live there. The exam system reuses them instead of starting a second service. |
 | Exam portal | A static page on forlab.me, like `/admin/` | Same sign-in (`forlab_admin_token`, or an Admin-role account), same look, nothing new to host. |
-| Windows app | C# **WinForms** on **.NET Framework 4.8**, one `.exe` of about 115 KB | .NET Framework 4.8 is part of every Windows 10 and 11, so students install nothing else, and the file stays tiny. It builds with the .NET SDK on Linux or Windows (`dotnet build exam-client/ForlabExam.csproj -c Release`). WinForms draws real Win32 controls with right-to-left layout for Arabic. The owner wants the **Windows 7/10 look of a classic Windows program** (not Vista, not the older "Windows Classic" 3D look): a grey window (`#F0F0F0`), flat light-grey buttons that turn blue under the mouse, white text boxes, square corners, and **Tahoma** for English and Arabic (no modern fonts). WinForms draws exactly these controls with `Application.EnableVisualStyles()` on Windows 10/11; the app sets `Font = Tahoma`. Its icon is `admin/examportal/client/exam-icon.svg` (an exam paper with a tick), turned into `exam-client/app.ico`. The browser preview in `/admin/examportal/client/` shows exactly this look. Calling `SetWindowDisplayAffinity` and the other Win32 checks is direct (P/Invoke). GitHub's Windows machines build and test it (below). Qt would also work but adds a large runtime and a licence question; WPF does not look like Windows 7 without restyling every control. |
+| Windows app | C# **WinForms** on **.NET Framework 4.8**, one `.exe` of about 115 KB | .NET Framework 4.8 is part of every Windows 10 and 11, so students install nothing else, and the file stays tiny. It builds with the .NET SDK on Linux or Windows (`dotnet build exam-client/ForlabExam.csproj -c Release`). WinForms draws real Win32 controls with right-to-left layout for Arabic. The owner wants the **Windows 7/10 look of a classic Windows program** (not Vista, not the older "Windows Classic" 3D look): a grey window (`#F0F0F0`), flat light-grey buttons that turn blue under the mouse, white text boxes, square corners, and **Tahoma** for English and Arabic (no modern fonts). WinForms draws exactly these controls with `Application.EnableVisualStyles()` on Windows 10/11; the app sets `Font = Tahoma`. Its icon is `exam/exam-icon.svg` (an exam paper with a tick), turned into `exam-client/app.ico`. The exam app on the website (`exam/`) shows exactly this look. Calling `SetWindowDisplayAffinity` and the other Win32 checks is direct (P/Invoke). GitHub's Windows machines build and test it (below). Qt would also work but adds a large runtime and a licence question; WPF does not look like Windows 7 without restyling every control. |
 
 ## How the Windows app is checked, when this session cannot run Windows
 
@@ -179,7 +182,7 @@ for any account through the same checks.
 | Changing the clock, killing the app, pulling the network | The server's clock ends and marks the exam. |
 | Two exams at once, or a second device | One open exam per account (409). |
 | Replaying or editing requests | Desktop requests are signed with the exam's key, the body included, within two minutes. |
-| Using the browser preview to dodge the app's protection | The preview is for admin and QA accounts only, unless an admin opens it to everyone for testing. |
+| Using the website to dodge the Windows app's protection | The website is the students' way in while the Windows app is on hold. It cannot block screenshots: Print Screen gives a warning that the server records, copy, print and right-click are blocked, and an admin can make it staff-only or switch it off in the portal's settings. |
 | Screenshots and recorders | Display affinity (`WDA_EXCLUDEFROMCAPTURE`) on every app window, over a black curtain on every screen (proven in CI), plus detection that reports to the server. |
 | A phone camera, a capture card on the HDMI output, a virtual machine | No software can stop a camera. The app can detect some virtual machines and capture devices and report them. Forlab's existing hidden marks and watermark help trace a leaked photo. |
 | Debuggers, patching, injection | The protection is re-checked every 1.5 seconds. Anti-debug and DLL checks were taken out (antivirus programs read them as malware). Not done: the binary's hash checked by the server, certificate pinning. These slow an attacker down; they do not stop a determined one. That is why the server holds every secret and decision. |
@@ -187,10 +190,10 @@ for any account through the same checks.
 
 ## Testing
 
-- `node tools/test-exams.mjs` (part of `npm test`): 377 checks. The draw (evenness, short topics, too few questions,
+- `node tools/test-exams.mjs` (part of `npm test`): 380 checks. The draw (evenness, short topics, too few questions,
   no repeats, the Midterm staying in weeks 1-3), what students can and cannot see, entitlement, the judge and the
   ladders, overrides, signatures and the server's clock.
-- `docs/session/dev/exam-portal-test.cjs`: the portal and the app preview in a real browser (55 checks, screenshots in
+- `docs/session/dev/exam-portal-test.cjs`: the portal and the exam app on the website in a real browser (60 checks, screenshots in
   `docs/session/dev/shots/exam/`). Run the fake API first with the demo:
   `EXAM_DEMO=1 PORT=3999 node docs/session/dev/fake-api.mjs 3999`.
 - The demo (`docs/session/dev/exam-demo.mjs`) builds the question bank from the real lecture quizzes (620 questions,

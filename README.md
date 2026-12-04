@@ -235,10 +235,11 @@ Optional App Service settings:
 `/admin/examportal/` (linked from the admin page header) sets up each subject's exams (Midterm + Final, First + Second +
 Final, or any names), its units and topics, and which units each exam covers (kept on the server; students never see
 it). It also has the question bank (writing, editing, search, CSV/JSON import), results, and the security centre:
-violation reports, timeouts, bans, and one-click overrides. Students sit exams in the exam app; its screens run in the
-browser at `/admin/examportal/client/` as a preview, for admin and QA accounts unless the portal's settings open it to
-everyone. The Windows app is in `exam-client/` (C# WinForms on .NET Framework 4.8); students download it from
-`forlab.me/exam/`. Desktop requests carry `X-Forlab-Client: exam-desktop/<version>` and are signed with the exam's key.
+violation reports, timeouts, bans, and one-click overrides. Students sit exams in the exam app on the website,
+`forlab.me/exam/` (`exam/index.html`), which looks like the Windows app. It is open to every student unless the portal's
+settings make it staff-only or switch it off. The Windows app is in `exam-client/` (C# WinForms on .NET Framework 4.8)
+and is on hold: it is not offered for download until it is signed (see HANDOFF). Desktop requests carry
+`X-Forlab-Client: exam-desktop/<version>` and are signed with the exam's key.
 
 The API is `api/exams.js` (`/api/exam/...` for students, `/api/admin/exams/...` for admins). It uses the same
 `MONGODB_URI` and sign-in as everything else, and needs no new settings. Collections: `exam_subjects`,

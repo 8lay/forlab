@@ -1,4 +1,4 @@
-/* Browser test for the exam portal (admin/examportal/) and the exam app preview (admin/examportal/client/).
+/* Browser test for the exam portal (admin/examportal/) and the exam app on the website (exam/, forlab.me/exam).
    Needs the fake API with the exam demo: EXAM_DEMO=1 node docs/session/dev/fake-api.mjs 3999
    The pages are served from the repository by Playwright itself (http://localhost:8766/..., answered by Playwright from the repository; no server).
    Screenshots go to docs/session/dev/shots/exam/. */
@@ -150,13 +150,15 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
     await pg.screenshot({ path: path.join(SHOTS, "portal-phone.png"), fullPage: false });
   }
 
-  /* ================= the exam app preview ================= */
+  /* ================= the exam app on the website ================= */
   async function signIn(pg, user) {
     await pg.fill("#in-user", user); await pg.fill("input[name=password]", "demo-pass-1"); await pg.click("#login-go");
   }
   {
     const { pg, errors } = await page(browser);
-    await pg.goto(SITE + "/admin/examportal/client/");
+    await pg.goto(SITE + "/exam/");
+    const bar = await pg.evaluate(() => ({ title: document.title, text: document.querySelector(".titlebar").textContent, buttons: document.querySelectorAll(".titlebar button.w").length }));
+    check(bar.title === "Forlab exam" && !/preview/i.test(bar.text) && bar.buttons === 3, "it looks like the app: its own title bar, icon and three window buttons, no 'preview': " + JSON.stringify(bar));
     await pg.screenshot({ path: path.join(SHOTS, "client-1-login.png") });
     await signIn(pg, "demo_none");
     await pg.waitForSelector("#s-subjects.on");
@@ -165,7 +167,7 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
   }
   {
     const { pg, errors } = await page(browser);
-    await pg.goto(SITE + "/admin/examportal/client/");
+    await pg.goto(SITE + "/exam/");
     await signIn(pg, "demo_paid");
     await pg.waitForSelector("#s-subjects.on");
     check((await pg.locator("#subject-list button").count()) === 3, "a registered student sees their three subjects");
@@ -234,6 +236,18 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
     await pg.locator(".tile").nth(2).click(); await pg.waitForTimeout(200);
     await pg.screenshot({ path: path.join(SHOTS, "client-4-exam-arabic.png") });
 
+    /* Print Screen during the exam: only a warning (the owner's rule), and the exam goes on */
+    await pg.keyboard.press("PrintScreen");
+    await pg.waitForSelector("#alert.on");
+    check(/warning only/.test(await pg.textContent("#alert-text")), "Print Screen in an exam shows a warning");
+    await pg.screenshot({ path: path.join(SHOTS, "client-7-print-screen.png") });
+    await pg.click("#alert-ok");
+    check((await pg.locator("#s-exam.on .tile").count()) > 0, "and the exam goes on");
+    const incs = await (await fetch(API + "/debug/exams/incidents")).json();
+    const lastInc = incs.filter((i) => i.username === "demo_paid").pop();
+    check(lastInc && lastInc.status === "warned" && !lastInc.penalty, "the server records a warning, with no timeout: " + (lastInc && lastInc.status));
+    check(await pg.evaluate(() => !document.dispatchEvent(new Event("copy", { cancelable: true }))), "copying is blocked during the exam");
+
     /* a violation during the exam, as the Windows app would report it: the exam stops, a timeout follows */
     const reported = await pg.evaluate(async ({ api }) => {
       /* the page keeps its token in memory; sign in again here to send the report */
@@ -257,7 +271,7 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
   /* the end-of-time path, and narrow windows */
   {
     const { pg, errors } = await page(browser, { width: 1024, height: 640 });
-    await pg.goto(SITE + "/admin/examportal/client/");
+    await pg.goto(SITE + "/exam/");
     await signIn(pg, "demo_one");
     await pg.waitForSelector("#s-subjects.on");
     check((await pg.locator("#subject-list button").count()) === 1, "registered for one subject: one");
