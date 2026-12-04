@@ -54,7 +54,9 @@ jobs:
         run: dotnet build exam-client/ForlabExam.csproj -c Release -nologo
       - name: The app's request bodies and signatures match the server's
         run: node exam-client/tests/sign-check.mjs
-      - name: Start the test server with the demo exams
+      # The test server is started in the same step as the test: on Windows, a process started in one step does not
+      # live on into the next.
+      - name: Start the test server with the demo exams, then drive the exam app like a student
         shell: powershell
         run: |
           $env:EXAM_DEMO = '1'; $env:VOICE_FAKE = '1'; $env:PORT = '3999'
@@ -66,9 +68,7 @@ jobs:
           }
           if (-not $ok) { Get-Content api.log, api.err; throw 'the test server did not start' }
           Start-Sleep -Seconds 3
-      - name: Drive the exam app like a student
-        shell: powershell
-        run: ./.github/exam-client/app-test.ps1
+          ./.github/exam-client/app-test.ps1
       - name: Keep the screenshots, the server's log and the app
         if: always()
         uses: actions/upload-artifact@v4
