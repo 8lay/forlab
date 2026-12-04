@@ -27,8 +27,11 @@ jobs:
         run: ./.github/exam-client/capture-probe.ps1
       - name: Keep the captured pictures
         if: always()
+        # the pictures are for looking at, not part of the test: a full artifact store does not fail the run
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: capture-probe-${{ matrix.os }}
           path: probe-shots/
 
@@ -71,8 +74,10 @@ jobs:
           ./.github/exam-client/app-test.ps1
       - name: Keep the screenshots, the server's log and the app
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: exam-app-${{ matrix.os }}
           path: |
             app-shots/
