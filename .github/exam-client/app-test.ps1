@@ -38,19 +38,36 @@ function Start-App([bool]$unprotected) {
   return [System.Diagnostics.Process]::Start($psi)
 }
 
-function Cond($procId, $prop, $value) {
-  New-Object System.Windows.Automation.AndCondition(
-    (New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $procId)),
-    (New-Object System.Windows.Automation.PropertyCondition($prop, $value)))
+function Windows-Of($procId) {
+  $AE::RootElement.FindAll($TS::Children, (New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty, [int]$procId)))
 }
+$script:lastSearchError = ''
 function Wait-For($procId, $prop, $value, $sec) {
-  $cond = Cond $procId $prop $value
+  $cond = New-Object System.Windows.Automation.PropertyCondition($prop, $value)
   $end = (Get-Date).AddSeconds($sec)
   while ((Get-Date) -lt $end) {
-    try { $e = $AE::RootElement.FindFirst($TS::Descendants, $cond); if ($e -and -not $e.Current.IsOffscreen -and $e.Current.BoundingRectangle.Width -gt 0) { return $e } } catch { }
+    try {
+      foreach ($w in (Windows-Of $procId)) {
+        $e = $w.FindFirst($TS::Subtree, $cond)
+        if ($e -and -not $e.Current.IsOffscreen -and $e.Current.BoundingRectangle.Width -gt 0) { return $e }
+      }
+    } catch { $script:lastSearchError = $_.Exception.Message }
     Start-Sleep -Milliseconds 250
   }
   return $null
+}
+function Dump-Tree($procId) {
+  Write-Host "  last search error: $script:lastSearchError"
+  try {
+    $n = 0
+    foreach ($w in (Windows-Of $procId)) {
+      Write-Host ("  window: '" + $w.Current.Name + "' id='" + $w.Current.AutomationId + "'")
+      foreach ($e in $w.FindAll($TS::Descendants, [System.Windows.Automation.Condition]::TrueCondition)) {
+        if ($n++ -gt 80) { break }
+        Write-Host ("    " + $e.Current.ControlType.ProgrammaticName + " id='" + $e.Current.AutomationId + "' name='" + $e.Current.Name + "' off=" + $e.Current.IsOffscreen)
+      }
+    }
+  } catch { Write-Host "  tree dump failed: $($_.Exception.Message)" }
 }
 function Id($procId, $id, $sec = 15) { Wait-For $procId $AE::AutomationIdProperty $id $sec }
 function Named($procId, $name, $sec = 15) { Wait-For $procId $AE::NameProperty $name $sec }
@@ -84,6 +101,7 @@ function Black-Share($bmp, $rect) {
 function Sign-In($procId, $user) {
   $u = Id $procId 'in-user' 30
   Check ($u -ne $null) "the sign-in screen opens ($user)"
+  if (-not $u) { Dump-Tree $procId; throw "no sign-in box" }
   Type-In $u $user
   Type-In (Id $procId 'in-pass') 'demo-pass-1'
   Tap-On (Id $procId 'login-go') 'Sign in'
