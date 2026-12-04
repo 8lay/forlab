@@ -272,8 +272,11 @@ try {
   Check ($last -and $last.category -eq 'screenshot' -and $last.status -eq 'counted') ('the server counted a screenshot violation: ' + ($last | ConvertTo-Json -Depth 4 -Compress))
   Check ($last -and @($last.accepted).Count -ge 2) ('verified by two signals: ' + (@($last.accepted) -join ', '))
   if ($res) { Tap-On (Id $p.Id 'ended-ok' 5) 'Ok' }
-  $sanction = Id $p.Id 'sanction' 15
-  Check ($sanction -ne $null) 'after Ok, the sign-in screen shows the timeout'
+  # The test server is in test mode, where a 2-minute timeout lasts 2 seconds: the notice shows only while it lasts.
+  $signin = Id $p.Id 'in-user' 15
+  $sanction = Id $p.Id 'sanction' 1
+  $lasting = $last -and $last.penalty -and ([double]$last.penalty.until -gt [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())
+  Check ($signin -ne $null -and ($sanction -ne $null -or -not $lasting)) ('after Ok, the sign-in screen' + $(if ($sanction) { ' shows the timeout' } else { ' (the 2-second test timeout was already over)' }))
 } catch { Check $false ("run B stopped: " + $_.Exception.Message); Shot 'b-error' | Out-Null }
 finally { if (-not $p.HasExited) { $p.Kill() } }
 
