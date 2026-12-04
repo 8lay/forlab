@@ -450,7 +450,11 @@ namespace Forlab.Exam
                 var bw = (W - Ui.D(22)) / 2;
                 timer4.SetBounds(Ui.D(18), bottomY, bw, navH);
                 nav.SetBounds(Ui.D(18) + bw + Ui.D(22), bottomY, bw, navH);
-                var b = Ui.D(130); var bh = Ui.D(30); var gx = Ui.D(10); var gy = Ui.D(8);
+                var bh = Ui.D(30); var gx = Ui.D(10); var gy = Ui.D(8);
+                /* at least 130 px, like the preview, and wide enough for the longest label, if three still fit */
+                var b = Ui.D(130);
+                foreach (var nb in new[] { mark, prev, next, toReport }) b = Math.Max(b, TextRenderer.MeasureText(nb.Text, nb.Font).Width + Ui.D(24));
+                b = Math.Min(b, (bw - Ui.D(20) - gx * 2) / 3);
                 mark.SetBounds(Ui.D(8) + Ui.D(2), Ui.D(8) + Ui.D(2), b, bh);
                 prev.SetBounds(mark.Right + gx, mark.Top, b, bh);
                 next.SetBounds(prev.Right + gx, mark.Top, b, bh);

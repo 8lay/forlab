@@ -68,6 +68,9 @@ public static class WF {
     return Encoding.Unicode.GetString(bytes).TrimEnd('\0');
   }
   public static void SetText(IntPtr h, string text) { SendText(h, 0x000C, IntPtr.Zero, text); }
+  [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "SendMessageW")] static extern IntPtr SendGet(IntPtr h, uint m, IntPtr w, StringBuilder l);
+  // The control's own text (WM_GETTEXT). UI Automation names a label with no text after the label next to it.
+  public static string GetText(IntPtr h) { var sb = new StringBuilder(1024); SendGet(h, 0x000D, (IntPtr)sb.Capacity, sb); return sb.ToString(); }
 }
 "@
 [Input]::SetProcessDPIAware() | Out-Null
@@ -176,7 +179,7 @@ function Sign-In($procId, $user) {
   $m = Text-Of $procId 'login-msg'
   if ($m) { Write-Host "  sign-in message: $m" }
 }
-function Text-Of($procId, $id) { $e = Id $procId $id 5; if ($e) { return $e.Current.Name } else { return '' } }
+function Text-Of($procId, $id) { $e = Id $procId $id 5; if ($e) { return [WF]::GetText([IntPtr]$e.Current.NativeWindowHandle) } else { return '' } }
 
 # ---------------------------------------------------------------- Run A: every screen, screenshots allowed
 $p = Start-App $true
@@ -239,14 +242,9 @@ $p = Start-App $false
 try {
   Start-Sleep -Seconds 3
   Sign-In $p.Id 'demo_one'
-  $first = $null
-  $end = (Get-Date).AddSeconds(20)
-  while (-not $first -and (Get-Date) -lt $end) {
-    $list = Id $p.Id 'subject-list' 1
-    if ($list) { $btns = $list.FindAll($TS::Children, (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button))); if ($btns.Count -gt 0) { $first = $btns[0] } }
-  }
-  Check ($first -ne $null) 'protected run: signed in and a subject is listed'
-  Tap-On $first 'the first subject'
+  $first = Named $p.Id 'English for Computing' 20
+  Check ($first -ne $null) 'protected run: signed in and English for Computing is listed'
+  Tap-On $first 'English for Computing'
   $u1 = Id $p.Id 'unit-1' 15
   Tap-On $u1 'unit 1'
   Tap-On (Id $p.Id 'confirm') 'confirm'
@@ -261,7 +259,8 @@ try {
   [System.Windows.Forms.Clipboard]::Clear()
   [Input]::Tap(0x2C)
   $res = Id $p.Id 'res-note' 25
-  Check ($res -ne $null -and $res.Current.Name -like '*violation*') ('Print Screen stops the exam: ' + $(if ($res) { $res.Current.Name } else { 'no result window' }))
+  $note = if ($res) { [WF]::GetText([IntPtr]$res.Current.NativeWindowHandle) } else { 'no result window' }
+  Check ($res -ne $null -and $note -like '*violation*') ('Print Screen stops the exam: ' + $note)
   $clip = [System.Windows.Forms.Clipboard]::GetImage()
   if ($clip) {
     $clipShare = Black-Share $clip (New-Object System.Windows.Rect(0, 0, $clip.Width, $clip.Height))

@@ -92,7 +92,8 @@ namespace Forlab.Exam
             Ui.Border(g, r, line, w);
             if (Primary && Enabled && !hover && !down && !toggled) Ui.Border(g, Rectangle.Inflate(r, -w, -w), Ui.Blue, 1);
             var rtl = RightToLeft == RightToLeft.Yes;
-            var pad = Ui.D(10);
+            /* 10 px on each side, less on small buttons (unit and question numbers) so their text always fits */
+            var pad = Math.Max(Ui.D(1), Math.Min(Ui.D(10), (r.Width - TextRenderer.MeasureText(g, Text, Font).Width) / 2 - Ui.D(1)));
             var tr = new Rectangle(r.X + pad, r.Y + 1, r.Width - pad * 2, r.Height - 2);
             TextRenderer.DrawText(g, Text, Font, tr, fore, Ui.Flags(rtl, Align, false));
             if (Focused && ShowFocusCues)
