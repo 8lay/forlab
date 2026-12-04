@@ -83,7 +83,7 @@
     .bar { border: 2px solid var(--frame); padding: 8px 10px; display: flex; align-items: center; gap: 14px; min-height: 42px; flex-wrap: wrap; text-align: start; width: 100%; }
     .units { gap: 16px; }
     .units .sq { width: 28px; height: 26px; min-height: 0; padding: 0; display: inline-grid; place-items: center; }
-    .sq[aria-pressed="true"], .bar[aria-pressed="true"], .nav .mark[aria-pressed="true"] { background: var(--sel); border-color: var(--blue); }
+    .sq[aria-pressed="true"], .bar[aria-pressed="true"] { background: var(--sel); border-color: var(--blue); }
     .confirm { align-self: center; width: min(320px, 80%); height: 32px; margin-top: 8px; }
     .flow-err { text-align: center; color: var(--red); min-height: 1.3em; }
 
@@ -117,12 +117,14 @@
     .qbox .q { font-size: 15px; white-space: pre-wrap; user-select: none; }
     .choices { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
     .tile { flex: 1; min-height: 62px; max-height: 110px; background: var(--blue); color: #FFFFFF; border: 0; display: flex; align-items: center; gap: 14px; padding: 10px 22px; text-align: start; font-size: 15px; }
-    .tile:hover:not(:disabled) { background: #1A86DD; border: 0; }
-    .tile:active:not(:disabled) { background: #006CC1; }
+    /* like the campus exam: an answer box does not change colour under the mouse; Mark this question keeps the plain
+       button look (marked questions show in the exam report) */
+    .tile:hover:not(:disabled), .tile:active:not(:disabled) { background: var(--blue); border: 0; }
     .tile:focus-visible { outline-color: #FFFFFF; }
-    .tile .rb { flex: none; width: 18px; height: 18px; border-radius: 50% !important; background: #FFFFFF; border: 1px solid #333333; display: grid; place-items: center; }
-    .tile .rb i { width: 8px; height: 8px; border-radius: 50% !important; background: transparent; }
-    .tile[aria-checked="true"] .rb i { background: #333333; }
+    /* a Windows 10 radio button: a white circle with a thin dark ring, and a dark dot when chosen */
+    .tile .rb { flex: none; width: 16px; height: 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='%23FFFFFF' stroke='%23333333'/%3E%3C/svg%3E") center / 16px 16px no-repeat; border: 0; }
+    .tile .rb i { display: none; }
+    .tile[aria-checked="true"] .rb { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='%23FFFFFF' stroke='%23333333'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23333333'/%3E%3C/svg%3E"); }
     .tile .tx { flex: 1; }
     /* a tile follows its text's direction: the radio button comes first, at the right edge in Arabic, the left in English */
     .tile .tx { text-align: start; }
