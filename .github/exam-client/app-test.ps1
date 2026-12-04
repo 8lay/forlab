@@ -161,7 +161,7 @@ function Black-Share($bmp, $rect) {
   $black = 0; $n = 0
   for ($y = [int]$rect.Y + 4; $y -lt [int]($rect.Y + $rect.Height - 4); $y += 7) {
     for ($x = [int]$rect.X + 4; $x -lt [int]($rect.X + $rect.Width - 4); $x += 7) {
-      if ($x -ge $bmp.Width -or $y -ge $bmp.Height) { continue }
+      if ($x -lt 0 -or $y -lt 0 -or $x -ge $bmp.Width -or $y -ge $bmp.Height) { continue }  # a maximised window reaches past the screen
       $c = $bmp.GetPixel($x, $y); $n++
       if ($c.R -lt 16 -and $c.G -lt 16 -and $c.B -lt 16) { $black++ }
     }
