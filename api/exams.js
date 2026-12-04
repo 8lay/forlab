@@ -111,7 +111,7 @@ export function validateStructure(input, subjectId) {
       if (topics.some((x) => x.id === tid)) return { error: `Two topics in unit ${number} have the same id.` };
       topics.push({ id: tid, title: tt });
     }
-    units.push({ id, number, title: title || `Unit ${number}`, tiers: unitTiers, topics });
+    units.push({ id, number, title, tiers: unitTiers, topics }); /* the title is optional: the unit is always called "Unit <number>" */
   }
   units.sort((a, b2) => a.number - b2.number);
   return { value: { _id: String(subjectId), name, lang, published: b.published === true, tiers, unitExam, units } };
