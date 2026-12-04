@@ -140,8 +140,22 @@
     #lock .lk { text-align: center; max-width: 420px; padding: 20px; }
     #lock .lk b { display: block; font-size: 16px; margin-bottom: 8px; }
 
+    /* after the exam: the exam window closes and a small window shows the result */
+    body.closed { background: #1F4E79; }
+    body.closed .titlebar { visibility: hidden; }
     #s-ended { align-items: center; justify-content: center; }
-    #s-ended .dialog .body { gap: 10px; }
+    .result { width: 300px; background: var(--win); border: 2px solid #000; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4); }
+    .result .rcap { height: 32px; display: flex; justify-content: flex-end; align-items: center; background: #FFFFFF; border-bottom: 2px solid #000; direction: ltr; }
+    .result .rcap button { width: 46px; height: 30px; min-height: 0; padding: 0; border: 0; background: transparent; font-size: 16px; }
+    .result .rcap button:hover:not(:disabled) { background: #E5E5E5; }
+    .result .rcap .x:hover:not(:disabled) { background: #E81123; color: #FFFFFF; }
+    .result .rbody { padding: 22px 26px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .result .rh { font-size: 34px; font-weight: 700; line-height: 1.2; margin-bottom: 18px; }
+    .result .frac { display: flex; flex-direction: column; align-items: stretch; width: 75%; font-size: 40px; font-weight: 700; line-height: 1.15; direction: ltr; }
+    .result .frac .rline { height: 2px; background: #000; margin: 10px 0; }
+    .result .rnote { font-size: 13px; margin-top: 10px; min-height: 0; }
+    .result .rnote:empty { display: none; }
+    .result #ended-ok { margin-top: 16px; min-width: 120px; height: 36px; font-size: 18px; font-weight: 700; border: 2px solid #000; box-shadow: none; }
     @media (max-width: 760px) {
       .exam, .report { flex-direction: column !important; }
       .bottom { flex-direction: column; }
@@ -219,10 +233,14 @@
 
   <!-- after the exam -->
   <section class="screen" id="s-ended">
-    <div class="dialog">
-      <div class="cap"><img src="exam-icon.svg" alt="">Exam ended</div>
-      <div class="body" id="ended-body"></div>
-      <div class="btns"><button type="button" class="default" id="ended-ok">OK</button></div>
+    <div class="result" role="dialog" aria-labelledby="res-h">
+      <div class="rcap"><button type="button" tabindex="-1" aria-label="Minimise">&#x2013;</button><button type="button" class="x" id="ended-x" aria-label="Close">&#x2715;</button></div>
+      <div class="rbody" dir="rtl" id="ended-body">
+        <div class="rh" id="res-h">نتيجتك هي:</div>
+        <div class="frac" id="res-frac"><span id="res-score"></span><span class="rline"></span><span id="res-total"></span></div>
+        <div class="rnote" id="res-note" dir="ltr"></div>
+        <button type="button" class="default" id="ended-ok">Ok</button>
+      </div>
     </div>
   </section>
 
@@ -409,16 +427,24 @@
     /* ---------------------------------------------------- the end, errors, the clock */
     function ended(s) {
       session = null; current = null;
-      const body = $("#ended-body");
-      const why = s.status === "expired" ? "The time ran out. Your answers were submitted." : s.status === "stopped" ? "The exam was stopped because of a violation." : "Your answers were submitted.";
-      body.replaceChildren(h("div", null, why), s.result ? h("div", null, h("b", null, `Score: ${s.result.score} / ${s.result.total}`), ` (${s.result.percent}%)`) : null);
+      /* the exam window closes; a small window shows "your result is: score over total" */
+      const why = s.status === "expired" ? "The time ran out. Your answers were submitted." : s.status === "stopped" ? "The exam was stopped because of a violation." : "";
+      $("#res-frac").hidden = !s.result;
+      $("#res-score").textContent = s.result ? String(s.result.score) : "";
+      $("#res-total").textContent = s.result ? String(s.result.total) : "";
+      $("#res-note").textContent = s.result ? why : (why || "Your answers were submitted.");
+      document.body.classList.add("closed");
       show("s-ended");
+      $("#ended-ok").focus();
     }
-    $("#ended-ok").addEventListener("click", async () => {
+    async function afterResult() {
+      document.body.classList.remove("closed");
       try { me = await api("GET", "/api/exam/me"); } catch (e) { return signOut(); }
       if (me.standing && (me.standing.ban || me.standing.timeout)) return signOut(me.standing);
       renderSubjects(); show("s-subjects");
-    });
+    }
+    $("#ended-ok").addEventListener("click", afterResult);
+    $("#ended-x").addEventListener("click", afterResult);
     function signOut(standing) {
       token = null; me = null; session = null; subject = null;
       show("s-login"); showSanction(standing || null);

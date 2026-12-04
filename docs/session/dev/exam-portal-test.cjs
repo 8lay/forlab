@@ -210,8 +210,12 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
     check(!(await pg.locator("#ask-end.on").count()), "No keeps the exam open");
     await pg.click("#end-exam"); await pg.click("#end-yes");
     await pg.waitForSelector("#s-ended.on");
-    check(/Score: \d+ \/ 30/.test(await pg.textContent("#ended-body")), "Yes ends the exam, marked by the server: " + (await pg.textContent("#ended-body")));
+    const res = await pg.evaluate(() => ({ h: document.querySelector("#res-h").textContent, score: document.querySelector("#res-score").textContent, total: document.querySelector("#res-total").textContent, closed: document.body.classList.contains("closed") && getComputedStyle(document.querySelector(".titlebar")).visibility === "hidden" }));
+    check(res.h === "نتيجتك هي:" && /^\d+(\.\d+)?$/.test(res.score) && res.total === "30" && res.closed, "Yes closes the exam window and shows the result window: " + JSON.stringify(res));
+    await pg.screenshot({ path: path.join(SHOTS, "client-6-result.png") });
     await pg.click("#ended-ok");
+    await pg.waitForSelector("#s-subjects.on");
+    check(!(await pg.evaluate(() => document.body.classList.contains("closed"))) && (await pg.locator("#subject-list button").count()) > 0, "Ok goes back to the main window, still signed in, to choose a subject");
     await pg.waitForSelector("#s-subjects.on");
 
     /* the Arabic subject: right to left */
