@@ -85,6 +85,12 @@ const withIds = (b) => b.questions.map((q, i) => ({ ...q, _id: `${b.subject._id}
   ok(validateStructure({ name: "x", units: [{ number: 1, tiers: ["ghost"], topics: [] }] }, "abc").error, "a unit cannot be tagged with an exam that does not exist");
   ok(validateStructure({ name: "x", tiers: [{ label: "A" }, { label: "a" }] }, "abc").error, "two exams with the same name are refused");
   ok(validateQuestion({ unitId: "u1", topicId: efc.subject.units[0].topics[0].id, text: "Q?", choices: ["a", "a"], correct: 0 }, efc.subject).error, "repeated choices are refused");
+  {
+    const t = efc.subject.units[0].topics[0].id, q = (choices) => validateQuestion({ unitId: "u1", topicId: t, text: "Q?", choices, correct: 0 }, efc.subject).error;
+    eq(q(["a", "b", "a"]), 'The choice "a" appears twice. Each choice must be different.', "a choice used twice says twice");
+    eq(q(["Network admin", "Network admin", "Network admin", "Network admin"]), 'The choice "Network admin" appears 4 times. Each choice must be different.', "a choice used four times says 4 times");
+    eq(q(["x", "y", " y ", "y"]), 'The choice "y" appears 3 times. Each choice must be different.', "spaces around a choice do not hide a repeat");
+  }
   eq(validateQuestion({ unitId: "u1", topicId: efc.subject.units[0].topics[0].id, text: "ما هو؟", choices: ["أ", "ب"], correct: 1 }, efc.subject).value.dir, "rtl", "Arabic questions are right to left");
   const csvBad = importRows({ format: "csv", text: "unit,topic,question,choice1,choice2,correct\n1,nope,Q?,a,b,1\n" }, efc.subject);
   ok(csvBad.errors && /no topic/.test(csvBad.errors[0]), "an import names the row that is wrong");

@@ -147,7 +147,10 @@ export function validateQuestion(input, subject) {
   for (const c of choicesIn) {
     const ct = clean(typeof c === "string" ? c : c && c.text, 500);
     if (!ct) return { error: "Every choice needs text." };
-    if (choices.some((x) => x.text === ct)) return { error: `The choice "${ct}" appears twice.` };
+    if (choices.some((x) => x.text === ct)) {
+      const times = choicesIn.filter((o) => clean(typeof o === "string" ? o : o && o.text, 500) === ct).length;
+      return { error: `The choice "${ct}" appears ${times === 2 ? "twice" : times + " times"}. Each choice must be different.` };
+    }
     const cid = c && typeof c === "object" && ID_RE.test(String(c.id || "")) ? String(c.id) : newId(4);
     choices.push({ id: cid, text: ct });
   }
