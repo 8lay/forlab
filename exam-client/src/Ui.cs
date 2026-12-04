@@ -287,6 +287,7 @@ namespace Forlab.Exam
             MinimizeBox = true;
             ShowInTaskbar = true;
             StartPosition = FormStartPosition.CenterScreen;
+            TopMost = true;  /* in front even after Windows' own screenshot tool, so the student sees the result */
             AutoScaleMode = AutoScaleMode.None;
             Name = "result";
 

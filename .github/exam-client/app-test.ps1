@@ -13,6 +13,10 @@ public static class Input {
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extra);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr h, uint flags);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  // Brings the window that holds this control to the front, so a click lands on it.
+  public static void Front(IntPtr control) { if (control != IntPtr.Zero) { keybd_event(0x12, 0, 0, UIntPtr.Zero); keybd_event(0x12, 0, 2, UIntPtr.Zero); SetForegroundWindow(GetAncestor(control, 2)); System.Threading.Thread.Sleep(150); } }
   public static void Tap(byte vk) { keybd_event(vk, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(60); keybd_event(vk, 0, 2, UIntPtr.Zero); }
   public static void Click(int x, int y) { SetCursorPos(x, y); System.Threading.Thread.Sleep(80); mouse_event(2, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(60); mouse_event(4, 0, 0, 0, UIntPtr.Zero); }
 }
@@ -143,6 +147,7 @@ function Id($procId, $id, $sec = 15) {
 function Named($procId, $name, $sec = 15) { Wait-For $procId $AE::NameProperty $name $sec }
 function Tap-On($el, $what) {
   if (-not $el) { Check $false "found $what"; throw "missing: $what" }
+  [Input]::Front([IntPtr]$el.Current.NativeWindowHandle)
   $r = $el.Current.BoundingRectangle
   [Input]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2))
   Start-Sleep -Milliseconds 700
@@ -280,6 +285,7 @@ try {
   Shot 'b3-after-ok' | Out-Null
   # The test server is in test mode, where a 2-minute timeout lasts 2 seconds: the notice shows only while it lasts.
   $signin = Id $p.Id 'in-user' 15
+  if (-not $signin) { try { foreach ($kv in [WF]::All([int]$p.Id)) { $e = $AE::FromHandle($kv.Key); Write-Host ("  control '" + $kv.Value + "' off=" + $e.Current.IsOffscreen + " rect=" + $e.Current.BoundingRectangle) } } catch { Write-Host "  list failed: $($_.Exception.Message)" } }
   $sanction = Id $p.Id 'sanction' 1
   $lasting = $last -and $last.penalty -and ([double]$last.penalty.until -gt [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())
   Check ($signin -ne $null -and ($sanction -ne $null -or -not $lasting)) ('after Ok, the sign-in screen' + $(if ($sanction) { ' shows the timeout' } else { ' (the 2-second test timeout was already over)' }))
