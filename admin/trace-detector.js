@@ -3,6 +3,11 @@
    inter-word spacing, calibrates against local IBM Plex Sans glyph sidebearings, matches visible
    paragraphs against the lecture watermark index, and ranks accounts by exact U+2004 mark parity.
 
+   Right-to-left subjects (Arabic, e.g. National Culture 3400100) pass { rtl: true }: words are read right to
+   left, paragraph lines line up on their right edge, and word widths and gaps are measured by drawing the words
+   in IBM Plex Sans Arabic, the font the lecture pages serve for Arabic letters (spaces and digits stay in
+   IBM Plex Sans, as on the page).
+
    Matches 02-marks.js verbatim:
      gapIndex(seed, code, idx, count) = fnv(seed + "|" + code + "|" + idx) % count
 */
@@ -48,6 +53,116 @@
     const s = arr.slice().sort((a, b) => a - b);
     const m = s.length >> 1;
     return s.length & 1 ? s[m] : (s[m - 1] + s[m]) * 0.5;
+  }
+
+  /* The Arabic face the lecture pages draw Arabic letters with (theme.js -> ar-hints.js), loaded under a name of
+     its own so a copy of Thmanyah Sans installed on the admin's computer can't take its place. */
+  const AR_FAMILY = "Forlab Trace Arabic";
+  const AR_URL = "/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2";
+  const AR_RANGE = "U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF";
+  let arFontJob = null;
+  function prepareFonts(opts) {
+    const jobs = [];
+    if (typeof document === "undefined" || !document.fonts) return Promise.resolve();
+    if (opts && opts.rtl) {
+      if (!arFontJob) {
+        arFontJob = (async () => {
+          if (typeof FontFace === "function") {
+            const face = new FontFace(AR_FAMILY, `url("${AR_URL}") format("woff2")`, { weight: "400", style: "normal", unicodeRange: AR_RANGE });
+            document.fonts.add(face);
+            await face.load();
+          }
+        })().catch(() => {});
+      }
+      jobs.push(arFontJob);
+    }
+    jobs.push(document.fonts.load('400 64px "IBM Plex Sans"', "ab").catch(() => {}));
+    return Promise.all(jobs);
+  }
+
+  /* Right-to-left calibrator: every width is the ink of the words drawn whole, because joined Arabic letters
+     change shape and a letter's own side bearings say little about the word. */
+  function createRtlCalibrator() {
+    const SIZE = 64;
+    const FONT = `400 ${SIZE}px "${AR_FAMILY}", "IBM Plex Sans", system-ui, sans-serif`;
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const PAD = SIZE;
+    const H = SIZE * 2;
+
+    function measure(str) {
+      ctx.font = FONT;
+      ctx.direction = "rtl";
+      return ctx.measureText(str).width;
+    }
+    /* ink box of one string: [left, right, top, bottom] in px, or null */
+    function ink(str) {
+      const w = Math.ceil(measure(str) + PAD * 2);
+      if (canvas.width !== w) canvas.width = w;
+      if (canvas.height !== H) canvas.height = H;
+      ctx.clearRect(0, 0, w, H);
+      ctx.font = FONT;
+      ctx.direction = "rtl";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#000";
+      ctx.fillText(str, w - PAD, Math.round(SIZE * 1.3));
+      const data = ctx.getImageData(0, 0, w, H).data;
+      const hit = (x) => { for (let y = 0; y < H; y++) if (data[(y * w + x) * 4 + 3] > 64) return true; return false; };
+      let l = 0, r = w - 1;
+      while (l < w && !hit(l)) l++;
+      if (l >= w) return null;
+      while (r > l && !hit(r)) r--;
+      let t = 0, b = H - 1;
+      const rowHit = (y) => { for (let x = l; x <= r; x++) if (data[(y * w + x) * 4 + 3] > 64) return true; return false; };
+      while (t < H && !rowHit(t)) t++;
+      while (b > t && !rowHit(b)) b--;
+      return [l, r + 1, t, b + 1];
+    }
+
+    const spaceAdv = measure(" ") / SIZE;
+    const wideAdv = measure(WIDE) / SIZE;
+    const deltaEm = Math.max(0.05, wideAdv - spaceAdv);
+
+    /* Arabic has no x-height. A first guess at the text size is the height of the line's ink (bandEm, in em);
+       the line's own word gaps then refine it (gapEm: the usual gap between two words, in em). */
+    const sampleText = "\u0627\u0644\u0623\u0645\u0646 \u0627\u0644\u0648\u0637\u0646\u064a \u0627\u0644\u0623\u0631\u062f\u0646\u064a \u0641\u064a \u0627\u0644\u062f\u0648\u0644\u0629 \u0648\u0627\u0644\u0645\u062c\u062a\u0645\u0639";
+    const sampleBox = ink(sampleText);
+    const bandEm = sampleBox ? (sampleBox[3] - sampleBox[2]) / SIZE : 1.25;
+
+    const wordCache = new Map();
+    function wordOpticalWidth(word) {
+      if (!word) return 0;
+      let w = wordCache.get(word);
+      if (w != null) return w;
+      const box = ink(word);
+      w = box ? Math.max(0.12, (box[1] - box[0]) / SIZE) : 0.12;
+      wordCache.set(word, w);
+      return w;
+    }
+    const gapCache = new Map();
+    function inkGap(a, b, sep) {
+      const key = a + "\u0000" + sep + "\u0000" + b;
+      let g = gapCache.get(key);
+      if (g != null) return g;
+      const box = ink(a + sep + b);
+      g = box ? (box[1] - box[0]) / SIZE - wordOpticalWidth(a) - wordOpticalWidth(b) : spaceAdv;
+      gapCache.set(key, g);
+      return g;
+    }
+    const sampleWords = sampleText.split(" ");
+    const sampleGaps = [];
+    for (let i = 0; i < sampleWords.length - 1; i++) sampleGaps.push(inkGap(sampleWords[i], sampleWords[i + 1], " "));
+    const gapEm = Math.max(0.18, median(sampleGaps));
+    function expectedGapEm(leftWord, rightWord) {
+      if (!leftWord || !rightWord) return { normal: Math.max(0.12, spaceAdv), wide: Math.max(0.18, wideAdv), delta: deltaEm };
+      return {
+        normal: Math.max(0.12, inkGap(leftWord, rightWord, " ")),
+        wide: Math.max(0.18, inkGap(leftWord, rightWord, WIDE)),
+        delta: deltaEm
+      };
+    }
+    return { rtl: true, spaceAdv, wideAdv, deltaEm, deltaCap: deltaEm, bandEm, gapEm, wordOpticalWidth, expectedGapEm };
   }
 
   /* ---- 2. Local IBM Plex Sans optical sidebearing & word-width calibrator ---- */
@@ -126,7 +241,7 @@
       };
     }
 
-    return { spaceAdv, wideAdv, deltaEm, charMetrics, wordOpticalWidth, expectedGapEm };
+    return { rtl: false, spaceAdv, wideAdv, deltaEm, deltaCap: 0.078, charMetrics, wordOpticalWidth, expectedGapEm };
   }
 
   /* ---- 3. Pixel-level screenshot line, character & word gap analyzer ---- */
@@ -184,6 +299,20 @@
         ink[off + x] = Math.abs(lum[off + x] - tileBg[ty * cols + tx]);
       }
     }
+    /* No letter is taller than a line, so ink that runs straight down further than any line is a panel's edge or
+       border: clear it, or every row beside it looks like text and the lines inside the panel merge into one. */
+    const maxRun = 90;
+    for (let x = 0; x < width; x++) {
+      let start = -1;
+      for (let y = 0; y <= height; y++) {
+        const on = y < height && ink[y * width + x] > 32;
+        if (on && start === -1) start = y;
+        else if (!on && start !== -1) {
+          if (y - start > maxRun) for (let k = start; k < y; k++) ink[k * width + x] = 0;
+          start = -1;
+        }
+      }
+    }
     return { ink, lum, width, height };
   }
 
@@ -226,7 +355,8 @@
   }
 
   /* Extract subpixel glyph segments, character gaps, and words from a single text line band */
-  function analyzeLineBand(ink, width, px0, px1, y0, y1) {
+  function analyzeLineBand(ink, width, px0, px1, y0, y1, cfg) {
+    const rtl = !!(cfg && cfg.rtl);
     const bandW = px1 - px0;
     const bandH = y1 - y0;
     const colMax = new Float32Array(bandW);
@@ -255,8 +385,8 @@
         if (i > xhBot) xhBot = i;
       }
     }
-    const xHeight = Math.max(4, xhBot - xhTop + 1);
-    const fontSizeEst = xHeight / 0.52;
+    const xHeight = Math.max(rtl ? 2 : 4, xhBot - xhTop + 1);
+    const fontSizeEst = rtl ? bandH / Math.max(0.8, cfg.bandEm || 1.25) : xHeight / 0.52;
 
     /* Compute adaptive glyph edge threshold (36% of 90th-percentile peak ink on this line) */
     const activeVals = [];
@@ -310,6 +440,11 @@
         charGaps.push(Math.max(0, seg[i + 1].l - seg[i].r));
       }
 
+      if (rtl) {
+        const w = rtlWords(seg, charGaps, fontSizeEst, cfg.gapEm);
+        if (w) outLines.push(w);
+        continue;
+      }
       /* Separate intra-word character kerning from inter-word spaces using 1D valley detection */
       const loBound = fontSizeEst * 0.135;
       const hiBound = fontSizeEst * 0.255;
@@ -357,10 +492,50 @@
       }
     }
     return outLines;
+
+    /* Arabic line segment -> words, read right to left. Letters that never join the next one (ا د ذ ر ز و) leave
+       small gaps inside words, so the word-gap threshold comes from the line's own gaps: the biggest jump between
+       sorted gaps, then again once the text size is known from the word gaps. */
+    function rtlWords(seg, charGaps, fs0, gapEm) {
+      function cut(fs) {
+        let t = fs * 0.165, bestJump = fs * 0.07;
+        const sorted = charGaps.filter((g) => g >= fs * 0.02 && g <= fs * 0.6).sort((a, b) => a - b);
+        for (let i = 0; i < sorted.length - 1; i++) {
+          const mid = (sorted[i] + sorted[i + 1]) * 0.5, jump = sorted[i + 1] - sorted[i];
+          if (mid >= fs * 0.11 && mid <= fs * 0.24 && jump > bestJump) { bestJump = jump; t = mid; }
+        }
+        return t;
+      }
+      let fs = fs0, t = cut(fs);
+      const inter = charGaps.filter((g) => g >= t && g <= fs * 0.6);
+      if (inter.length >= 3) { fs = median(inter) / gapEm; t = cut(fs); }
+      const vis = [];
+      let wStart = seg[0].l, wEnd = seg[0].r, wGlyphs = 1;
+      for (let i = 0; i < charGaps.length; i++) {
+        if (charGaps[i] >= t) {
+          vis.push({ l: wStart, r: wEnd, w: wEnd - wStart, glyphs: wGlyphs, gap: charGaps[i] });
+          wStart = seg[i + 1].l; wEnd = seg[i + 1].r; wGlyphs = 1;
+        } else { wEnd = seg[i + 1].r; wGlyphs++; }
+      }
+      vis.push({ l: wStart, r: wEnd, w: wEnd - wStart, glyphs: wGlyphs, gap: null });
+      if (vis.length < 2) return null;
+      /* the gap after a word (in reading order) is the one on its left */
+      const words = [];
+      for (let k = vis.length - 1; k >= 0; k--) {
+        const v = vis[k];
+        words.push({ l: v.l, r: v.r, w: v.w, glyphs: v.glyphs, gapAfter: k > 0 ? vis[k - 1].gap : null });
+      }
+      const inlineGaps = words.slice(0, -1).map((w) => w.gapAfter);
+      return {
+        y0, y1, h: bandH, x0: vis[0].l, x1: vis[vis.length - 1].r,
+        xHeight, fontSizeEst: fs, spaceThresh: t, medianGap: median(inlineGaps), charGaps, words
+      };
+    }
   }
 
   /* Extract all text lines and group them into visual paragraph blocks */
-  function extractVisualBlocks(canvas, cropRect) {
+  function extractVisualBlocks(canvas, cropRect, cfg) {
+    const rtl = !!(cfg && cfg.rtl);
     const sx = cropRect ? Math.max(0, Math.floor(cropRect.x)) : 0;
     const sy = cropRect ? Math.max(0, Math.floor(cropRect.y)) : 0;
     const sw = cropRect ? Math.min(canvas.width - sx, Math.floor(cropRect.w)) : canvas.width;
@@ -394,7 +569,7 @@
           const bEnd = y;
           const bh = bEnd - bStart;
           if (bh >= 7 && bh <= 84) {
-            const found = analyzeLineBand(ink, sw, px0, px1, bStart, bEnd);
+            const found = analyzeLineBand(ink, sw, px0, px1, bStart, bEnd, cfg);
             if (found) {
               for (const ln of found) {
                 ln.y0 += sy; ln.y1 += sy; ln.x0 += sx; ln.x1 += sx;
@@ -418,11 +593,13 @@
         const vGap = ln.y0 - prev.y1;
         const avgFont = (prev.fontSizeEst + ln.fontSizeEst) * 0.5;
         const sizeRatio = Math.max(prev.fontSizeEst, ln.fontSizeEst) / Math.max(1, Math.min(prev.fontSizeEst, ln.fontSizeEst));
-        const leftDiff = Math.abs(ln.x0 - prev.x0);
+        /* lines of a paragraph start on the same edge: the left one, or the right one in Arabic */
+        const lnStart = rtl ? -ln.x1 : ln.x0, prevStart = rtl ? -prev.x1 : prev.x0;
+        const leftDiff = Math.abs(lnStart - prevStart);
         const horizOverlap = Math.min(prev.x1, ln.x1) - Math.max(prev.x0, ln.x0);
-        /* Same paragraph: consecutive line below, compatible font size, left-aligned (allowing bullet indent on line 0) */
+        /* Same paragraph: consecutive line below, compatible font size, aligned at the start (allowing bullet indent on line 0) */
         if (vGap >= -2 && vGap <= avgFont * 1.15 && sizeRatio <= 1.24 && horizOverlap > avgFont * 2 &&
-            (leftDiff <= avgFont * 1.6 || (blk.lines.length === 1 && ln.x0 >= prev.x0 - avgFont * 0.5 && ln.x0 <= prev.x0 + avgFont * 2.4))) {
+            (leftDiff <= avgFont * 1.6 || (blk.lines.length === 1 && lnStart >= prevStart - avgFont * 0.5 && lnStart <= prevStart + avgFont * 2.4))) {
           bestBlock = blk;
           break;
         }
@@ -637,7 +814,7 @@
       const exp = calibrator.expectedGapEm(target.words[gIdx], target.words[gIdx + 1]);
       const expectedNormPx = exp.normal * scale;
       /* Calibrated Skia/browser U+2004 widening (~0.072em in IBM Plex Sans) */
-      const expectedDeltaPx = Math.max(0.85, Math.min(exp.delta, 0.078) * scale);
+      const expectedDeltaPx = Math.max(0.85, Math.min(exp.delta, calibrator.deltaCap) * scale);
       const measuredPx = wA.gapAfter;
       const rawExcessPx = measuredPx - expectedNormPx;
       rawGaps.push({
@@ -648,9 +825,9 @@
         expectedNormPx,
         expectedDeltaPx,
         rawExcessPx,
-        x: wA.r,
+        x: Math.min(wA.r, wB.r),
         y: Math.min(wA.y0, wB.y0),
-        w: Math.max(2, wB.l - wA.r),
+        w: Math.max(2, Math.max(wA.l, wB.l) - Math.min(wA.r, wB.r)),
         h: Math.max(wA.y1, wB.y1) - Math.min(wA.y0, wB.y0)
       });
     }
@@ -659,20 +836,25 @@
 
     /* Remove line-specific rendering/threshold offset using median excess of normal gaps */
     const bias = median(rawGaps.map((g) => g.rawExcessPx));
-    const gapsByIdx = {};
-    let topGap = null;
     for (const g of rawGaps) {
       g.excessPx = g.rawExcessPx - bias;
       g.score = g.excessPx / g.expectedDeltaPx;
       g.ratio = (g.expectedNormPx + g.excessPx) / Math.max(1, g.expectedNormPx);
-      gapsByIdx[g.gIdx] = g;
-      if (!topGap || g.score > topGap.score) topGap = g;
     }
-
-    /* Reject paragraphs with non-prose outlier spike (> 2.8x delta = likely a UI widget, not a U+2004 space) */
-    if (topGap && topGap.score > 2.8) return null;
-
-    const ranked = rawGaps.slice().sort((a, b) => b.score - a.score);
+    /* A gap more than twice as wide as a wide space is not one: a pill, a highlight or a note icon sits there.
+       Leave it out, so it counts for no account. */
+    const kept = rawGaps.filter((g) => g.score <= 2.0);
+    if (kept.length < 3) return null;
+    const ranked = kept.slice().sort((a, b) => b.score - a.score);
+    /* Ordinary spaces must measure alike. When they scatter (italic text, a word that wrapped differently), the
+       widest one says nothing about the mark, so the paragraph is left out. */
+    const rest = ranked.slice(1).map((g) => g.score);
+    const mean = rest.reduce((a, b) => a + b, 0) / rest.length;
+    const spread = Math.sqrt(rest.reduce((a, b) => a + (b - mean) * (b - mean), 0) / rest.length);
+    if (spread > 0.45) return null;
+    const gapsByIdx = {};
+    for (const g of kept) gapsByIdx[g.gIdx] = g;
+    const topGap = ranked[0];
     ranked.forEach((g, idx) => { g.rank = idx + 1; });
     const runnerUp = ranked[1] ? ranked[1].score : 0;
     const separation = topGap ? topGap.score - runnerUp : 0;
@@ -798,16 +980,18 @@
   }
 
   /* ---- 7. End-to-End Orchestrator ---- */
-  let sharedCalibrator = null;
-  function getCalibrator() {
-    if (!sharedCalibrator) sharedCalibrator = createCalibrator();
-    return sharedCalibrator;
+  const calibrators = {};
+  function getCalibrator(rtl) {
+    const key = rtl ? "rtl" : "ltr";
+    if (!calibrators[key]) calibrators[key] = rtl ? createRtlCalibrator() : createCalibrator();
+    return calibrators[key];
   }
 
   function analyzeImage(canvas, options) {
     const opts = options || {};
-    const calibrator = getCalibrator();
-    const { lines, blocks } = extractVisualBlocks(canvas, opts.cropRect || null);
+    const calibrator = getCalibrator(!!opts.rtl);
+    const cfg = { rtl: !!opts.rtl, bandEm: calibrator.bandEm, gapEm: calibrator.gapEm };
+    const { lines, blocks } = extractVisualBlocks(canvas, opts.cropRect || null, cfg);
     const targets = prepareTargets(opts.traceSubjects, calibrator, opts.subjectId || "1904102", opts.lectureCode || "");
 
     const rawMatches = [];
@@ -873,7 +1057,7 @@
         const ratio = wA.gapAfter / med;
         if (ratio >= 1.18 && ratio <= 2.15) {
           rawAnomalies.push({
-            x: wA.r, y: ln.y0, w: Math.max(2, wB.l - wA.r), h: ln.h,
+            x: Math.min(wA.r, wB.r), y: ln.y0, w: Math.max(2, Math.max(wA.l, wB.l) - Math.min(wA.r, wB.r)), h: ln.h,
             measuredPx: wA.gapAfter, medianPx: med, ratio
           });
         }
@@ -888,7 +1072,7 @@
       paragraphs,
       rawAnomalies,
       ranking,
-      calibrator: { spaceAdv: calibrator.spaceAdv, wideAdv: calibrator.wideAdv, deltaEm: calibrator.deltaEm }
+      calibrator: { rtl: calibrator.rtl, spaceAdv: calibrator.spaceAdv, wideAdv: calibrator.wideAdv, deltaEm: calibrator.deltaEm }
     };
   }
 
@@ -897,6 +1081,7 @@
     gapIndex,
     splitTargetWords,
     extractVisualBlocks,
+    prepareFonts,
     analyzeImage,
     scoreAccounts
   };

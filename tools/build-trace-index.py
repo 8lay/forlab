@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Generate content/1904102/trace-index.json directly from the live lecture.js DOM.
+"""Generate content/<subject>/trace-index.json directly from the live lecture pages' DOM.
+
+    python3 tools/build-trace-index.py                 every subject in content/ that has lectures
+    python3 tools/build-trace-index.py 3400100         one subject (1904102, 3400100, discrete-math …)
+
 
 Ensures 100% parity with 02-marks.js markTargets() indices (i), section numbers (s),
 inter-word gap counts (c), and exact target text (t) across every lecture.
@@ -13,11 +17,29 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONTENT_DIR = os.path.join(ROOT, "content", "1904102")
 SITE_DIR = os.path.abspath(os.path.join(ROOT, os.environ.get("FORLAB_SITE", "../forlab-interactive")))
 
 
+def subjects():
+    """the subjects to index: those named on the command line, or every one in content/ with lectures"""
+    import sys
+    named = sys.argv[1:]
+    if named:
+        return named
+    out = []
+    for d in sorted(os.listdir(os.path.join(ROOT, "content"))):
+        if glob.glob(os.path.join(ROOT, "content", d, "lecture-*.js")):
+            out.append(d)
+    return out
+
+
 def main():
+    for subject in subjects():
+        build(subject)
+
+
+def build(subject):
+    CONTENT_DIR = os.path.join(ROOT, "content", subject)
     files = sorted(glob.glob(os.path.join(CONTENT_DIR, "lecture-*.js")))
     sources = {}
     for f in files:
@@ -33,7 +55,8 @@ def main():
 
         def do_GET(self):
             if self.path.startswith("/__src/"):
-                code = self.path[len("/__src/"):].split("?")[0]
+                # English for Computing and Discrete Mathematics ask for /__src/<code>; other subjects for /__src/<subject>/<code>
+                code = self.path[len("/__src/"):].split("?")[0].split("/")[-1]
                 if code in sources:
                     body = sources[code].encode("utf-8")
                     self.send_response(200)
@@ -66,7 +89,7 @@ def main():
                     page = ctx.new_page()
                     page.add_init_script("window.FORLAB_GATE = false; window.FORLAB_LECTURES_FROM = '/__src/';")
                     page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(f"http://127.0.0.1:{port}/") else route.abort())
-                    page.goto(f"http://127.0.0.1:{port}/subjects/1904102/{slug}/", wait_until="domcontentloaded")
+                    page.goto(f"http://127.0.0.1:{port}/subjects/{subject}/{slug}/", wait_until="domcontentloaded")
                     page.wait_for_selector(".scene", state="attached", timeout=10000)
                     items = page.evaluate("""() => {
                         const WIDE = "\\u2004", MIN_GAPS = 6;
@@ -91,7 +114,7 @@ def main():
                         return out;
                     }""")
                     index[code] = items
-                    print(f"Lecture {code}: {len(items)} markable targets")
+                    print(f"{subject} lecture {code}: {len(items)} markable targets")
                     ctx.close()
                     break
                 except Exception:
@@ -109,6 +132,7 @@ def main():
                     browser = p.chromium.launch(headless=True, args=launch_args, executable_path=os.environ.get("FORLAB_CHROMIUM") or None)
         browser.close()
 
+    srv.shutdown()
     out_path = os.path.join(CONTENT_DIR, "trace-index.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(index, f, ensure_ascii=False, separators=(",", ":"))

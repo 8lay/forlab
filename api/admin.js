@@ -80,7 +80,7 @@ export function registerAdminRoutes(app, { requireAdmin, adminAuth, adminLog = n
     const subjects = {};
     if (contentDir && fs.existsSync(contentDir)) {
       for (const subject of fs.readdirSync(contentDir)) {
-        if (!/^\d{4,10}$/.test(subject)) continue;
+        if (!/^(?:discrete-math|\d{4,10})$/.test(subject)) continue;
         const p = path.join(contentDir, subject, "trace-index.json");
         if (fs.existsSync(p)) {
           try { subjects[subject] = JSON.parse(fs.readFileSync(p, "utf8")); } catch (_) { /* skip damaged file */ }

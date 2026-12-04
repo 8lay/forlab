@@ -126,7 +126,9 @@ In **forlab**:
 1. `node tools/new-lecture.mjs --subject 3400100 N.1 "<short>" "الوحدة N: <title>"`.
 2. Write `content/3400100/lecture-N-1.js` and `extra-N-1.js` to the house shape (the summary section's `nav` is
    `"ملخص"`).
-3. `node tools/check-content.mjs --subject 3400100 N.1` until "All good", then `npm test`.
+3. `node tools/check-content.mjs --subject 3400100 N.1` until "All good". Then rebuild the screenshot trace index,
+   `python3 tools/build-trace-index.py 3400100` (needs `pip install playwright`), add the unit to National Culture's
+   entry in `TRACE_SUBJECTS` in `admin/index.html`, and run `npm test` (it checks the index covers every unit).
 4. The unit is paid like unit 4 (its own CliQ unlock); nothing to change in `api/payments.js` for a new unit.
 
 In **forlab-interactive**:
