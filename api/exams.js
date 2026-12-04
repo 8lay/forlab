@@ -504,7 +504,7 @@ export function registerExamRoutes(app, { requireAdmin, getAccounts, getPayments
     if (!desktop) {
       const web = (await settings()).webClient;
       const staff = role === "admin" || role === "qa";
-      if (web === "off" || (web === "staff" && !staff)) refuse(426, "Exams are taken in the Forlab exam app for Windows. Download it from forlab.me/exam.");
+      if (web === "off" || (web === "staff" && !staff)) refuse(426, "Exams are taken in the Forlab exam app for Windows. It is not available yet.");
     }
     return { user, role, id: String(user._id), username: user.username, desktop };
   }
