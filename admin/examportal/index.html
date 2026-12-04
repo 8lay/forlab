@@ -347,6 +347,8 @@
     const TOKEN = "forlab_admin_token";
     const $ = (s, root) => (root || document).querySelector(s);
     const $$ = (s, root) => [...(root || document).querySelectorAll(s)];
+    /* "Unit 2", or "Unit 2: Networks" when the unit has its own title (a title that only repeats "Unit 2" is not shown twice) */
+    const unitName = (u) => { const t = String(u.title || "").trim(); return t && t.toLowerCase() !== ("unit " + u.number).toLowerCase() ? `Unit ${u.number}: ${t}` : `Unit ${u.number}`; };
     /* builds elements; text is always set as text, never as HTML */
     function h(tag, attrs, ...kids) {
       const e = document.createElement(tag);
@@ -446,7 +448,7 @@
       const k = known.find((x) => x.id === id);
       current = id;
       draft = { id, name: k ? k.name : "", lang: /[؀-ۿ]/.test(k ? k.name : "") ? "ar" : "en", published: false,
-        tiers: presets.mf(), unitExam: { durationMin: 30, size: 30 }, units: [{ number: 1, title: "Unit 1", tiers: [], topics: [{ title: "Topic 1" }] }], counts: {} };
+        tiers: presets.mf(), unitExam: { durationMin: 30, size: 30 }, units: [{ number: 1, title: "", tiers: [], topics: [{ title: "Topic 1" }] }], counts: {} };
       say($("#new-status"), "Fill it in and press Save.", "good");
       renderEditor(); renderSubjectList();
     });
@@ -509,7 +511,7 @@
         return h("div", { class: "unit" },
           h("div", { class: "head" },
             h("label", { class: "small muted" }, "Unit ", h("input", { type: "number", class: "num", "data-k": "num", value: u.number, min: 1, max: 999 })),
-            h("input", { type: "text", class: "title", "data-k": "title", value: u.title, maxlength: 120, dir: "auto", "aria-label": "Unit title" }),
+            h("input", { type: "text", class: "title", "data-k": "title", value: u.title, maxlength: 120, dir: "auto", placeholder: "Title (optional), for example: Networks", "aria-label": "Unit title" }),
             h("span", { class: "count" }, total + " q"),
             h("button", { class: "btn small danger", type: "button", disabled: total > 0, title: total ? "Move or delete its questions first" : "", onclick: () => { readEditor(); draft.units.splice(i, 1); renderUnits(); renderDrawChoices(); } }, "Remove unit")),
           h("div", { class: "tags" }, h("span", { class: "secret" }, "Part of:"),
@@ -521,7 +523,7 @@
           h("button", { class: "btn small", type: "button", style: "margin-top:.4rem", onclick: () => { readEditor(); u.topics.push({ title: "" }); renderUnits(); } }, "Add a topic"));
       }));
     }
-    $("#add-unit").addEventListener("click", () => { readEditor(); const n = Math.max(0, ...draft.units.map((u) => u.number || 0)) + 1; draft.units.push({ number: n, title: "Unit " + n, tiers: [], topics: [{ title: "" }] }); renderUnits(); renderDrawChoices(); });
+    $("#add-unit").addEventListener("click", () => { readEditor(); const n = Math.max(0, ...draft.units.map((u) => u.number || 0)) + 1; draft.units.push({ number: n, title: "", tiers: [], topics: [{ title: "" }] }); renderUnits(); renderDrawChoices(); });
     $("#save-subject").addEventListener("click", async () => {
       readEditor();
       const st = $("#save-status");
@@ -541,7 +543,7 @@
     function renderDrawChoices() {
       $("#draw-choice").replaceChildren(
         ...draft.tiers.map((t) => h("option", { value: "t:" + tierKey(t) }, t.label || "(unnamed)")),
-        ...draft.units.map((u) => h("option", { value: "u:" + (u.id || "") }, `Unit ${u.number}: ${u.title}`)));
+        ...draft.units.map((u) => h("option", { value: "u:" + (u.id || "") }, unitName(u))));
     }
     $("#draw-go").addEventListener("click", async () => {
       const v = $("#draw-choice").value, st = $("#draw-status"), out = $("#draw-out");
@@ -552,7 +554,7 @@
         if (!r.ok) return say(st, r.error, "bad");
         say(st, `${r.size} questions, ${r.durationMin} minutes. No question appears twice.`, "good");
         out.replaceChildren(...r.plan.map((u) => h("div", { class: "unit" },
-          h("div", { class: "head" }, h("b", null, `Unit ${u.number}: `), h("span", { dir: "auto" }, u.title), h("span", { class: "sp", style: "flex:1" }), h("span", { class: "mono" }, `${u.quota} of ${u.available}`)),
+          h("div", { class: "head" }, h("b", { dir: "auto" }, unitName(u)), h("span", { class: "sp", style: "flex:1" }), h("span", { class: "mono" }, `${u.quota} of ${u.available}`)),
           h("table", null, h("tbody", null, u.topics.map((t) => h("tr", null,
             h("td", { dir: "auto" }, t.title), h("td", { style: "width:40%" }, h("div", { class: "bar" }, h("i", { style: `width:${r.size ? (100 * t.quota) / r.size : 0}%` }))),
             h("td", { class: "mono", style: "width:7rem;text-align:end" }, `${t.quota} of ${t.available}`))))))));
@@ -570,7 +572,7 @@
     const fSubject = () => subjects.find((s) => s.id === $("#f-subject").value);
     function fillFilterUnits() {
       const s = fSubject(), u = $("#f-unit"), before = u.value;
-      u.replaceChildren(h("option", { value: "" }, "All units"), ...(s ? s.units : []).map((x) => h("option", { value: x.id }, `Unit ${x.number}: ${x.title}`)));
+      u.replaceChildren(h("option", { value: "" }, "All units"), ...(s ? s.units : []).map((x) => h("option", { value: x.id }, unitName(x))));
       if (s && s.units.some((x) => x.id === before)) u.value = before;
       fillFilterTopics();
       fillAuthorUnits();

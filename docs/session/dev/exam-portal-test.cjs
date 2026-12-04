@@ -70,6 +70,8 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
     await pg.fill("#new-id", "demo-new");
     await pg.click("#new-go");
     await pg.fill("#s-name", "Demo subject");
+    check((await pg.locator("#units .unit [data-k=title]").first().inputValue()) === "", "a new unit starts with no title (it is already called Unit 1)");
+    await pg.locator("#units").screenshot({ path: path.join(SHOTS, "portal-new-unit.png") });
     await pg.click("[data-preset=fsf]");
     check((await pg.locator("#tiers .tier").count()) === 3, "the preset gives First, Second and Final");
     await pg.locator("#units .unit [data-tag]").first().check();
@@ -77,6 +79,7 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
     await pg.click("#save-subject");
     await pg.waitForFunction(() => /Saved/.test(document.querySelector("#save-status").textContent));
     check((await pg.locator("#subject-list button").count()) === 4, "the new subject is saved and listed");
+    check(!/Unit (\d+): Unit \1\b/.test(await pg.evaluate(() => document.body.innerText + [...document.querySelectorAll("option")].map((o) => o.text).join("\n"))), "no unit is named twice (\"Unit 1: Unit 1\")");
 
     /* the question bank: cascade filters, authoring, keyword search, edit, delete, import */
     await pg.click("[data-tab=bank]");
