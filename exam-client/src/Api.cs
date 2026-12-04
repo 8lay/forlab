@@ -72,7 +72,12 @@ namespace Forlab.Exam
                 }
                 HttpResponseMessage res;
                 try { res = await Http.SendAsync(req).ConfigureAwait(true); }
-                catch (Exception) { throw new ApiError(0, "The Forlab server could not be reached. Check your internet connection and try again.", null); }
+                catch (Exception e)
+                {
+                    /* On a test server on this computer, say what went wrong, so the Windows test can show it. */
+                    var why = LocalTest ? " (" + e.GetBaseException().GetType().Name + ": " + e.GetBaseException().Message + ")" : "";
+                    throw new ApiError(0, "The Forlab server could not be reached. Check your internet connection and try again." + why, null);
+                }
                 using (res)
                 {
                     var text = await res.Content.ReadAsStringAsync().ConfigureAwait(true);

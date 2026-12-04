@@ -78,7 +78,7 @@ $fails = New-Object System.Collections.Generic.List[string]
 function Check($cond, $what) { if ($cond) { Write-Host "ok: $what" } else { Write-Host "FAIL: $what"; $fails.Add($what) | Out-Null } }
 
 $exe = (Resolve-Path 'exam-client/bin/Release/net48/ForlabExam.exe').Path
-$api = 'http://localhost:3999'
+$api = 'http://127.0.0.1:3999'
 $AE = [System.Windows.Automation.AutomationElement]
 $TS = [System.Windows.Automation.TreeScope]
 
@@ -172,6 +172,9 @@ function Sign-In($procId, $user) {
   Type-In $u $user
   Type-In (Id $procId 'in-pass') 'demo-pass-1'
   Tap-On (Id $procId 'login-go') 'Sign in'
+  Start-Sleep -Seconds 2
+  $m = Text-Of $procId 'login-msg'
+  if ($m) { Write-Host "  sign-in message: $m" }
 }
 function Text-Of($procId, $id) { $e = Id $procId $id 5; if ($e) { return $e.Current.Name } else { return '' } }
 
