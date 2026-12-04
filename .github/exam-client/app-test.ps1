@@ -1,4 +1,4 @@
-# The exam app's test on real Windows: drives ForlabExam.exe like a student, against the local test server
+﻿# The exam app's test on real Windows: drives ForlabExam.exe like a student, against the local test server
 # (docs/session/dev/fake-api.mjs with the exam demo), and checks what a student sees and what the server records.
 #   Run A (screenshots allowed, FORLAB_EXAM_UNPROTECTED=1): every screen, an English and an Arabic exam, the result window.
 #   Run B (protected, as students get it): the exam window is black in a screen capture; Print Screen during the exam is

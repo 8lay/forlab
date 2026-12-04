@@ -116,6 +116,7 @@
       <h1>Exam portal</h1>
       <a href="/admin/" class="small">Back to the admin page</a>
       <span class="sp"></span>
+      <a id="app-link" class="small" href="/exam/" target="_blank" rel="noopener" hidden>The exam app for Windows</a>
       <a id="preview-link" class="small" href="client/" target="_blank" rel="noopener" hidden>Open the exam app preview</a>
       <span class="ep-who" id="who"></span>
       <button class="btn small" id="sign-out" type="button" hidden>Sign out</button>
@@ -841,7 +842,7 @@
         say($("#login-status"), "The exam portal could not load: " + e.message, "bad");
         return;
       }
-      $("#login").hidden = true; $("#tabs").hidden = false; $("#sign-out").hidden = false; $("#preview-link").hidden = false;
+      $("#login").hidden = true; $("#tabs").hidden = false; $("#sign-out").hidden = false; $("#preview-link").hidden = false; $("#app-link").hidden = false;
       resetAuthor();
       selectTab(tab);
       loadSecurity();
