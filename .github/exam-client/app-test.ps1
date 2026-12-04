@@ -2,7 +2,7 @@
 # (docs/session/dev/fake-api.mjs with the exam demo), and checks what a student sees and what the server records.
 #   Run A (screenshots allowed, FORLAB_EXAM_UNPROTECTED=1): every screen, an English and an Arabic exam, the result window.
 #   Run B (protected, as students get it): the exam window is black in a screen capture; Print Screen during the exam is
-#   caught by two signals, the server counts it, the exam stops and the sign-in screen shows the timeout.
+#   only a warning and the exam goes on; a real screenshot (two signals) is counted, the exam stops, and the timeout shows.
 # Expects: the app built (exam-client/bin/Release/net48/ForlabExam.exe) and the test server on http://localhost:3999.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing, System.Windows.Forms
@@ -260,26 +260,43 @@ try {
   $share = Black-Share $bmp $main.Current.BoundingRectangle
   Check ($share -ge 0.97) ('a screen capture of the exam window is black: ' + [math]::Round($share * 100, 1) + '% black')
 
-  # a student presses Print Screen during the exam
+  # 1. Print Screen during the exam (it may be an accident): a warning, and the exam goes on.
   [System.Windows.Forms.Clipboard]::Clear()
   [Input]::Tap(0x2C)
+  $warn = Id $p.Id 'alert-ok' 12
+  if ($warn) {
+    # the app held the key, so Windows made no picture
+    $wtext = ''
+    try { foreach ($kv in [WF]::All([int]$p.Id)) { $t = [WF]::GetText($kv.Key); if ($t -like '*warning only*') { $wtext = $t } } } catch { }
+    Check ($wtext -ne '') ('Print Screen shows a warning: ' + $wtext)
+    Check (-not [System.Windows.Forms.Clipboard]::ContainsImage()) 'Print Screen made no picture'
+    Tap-On $warn 'OK'
+    $inc = Invoke-RestMethod "$api/debug/exams/incidents"
+    $first = @($inc | Where-Object { $_.username -eq 'demo_one' }) | Select-Object -Last 1
+    Check ($first -and $first.status -eq 'warned') ('the server recorded a warning, not a violation: ' + ($first | ConvertTo-Json -Depth 4 -Compress))
+  } else {
+    # Windows itself holds Print Screen here (it opens the Snipping Tool); a student closes it with Esc
+    [Input]::Tap(0x1B); Start-Sleep -Seconds 6
+    $inc = Invoke-RestMethod "$api/debug/exams/incidents"
+    $counted = @($inc | Where-Object { $_.username -eq 'demo_one' -and $_.status -eq 'counted' })
+    Check ($counted.Count -eq 0) 'Print Screen, then Esc in the Snipping Tool: nothing counted'
+    Write-Host '  (on this Windows, Print Screen belongs to the Snipping Tool, so the app could not hold it)'
+  }
+  Check ((Id $p.Id 'choice-1' 10) -ne $null) 'after Print Screen, the exam goes on'
+  Shot 'b2-after-print-screen' | Out-Null
+
+  # 2. a real screenshot (a picture on the clipboard and a new picture file): counted, and the exam stops
+  $pic = New-Object System.Drawing.Bitmap 64, 64
+  [System.Windows.Forms.Clipboard]::SetImage($pic)
+  $pic.Save((Join-Path ([Environment]::GetFolderPath('MyPictures')) ('Screenshot ' + (Get-Date -Format 'HHmmss') + '.png')), [System.Drawing.Imaging.ImageFormat]::Png)
   $res = Id $p.Id 'res-note' 25
   $note = if ($res) { [WF]::GetText([IntPtr]$res.Current.NativeWindowHandle) } else { 'no result window' }
-  Check ($res -ne $null -and $note -like '*violation*') ('Print Screen stops the exam: ' + $note)
-  $clip = [System.Windows.Forms.Clipboard]::GetImage()
-  if ($clip) {
-    $clipShare = Black-Share $clip (New-Object System.Windows.Rect(0, 0, $clip.Width, $clip.Height))
-    $clip.Save((Join-Path $shots 'b2-print-screen-clipboard.png'), [System.Drawing.Imaging.ImageFormat]::Png)
-    Check ($clipShare -ge 0.97) ('the Print Screen picture is black: ' + [math]::Round($clipShare * 100, 1) + '% black')
-  }
+  Check ($res -ne $null -and $note -like '*violation*') ('a screenshot stops the exam: ' + $note)
   $inc = Invoke-RestMethod "$api/debug/exams/incidents"
   $last = @($inc | Where-Object { $_.username -eq 'demo_one' }) | Select-Object -Last 1
   Check ($last -and $last.category -eq 'screenshot' -and $last.status -eq 'counted') ('the server counted a screenshot violation: ' + ($last | ConvertTo-Json -Depth 4 -Compress))
   Check ($last -and @($last.accepted).Count -ge 2) ('verified by two signals: ' + (@($last.accepted) -join ', '))
-  # On Windows 11 / Server 2025, Print Screen opens the Snipping Tool over the whole screen; a student closes it with Esc.
-  [Input]::Tap(0x1B); Start-Sleep -Milliseconds 600; [Input]::Tap(0x1B); Start-Sleep -Seconds 1
-  # (Esc is also Ok in the result window, so it may already be closed.)
-  $okBtn = Id $p.Id 'ended-ok' 3
+  $okBtn = Id $p.Id 'ended-ok' 5
   if ($okBtn) { Tap-On $okBtn 'Ok' }
   Start-Sleep -Seconds 1
   Shot 'b3-after-ok' | Out-Null

@@ -72,6 +72,7 @@ namespace Forlab.Exam
         protected override void WndProc(ref Message m)
         {
             if (m.Msg == Native.WM_CLIPBOARDUPDATE && guard != null) guard.ClipboardChanged();
+            if (m.Msg == Native.WM_HOTKEY && guard != null) guard.HotKey(m.WParam.ToInt32());
             base.WndProc(ref m);
         }
 
@@ -500,12 +501,11 @@ namespace Forlab.Exam
             _ = LoadQuestion(1);
         }
 
-        /* during an exam: on top, protected, a black curtain behind, the guard watching */
+        /* during an exam: protected, a black curtain behind, the guard watching */
         void BeginExamMode()
         {
-            TopMost = true;
             Protection.ShowCurtains(this);
-            guard.Start();
+            guard.Start(Handle);
             clock.Start();
             heartbeat.Start();
         }
@@ -516,7 +516,6 @@ namespace Forlab.Exam
             heartbeat.Stop();
             guard.Stop();
             Protection.HideCurtains();
-            TopMost = false;
         }
 
         async Task LoadQuestion(int k)
@@ -782,7 +781,9 @@ namespace Forlab.Exam
             try
             {
                 var r = await api.Call("POST", "/api/exam/violations", report, key);
-                if (J.Bool(r, "counted") && session != null && J.Str(session, "id") == sid)
+                if (J.Bool(r, "warning") && session != null && J.Str(session, "id") == sid)
+                    Say("Screenshots are not allowed during exams. Print Screen does nothing while the exam is open, so no picture was taken. This is a warning only: carry on with your exam.");
+                else if (J.Bool(r, "counted") && session != null && J.Str(session, "id") == sid)
                 {
                     try { await Ended(await api.Call("GET", "/api/exam/sessions/" + sid, null, key)); }
                     catch (ApiError) { SignOut(J.Obj(r, "standing")); }

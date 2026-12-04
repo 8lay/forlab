@@ -294,7 +294,7 @@
         <h2>Incident log</h2>
         <p class="muted small">Every report from the exam app, and what the server decided. Green signals are ones the server accepts as evidence; grey ones are kept but never count.</p>
         <div class="row" style="margin-bottom:.5rem">
-          <label>Show<select id="inc-filter"><option value="">All</option><option value="counted">Counted</option><option value="logged">Logged only</option><option value="dismissed">Dismissed</option></select></label>
+          <label>Show<select id="inc-filter"><option value="">All</option><option value="counted">Counted</option><option value="warned">Warnings</option><option value="logged">Logged only</option><option value="dismissed">Dismissed</option></select></label>
         </div>
         <div class="tbl"><table><thead><tr><th>When</th><th>Student</th><th>What</th><th>Decision</th><th>Evidence</th><th></th></tr></thead><tbody id="incidents"></tbody></table></div>
       </div>
@@ -762,7 +762,7 @@
       if (!security.people.length) $("#people").append(h("tr", null, h("td", { colspan: 4, class: "muted" }, "No incidents yet.")));
       void skew;
     }
-    const DECISION = { counted: ["Counted", "bad"], logged: ["Logged only", ""], dismissed: ["Dismissed", "good"], reset: ["Reset", ""] };
+    const DECISION = { counted: ["Counted", "bad"], warned: ["Warning", ""], logged: ["Logged only", ""], dismissed: ["Dismissed", "good"], reset: ["Reset", ""] };
     function renderIncidents() {
       const f = $("#inc-filter").value;
       const list = security.incidents.filter((i) => !f || i.status === f);
@@ -821,7 +821,7 @@
           username: $("#sim-user").value, category: $("#sim-cat").value, confidence: $("#sim-conf").value, reasonCode: "simulated-" + $("#sim-cat").value,
           signals: $$("#sim-signals input:checked").map((i) => ({ code: i.value, detail: "simulated" })), client: { version: "simulator" }
         });
-        say(st, (r.counted ? "Counted. " : "Logged only. ") + r.why, r.counted ? "bad" : "good");
+        say(st, (r.counted ? "Counted. " : r.warning ? "Warning. " : "Logged only. ") + r.why, r.counted ? "bad" : "good");
         await loadSecurity();
       } catch (e) { say(st, e.message, "bad"); }
     });

@@ -96,12 +96,16 @@ const withIds = (b) => b.questions.map((q, i) => ({ ...q, _id: `${b.subject._id}
   const T = 1_000_000_000;
   const rep = (category, codes, confidence = "verified") => readReport({ category, confidence, signals: codes.map((code) => ({ code })) }).value;
   ok(!judge(rep("screenshot", ["printscreen-key", "clipboard-image-new"], "suspected"), s, [], T).counts, "a suspected report never counts");
-  ok(!judge(rep("screenshot", ["printscreen-key"]), s, [], T).counts, "one signal (an accidental key) is only logged");
-  ok(judge(rep("screenshot", ["printscreen-key", "clipboard-image-new"]), s, [], T).counts, "a key press and a new picture on the clipboard count");
+  ok(!judge(rep("screenshot", ["snipping-tool-opened"]), s, [], T).counts, "one signal is only logged");
+  ok(judge(rep("screenshot", ["snipping-tool-opened", "clipboard-image-new"]), s, [], T).counts, "the Snipping Tool and a new picture on the clipboard count");
+  const ps = judge(rep("screenshot", ["printscreen-key", "clipboard-image-new"]), s, [], T);
+  ok(!ps.counts && ps.warning, "Print Screen (even with its picture) is a warning only");
+  ok(judge(rep("screenshot", ["printscreen-key"]), s, [], T).warning, "Print Screen alone (the app held the key, no picture) is a warning");
+  ok(judge(rep("screenshot", ["printscreen-key", "clipboard-image-new"], "suspected"), s, [], T).warning !== true, "a suspected report is not even a warning");
   ok(!judge(rep("recording", ["gamebar-installed", "gpu-overlay-idle", "recorder-installed"]), s, [], T).counts, "software that is only installed or idle never counts");
   ok(!judge(rep("recording", ["capture-api-active", "capture-api-active"]), s, [], T).counts, "the same signal twice is one signal");
   ok(judge(rep("recording", ["capture-api-active", "recorder-capturing"]), s, [], T).counts, "two independent recording signals count");
-  const burst = judge(rep("screenshot", ["printscreen-key", "clipboard-image-new"]), s, [{ _id: "x", category: "screenshot", status: "counted", at: T - 30000 }], T);
+  const burst = judge(rep("screenshot", ["snipping-tool-opened", "clipboard-image-new"]), s, [{ _id: "x", category: "screenshot", status: "counted", at: T - 30000 }], T);
   ok(!burst.counts && burst.duplicateOf === "x", "a burst within two minutes counts once");
   ok(ACCEPTED_SIGNALS.tamper.includes("debugger-attached"), "tamper signals are listed");
   ok(!judge(rep("recording", ["recorder-running"]), s, [], T).counts, "a recorder that is only open never counts");
@@ -188,10 +192,13 @@ try {
 
   /* violations: logged, counted, timeout, override */
   const report = (category, codes, extra = {}) => req("POST", "/api/exam/violations", { token: paid, body: { category, confidence: "verified", reasonCode: category + "-test", signals: codes.map((code) => ({ code })), client: { version: "test" }, ...extra } });
-  eq((await report("screenshot", ["printscreen-key"])).json.counted, false, "one signal: logged, no timeout");
+  eq((await report("screenshot", ["snipping-tool-opened"])).json.counted, false, "one signal: logged, no timeout");
   const s2 = await req("POST", "/api/exam/sessions", { token: paid, body: { subjectId: "discrete-math", tierKey: "second" } });
   eq([s2.status, s2.json.count], [201, 10], "Discrete Mathematics, Second exam: 10 questions");
-  const hit = await report("screenshot", ["printscreen-key", "clipboard-image-new"], { sessionId: s2.json.id });
+  const warn = await report("screenshot", ["printscreen-key", "clipboard-image-new"], { sessionId: s2.json.id });
+  ok(warn.json.warning && !warn.json.counted && !warn.json.standing.timeout, "Print Screen: a warning, no timeout");
+  eq((await req("GET", `/api/exam/sessions/${s2.json.id}`, { token: paid })).json.status, "active", "and the exam goes on");
+  const hit = await report("screenshot", ["snipping-tool-opened", "clipboard-image-new"], { sessionId: s2.json.id });
   ok(hit.json.counted && hit.json.standing.timeout && hit.json.standing.timeout.remainingMs <= 2000, "verified: a timeout (2 seconds in test mode)");
   eq((await req("GET", `/api/exam/sessions/${s2.json.id}`, { token: paid })).json.status, "stopped", "the open exam is stopped");
   eq((await req("POST", "/api/exam/sessions", { token: paid, body: { subjectId: "1904102", unitId: "u1" } })).status, 423, "no new exam during a timeout");

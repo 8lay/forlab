@@ -420,6 +420,12 @@ export function judge(report, settings, recent, now) {
   const strong = [...new Set(report.signals.map((s) => s.code).filter((c) => accepted.has(c)))];
   const need = settings.minSignals[report.category];
   if (report.confidence !== "verified") return { counts: false, why: "The exam app was not sure (suspected), so it was only logged.", strong };
+  /* The owner's rule: a Print Screen press may be an accident, so it is only a warning and the exam goes on. (The app
+     holds the key during an exam, so no picture is made; on computers where it cannot, the picture is black.)
+     Screenshots taken another way (Snipping Tool, screenshot apps) still count. */
+  if (report.category === "screenshot" && strong.includes("printscreen-key")) {
+    return { counts: false, warning: true, why: "Print Screen was pressed during the exam. A warning only: the exam goes on.", strong };
+  }
   if (strong.length < need) {
     return { counts: false, why: `Only ${strong.length} of the ${need} independent signals needed for a ${report.category} violation, so it was only logged.`, strong };
   }
@@ -680,7 +686,7 @@ export function registerExamRoutes(app, { requireAdmin, getAccounts, getPayments
     const doc = {
       _id: newId(), userId, username, sessionId: report.sessionId, at: t, category: report.category, reasonCode: report.reasonCode,
       confidence: report.confidence, signals: report.signals, accepted: verdict.strong, client: report.client, network: ip ? String(ip).slice(0, 12) : null,
-      status: verdict.counts ? "counted" : "logged", why: verdict.why, duplicateOf: verdict.duplicateOf || null,
+      status: verdict.counts ? "counted" : verdict.warning ? "warned" : "logged", why: verdict.why, duplicateOf: verdict.duplicateOf || null,
       test: conf.testMode, simulated, penalty: null
     };
     if (verdict.counts) {
@@ -715,7 +721,7 @@ export function registerExamRoutes(app, { requireAdmin, getAccounts, getPayments
     if (r.error) refuse(400, r.error);
     if (r.value.sessionId) await mySession(me, r.value.sessionId);
     const { doc, standing } = await handleReport({ userId: me.id, username: me.username, report: r.value, ip: ipKeyOf(req) });
-    res.json({ counted: doc.status === "counted", standing, incident: doc._id });
+    res.json({ counted: doc.status === "counted", warning: doc.status === "warned", why: doc.why, standing, incident: doc._id });
   }));
 
   /* --------------------------------------------- admin: structure */
@@ -959,7 +965,7 @@ export function registerExamRoutes(app, { requireAdmin, getAccounts, getPayments
     if (r.error) refuse(400, r.error);
     const userId = String(found.id || found._id);
     const { doc, standing } = await handleReport({ userId, username: found.username, report: r.value, simulated: true });
-    res.json({ counted: doc.status === "counted", why: doc.why, standing, incident: doc, userId, username: found.username });
+    res.json({ counted: doc.status === "counted", warning: doc.status === "warned", why: doc.why, standing, incident: doc, userId, username: found.username });
   }));
 
   return { handleReport, settings };

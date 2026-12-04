@@ -49,7 +49,9 @@ local test server (`docs/session/dev/fake-api.mjs` with the exam demo), on both 
   signals; the exam stops; the sign-in screen shows the timeout.
 
 A third check, `exam-client/tests/sign-check.mjs`, proves the app signs requests exactly as the server checks them.
-The tested `.exe` of every run is kept as an artifact (`exam-app-windows-2022`).
+The tested `.exe` of every run is kept as an artifact (`exam-app-windows-2022`). Run B checks that Print Screen is
+only a warning and the exam goes on, and that a real screenshot (a picture on the clipboard and a new picture file) is
+counted and stops the exam.
 
 **Violations are never lost.** The server is the record, not the app. Reports go to the server the moment they happen.
 Every exam has a heartbeat (`lastSeen`), and the server's clock ends the exam even if the app is closed or the network
@@ -135,19 +137,20 @@ A report **counts** only when all of these hold:
   **idle**: Xbox Game Bar, NVIDIA/AMD overlays, antivirus, accessibility tools.
 - it is not part of a burst: reports within two minutes of a counted one count once.
 
-What the app watches (`exam-client/src/Guard.cs`), and what each gives:
+What the app watches (`exam-client/src/Guard.cs`), and what each gives. It uses only ordinary, visible Windows
+features, because version 1.0.0 used a keyboard hook, debugger checks, reading OBS's log and checking loaded DLLs, and
+Bitdefender called it malware for that (and blocked forlab.me for serving it):
 
-- **Screenshots:** the Print Screen key, Win+Shift+S, Snipping Tool or Snip & Sketch opening, a new picture on the
-  clipboard, a new picture file in Pictures, Screenshots, Desktop, OneDrive Pictures, ShareX or Greenshot.
-- **Recording:** the OBS log saying "Recording Start", a video file growing in Videos, Captures, Screen Recordings or
-  Bandicam, Win+Alt+R, and a known recorder running (OBS, Bandicam, ShareX, Camtasia, Fraps, Action! …). A recorder
-  that is only **running** is never enough on its own: it needs a second signal such as a growing video file.
-- **Tampering:** a debugger, the window's capture protection being switched off from outside, an unsigned module
-  loaded into the app.
-
-A Print Screen press on Windows 10 and 11 always makes a picture (on the clipboard, or Snipping Tool opens), so **even
-an accidental press is two signals and counts** (a 2-minute timeout the first time, and the exam stops). The picture
-itself is black. OBS installed but not recording is never a signal.
+- **Print Screen** (also Alt and Win+Print Screen): the app holds these keys as hotkeys while an exam is open, so the
+  press makes no picture. **It is only a warning** (the owner's rule: it may be an accident): the app says so, the
+  exam goes on, and the server records it as a warning (`warned`), with no timeout. Where Windows itself owns the key
+  (Windows 11 can open the Snipping Tool with it), the app cannot hold it; closing the Snipping Tool with Esc makes no
+  picture and counts for nothing.
+- **Screenshots:** Snipping Tool or Snip & Sketch opening, a new picture on the clipboard, a new picture file in
+  Pictures, Pictures\Screenshots or OneDrive's Screenshots. Two of these count.
+- **Recording:** a known recorder running (OBS, Bandicam, ShareX, Camtasia …) together with a video file growing in
+  Videos, Captures or Screen Recordings. A recorder that is only **running** never counts on its own.
+- **Protection removed:** the window's capture protection switched off from outside (logged; it never counts alone).
 
 **Penalties** (all stored and enforced on the server, so reinstalling the app or changing the clock does nothing):
 
@@ -179,12 +182,12 @@ for any account through the same checks.
 | Using the browser preview to dodge the app's protection | The preview is for admin and QA accounts only, unless an admin opens it to everyone for testing. |
 | Screenshots and recorders | Display affinity (`WDA_EXCLUDEFROMCAPTURE`) on every app window, over a black curtain on every screen (proven in CI), plus detection that reports to the server. |
 | A phone camera, a capture card on the HDMI output, a virtual machine | No software can stop a camera. The app can detect some virtual machines and capture devices and report them. Forlab's existing hidden marks and watermark help trace a leaked photo. |
-| Debuggers, patching, injection | Anti-debug checks, the protection re-checked every 1.5 seconds, unsigned modules reported. Not done yet: the binary's hash checked by the server, obfuscation, certificate pinning. These slow an attacker down; they do not stop a determined one. That is why the server holds every secret and decision. |
+| Debuggers, patching, injection | The protection is re-checked every 1.5 seconds. Anti-debug and DLL checks were taken out (antivirus programs read them as malware). Not done: the binary's hash checked by the server, certificate pinning. These slow an attacker down; they do not stop a determined one. That is why the server holds every secret and decision. |
 | Banning an innocent student | Two independent accepted signals, verified, before anything counts; installed software never counts; one click to undo; everything explained in the record. |
 
 ## Testing
 
-- `node tools/test-exams.mjs` (part of `npm test`): 372 checks. The draw (evenness, short topics, too few questions,
+- `node tools/test-exams.mjs` (part of `npm test`): 377 checks. The draw (evenness, short topics, too few questions,
   no repeats, the Midterm staying in weeks 1-3), what students can and cannot see, entitlement, the judge and the
   ladders, overrides, signatures and the server's clock.
 - `docs/session/dev/exam-portal-test.cjs`: the portal and the app preview in a real browser (55 checks, screenshots in
@@ -197,15 +200,22 @@ for any account through the same checks.
 
 ## Publishing a new version of the app
 
-1. Change the code in `exam-client/`, raise `Version` in `ForlabExam.csproj` and `Api.Version` in `src/Api.cs`.
-2. Push. The "Exam client on Windows" workflow must pass on both Windows versions. Look at its screenshots.
-3. Take `ForlabExam.exe` from that run's `exam-app-windows-2022` artifact, put it at `exam/ForlabExam.exe`, and write
-   its SHA-256 (`sha256sum exam/ForlabExam.exe`) and the version into `exam/index.html`.
-4. Ship as usual. GitHub Pages serves the new file.
+**The download is off the site** (since 2026-12-04, see HANDOFF). Before it comes back:
+
+1. Sign the `.exe` with a code-signing certificate in the owner's name (Azure Trusted Signing, or an OV/EV
+   certificate). An unsigned new program that protects its window and watches the screen looks like malware to
+   antivirus programs.
+2. Submit the signed file to Bitdefender (bitdefender.com/submit) and Microsoft (the Defender file submission page) as
+   a false positive, and wait until they clear it.
+3. Host the file away from forlab.me (for example its own subdomain or a file host), so a wrong detection can never
+   block the main site again.
+
+Then, for each version: change the code, raise `Version` in `ForlabExam.csproj` and `Api.Version` in `src/Api.cs`,
+push, and take the `.exe` from the passing "Exam client on Windows" run (`exam-app-windows-2022` artifact). Write its
+SHA-256 and the version on `exam/index.html`.
 
 ## Not done yet
 
-- **Code signing.** The `.exe` is not signed, so Windows SmartScreen says "Windows protected your PC" the first time
-  (the download page explains More info → Run anyway). Signing needs a certificate in the owner's name (Azure Trusted
-  Signing, or an OV/EV code-signing certificate); once there is one, the workflow can sign the file.
-- Obfuscation, certificate pinning and the server checking the binary's hash.
+- **Code signing.** Needed before the app can be offered again (above). Signing needs a certificate in the owner's
+  name; once there is one, the workflow can sign the file.
+- Certificate pinning and the server checking the binary's hash. No obfuscation: antivirus programs treat obfuscated programs as suspicious.
