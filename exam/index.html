@@ -93,9 +93,9 @@
     .qbox { flex: 1; border: 2px solid var(--frame); min-height: 0; display: flex; }
     /* the question sits in a text box with a Windows scroll bar on its start side, drawn by the page so it looks the
        same in every browser: always there, greyed out while the question fits, with a thumb when it is longer */
-    .qs { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 20px 24px 20px 20px; scrollbar-width: none; background: #FFFFFF; }
+    .qs { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 20px 24px 20px 20px; scrollbar-width: none; background: var(--win); }
     .qs::-webkit-scrollbar { display: none; }
-    .vsb { width: 17px; flex: none; display: flex; flex-direction: column; background: #F0F0F0; user-select: none; touch-action: none; }
+    .vsb { width: 17px; flex: none; display: flex; flex-direction: column; background: var(--win); user-select: none; touch-action: none; }
     .vsb button { all: unset; height: 17px; flex: none; display: grid; place-items: center; cursor: default; }
     .vsb button::before { content: ""; border-style: solid; border-color: transparent; }
     .vsb .up::before { border-width: 0 4.5px 5px; border-bottom-color: #606060; }
