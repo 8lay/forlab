@@ -363,7 +363,10 @@ if (fs.existsSync(coursePath)) {
 const admin = path.join(root, "admin", "index.html");
 /* the admin board lists English for Computing's lectures */
 if (subject === "1904102" && fs.existsSync(admin) && !only.length) {
-  const pairs = [...fs.readFileSync(admin, "utf8").matchAll(/\["(\d+\.\d+)","([^"]+)"\]/g)].map((m) => [m[1], m[2]]);
+  /* only the 1904102 entry: the trace tools list other subjects' lectures after it */
+  const html = fs.readFileSync(admin, "utf8"), at = html.indexOf('id: "1904102"');
+  const entry = at === -1 ? "" : html.slice(at, html.indexOf("] }", at) + 3);
+  const pairs = [...entry.matchAll(/\["(\d+\.\d+)","([^"]+)"\]/g)].map((m) => [m[1], m[2]]);
   const want = lectures.filter((c) => numbers[c]).map((c) => [c, numbers[c].short]);
   if (pairs.length && JSON.stringify(pairs) !== JSON.stringify(want)) bad("admin/index.html", `the lecture list should be: ${want.map((p) => JSON.stringify(p)).join(", ")}`);
 }

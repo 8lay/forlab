@@ -26,4 +26,8 @@ The general guide is `docs/ADDING-A-LECTURE.md`; this file says how this subject
 ## 4. Questions
 ## 5. Design (the subject's own scenes and colours; never borrowed from another subject)
 ## 6. The bookkeeping (every file to touch, in both repositories)
+
+- Screenshot tracing: `python3 tools/build-trace-index.py <id>` after every lecture, and the subject in
+  `TRACE_SUBJECTS` in `admin/index.html` (`rtl: true` for an Arabic subject). `npm test` checks the index.
+
 ## 7. Review, then ship

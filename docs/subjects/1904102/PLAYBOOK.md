@@ -94,7 +94,7 @@ In **forlab**:
 5. New computing terms the lecture teaches go into `dictionary.js` with their Arabic (AR Hints). Then copy
    `dictionary.js` to forlab-interactive (byte-identical) and raise the `?v=` where `theme.js` loads `/ar-hints.js`
    (also byte-identical in both).
-6. Rebuild `content/1904102/trace-index.json`: `python3 tools/build-trace-index.py` (needs `pip install playwright`;
+6. Rebuild `content/1904102/trace-index.json`: `python3 tools/build-trace-index.py 1904102` (needs `pip install playwright`;
    point it at the pre-installed browser if asked). `npm test` checks it covers every lecture.
 7. `npm test`.
 

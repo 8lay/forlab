@@ -215,7 +215,7 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
     limits: limits.payments || {}
   });
 
-  registerAdminRoutes(app, { requireAdmin, adminAuth, adminLog, getAccounts: () => accounts, getPayments: () => payments, guard, voiceSettings: () => fakeSettings(), voiceSynthesize: (ssml, c) => fakeSynth(ssml, c) });
+  registerAdminRoutes(app, { requireAdmin, adminAuth, adminLog, getAccounts: () => accounts, getPayments: () => payments, guard, contentDir: CONTENT_DIR, voiceSettings: () => fakeSettings(), voiceSynthesize: (ssml, c) => fakeSynth(ssml, c) });
   const inbox = [
     { _id: "m1", name: "Test sender", email: "sender@example.com", message: "Hello from the test inbox.", createdAt: new Date().toISOString() },
     { _id: "m2", name: "Lina Haddad", email: "lina@example.com", message: "Hi! The lecture on word formation helped a lot.\nCould you add more practice on suffixes like -tion and -ment?", createdAt: new Date(Date.now() - 3 * 3600e3).toISOString() },
@@ -247,7 +247,7 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
   /* local tests that skip sign-in read the lecture files here */
   /* /debug/lectures/4.2[/extra] for English for Computing, /debug/lectures/<subject>/1.1[/extra] for any other subject */
   app.get(["/debug/lectures/:a", "/debug/lectures/:a/:b", "/debug/lectures/:a/:b/:c"], (req, res) => {
-    const { a, b, c } = req.params, other = /^\d{4,10}$/.test(a);
+    const { a, b, c } = req.params, other = /^(?:discrete-math|\d{4,10})$/.test(a);
     const key = other ? `${a}/${b}${c ? "/extra" : ""}` : `1904102/${a}${b ? "/extra" : ""}`;
     /* FAKE_EXTRA_CONTENT: another folder laid out like content/ (the Arabic test subject: docs/session/dev/ar-fixture) */
     const extra = process.env.FAKE_EXTRA_CONTENT ? path.resolve(REPO_ROOT, process.env.FAKE_EXTRA_CONTENT) : null;

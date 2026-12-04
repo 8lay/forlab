@@ -1,5 +1,5 @@
 /* Automated checks for the Admin Trace Screenshot Spacing Detector:
-   1. Verifies content/1904102/trace-index.json covers every lecture file and has valid gap counts.
+   1. Verifies every subject's content/<subject>/trace-index.json covers every lecture file and has valid gap counts.
    2. Verifies /api/admin/trace/index requires admin auth and returns the subject manifest.
    3. Verifies FNV-1a hash & multi-paragraph Bayesian scoring in admin/trace-detector.js. */
 import assert from "node:assert/strict";
@@ -11,22 +11,30 @@ import { registerAdminRoutes } from "../api/admin.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contentDir = path.join(root, "content");
-const subDir = path.join(contentDir, "1904102");
 
-/* 1. Manifest completeness & gap count parity */
-const indexPath = path.join(subDir, "trace-index.json");
-assert.ok(fs.existsSync(indexPath), "content/1904102/trace-index.json must exist");
-const traceIndex = JSON.parse(fs.readFileSync(indexPath, "utf8"));
-const lectureCodes = fs.readdirSync(subDir)
-  .map((f) => f.match(/^lecture-(\d+)-(\d+)\.js$/))
-  .filter(Boolean)
-  .map((m) => `${m[1]}.${m[2]}`);
+/* 1. Manifest completeness & gap count parity, for every subject with lectures (each needs its index:
+   python3 tools/build-trace-index.py <subject>) */
+const subjects = fs.readdirSync(contentDir).filter((d) => /^(?:discrete-math|\d{4,10})$/.test(d) &&
+  fs.readdirSync(path.join(contentDir, d)).some((f) => /^lecture-\d+-\d+\.js$/.test(f)));
+assert.ok(subjects.includes("1904102") && subjects.includes("3400100") && subjects.includes("discrete-math"));
+const indexes = {};
+let totalTargets = 0, totalLectures = 0;
+for (const subject of subjects) {
+  const subDir = path.join(contentDir, subject);
+  const indexPath = path.join(subDir, "trace-index.json");
+  assert.ok(fs.existsSync(indexPath), `content/${subject}/trace-index.json must exist (python3 tools/build-trace-index.py ${subject})`);
+  indexes[subject] = JSON.parse(fs.readFileSync(indexPath, "utf8"));
+  const codes = fs.readdirSync(subDir).map((f) => f.match(/^lecture-(\d+)-(\d+)\.js$/)).filter(Boolean).map((m) => `${m[1]}.${m[2]}`);
+  totalLectures += codes.length;
+  for (const code of codes) totalTargets += checkLecture(subject, code, indexes[subject][code]);
+}
+const traceIndex = indexes["1904102"];
+const lectureCodes = Object.keys(traceIndex);
+assert.ok(lectureCodes.length >= 12, "Expected at least 12 English for Computing lectures");
 
-assert.ok(lectureCodes.length >= 12, "Expected at least 12 lecture files");
-let totalTargets = 0;
-for (const code of lectureCodes) {
-  const arr = traceIndex[code];
-  assert.ok(Array.isArray(arr) && arr.length >= 20, `Lecture ${code} missing or too few targets in trace-index.json`);
+function checkLecture(subject, code, arr) {
+  let n = 0;
+  assert.ok(Array.isArray(arr) && arr.length >= 20, `${subject} lecture ${code} missing or too few targets in trace-index.json`);
   for (const item of arr) {
     assert.ok(Number.isInteger(item.i) && item.i >= 0, `Invalid idx in ${code}`);
     assert.ok(Number.isInteger(item.c) && item.c >= 6, `Invalid gap count in ${code}:${item.i}`);
@@ -36,9 +44,10 @@ for (const code of lectureCodes) {
       const ch = item.t.charAt(k);
       if ((ch === " " || ch === "\u2004") && /\S/.test(item.t.charAt(k - 1)) && /\S/.test(item.t.charAt(k + 1))) spaces++;
     }
-    assert.equal(spaces, item.c, `Gap count mismatch for ${code}:${item.i}: expected ${item.c}, counted ${spaces}`);
-    totalTargets++;
+    assert.equal(spaces, item.c, `Gap count mismatch for ${subject} ${code}:${item.i}: expected ${item.c}, counted ${spaces}`);
+    n++;
   }
+  return n;
 }
 
 /* 2. Admin endpoint auth & response check */
@@ -66,6 +75,7 @@ try {
   const body = await authed.json();
   assert.ok(body.subjects && body.subjects["1904102"], "Response must include subject 1904102");
   assert.equal(Object.keys(body.subjects["1904102"]).length, lectureCodes.length);
+  for (const subject of subjects) assert.ok(body.subjects[subject], `Response must include subject ${subject}`);
 } finally {
   server.close();
 }
@@ -105,4 +115,4 @@ assert.equal(ranked[0].username, guilty.username, "Bayesian scorer must rank the
 assert.ok(ranked[0].confidence > 99, `Expected >99% confidence across 4 paragraphs, got ${ranked[0].confidence}`);
 assert.equal(ranked[0].topHits, 4);
 
-console.log(`test-trace.mjs: all checks passed (${lectureCodes.length} lectures, ${totalTargets} verified targets, top match ${ranked[0].confidence.toFixed(1)}%).`);
+console.log(`test-trace.mjs: all checks passed (${subjects.length} subjects, ${totalLectures} lectures, ${totalTargets} verified targets, top match ${ranked[0].confidence.toFixed(1)}%).`);
