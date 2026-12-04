@@ -55,6 +55,8 @@
     .tabs::-webkit-scrollbar { display: none; }
     .tabs button { position: relative; display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; padding: 0 12px; color: var(--muted); font-weight: 600; font-size: .92rem; cursor: pointer; white-space: nowrap; }
     .tabs button:hover { color: var(--text); }
+    .exam-link { flex: none; margin-inline-end: 10px; font-size: .85rem; font-weight: 600; color: var(--accent); text-decoration: none; white-space: nowrap; }
+    .exam-link:hover { text-decoration: underline; }
     .tabs button[aria-selected="true"] { color: var(--text); }
     .tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: var(--accent); border-radius: 2px; }
     .tabs .tab-ico { display: none; width: 15px; height: 15px; flex: none; }
@@ -68,6 +70,7 @@
       .logo { order: 1; padding: 11px 0 11px 14px; font-size: 1.04rem; }
       .logo span { display: none; }
       .top .spacer { order: 2; }
+      .exam-link { order: 2; margin-right: 8px; font-size: .8rem; }
       .whoami { order: 3; margin-right: 6px; }
       .whoami .wname { display: none; }
       #sound-button { order: 4; margin-right: 4px; width: 34px; height: 34px; }
@@ -589,6 +592,7 @@
         </button>
       </div>
       <span class="spacer"></span>
+      <a class="exam-link" href="/admin/examportal/" title="Subjects, question bank, results and exam security">Exam portal</a>
       <span class="whoami" id="whoami" hidden></span>
       <button id="sound-button" class="iconbtn" type="button" aria-pressed="true" aria-label="Sounds" title="Sounds on" hidden></button>
       <button id="logout-button" class="btn" type="button" hidden>Sign out</button>

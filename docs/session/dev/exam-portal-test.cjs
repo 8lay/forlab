@@ -1,0 +1,267 @@
+/* Browser test for the exam portal (admin/examportal/) and the exam app preview (admin/examportal/client/).
+   Needs the fake API with the exam demo: EXAM_DEMO=1 node docs/session/dev/fake-api.mjs 3999
+   The pages are served from the repository by Playwright itself (http://localhost:8766/..., answered by Playwright from the repository; no server).
+   Screenshots go to docs/session/dev/shots/exam/. */
+const { chromium } = require("playwright");
+const fs = require("fs");
+const path = require("path");
+
+const ROOT = path.resolve(__dirname, "../../..");
+const SHOTS = path.join(__dirname, "shots", "exam");
+const API = "http://localhost:3999";
+const SITE = "http://localhost:8766"; /* never actually served: Playwright answers from the repository */
+fs.mkdirSync(SHOTS, { recursive: true });
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json" };
+
+let failures = 0, checks = 0;
+const check = (cond, msg) => { checks++; if (!cond) { failures++; console.log("FAIL:", msg); } else console.log("ok:", msg); };
+
+async function page(browser, { width = 1280, height = 760, admin = false } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+  await ctx.route(SITE + "/**", async (route) => {
+    let p = decodeURIComponent(new URL(route.request().url()).pathname);
+    /* the API on the same address, passed through to the fake API */
+    if (p.startsWith("/api/")) {
+      const u = new URL(route.request().url());
+      const resp = await route.fetch({ url: API + u.pathname + u.search });
+      return route.fulfill({ response: resp });
+    }
+    if (p.endsWith("/")) p += "index.html";
+    const file = path.join(ROOT, p);
+    if (!file.startsWith(ROOT) || !fs.existsSync(file)) return route.fulfill({ status: 404, body: "" });
+    route.fulfill({ status: 200, contentType: TYPES[path.extname(file)] || "application/octet-stream", body: fs.readFileSync(file) });
+  });
+  await ctx.addInitScript(({ api, admin }) => {
+    window.FORLAB_API = api; window.FORLAB_GUARD = false;
+    if (admin) sessionStorage.setItem("forlab_admin_token", "admin-token");
+  }, { api: SITE, admin });
+  const pg = await ctx.newPage();
+  const errors = [];
+  pg.on("pageerror", (e) => errors.push(e.message));
+  pg.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  pg.on("dialog", (d) => d.accept(d.type() === "prompt" ? "test" : undefined));
+  return { pg, ctx, errors };
+}
+const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+(async () => {
+  const browser = await chromium.launch();
+
+  /* ================= the exam portal ================= */
+  {
+    const { pg, errors } = await page(browser, { admin: true });
+    await pg.goto(SITE + "/admin/examportal/#subjects");
+    await pg.waitForSelector("#subject-list button");
+    check((await pg.locator("#subject-list button").count()) === 3, "three demo subjects are listed");
+    await pg.locator("#subject-list button", { hasText: "English for Computing" }).click();
+    await pg.waitForSelector("#units .unit");
+    check((await pg.locator("#units .unit").count()) === 6, "English for Computing has six units");
+    const tags = await pg.locator("#units .unit").first().locator("[data-tag]:checked").count();
+    check(tags === 2, "week 1 is tagged Midterm and Final");
+    await pg.selectOption("#draw-choice", { label: "Final exam" });
+    await pg.click("#draw-go");
+    await pg.waitForSelector("#draw-out .unit");
+    const quotas = await pg.$$eval("#draw-out .unit .head .mono", (els) => els.map((e) => Number(e.textContent.split(" ")[0])));
+    check(quotas.length === 6 && quotas.reduce((a, b) => a + b, 0) === 30, "the Final draw shares 30 over six weeks: " + quotas);
+    await pg.screenshot({ path: path.join(SHOTS, "portal-subjects.png"), fullPage: true });
+
+    /* a new subject with the First + Second + Final preset */
+    await pg.selectOption("#new-subject", "");
+    await pg.fill("#new-id", "demo-new");
+    await pg.click("#new-go");
+    await pg.fill("#s-name", "Demo subject");
+    await pg.click("[data-preset=fsf]");
+    check((await pg.locator("#tiers .tier").count()) === 3, "the preset gives First, Second and Final");
+    await pg.locator("#units .unit [data-tag]").first().check();
+    await pg.locator("#units .topic input").first().fill("Demo topic");
+    await pg.click("#save-subject");
+    await pg.waitForFunction(() => /Saved/.test(document.querySelector("#save-status").textContent));
+    check((await pg.locator("#subject-list button").count()) === 4, "the new subject is saved and listed");
+
+    /* the question bank: cascade filters, authoring, keyword search, edit, delete, import */
+    await pg.click("[data-tab=bank]");
+    await pg.selectOption("#f-subject", "discrete-math");
+    await pg.waitForFunction(() => document.querySelectorAll("#q-list tr").length > 5);
+    const all = await pg.textContent("#q-total");
+    await pg.selectOption("#f-unit", { index: 2 });
+    await pg.waitForTimeout(300);
+    check((await pg.textContent("#q-total")) !== all && !(await pg.isDisabled("#f-topic")), "choosing a unit narrows the list and opens the topics: " + (await pg.textContent("#q-total")));
+    await pg.fill("#q-text", "Browser test question?");
+    const chs = pg.locator("#q-choices .ch input[type=text]");
+    await chs.nth(0).fill("first"); await chs.nth(1).fill("second"); await chs.nth(2).fill("third"); await chs.nth(3).fill("fourth");
+    await pg.locator("#q-choices .ch input[type=radio]").nth(2).check();
+    const unitBefore = await pg.inputValue("#q-unit"), topicBefore = await pg.inputValue("#q-topic");
+    await pg.click("#q-save-next");
+    await pg.waitForFunction(() => /Added/.test(document.querySelector("#q-status").textContent));
+    check((await pg.inputValue("#q-unit")) === unitBefore && (await pg.inputValue("#q-topic")) === topicBefore && (await pg.inputValue("#q-text")) === "", "Save and add another keeps the unit and topic, and clears the question");
+    await pg.fill("#f-q", "browser test");
+    await pg.waitForFunction(() => /\(1\)/.test(document.querySelector("#q-total").textContent));
+    check((await pg.locator("#q-list .right").textContent()) === "third", "keyword search finds it, with the right answer marked");
+    await pg.click("#q-list button:has-text('Edit')");
+    await pg.fill("#q-text", "Browser test question, edited?");
+    await pg.click("#q-save");
+    await pg.waitForFunction(() => /edited/.test(document.querySelector("#q-list").textContent));
+    check(true, "editing a question saves it");
+    await pg.click("#q-list button:has-text('Delete')");
+    await pg.waitForFunction(() => /\(0\)/.test(document.querySelector("#q-total").textContent));
+    check(true, "deleting a question removes it");
+    await pg.fill("#f-q", "");
+    await pg.fill("#imp-text", "unit,topic,question,choice1,choice2,correct\n9,nope,Q?,a,b,1\n");
+    await pg.click("#imp-go");
+    await pg.waitForSelector("#imp-status li");
+    check(/Nothing was imported/.test(await pg.textContent("#imp-status")), "a bad import shows its problems and imports nothing");
+    await pg.screenshot({ path: path.join(SHOTS, "portal-bank.png"), fullPage: true });
+
+    /* security: simulate (test mode), the timeout shows, lift it */
+    await pg.click("[data-tab=security]");
+    await pg.waitForSelector("#set-test");
+    check(await pg.isChecked("#set-test"), "test mode is on in the demo");
+    await pg.fill("#sim-user", "demo_one");
+    await pg.selectOption("#sim-cat", "recording");
+    await pg.check("#sim-signals input[value=capture-api-active]");
+    await pg.check("#sim-signals input[value=gamebar-installed]");
+    await pg.click("#sim-go");
+    await pg.waitForFunction(() => /Logged only/.test(document.querySelector("#sim-status").textContent));
+    check(true, "one real signal plus an installed program: logged only");
+    await pg.check("#sim-signals input[value=recorder-capturing]");
+    await pg.click("#sim-go");
+    await pg.waitForFunction(() => /Counted/.test(document.querySelector("#sim-status").textContent));
+    await pg.waitForSelector("#people .pill.warn");
+    check(/Timeout/.test(await pg.textContent("#people")), "two real signals: counted, and the timeout shows");
+    await pg.screenshot({ path: path.join(SHOTS, "portal-security.png"), fullPage: true });
+    await pg.click("#people button:has-text('Lift timeout')");
+    await pg.waitForFunction(() => /Lifted/.test(document.querySelector("#people-status").textContent));
+    check(!(await pg.locator("#people .pill.warn").count()), "Lift timeout clears it");
+    await pg.locator("#incidents button:has-text('Dismiss')").first().click();
+    await pg.waitForFunction(() => /Dismissed/.test(document.querySelector("#people-status").textContent));
+    check(true, "an incident can be dismissed");
+    check(errors.length === 0, "no page errors in the portal: " + errors.join(" | "));
+
+    /* phone width */
+    await pg.setViewportSize({ width: 390, height: 800 });
+    for (const t of ["subjects", "bank", "results", "security"]) {
+      await pg.click(`[data-tab=${t}]`); await pg.waitForTimeout(250);
+      check((await wideOf(pg)) <= 0, `no sideways scrolling on a phone (${t})`);
+    }
+    await pg.click("[data-tab=results]"); await pg.waitForTimeout(300);
+    await pg.screenshot({ path: path.join(SHOTS, "portal-phone.png"), fullPage: false });
+  }
+
+  /* ================= the exam app preview ================= */
+  async function signIn(pg, user) {
+    await pg.fill("#in-user", user); await pg.fill("input[name=password]", "demo-pass-1"); await pg.click("#login-go");
+  }
+  {
+    const { pg, errors } = await page(browser);
+    await pg.goto(SITE + "/admin/examportal/client/");
+    await pg.screenshot({ path: path.join(SHOTS, "client-1-login.png") });
+    await signIn(pg, "demo_none");
+    await pg.waitForSelector("#s-subjects.on");
+    check(/not registered/.test(await pg.textContent("#subject-list")), "a student with no subjects sees none");
+    check(errors.length === 0, "no page errors: " + errors.join(" | "));
+  }
+  {
+    const { pg, errors } = await page(browser);
+    await pg.goto(SITE + "/admin/examportal/client/");
+    await signIn(pg, "demo_paid");
+    await pg.waitForSelector("#s-subjects.on");
+    check((await pg.locator("#subject-list button").count()) === 3, "a registered student sees their three subjects");
+    check((await pg.textContent("#s-subjects .r")) === "demo_paid", "the username is shown top right");
+    await pg.screenshot({ path: path.join(SHOTS, "client-2-subjects.png") });
+    await pg.click("#subject-list button:has-text('English for Computing')");
+    await pg.waitForSelector("#s-mode.on");
+    check((await pg.locator("#modes .sq").count()) === 6, "Chapter/Unit boxes 1 to 6");
+    check(JSON.stringify(await pg.$$eval("#modes .bar:not(.units)", (b) => b.map((x) => x.textContent))) === '["Midterm exam","Final exam"]', "the exams come from the subject's setup");
+    check(await pg.isDisabled("#confirm"), "تأكيد waits for a choice");
+    await pg.click("#modes .bar:has-text('Midterm exam')");
+    await pg.screenshot({ path: path.join(SHOTS, "client-3-mode.png") });
+    await pg.click("#confirm");
+    await pg.waitForSelector("#s-exam.on .tile");
+    check(/^\d+$/.test(await pg.textContent("#s-exam [data-timer]")) && (await pg.textContent("#s-exam .timer")).includes("الوقت المتبقي:") && !/دقائق|minute/i.test(await pg.textContent("#s-exam .timer")), "the timer shows only a number of minutes, with no unit word");
+    check((await pg.textContent("#s-exam [data-subject]")) === "English for Computing", "the subject is the title");
+    const qx = await pg.locator("#qbox").boundingBox(), cx = await pg.locator("#choices").boundingBox();
+    check(qx.x < cx.x && Math.abs(qx.height - cx.height) < 3, "English: the question on the left, choices on the right, equal heights");
+    await pg.locator(".tile").nth(1).click();
+    await pg.waitForTimeout(250);
+    check((await pg.locator(".tile[aria-checked=true]").count()) === 1, "clicking a tile selects it");
+    await pg.screenshot({ path: path.join(SHOTS, "client-4-exam.png") });
+    await pg.click("#next"); await pg.waitForFunction(() => /Question 2 of/.test(document.querySelector("#qnum").textContent));
+    await pg.click("#mark"); await pg.waitForTimeout(200);
+    check((await pg.getAttribute("#mark", "aria-pressed")) === "true", "Mark this question marks it");
+    await pg.click("#prev"); await pg.waitForFunction(() => /Question 1 of/.test(document.querySelector("#qnum").textContent));
+    check((await pg.locator(".tile[aria-checked=true]").count()) === 1, "the answer is still there after moving away and back");
+    await pg.click("#to-report");
+    await pg.waitForSelector("#s-report.on .cell");
+    const cells = await pg.$$eval("#qgrid .cell", (cs) => cs.map((c) => ({ u: c.querySelector(".u").textContent, marked: c.querySelector("button").classList.contains("marked"), x: c.getBoundingClientRect().x })));
+    check(cells.length === 30 && cells[0].u === "" && cells[1].u === "U" && cells[1].marked && cells.filter((c) => c.u === "U").length === 29, "the report: 1 answered, U beside the other 29, question 2 marked");
+    check(new Set(cells.map((c) => Math.round(c.x))).size === 2 && cells[14].x < cells[15].x, "two columns: 1-15 and 16-30");
+    await pg.screenshot({ path: path.join(SHOTS, "client-5-report.png") });
+    await pg.click("#qgrid .cell:nth-child(5) button");
+    await pg.waitForFunction(() => /Question 5 of/.test(document.querySelector("#qnum").textContent));
+    check(true, "a box in the report jumps to that question");
+    await pg.click("#to-report"); await pg.waitForSelector("#s-report.on");
+    await pg.click("#end-exam");
+    await pg.waitForSelector("#ask-end.on");
+    await pg.screenshot({ path: path.join(SHOTS, "client-5-end.png") });
+    await pg.click("#end-no");
+    check(!(await pg.locator("#ask-end.on").count()), "No keeps the exam open");
+    await pg.click("#end-exam"); await pg.click("#end-yes");
+    await pg.waitForSelector("#s-ended.on");
+    check(/Score: \d+ \/ 30/.test(await pg.textContent("#ended-body")), "Yes ends the exam, marked by the server: " + (await pg.textContent("#ended-body")));
+    await pg.click("#ended-ok");
+    await pg.waitForSelector("#s-subjects.on");
+
+    /* the Arabic subject: right to left */
+    await pg.click("#subject-list button:has-text('الثقافة الوطنية')");
+    await pg.waitForSelector("#s-mode.on");
+    check((await pg.$$eval("#modes .sq", (b) => b.map((x) => x.textContent))).join() === "4", "National Culture offers only unit 4 (the only one in the bank)");
+    await pg.click("#modes .bar:has-text('الامتحان الثاني')"); await pg.click("#confirm");
+    await pg.waitForFunction(() => /No units/.test(document.querySelector("#mode-err").textContent));
+    check(true, "an exam with no units shows the server's message instead of starting");
+    await pg.click("#modes .sq"); await pg.click("#confirm");
+    await pg.waitForSelector("#s-exam.on .tile");
+    const q2 = await pg.locator("#qbox").boundingBox(), c2 = await pg.locator("#choices").boundingBox();
+    check(q2.x > c2.x, "Arabic: the question on the right, choices on the left");
+    const tile = await pg.locator(".tile").first().evaluate((t) => { const rb = t.querySelector(".rb").getBoundingClientRect(), tx = t.querySelector(".tx").getBoundingClientRect(); return { rb: rb.x, tx: tx.x, dir: getComputedStyle(t.querySelector(".tx")).direction }; });
+    check(tile.rb > tile.tx && tile.dir === "rtl", "Arabic: the radio button near the right edge, the text to its left");
+    await pg.locator(".tile").nth(2).click(); await pg.waitForTimeout(200);
+    await pg.screenshot({ path: path.join(SHOTS, "client-4-exam-arabic.png") });
+
+    /* a violation during the exam, as the Windows app would report it: the exam stops, a timeout follows */
+    const reported = await pg.evaluate(async ({ api }) => {
+      /* the page keeps its token in memory; sign in again here to send the report */
+      const login = await (await fetch(api + "/api/account/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "demo_paid", password: "demo-pass-1" }) })).json();
+      const me = await (await fetch(api + "/api/exam/me", { headers: { Authorization: "Bearer " + login.token } })).json();
+      const r = await fetch(api + "/api/exam/violations", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + login.token }, body: JSON.stringify({ sessionId: me.activeSession, category: "screenshot", confidence: "verified", reasonCode: "snip", signals: [{ code: "snip-hotkey" }, { code: "clipboard-image-new" }], client: { version: "browser-test" } }) });
+      return r.json();
+    }, { api: SITE });
+    check(reported.counted && reported.standing.timeout, "a verified screenshot report counts and gives a timeout");
+    await pg.click("#next");
+    await pg.waitForSelector("#s-ended.on");
+    check(/stopped because of a violation/.test(await pg.textContent("#ended-body")), "the open exam is stopped");
+    await pg.click("#ended-ok");
+    await pg.waitForSelector("#s-login.on #sanction:not([hidden])");
+    check(/timeout/.test(await pg.textContent("#sanction")), "the sign-in screen shows the timeout countdown");
+    await pg.screenshot({ path: path.join(SHOTS, "client-1-timeout.png") });
+    await pg.waitForTimeout(2600);
+    check(/over/.test(await pg.textContent("#sanction")), "the countdown ends (2 seconds in test mode)");
+    check(errors.length === 0, "no page errors in the exam app: " + errors.join(" | "));
+  }
+  /* the end-of-time path, and narrow windows */
+  {
+    const { pg, errors } = await page(browser, { width: 1024, height: 640 });
+    await pg.goto(SITE + "/admin/examportal/client/");
+    await signIn(pg, "demo_one");
+    await pg.waitForSelector("#s-subjects.on");
+    check((await pg.locator("#subject-list button").count()) === 1, "registered for one subject: one");
+    await pg.click("#subject-list button"); await pg.click("#modes .sq >> nth=0"); await pg.click("#confirm");
+    await pg.waitForSelector("#s-exam.on .tile");
+    check((await wideOf(pg)) <= 0, "no sideways scrolling at 1024px");
+    await pg.screenshot({ path: path.join(SHOTS, "client-4-exam-1024.png") });
+    check(errors.length === 0, "no page errors: " + errors.join(" | "));
+  }
+
+  await browser.close();
+  console.log(`\n${checks - failures} of ${checks} checks passed.`);
+  process.exit(failures ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

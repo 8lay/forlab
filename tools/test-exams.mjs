@@ -1,0 +1,283 @@
+/* The exam system (api/exams.js): the stratified draw, the violation judge and penalties, and the whole flow over
+   HTTP against the fake API with the demo data (docs/session/dev/exam-demo.mjs). */
+import assert from "node:assert/strict";
+import express from "express";
+import {
+  ACCEPTED_SIGNALS, allocate, drawExam, grade, judge, penaltyFor, publicSubject, readReport, readSettings, registerExamRoutes,
+  signRequest, validateQuestion, validateStructure, importRows
+} from "../api/exams.js";
+import { fakeCollection, makeApp } from "../docs/session/dev/fake-api.mjs";
+import { DEMO_PASSWORD, DEMO_USERS, demoBank, seedExamDemo } from "../docs/session/dev/exam-demo.mjs";
+
+let checks = 0;
+const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
+const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); checks++; };
+
+/* ------------------------------------------------ 1. sharing places out */
+{
+  eq(allocate(30, [{ cap: 99, weight: 1 }, { cap: 99, weight: 1 }, { cap: 99, weight: 1 }]), [10, 10, 10], "even split");
+  const r = allocate(30, [{ cap: 99, weight: 1 }, { cap: 99, weight: 1 }, { cap: 99, weight: 1 }, { cap: 99, weight: 1 }]);
+  eq(r.reduce((a, b) => a + b), 30, "all places given");
+  ok(Math.max(...r) - Math.min(...r) <= 1, "as even as whole numbers allow");
+  eq(allocate(30, [{ cap: 2, weight: 1 }, { cap: 99, weight: 1 }, { cap: 99, weight: 1 }]), [2, 14, 14], "a short topic gives all it has, the rest share its places");
+  eq(allocate(30, [{ cap: 99, weight: 2 }, { cap: 99, weight: 1 }]), [20, 10], "proportional to weight");
+  eq(allocate(30, [{ cap: 5, weight: 1 }, { cap: 5, weight: 1 }]), [5, 5], "never more than capacity");
+  eq(allocate(10, [{ cap: 0, weight: 1 }, { cap: 99, weight: 1 }]), [0, 10], "an empty bucket gets nothing");
+}
+
+/* ------------------------------------------------ 2. the stratified draw on the real demo bank */
+const bank = demoBank();
+const efc = bank.find((b) => b.subject._id === "1904102");
+const dm = bank.find((b) => b.subject._id === "discrete-math");
+const nc = bank.find((b) => b.subject._id === "3400100");
+const withIds = (b) => b.questions.map((q, i) => ({ ...q, _id: `${b.subject._id}-${i}` }));
+{
+  const qs = withIds(efc);
+  for (let round = 0; round < 25; round++) {
+    /* a unit exam: only that unit, spread evenly over its topics */
+    const u2 = efc.subject.units.find((u) => u.number === 2);
+    const d = drawExam({ subject: efc.subject, choice: { unitId: u2.id }, questions: qs, size: 30 });
+    ok(!d.error, "unit draw works");
+    eq(d.questions.length, 30, "30 questions");
+    eq(new Set(d.questions.map((q) => q._id)).size, 30, "no question twice");
+    ok(d.questions.every((q) => q.unitId === u2.id), "a unit exam stays in its unit");
+    const perTopic = u2.topics.map((t) => d.questions.filter((q) => q.topicId === t.id).length);
+    ok(Math.max(...perTopic) - Math.min(...perTopic) <= 1, "even over the unit's topics: " + perTopic);
+
+    /* the Midterm: only the units tagged Midterm (weeks 1-3), spread over every topic */
+    const mid = drawExam({ subject: efc.subject, choice: { tierKey: "midterm" }, questions: qs, size: 30 });
+    ok(mid.questions.every((q) => ["u1", "u2", "u3"].includes(q.unitId)), "the Midterm uses weeks 1-3 only");
+    eq(new Set(mid.questions.map((q) => q._id)).size, 30, "no question twice in the Midterm");
+    const shares = mid.plan.map((u) => u.quota);
+    eq(shares, [10, 10, 10], "three units with three topics each share 30 evenly");
+    const topicQuotas = mid.plan.flatMap((u) => u.topics.map((t) => t.quota));
+    ok(Math.max(...topicQuotas) - Math.min(...topicQuotas) <= 1, "every Midterm topic gets 3 or 4: " + topicQuotas);
+
+    /* the Final: every week */
+    const fin = drawExam({ subject: efc.subject, choice: { tierKey: "final" }, questions: qs, size: 30 });
+    eq(new Set(fin.questions.map((q) => q.unitId)).size, 6, "the Final draws from all six weeks");
+    /* week 5 has two lectures, the others three: units share in proportion to their topics */
+    const w5 = fin.plan.find((u) => u.number === 5).quota;
+    ok(w5 >= 3 && w5 <= 4, "a week with fewer topics gets a smaller share: " + w5);
+  }
+  /* a topic with too few questions: give all it has, top up from the others */
+  const u1 = efc.subject.units.find((u) => u.number === 1);
+  const thin = qs.filter((q) => !(q.topicId === u1.topics[0].id) || q._id.endsWith("-0") || q._id.endsWith("-1"));
+  const d = drawExam({ subject: efc.subject, choice: { unitId: u1.id }, questions: thin, size: 30 });
+  eq(d.questions.length, 30, "still 30 when a topic runs short");
+  eq(d.questions.filter((q) => q.topicId === u1.topics[0].id).length, thin.filter((q) => q.topicId === u1.topics[0].id).length, "the short topic gives everything it has");
+  /* too few questions in total: a clear error, never a short or repeated exam */
+  const ch2 = dm.subject.units.find((u) => u.number === 2);
+  const small = drawExam({ subject: dm.subject, choice: { unitId: ch2.id }, questions: withIds(dm), size: 30 });
+  ok(small.error && /only 10/.test(small.error), "fewer than 30 in the pool is refused: " + small.error);
+  const second = drawExam({ subject: dm.subject, choice: { tierKey: "second" }, questions: withIds(dm), size: 10 });
+  eq(second.questions.length, 10, "an exam of 10 when the admin sets the size to 10");
+  const ncSecond = drawExam({ subject: nc.subject, choice: { tierKey: "second" }, questions: withIds(nc), size: 30 });
+  ok(/No units/.test(ncSecond.error), "an exam with no units tagged is refused");
+  ok(drawExam({ subject: efc.subject, choice: { tierKey: "nope" }, questions: qs }).error, "an unknown exam is refused");
+}
+
+/* ------------------------------------------------ 3. what a student may see */
+{
+  const pub = JSON.stringify(publicSubject(efc.subject));
+  ok(!/midterm"\]|"tiers":\["/.test(pub) && !pub.includes('"topics"'), "a student never sees which units are in which exam, or the topics");
+  eq(publicSubject(efc.subject).tiers.map((t) => t.label), ["Midterm exam", "Final exam"], "but sees the exams' names");
+  ok(validateStructure({ name: "x", units: [{ number: 1, tiers: ["ghost"], topics: [] }] }, "abc").error, "a unit cannot be tagged with an exam that does not exist");
+  ok(validateStructure({ name: "x", tiers: [{ label: "A" }, { label: "a" }] }, "abc").error, "two exams with the same name are refused");
+  ok(validateQuestion({ unitId: "u1", topicId: efc.subject.units[0].topics[0].id, text: "Q?", choices: ["a", "a"], correct: 0 }, efc.subject).error, "repeated choices are refused");
+  eq(validateQuestion({ unitId: "u1", topicId: efc.subject.units[0].topics[0].id, text: "ما هو؟", choices: ["أ", "ب"], correct: 1 }, efc.subject).value.dir, "rtl", "Arabic questions are right to left");
+  const csvBad = importRows({ format: "csv", text: "unit,topic,question,choice1,choice2,correct\n1,nope,Q?,a,b,1\n" }, efc.subject);
+  ok(csvBad.errors && /no topic/.test(csvBad.errors[0]), "an import names the row that is wrong");
+}
+
+/* ------------------------------------------------ 4. violations: the judge and the ladder */
+{
+  const s = readSettings(null);
+  const T = 1_000_000_000;
+  const rep = (category, codes, confidence = "verified") => readReport({ category, confidence, signals: codes.map((code) => ({ code })) }).value;
+  ok(!judge(rep("screenshot", ["printscreen-key", "clipboard-image-new"], "suspected"), s, [], T).counts, "a suspected report never counts");
+  ok(!judge(rep("screenshot", ["printscreen-key"]), s, [], T).counts, "one signal (an accidental key) is only logged");
+  ok(judge(rep("screenshot", ["printscreen-key", "clipboard-image-new"]), s, [], T).counts, "a key press and a new picture on the clipboard count");
+  ok(!judge(rep("recording", ["gamebar-installed", "gpu-overlay-idle", "recorder-installed"]), s, [], T).counts, "software that is only installed or idle never counts");
+  ok(!judge(rep("recording", ["capture-api-active", "capture-api-active"]), s, [], T).counts, "the same signal twice is one signal");
+  ok(judge(rep("recording", ["capture-api-active", "recorder-capturing"]), s, [], T).counts, "two independent recording signals count");
+  const burst = judge(rep("screenshot", ["printscreen-key", "clipboard-image-new"]), s, [{ _id: "x", category: "screenshot", status: "counted", at: T - 30000 }], T);
+  ok(!burst.counts && burst.duplicateOf === "x", "a burst within two minutes counts once");
+  ok(ACCEPTED_SIGNALS.tamper.includes("debugger-attached"), "tamper signals are listed");
+
+  const mins = (n) => n * 60000;
+  eq(penaltyFor(rep("screenshot", []), s, 0, null, T).ms, mins(2), "screenshot strike 1: 2 minutes");
+  eq(penaltyFor(rep("screenshot", []), s, 2, null, T).ms, mins(18), "screenshot strike 3: 18 minutes");
+  eq(penaltyFor(rep("screenshot", []), s, 40, null, T).ms, mins(720), "past the end of the ladder: its last step (12 hours)");
+  eq(penaltyFor(rep("recording", []), s, 0, null, T).ms, mins(5), "recording strike 1: 5 minutes");
+  eq(penaltyFor(rep("recording", []), s, 1, null, T).ms, mins(15), "recording strike 2: 15 minutes");
+  eq(penaltyFor(rep("recording", []), s, 1, { timeout: { until: T + mins(3) } }, T).until, T + mins(3) + mins(15), "a new timeout adds onto one still running");
+  eq(penaltyFor(rep("tamper", []), s, 0, null, T).kind, "ban", "verified tampering bans");
+  eq(penaltyFor(rep("screenshot", []), { ...s, testMode: true }, 0, null, T).ms, 2000, "test mode: seconds instead of minutes");
+}
+
+/* ------------------------------------------------ 5. marking */
+{
+  const session = { items: [
+    { qid: "a", correct: "x", marks: 2, unitId: "u1", topicId: "t1" },
+    { qid: "b", correct: "y", marks: 1, unitId: "u1", topicId: "t2" },
+    { qid: "c", correct: "z", marks: 1, unitId: "u2", topicId: "t3" }
+  ], answers: { a: "x", b: "n" } };
+  const r = grade(session, null);
+  eq([r.score, r.total, r.percent, r.answered, r.correct], [2, 4, 50, 2, 1], "marks, percentage and counts");
+  eq(r.units.map((u) => [u.unitId, u.score, u.total]), [["u1", 2, 3], ["u2", 0, 1]], "per-unit breakdown");
+  ok(!JSON.stringify(r).includes("tiers"), "the breakdown says nothing about exam tags");
+}
+
+/* ------------------------------------------------ 6. the whole flow over HTTP */
+process.env.GUARD_MS = "600000";
+const users = fakeCollection();
+const app = makeApp(users);
+const server = await new Promise((resolve) => { const s = app.listen(0, () => resolve(s)); });
+const base = `http://localhost:${server.address().port}`;
+try {
+  await seedExamDemo({ base, examCol: app.locals.examCol, entitlements: app.locals.entitlementDocs, users });
+  const req = async (method, p, { token, body, headers = {} } = {}) => {
+    const r = await fetch(base + p, { method, headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}), ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
+    return { status: r.status, json: await r.json().catch(() => ({})) };
+  };
+  const signIn = async (name) => (await req("POST", "/api/account/login", { body: { username: name, password: DEMO_PASSWORD } })).json.token;
+  const ADMIN = "admin-token";
+  const paid = await signIn(DEMO_USERS.paid), one = await signIn(DEMO_USERS.one), none = await signIn(DEMO_USERS.none), staff = await signIn(DEMO_USERS.staff);
+
+  /* entitlement: only registered subjects appear, and the rest are refused */
+  eq((await req("GET", "/api/exam/me", { token: paid })).json.subjects.map((s) => s.id).sort(), ["1904102", "3400100", "discrete-math"], "a student registered for all three sees all three");
+  eq((await req("GET", "/api/exam/me", { token: one })).json.subjects.map((s) => s.id), ["1904102"], "a student registered for one sees one");
+  eq((await req("GET", "/api/exam/me", { token: none })).json.subjects, [], "a student registered for none sees none");
+  eq((await req("GET", "/api/exam/subjects/discrete-math", { token: one })).status, 403, "an unregistered subject is refused (403)");
+  eq((await req("POST", "/api/exam/sessions", { token: none, body: { subjectId: "1904102", tierKey: "final" } })).status, 403, "starting an unregistered subject's exam is refused (403)");
+  eq((await req("GET", "/api/exam/me")).status, 401, "signed out: refused");
+
+  const subj = await req("GET", "/api/exam/subjects/1904102", { token: paid });
+  ok(subj.status === 200 && !JSON.stringify(subj.json).includes('"topics"') && subj.json.units.every((u) => !("tiers" in u)), "the subject view hides tags and topics");
+
+  /* an exam: 30 questions, one at a time, never the answers */
+  const start = await req("POST", "/api/exam/sessions", { token: paid, body: { subjectId: "1904102", tierKey: "midterm" } });
+  eq(start.status, 201, "the Midterm starts");
+  const sid = start.json.id;
+  eq(start.json.count, 30, "30 questions");
+  ok(start.json.remainingMs > 59 * 60000 && start.json.remainingMs <= 60 * 60000, "the server's clock: 60 minutes");
+  eq((await req("POST", "/api/exam/sessions", { token: paid, body: { subjectId: "1904102", unitId: "u1" } })).json.sessionId, sid, "one open exam at a time");
+  const q1 = await req("GET", `/api/exam/sessions/${sid}/q/1`, { token: paid });
+  ok(q1.status === 200 && q1.json.choices.length >= 2 && !JSON.stringify(q1.json).match(/correct|marks|unitId|topicId/), "a question comes without its answer, marks or unit");
+  eq((await req("GET", `/api/exam/sessions/${sid}/q/1`, { token: one })).status, 404, "nobody else can open it");
+  const stored = app.locals.examCol("exam_sessions").docs.find((s) => s._id === sid);
+  ok(stored.items.every((it) => ["u1", "u2", "u3"].includes(it.unitId)), "the Midterm session holds weeks 1-3 only");
+  eq(new Set(stored.items.map((it) => it.qid)).size, 30, "no repeated question in the session");
+
+  /* answer three (two right, one wrong), mark one, leave the rest */
+  const pick = (n, right) => { const it = stored.items[n - 1]; return right ? it.correct : it.choices.find((c) => c.id !== it.correct).id; };
+  await req("PUT", `/api/exam/sessions/${sid}/q/1`, { token: paid, body: { choice: pick(1, true) } });
+  await req("PUT", `/api/exam/sessions/${sid}/q/2`, { token: paid, body: { choice: pick(2, true), marked: true } });
+  const after = await req("PUT", `/api/exam/sessions/${sid}/q/3`, { token: paid, body: { choice: pick(3, false) } });
+  eq(after.json.answered.filter(Boolean).length, 3, "the report shows three answered");
+  eq(after.json.marked.indexOf(true), 1, "and question 2 marked");
+  eq((await req("PUT", `/api/exam/sessions/${sid}/q/4`, { token: paid, body: { choice: "not-a-choice" } })).status, 400, "an unknown option is refused");
+  const done = await req("POST", `/api/exam/sessions/${sid}/submit`, { token: paid });
+  eq([done.json.status, done.json.result.score, done.json.result.total], ["submitted", 2, 30], "marked on the server: 2 of 30");
+  eq((await req("PUT", `/api/exam/sessions/${sid}/q/5`, { token: paid, body: { choice: null } })).status, 409, "no answers after the end");
+
+  /* violations: logged, counted, timeout, override */
+  const report = (category, codes, extra = {}) => req("POST", "/api/exam/violations", { token: paid, body: { category, confidence: "verified", reasonCode: category + "-test", signals: codes.map((code) => ({ code })), client: { version: "test" }, ...extra } });
+  eq((await report("screenshot", ["printscreen-key"])).json.counted, false, "one signal: logged, no timeout");
+  const s2 = await req("POST", "/api/exam/sessions", { token: paid, body: { subjectId: "discrete-math", tierKey: "second" } });
+  eq([s2.status, s2.json.count], [201, 10], "Discrete Mathematics, Second exam: 10 questions");
+  const hit = await report("screenshot", ["printscreen-key", "clipboard-image-new"], { sessionId: s2.json.id });
+  ok(hit.json.counted && hit.json.standing.timeout && hit.json.standing.timeout.remainingMs <= 2000, "verified: a timeout (2 seconds in test mode)");
+  eq((await req("GET", `/api/exam/sessions/${s2.json.id}`, { token: paid })).json.status, "stopped", "the open exam is stopped");
+  eq((await req("POST", "/api/exam/sessions", { token: paid, body: { subjectId: "1904102", unitId: "u1" } })).status, 423, "no new exam during a timeout");
+  const me = (await req("GET", "/api/exam/me", { token: paid })).json;
+  ok(me.standing.timeout, "the timeout is shown at sign-in");
+  const paidId = String((await users.findOne({ usernameKey: DEMO_USERS.paid }))._id);
+  eq((await req("POST", `/api/admin/exams/users/${paidId}/lift-timeout`, { token: ADMIN })).status, 200, "an admin lifts the timeout");
+  const u1 = await req("POST", "/api/exam/sessions", { token: paid, body: { subjectId: "1904102", unitId: "u1" } });
+  eq(u1.status, 201, "and the student can start again");
+
+  const ban = await report("tamper", ["debugger-attached", "binary-hash-mismatch"], { sessionId: u1.json.id });
+  ok(ban.json.counted && ban.json.standing.ban, "verified tampering: exam ban");
+  eq((await req("POST", "/api/exam/sessions", { token: paid, body: { subjectId: "1904102", unitId: "u1" } })).status, 403, "banned: no exams");
+  const sec = (await req("GET", "/api/admin/exams/security", { token: ADMIN })).json;
+  const person = sec.people.find((p) => p.username === DEMO_USERS.paid);
+  ok(person.ban && person.strikes.tamper === 1 && person.strikes.screenshot === 1, "the security centre shows the ban and the strikes");
+  const tamperIncident = sec.incidents.find((i) => i.category === "tamper");
+  ok(tamperIncident.why.includes("debugger-attached") && tamperIncident.client.version === "test", "each incident keeps its reason and forensic details");
+  const dis = await req("POST", `/api/admin/exams/incidents/${tamperIncident._id}/dismiss`, { token: ADMIN });
+  eq(dis.json.lifted, "ban", "dismissing a false positive lifts the ban it caused");
+  eq((await req("POST", "/api/exam/sessions", { token: paid, body: { subjectId: "1904102", unitId: "u1" } })).status, 201, "and exams are open again");
+  eq((await req("POST", `/api/admin/exams/users/${paidId}/reset-strikes`, { token: ADMIN, body: {} })).json.reset, 1, "reset strikes: the counted screenshot strike");
+  const log = await (await fetch(base + "/debug/admin-log")).json();
+  ok(["exam-lift", "exam-dismiss", "exam-strikes-reset"].every((a) => log.some((e) => e.action === a)), "every override is in the admin log");
+
+  /* the browser preview: staff only when the setting says so */
+  eq((await req("PUT", "/api/admin/exams/settings", { token: ADMIN, body: { webClient: "staff" } })).status, 200, "settings saved");
+  eq((await req("GET", "/api/exam/me", { token: paid })).status, 426, "a student cannot use the browser preview when it is staff-only");
+  eq((await req("GET", "/api/exam/me", { token: staff })).status, 200, "a QA account can");
+
+  /* the desktop app signs every request on its session */
+  const desk = { "X-Forlab-Client": "exam-desktop/0.1.0" };
+  const ds = await req("POST", "/api/exam/sessions", { token: one, headers: desk, body: { subjectId: "1904102", unitId: "u4" } });
+  ok(ds.status === 201 && typeof ds.json.key === "string", "the desktop app gets a session key");
+  eq((await req("GET", `/api/exam/sessions/${ds.json.id}`, { token: one, headers: desk })).status, 401, "an unsigned request is refused");
+  const ts = Date.now(), path1 = `/api/exam/sessions/${ds.json.id}`;
+  const signed = await req("GET", path1, { token: one, headers: { ...desk, "X-Exam-Ts": String(ts), "X-Exam-Sig": signRequest(ds.json.key, "GET", path1, ts, undefined) } });
+  eq(signed.status, 200, "a signed request works");
+  const path2 = `/api/exam/sessions/${ds.json.id}/q/1`, body2 = { marked: true };
+  eq((await req("PUT", path2, { token: one, body: body2, headers: { ...desk, "X-Exam-Ts": String(ts), "X-Exam-Sig": signRequest(ds.json.key, "PUT", path2, ts, { marked: false }) } })).status, 401, "a changed body breaks the signature");
+  eq((await req("PUT", path2, { token: one, body: body2, headers: { ...desk, "X-Exam-Ts": String(ts), "X-Exam-Sig": signRequest(ds.json.key, "PUT", path2, ts, body2) } })).status, 200, "the right signature works");
+
+  /* admin: the question bank and the structure */
+  const dmTopic = demoBank().find((b) => b.subject._id === "discrete-math").subject.units[1].topics[0].title;
+  const bad = await req("POST", "/api/admin/exams/questions/import", { token: ADMIN, body: { subjectId: "discrete-math", format: "csv", text: `unit,topic,question,choice1,choice2,correct\n2,"${dmTopic}",Q1?,a,b,1\n9,x,Q2?,a,b,1\n` } });
+  ok(bad.status === 400 && bad.json.errors.length === 1 && /Question 2/.test(bad.json.errors[0]), "an import with one wrong row imports nothing, and names the row");
+  const good = await req("POST", "/api/admin/exams/questions/import", { token: ADMIN, body: { subjectId: "discrete-math", format: "csv", text: `unit,topic,question,choice1,choice2,choice3,correct,marks\n2,"${dmTopic}","Import test, with a comma?",a,b,c,2,2\n` } });
+  eq(good.json.imported, 1, "a correct CSV imports");
+  const found = await req("GET", "/api/admin/exams/questions?subjectId=discrete-math&q=import%20test", { token: ADMIN });
+  eq([found.json.total, found.json.questions[0].correct, found.json.questions[0].marks], [1, 1, 2], "it is found by keyword, with its answer and marks");
+  const subjects = (await req("GET", "/api/admin/exams/subjects", { token: ADMIN })).json.subjects;
+  const dmS = subjects.find((s) => s.id === "discrete-math");
+  const trimmed = { ...dmS, units: dmS.units.slice(0, 1) };
+  eq((await req("PUT", "/api/admin/exams/subjects/discrete-math", { token: ADMIN, body: trimmed })).status, 409, "removing a unit that still has questions is refused");
+  const prev = await req("POST", "/api/admin/exams/subjects/1904102/draw-preview", { token: ADMIN, body: { tierKey: "final" } });
+  eq(prev.json.plan.reduce((n, u) => n + u.quota, 0), 30, "the draw preview shares out 30");
+  eq((await req("GET", "/api/admin/exams/subjects")).status, 401, "the portal needs an admin");
+} finally {
+  server.close();
+}
+
+/* ------------------------------------------------ 7. the clock: an exam that runs out is marked by the server */
+{
+  let clock = 1_700_000_000_000;
+  const subjects = fakeCollection(), questions = fakeCollection();
+  const cols = { exam_subjects: subjects, exam_questions: questions, exam_sessions: fakeCollection(), exam_incidents: fakeCollection(), exam_standing: fakeCollection(), exam_settings: fakeCollection() };
+  await subjects.insertOne({ ...dm.subject, published: true });
+  for (const [i, q] of dm.questions.entries()) await questions.insertOne({ ...q, _id: "q" + i });
+  const a = express(); a.use(express.json());
+  const user = { _id: "u1", username: "clock" };
+  registerExamRoutes(a, {
+    requireAdmin: (_q, _s, n) => n(),
+    getAccounts: () => ({ userFromRequest: async () => user, roleOf: () => "qa", findUser: async () => user }),
+    getPayments: () => ({ hasEntitlement: async () => true }),
+    getCollection: async (n) => cols[n], now: () => clock
+  });
+  const srv = await new Promise((r) => { const s = a.listen(0, () => r(s)); });
+  const b2 = `http://localhost:${srv.address().port}`;
+  const call = async (m, p, body) => { const r = await fetch(b2 + p, { method: m, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }); return { status: r.status, json: await r.json() }; };
+  try {
+    const s = await call("POST", "/api/exam/sessions", { subjectId: "discrete-math", tierKey: "second" });
+    eq(s.json.remainingMs, 20 * 60000, "20 minutes on the server's clock");
+    clock += 19 * 60000;
+    eq((await call("PUT", `/api/exam/sessions/${s.json.id}/q/1`, { choice: s.json.id ? (await call("GET", `/api/exam/sessions/${s.json.id}/q/1`)).json.choices[0].id : null })).status, 200, "answers count before the end");
+    clock += 60000 + 6000;
+    const late = await call("PUT", `/api/exam/sessions/${s.json.id}/q/2`, { marked: true });
+    eq([late.status, late.json.status], [409, "expired"], "after the end: refused, and the exam is marked as expired");
+    const view = await call("GET", `/api/exam/sessions/${s.json.id}`);
+    ok(view.json.result && view.json.result.total === 10, "marked automatically when time ran out");
+  } finally { srv.close(); }
+}
+
+console.log(`test-exams.mjs: ${checks} checks passed (stratified draw, privacy of exam tags, violations and penalties, overrides, signatures, the server's clock).`);

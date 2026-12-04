@@ -230,6 +230,24 @@ Optional App Service settings:
   signed-in account. YouTube sometimes asks servers to prove they are not a robot; the tab says so when that happens.
 - `YTDLP_MAX_SIZE`: the largest file to download (default `4G`). The server's temporary disk must have room for it.
 
+## Exam system: the exam portal and the exam app
+
+`/admin/examportal/` (linked from the admin page header) sets up each subject's exams (Midterm + Final, First + Second +
+Final, or any names), its units and topics, and which units each exam covers (kept on the server; students never see
+it). It also has the question bank (writing, editing, search, CSV/JSON import), results, and the security centre:
+violation reports, timeouts, bans, and one-click overrides. Students sit exams in the exam app; its screens run in the
+browser at `/admin/examportal/client/` as a preview, for admin and QA accounts unless the portal's settings open it to
+everyone. The Windows app is Phase 2.
+
+The API is `api/exams.js` (`/api/exam/...` for students, `/api/admin/exams/...` for admins). It uses the same
+`MONGODB_URI` and sign-in as everything else, and needs no new settings. Collections: `exam_subjects`,
+`exam_questions`, `exam_sessions`, `exam_incidents`, `exam_standing`, `exam_settings` (created as they are used).
+Only students registered for a subject (an active entitlement, as for lectures 4.1+) see it or can take its exams.
+
+Design, data, the drawing algorithm, the penalty rules and how false positives are avoided:
+`docs/exams/ARCHITECTURE.md`. The Windows checks run on GitHub's Windows machines
+(`.github/workflows/exam-client-windows.yml`).
+
 ## Secure CliQ Payments & Lectures 4.1+ Gating
 
 Lectures below `4.1` remain accessible to all signed-in readers. Lectures `4.1` and above (including summaries and
