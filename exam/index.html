@@ -113,7 +113,9 @@
     .vsb.fits button:hover, .vsb.fits button:active { background: transparent; }
     .vsb.fits .up:active::before { border-bottom-color: #BFBFBF; }
     .vsb.fits .dn:active::before { border-top-color: #BFBFBF; }
-    .qbox .num { font-size: 11px; color: #555; margin-bottom: 12px; }
+    /* the question counter above the question box, as on the campus exam: "3 / 4" */
+    .qcount { display: inline-block; background: #FFFFFF; padding: 1px 8px; font-size: 18px; font-weight: 700; letter-spacing: 0.04em; direction: ltr; unicode-bidi: isolate; }
+    .qcount:empty { display: none; }
     .qbox .q { font-size: 15px; white-space: pre-wrap; user-select: none; }
     .choices { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
     .tile { flex: 1; min-height: 62px; max-height: 110px; background: var(--blue); color: #FFFFFF; border: 0; display: flex; align-items: center; gap: 14px; padding: 10px 22px; text-align: start; font-size: 15px; }
@@ -230,9 +232,9 @@
 
   <!-- Screen 4: the exam -->
   <section class="screen" id="s-exam">
-    <div class="top ltr-only"><span></span><span class="c" data-subject></span><span class="r" data-user></span></div>
+    <div class="top ltr-only"><span class="l"><span class="qcount" id="qnum"></span></span><span class="c" data-subject></span><span class="r" data-user></span></div>
     <div class="exam" id="exam">
-      <div class="qbox" id="qbox"><div class="vsb fits" id="vsb" aria-hidden="true"><button type="button" class="up" tabindex="-1"></button><div class="tr"><div class="th"></div></div><button type="button" class="dn" tabindex="-1"></button></div><div class="qs" id="qs"><div class="num" id="qnum"></div><div class="q" id="qtext"></div></div></div>
+      <div class="qbox" id="qbox"><div class="vsb fits" id="vsb" aria-hidden="true"><button type="button" class="up" tabindex="-1"></button><div class="tr"><div class="th"></div></div><button type="button" class="dn" tabindex="-1"></button></div><div class="qs" id="qs"><div class="q" id="qtext"></div></div></div>
       <div class="choices" id="choices" role="radiogroup"></div>
     </div>
     <div class="bottom">
@@ -407,13 +409,34 @@
       loadQuestion(1);
       show("s-exam");
     }
+    /* Questions are kept once loaded (for this exam only) and the next and previous ones are fetched ahead, so Next and
+       Previous show the question at once. The kept copy is the one the page changes when an answer or mark is saved,
+       so it always matches the server. A question that fails to load ahead is simply loaded again when opened. */
+    let qCache = { id: null, byK: new Map() }, showing = 0;
+    function fetchQ(k) {
+      if (qCache.id !== session.id) qCache = { id: session.id, byK: new Map() };
+      const byK = qCache.byK;
+      if (!byK.has(k)) {
+        const p = api("GET", `/api/exam/sessions/${session.id}/q/${k}`).then((q) => { q.fetchedAt = Date.now(); return q; });
+        byK.set(k, p);
+        p.catch(() => { if (byK.get(k) === p) byK.delete(k); });
+      }
+      return byK.get(k);
+    }
+    function prefetch(k, count) {
+      for (const j of [k + 1, k - 1]) if (j >= 1 && j <= count) fetchQ(j).catch(() => {});
+    }
     async function loadQuestion(k) {
+      const ticket = ++showing;
+      const kept = qCache.id === session.id && qCache.byK.has(k);
       try {
-        const q = await api("GET", `/api/exam/sessions/${session.id}/q/${k}`);
+        const q = await fetchQ(k);
+        if (ticket !== showing) return; /* a later click won */
         n = k; current = q;
-        syncClock(q.remainingMs);
-        $("#qnum").textContent = `Question ${k} of ${q.count}`;
-        $("#qnum").dir = "ltr";
+        /* the time left as the server said when this question was fetched, less the time since */
+        if (q.remainingMs !== undefined && !q.timeUsed) { syncClock(q.remainingMs - (Date.now() - q.fetchedAt)); q.timeUsed = true; }
+        $("#qnum").textContent = `${k} / ${q.count}`;
+        $("#qnum").setAttribute("aria-label", `Question ${k} of ${q.count}`);
         const qt = $("#qtext"); qt.textContent = q.text; qt.dir = q.dir;
         $("#qs").scrollTop = 0; fitsCheck();
         $("#choices").replaceChildren(...q.choices.map((c) => h("button", { type: "button", class: "tile", role: "radio", "aria-checked": String(q.selected === c.id), dir: q.dir, onclick: () => choose(c.id) },
@@ -422,21 +445,38 @@
         $("#prev").disabled = k <= 1;
         $("#next").disabled = k >= q.count;
         show("s-exam");
-      } catch (e) { handleSessionError(e); }
+        prefetch(k, q.count);
+        /* a question shown from memory is still checked with the server, as before, so an exam that was stopped or
+           ran out is noticed at once; the student does not wait for it */
+        if (kept) {
+          const sid = session.id;
+          api("GET", `/api/exam/sessions/${sid}/q/${k}`).then((fresh) => {
+            if (session && session.id === sid && current === q && fresh.remainingMs !== undefined) syncClock(fresh.remainingMs);
+          }).catch((e) => { if (session && session.id === sid && current === q) handleSessionError(e); });
+        }
+      } catch (e) { if (ticket === showing) handleSessionError(e); }
     }
+    /* the question and its number are held here, so a save that finishes after the student moved on still
+       updates the right question */
     async function choose(id) {
-      if (!current) return;
-      const before = current.selected;
-      current.selected = id;
-      $$("#choices .tile").forEach((t, i) => t.setAttribute("aria-checked", String(current.choices[i].id === id)));
-      try { session = { ...session, ...(await api("PUT", `/api/exam/sessions/${session.id}/q/${n}`, { choice: id })) }; }
-      catch (e) { current.selected = before; handleSessionError(e); }
+      const q = current, k = n;
+      if (!q) return;
+      const before = q.selected;
+      q.selected = id;
+      const paint = () => { if (current === q) $$("#choices .tile").forEach((t, i) => t.setAttribute("aria-checked", String(q.choices[i].id === q.selected))); };
+      paint();
+      try { session = { ...session, ...(await api("PUT", `/api/exam/sessions/${session.id}/q/${k}`, { choice: id })) }; }
+      catch (e) { if (q.selected === id) q.selected = before; paint(); handleSessionError(e); }
     }
     $("#mark").addEventListener("click", async () => {
-      if (!current) return;
-      const want = !current.marked;
-      try { session = { ...session, ...(await api("PUT", `/api/exam/sessions/${session.id}/q/${n}`, { marked: want })) }; current.marked = want; $("#mark").setAttribute("aria-pressed", String(want)); }
-      catch (e) { handleSessionError(e); }
+      const q = current, k = n;
+      if (!q) return;
+      const want = !q.marked;
+      try {
+        session = { ...session, ...(await api("PUT", `/api/exam/sessions/${session.id}/q/${k}`, { marked: want })) };
+        q.marked = want;
+        if (current === q) $("#mark").setAttribute("aria-pressed", String(want));
+      } catch (e) { handleSessionError(e); }
     });
     $("#prev").addEventListener("click", () => n > 1 && loadQuestion(n - 1));
     $("#next").addEventListener("click", () => current && n < current.count && loadQuestion(n + 1));
@@ -573,7 +613,8 @@
     /* closing: during an exam, the same question as "End exam"; otherwise sign out */
     $("#win-close").addEventListener("click", () => {
       if (session) { $("#ask-end").classList.add("on"); $("#end-no").focus(); return; }
-      if (token) signOut();
+      /* outside an exam, closing the app goes back to the subjects on interactive.forlab.me */
+      location.href = "https://interactive.forlab.me/subjects/";
     });
     window.addEventListener("beforeunload", (ev) => { if (session) { ev.preventDefault(); ev.returnValue = ""; } });
 
