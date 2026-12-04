@@ -17,6 +17,59 @@ public static class Input {
   public static void Click(int x, int y) { SetCursorPos(x, y); System.Threading.Thread.Sleep(80); mouse_event(2, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(60); mouse_event(4, 0, 0, 0, UIntPtr.Zero); }
 }
 "@
+Add-Type @"
+using System; using System.Collections.Generic; using System.Runtime.InteropServices; using System.Text;
+// Finds a Windows Forms control by its Name (the app's ids: in-user, login-go, q-30 ...). UI Automation in Windows
+// PowerShell reports these controls by their window handle instead, so ask each window for its name the way
+// Microsoft's own tools do: the WM_GETCONTROLNAME message, with a buffer inside the app's own memory.
+public static class WF {
+  delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc cb, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr parent, EnumProc cb, IntPtr l);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern uint RegisterWindowMessage(string s);
+  [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "SendMessageW")] static extern IntPtr SendText(IntPtr h, uint m, IntPtr w, string l);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+  [DllImport("kernel32.dll")] static extern IntPtr VirtualAllocEx(IntPtr p, IntPtr a, UIntPtr size, uint type, uint protect);
+  [DllImport("kernel32.dll")] static extern bool VirtualFreeEx(IntPtr p, IntPtr a, UIntPtr size, uint type);
+  [DllImport("kernel32.dll")] static extern bool ReadProcessMemory(IntPtr p, IntPtr a, byte[] buf, UIntPtr size, out UIntPtr read);
+  [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+  static readonly uint WM_GETCONTROLNAME = RegisterWindowMessage("WM_GETCONTROLNAME");
+  const int Chars = 256;
+
+  // Every visible window of the process (top-level windows and all their children), with its control name.
+  public static List<KeyValuePair<IntPtr, string>> All(int pid) {
+    var list = new List<KeyValuePair<IntPtr, string>>();
+    IntPtr proc = OpenProcess(0x0008 | 0x0010 | 0x0020 | 0x0400, false, (uint)pid);
+    if (proc == IntPtr.Zero) return list;
+    IntPtr buf = VirtualAllocEx(proc, IntPtr.Zero, (UIntPtr)(Chars * 2), 0x3000, 0x04);
+    try {
+      EnumProc add = (h, l) => { if (IsWindowVisible(h)) list.Add(new KeyValuePair<IntPtr, string>(h, NameOf(proc, buf, h))); return true; };
+      EnumWindows((top, l) => {
+        uint p; GetWindowThreadProcessId(top, out p);
+        if (p == (uint)pid && IsWindowVisible(top)) { add(top, l); EnumChildWindows(top, add, IntPtr.Zero); }
+        return true;
+      }, IntPtr.Zero);
+    } finally { VirtualFreeEx(proc, buf, UIntPtr.Zero, 0x8000); CloseHandle(proc); }
+    return list;
+  }
+  public static IntPtr Find(int pid, string name) {
+    foreach (var kv in All(pid)) if (kv.Value == name) return kv.Key;
+    return IntPtr.Zero;
+  }
+  static string NameOf(IntPtr proc, IntPtr buf, IntPtr h) {
+    if (buf == IntPtr.Zero) return "";
+    long n = (long)SendMessage(h, WM_GETCONTROLNAME, (IntPtr)Chars, buf);
+    if (n <= 1 || n > Chars) return "";
+    var bytes = new byte[n * 2]; UIntPtr read;
+    if (!ReadProcessMemory(proc, buf, bytes, (UIntPtr)bytes.Length, out read)) return "";
+    return Encoding.Unicode.GetString(bytes).TrimEnd('\0');
+  }
+  public static void SetText(IntPtr h, string text) { SendText(h, 0x000C, IntPtr.Zero, text); }
+}
+"@
 [Input]::SetProcessDPIAware() | Out-Null
 
 $shots = Join-Path (Get-Location) 'app-shots'
@@ -58,6 +111,7 @@ function Wait-For($procId, $prop, $value, $sec) {
 }
 function Dump-Tree($procId) {
   Write-Host "  last search error: $script:lastSearchError"
+  try { foreach ($kv in [WF]::All([int]$procId)) { Write-Host ("  control: '" + $kv.Value + "' handle=" + $kv.Key) } } catch { Write-Host "  control list failed: $($_.Exception.Message)" }
   try {
     $n = 0
     foreach ($w in (Windows-Of $procId)) {
@@ -69,7 +123,20 @@ function Dump-Tree($procId) {
     }
   } catch { Write-Host "  tree dump failed: $($_.Exception.Message)" }
 }
-function Id($procId, $id, $sec = 15) { Wait-For $procId $AE::AutomationIdProperty $id $sec }
+function Id($procId, $id, $sec = 15) {
+  $end = (Get-Date).AddSeconds($sec)
+  while ((Get-Date) -lt $end) {
+    try {
+      $h = [WF]::Find([int]$procId, $id)
+      if ($h -ne [IntPtr]::Zero) {
+        $e = $AE::FromHandle($h)
+        if ($e -and -not $e.Current.IsOffscreen -and $e.Current.BoundingRectangle.Width -gt 0) { return $e }
+      }
+    } catch { $script:lastSearchError = $_.Exception.Message }
+    Start-Sleep -Milliseconds 250
+  }
+  return $null
+}
 function Named($procId, $name, $sec = 15) { Wait-For $procId $AE::NameProperty $name $sec }
 function Tap-On($el, $what) {
   if (-not $el) { Check $false "found $what"; throw "missing: $what" }
@@ -77,7 +144,7 @@ function Tap-On($el, $what) {
   [Input]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2))
   Start-Sleep -Milliseconds 700
 }
-function Type-In($el, $text) { $el.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($text) }
+function Type-In($el, $text) { [WF]::SetText([IntPtr]$el.Current.NativeWindowHandle, $text) }
 function Shot($name) {
   $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
   $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
