@@ -65,6 +65,39 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
     check(quotas.length === 6 && quotas.reduce((a, b) => a + b, 0) === 30, "the Final draw shares 30 over six weeks: " + quotas);
     await pg.screenshot({ path: path.join(SHOTS, "portal-subjects.png"), fullPage: true });
 
+    /* each exam chooses how many questions (empty: all of them) and the marks for each question */
+    const finalRow = pg.locator("#tiers .tier").nth(1);
+    check((await finalRow.locator("[data-k=size]").inputValue()) === "30" && (await finalRow.locator("[data-k=marks]").getAttribute("placeholder")) === "Own", "each exam has Questions and Marks each");
+    await finalRow.locator("[data-k=size]").fill("");
+    await finalRow.locator("[data-k=marks]").fill("2");
+    await pg.evaluate(() => (document.querySelector("#save-status").textContent = ""));
+    await pg.click("#save-subject");
+    await pg.waitForFunction(() => /Saved/.test(document.querySelector("#save-status").textContent));
+    await pg.selectOption("#draw-choice", { label: "Final exam" });
+    await pg.evaluate(() => (document.querySelector("#draw-status").textContent = ""));
+    await pg.click("#draw-go");
+    await pg.waitForFunction(() => /marks/.test(document.querySelector("#draw-status").textContent));
+    const drawSay = await pg.textContent("#draw-status");
+    const drawN = Number(drawSay.split(" ")[0]);
+    check(drawN > 30 && drawSay.includes(`${drawN * 2} marks (2 for each question)`), "an empty Questions box draws every question, 2 marks each: " + drawSay);
+    await pg.fill("#ue-size", "100");
+    await pg.evaluate(() => (document.querySelector("#save-status").textContent = ""));
+    await pg.click("#save-subject");
+    await pg.waitForFunction(() => /Saved/.test(document.querySelector("#save-status").textContent));
+    await pg.selectOption("#draw-choice", { index: 2 }); /* week 1's own exam */
+    await pg.evaluate(() => (document.querySelector("#draw-status").textContent = ""));
+    await pg.click("#draw-go");
+    await pg.waitForFunction(() => /marks/.test(document.querySelector("#draw-status").textContent));
+    const shortSay = await pg.textContent("#draw-status");
+    check(/set to 100, but its units have only \d+, so it uses all of them/.test(shortSay), "more than the bank holds: the exam uses all it has: " + shortSay);
+    await pg.screenshot({ path: path.join(SHOTS, "portal-exam-size.png"), fullPage: true });
+    /* put the demo back */
+    await finalRow.locator("[data-k=size]").fill("30"); await finalRow.locator("[data-k=marks]").fill("");
+    await pg.fill("#ue-size", "30");
+    await pg.evaluate(() => (document.querySelector("#save-status").textContent = ""));
+    await pg.click("#save-subject");
+    await pg.waitForFunction(() => /Saved/.test(document.querySelector("#save-status").textContent));
+
     /* a new subject with the First + Second + Final preset */
     await pg.selectOption("#new-subject", "");
     await pg.fill("#new-id", "demo-new");
