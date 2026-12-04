@@ -1,5 +1,5 @@
 /* The Forlab exam system: the exam portal on the admin page (forlab.me/admin/examportal) and the exam app students
-   sit their exams in (the Windows client; a preview of it runs in the browser for staff). Mounted by server.js.
+   sit their exams in (the exam app on the website, forlab.me/exam; the Windows client is on hold). Mounted by server.js.
 
    The server owns everything that matters: the question bank, the answer key, which units belong to which exam,
    drawing each exam, the clock, the marking, and every timeout and ban. The exam app only shows one question at a
@@ -35,7 +35,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   memoryDays: 30,              /* a strike older than this no longer counts */
   minSignals: { recording: 2, screenshot: 2, tamper: 2 },
   testMode: false,             /* timeouts last seconds instead of minutes, and admins can simulate reports */
-  webClient: "staff"           /* who may sit exams in the browser: "staff" (admin and QA), "everyone", "off" */
+  webClient: "everyone"        /* who may sit exams in the browser app (forlab.me/exam): "everyone", "staff" (admin and QA), "off" */
 });
 /* the signals the server accepts as evidence; anything else (software merely installed, an idle overlay, ...) is kept
    in the record but never counts */
@@ -357,7 +357,9 @@ export function readSettings(doc) {
     memoryDays: int(d.memoryDays, 1, 365, DEFAULT_SETTINGS.memoryDays),
     minSignals: Object.fromEntries(CATEGORIES.map((c) => [c, int(ms[c], 1, 5, DEFAULT_SETTINGS.minSignals[c])])),
     testMode: d.testMode === true,
-    webClient: ["staff", "everyone", "off"].includes(d.webClient) ? d.webClient : DEFAULT_SETTINGS.webClient
+    /* settings saved before the browser app opened to students (no webClientV) kept "staff", the old default:
+       read as the new default. A choice saved since then stands. */
+    webClient: !["staff", "everyone", "off"].includes(d.webClient) || (d.webClient === "staff" && d.webClientV !== 2) ? DEFAULT_SETTINGS.webClient : d.webClient
   };
 }
 
@@ -510,7 +512,7 @@ export function registerExamRoutes(app, { requireAdmin, getAccounts, getPayments
     if (!desktop) {
       const web = (await settings()).webClient;
       const staff = role === "admin" || role === "qa";
-      if (web === "off" || (web === "staff" && !staff)) refuse(426, "Exams are taken in the Forlab exam app for Windows. It is not available yet.");
+      if (web === "off" || (web === "staff" && !staff)) refuse(426, "Exams are not open on the website right now.");
     }
     return { user, role, id: String(user._id), username: user.username, desktop };
   }
@@ -949,7 +951,7 @@ export function registerExamRoutes(app, { requireAdmin, getAccounts, getPayments
     const v = validateSettings(req.body);
     if (v.error) refuse(400, v.error);
     const merged = { ...(await settings()), ...v.value };
-    await (await settingsCol()).updateOne({ _id: "config" }, { $set: { ...merged, updatedAt: now() } }, { upsert: true });
+    await (await settingsCol()).updateOne({ _id: "config" }, { $set: { ...merged, webClientV: 2, updatedAt: now() } }, { upsert: true });
     res.json({ settings: readSettings(merged) });
   }));
 
