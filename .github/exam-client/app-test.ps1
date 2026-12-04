@@ -1,0 +1,195 @@
+# The exam app's test on real Windows: drives ForlabExam.exe like a student, against the local test server
+# (docs/session/dev/fake-api.mjs with the exam demo), and checks what a student sees and what the server records.
+#   Run A (screenshots allowed, FORLAB_EXAM_UNPROTECTED=1): every screen, an English and an Arabic exam, the result window.
+#   Run B (protected, as students get it): the exam window is black in a screen capture; Print Screen during the exam is
+#   caught by two signals, the server counts it, the exam stops and the sign-in screen shows the timeout.
+# Expects: the app built (exam-client/bin/Release/net48/ForlabExam.exe) and the test server on http://localhost:3999.
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing, System.Windows.Forms
+Add-Type @"
+using System; using System.Runtime.InteropServices;
+public static class Input {
+  [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extra);
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  public static void Tap(byte vk) { keybd_event(vk, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(60); keybd_event(vk, 0, 2, UIntPtr.Zero); }
+  public static void Click(int x, int y) { SetCursorPos(x, y); System.Threading.Thread.Sleep(80); mouse_event(2, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(60); mouse_event(4, 0, 0, 0, UIntPtr.Zero); }
+}
+"@
+[Input]::SetProcessDPIAware() | Out-Null
+
+$shots = Join-Path (Get-Location) 'app-shots'
+New-Item -ItemType Directory -Force $shots | Out-Null
+$fails = New-Object System.Collections.Generic.List[string]
+function Check($cond, $what) { if ($cond) { Write-Host "ok: $what" } else { Write-Host "FAIL: $what"; $fails.Add($what) | Out-Null } }
+
+$exe = (Resolve-Path 'exam-client/bin/Release/net48/ForlabExam.exe').Path
+$api = 'http://localhost:3999'
+$AE = [System.Windows.Automation.AutomationElement]
+$TS = [System.Windows.Automation.TreeScope]
+
+function Start-App([bool]$unprotected) {
+  $psi = New-Object System.Diagnostics.ProcessStartInfo $exe
+  $psi.UseShellExecute = $false
+  $psi.EnvironmentVariables['FORLAB_EXAM_API'] = $api
+  if ($unprotected) { $psi.EnvironmentVariables['FORLAB_EXAM_UNPROTECTED'] = '1' }
+  elseif ($psi.EnvironmentVariables.ContainsKey('FORLAB_EXAM_UNPROTECTED')) { $psi.EnvironmentVariables.Remove('FORLAB_EXAM_UNPROTECTED') }
+  return [System.Diagnostics.Process]::Start($psi)
+}
+
+function Cond($procId, $prop, $value) {
+  New-Object System.Windows.Automation.AndCondition(
+    (New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $procId)),
+    (New-Object System.Windows.Automation.PropertyCondition($prop, $value)))
+}
+function Wait-For($procId, $prop, $value, $sec) {
+  $cond = Cond $procId $prop $value
+  $end = (Get-Date).AddSeconds($sec)
+  while ((Get-Date) -lt $end) {
+    try { $e = $AE::RootElement.FindFirst($TS::Descendants, $cond); if ($e -and -not $e.Current.IsOffscreen -and $e.Current.BoundingRectangle.Width -gt 0) { return $e } } catch { }
+    Start-Sleep -Milliseconds 250
+  }
+  return $null
+}
+function Id($procId, $id, $sec = 15) { Wait-For $procId $AE::AutomationIdProperty $id $sec }
+function Named($procId, $name, $sec = 15) { Wait-For $procId $AE::NameProperty $name $sec }
+function Tap-On($el, $what) {
+  if (-not $el) { Check $false "found $what"; throw "missing: $what" }
+  $r = $el.Current.BoundingRectangle
+  [Input]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2))
+  Start-Sleep -Milliseconds 700
+}
+function Type-In($el, $text) { $el.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($text) }
+function Shot($name) {
+  $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+  $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+  $g.Dispose()
+  $bmp.Save((Join-Path $shots "$name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+  return $bmp
+}
+function Black-Share($bmp, $rect) {
+  $black = 0; $n = 0
+  for ($y = [int]$rect.Y + 4; $y -lt [int]($rect.Y + $rect.Height - 4); $y += 7) {
+    for ($x = [int]$rect.X + 4; $x -lt [int]($rect.X + $rect.Width - 4); $x += 7) {
+      if ($x -ge $bmp.Width -or $y -ge $bmp.Height) { continue }
+      $c = $bmp.GetPixel($x, $y); $n++
+      if ($c.R -lt 16 -and $c.G -lt 16 -and $c.B -lt 16) { $black++ }
+    }
+  }
+  if ($n -eq 0) { return 0 } else { return $black / $n }
+}
+function Sign-In($procId, $user) {
+  $u = Id $procId 'in-user' 30
+  Check ($u -ne $null) "the sign-in screen opens ($user)"
+  Type-In $u $user
+  Type-In (Id $procId 'in-pass') 'demo-pass-1'
+  Tap-On (Id $procId 'login-go') 'Sign in'
+}
+function Text-Of($procId, $id) { $e = Id $procId $id 5; if ($e) { return $e.Current.Name } else { return '' } }
+
+# ---------------------------------------------------------------- Run A: every screen, screenshots allowed
+$p = Start-App $true
+try {
+  Start-Sleep -Seconds 3
+  Shot 'a1-sign-in' | Out-Null
+  Sign-In $p.Id 'demo_paid'
+  $efc = Named $p.Id 'English for Computing' 20
+  Check ($efc -ne $null) 'signed in: English for Computing is listed'
+  Shot 'a2-subjects' | Out-Null
+  Tap-On $efc 'English for Computing'
+  $mid = Id $p.Id 'tier-midterm' 15
+  if (-not $mid) { $mid = Named $p.Id 'Midterm exam' 5 }
+  Check ($mid -ne $null) 'the exam choice shows the Midterm exam'
+  Check ((Id $p.Id 'unit-1' 3) -ne $null) 'the exam choice shows unit 1'
+  Tap-On $mid 'Midterm exam'
+  Shot 'a3-choose' | Out-Null
+  Tap-On (Id $p.Id 'confirm') 'confirm'
+  $c1 = Id $p.Id 'choice-1' 20
+  Check ($c1 -ne $null) 'the exam opens with its choices'
+  Check ((Text-Of $p.Id 'qnum') -eq 'Question 1 of 30') ('the first of 30 questions: ' + (Text-Of $p.Id 'qnum'))
+  Tap-On $c1 'choice 1'
+  Shot 'a4-exam' | Out-Null
+  Tap-On (Id $p.Id 'next') 'Next question'
+  Check ((Text-Of $p.Id 'qnum') -eq 'Question 2 of 30') 'Next question goes to question 2'
+  Tap-On (Id $p.Id 'mark') 'Mark this question'
+  Tap-On (Id $p.Id 'to-report') 'Exam report'
+  Check ((Id $p.Id 'q-30' 10) -ne $null) 'the exam report lists questions 1 to 30'
+  Check ((Text-Of $p.Id 'u-1') -eq '') 'question 1 is answered (no U)'
+  Check ((Text-Of $p.Id 'u-2') -eq 'U') 'question 2 is unanswered (U)'
+  Shot 'a5-report' | Out-Null
+  Tap-On (Id $p.Id 'end-exam') 'End exam'
+  $yes = Id $p.Id 'end-yes' 10
+  Check ($yes -ne $null) 'End exam asks "Are you sure"'
+  Shot 'a6-are-you-sure' | Out-Null
+  Tap-On $yes 'Yes'
+  $res = Id $p.Id 'res-h' 15
+  Check ($res -ne $null -and $res.Current.Name -eq 'نتيجتك هي:') 'the result window shows "نتيجتك هي:"'
+  Check ((Text-Of $p.Id 'res-total') -eq '30') ('the result is out of 30: ' + (Text-Of $p.Id 'res-score') + ' / ' + (Text-Of $p.Id 'res-total'))
+  Check ((Id $p.Id 'main' 2) -eq $null) 'the exam window closed behind the result'
+  Shot 'a7-result' | Out-Null
+  Tap-On (Id $p.Id 'ended-ok') 'Ok'
+  $nc = Named $p.Id 'الثقافة الوطنية' 15
+  Check ($nc -ne $null) 'Ok goes back to the subjects, still signed in'
+  Tap-On $nc 'National Culture'
+  Tap-On (Id $p.Id 'unit-4' 15) 'unit 4'
+  Tap-On (Id $p.Id 'confirm') 'confirm'
+  Check ((Id $p.Id 'choice-1' 20) -ne $null) 'the Arabic exam opens'
+  Shot 'a8-exam-arabic' | Out-Null
+  Tap-On (Id $p.Id 'to-report') 'Exam report'
+  Tap-On (Id $p.Id 'end-exam' 10) 'End exam'
+  Tap-On (Id $p.Id 'end-yes' 10) 'Yes'
+  Tap-On (Id $p.Id 'ended-ok' 15) 'Ok'
+  Check ((Named $p.Id 'English for Computing' 15) -ne $null) 'back at the subjects after the Arabic exam'
+} catch { Check $false ("run A stopped: " + $_.Exception.Message); Shot 'a-error' | Out-Null }
+finally { if (-not $p.HasExited) { $p.Kill() }; Start-Sleep -Seconds 1 }
+
+# ---------------------------------------------------------------- Run B: protected, as students get it
+$p = Start-App $false
+try {
+  Start-Sleep -Seconds 3
+  Sign-In $p.Id 'demo_one'
+  $first = $null
+  $end = (Get-Date).AddSeconds(20)
+  while (-not $first -and (Get-Date) -lt $end) {
+    $list = Id $p.Id 'subject-list' 1
+    if ($list) { $btns = $list.FindAll($TS::Children, (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button))); if ($btns.Count -gt 0) { $first = $btns[0] } }
+  }
+  Check ($first -ne $null) 'protected run: signed in and a subject is listed'
+  Tap-On $first 'the first subject'
+  $u1 = Id $p.Id 'unit-1' 15
+  Tap-On $u1 'unit 1'
+  Tap-On (Id $p.Id 'confirm') 'confirm'
+  Check ((Id $p.Id 'choice-1' 20) -ne $null) 'protected run: the exam opens'
+  Start-Sleep -Seconds 2
+  $main = Id $p.Id 'main' 5
+  $bmp = Shot 'b1-exam-captured'
+  $share = Black-Share $bmp $main.Current.BoundingRectangle
+  Check ($share -ge 0.97) ('a screen capture of the exam window is black: ' + [math]::Round($share * 100, 1) + '% black')
+
+  # a student presses Print Screen during the exam
+  [System.Windows.Forms.Clipboard]::Clear()
+  [Input]::Tap(0x2C)
+  $res = Id $p.Id 'res-note' 25
+  Check ($res -ne $null -and $res.Current.Name -like '*violation*') ('Print Screen stops the exam: ' + $(if ($res) { $res.Current.Name } else { 'no result window' }))
+  $clip = [System.Windows.Forms.Clipboard]::GetImage()
+  if ($clip) {
+    $clipShare = Black-Share $clip (New-Object System.Windows.Rect(0, 0, $clip.Width, $clip.Height))
+    $clip.Save((Join-Path $shots 'b2-print-screen-clipboard.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+    Check ($clipShare -ge 0.97) ('the Print Screen picture is black: ' + [math]::Round($clipShare * 100, 1) + '% black')
+  }
+  $inc = Invoke-RestMethod "$api/debug/exams/incidents"
+  $last = @($inc | Where-Object { $_.username -eq 'demo_one' }) | Select-Object -Last 1
+  Check ($last -and $last.category -eq 'screenshot' -and $last.status -eq 'counted') ('the server counted a screenshot violation: ' + ($last | ConvertTo-Json -Depth 4 -Compress))
+  Check ($last -and @($last.accepted).Count -ge 2) ('verified by two signals: ' + (@($last.accepted) -join ', '))
+  if ($res) { Tap-On (Id $p.Id 'ended-ok' 5) 'Ok' }
+  $sanction = Id $p.Id 'sanction' 15
+  Check ($sanction -ne $null) 'after Ok, the sign-in screen shows the timeout'
+} catch { Check $false ("run B stopped: " + $_.Exception.Message); Shot 'b-error' | Out-Null }
+finally { if (-not $p.HasExited) { $p.Kill() } }
+
+Write-Host ''
+if ($fails.Count -gt 0) { Write-Host "$($fails.Count) checks failed."; exit 1 }
+Write-Host 'All exam app checks passed.'

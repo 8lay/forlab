@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Checks that the exam app writes request bodies and signatures exactly as the server checks them
+       (run by tests/sign-check.mjs). Uses the app's own source files. -->
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>disable</Nullable><NoWarn>SYSLIB0014;CS8632</NoWarn><ImplicitUsings>disable</ImplicitUsings></PropertyGroup>
+  <ItemGroup><Compile Include="../../src/Json.cs" /><Compile Include="../../src/Api.cs" /></ItemGroup>
+</Project>
