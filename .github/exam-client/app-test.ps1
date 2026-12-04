@@ -271,7 +271,13 @@ try {
   $last = @($inc | Where-Object { $_.username -eq 'demo_one' }) | Select-Object -Last 1
   Check ($last -and $last.category -eq 'screenshot' -and $last.status -eq 'counted') ('the server counted a screenshot violation: ' + ($last | ConvertTo-Json -Depth 4 -Compress))
   Check ($last -and @($last.accepted).Count -ge 2) ('verified by two signals: ' + (@($last.accepted) -join ', '))
-  if ($res) { Tap-On (Id $p.Id 'ended-ok' 5) 'Ok' }
+  # On Windows 11 / Server 2025, Print Screen opens the Snipping Tool over the whole screen; a student closes it with Esc.
+  [Input]::Tap(0x1B); Start-Sleep -Milliseconds 600; [Input]::Tap(0x1B); Start-Sleep -Seconds 1
+  # (Esc is also Ok in the result window, so it may already be closed.)
+  $okBtn = Id $p.Id 'ended-ok' 3
+  if ($okBtn) { Tap-On $okBtn 'Ok' }
+  Start-Sleep -Seconds 1
+  Shot 'b3-after-ok' | Out-Null
   # The test server is in test mode, where a 2-minute timeout lasts 2 seconds: the notice shows only while it lasts.
   $signin = Id $p.Id 'in-user' 15
   $sanction = Id $p.Id 'sanction' 1
