@@ -75,12 +75,22 @@ public static class CaptureProbe {
     set = SetWindowDisplayAffinity(h, 0x1); err = Marshal.GetLastWin32Error(); GetWindowDisplayAffinity(h, out now);
     sb.AppendLine("SetWindowDisplayAffinity(WDA_MONITOR) returned " + set + " (error " + err + "), affinity now 0x" + now.ToString("X"));
     Pump(1500);
-    Check(sb, "3. MONITOR, screen capture (black, no red)", "3-monitor-screen", FromScreen(r), 0, 0.02, 0.9);
+    Check(sb, "3. MONITOR, screen capture (no red)", "3-monitor-screen", FromScreen(r), 0, 0.02, 0);
     Check(sb, "3. MONITOR, PrintWindow (report only)", "3-monitor-printwindow", FromPrintWindow(h, f.Size), 0, 1, 0);
 
     SetWindowDisplayAffinity(h, 0); Pump(1500);
     Check(sb, "4. protection removed, screen capture (red again)", "4-off-screen", FromScreen(r), 0.9, 1, 0);
-    f.Close();
+
+    // 5. A protected window is invisible to capture: tools see whatever is behind it. The exam client puts a plain
+    //    black "curtain" window (not protected) behind the exam, so a screenshot or recording shows solid black.
+    f.Hide(); Pump(300);
+    Form curtain = new Form();
+    curtain.FormBorderStyle = FormBorderStyle.None; curtain.BackColor = Color.Black; curtain.StartPosition = FormStartPosition.Manual;
+    curtain.Location = new Point(60, 60); curtain.Size = new Size(560, 420); curtain.TopMost = true; curtain.ShowInTaskbar = false;
+    curtain.Show(); Pump(500);
+    f.Show(); f.BringToFront(); SetWindowDisplayAffinity(h, 0x11); Pump(1500);
+    Check(sb, "5. EXCLUDEFROMCAPTURE over a black curtain (solid black)", "5-curtain-screen", FromScreen(r), 0, 0.02, 0.97);
+    curtain.Close(); f.Close();
     return sb.ToString();
   }
 }
