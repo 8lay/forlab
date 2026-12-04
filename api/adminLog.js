@@ -152,6 +152,23 @@ export function describe({ method, path: p, body = {}, out = {}, pre = {}, durat
   if (method === "POST" && p === "/payments/discount") return { action: "payments-discount", text: `Updated global pricing (${body.basePriceJod !== undefined ? clean(body.basePriceJod, 12) + " JOD, " : ""}${body.discountPercent !== undefined ? clean(body.discountPercent, 10) + "% off" : ""})`, target: { kind: "site" } };
   if (method === "POST" && p === "/payments/subject-pricing") return { action: "payments-discount", text: `Updated pricing for subject ${clean(body.subjectId, 24)}`, target: { kind: "site" }, details: { subjectId: clean(body.subjectId, 24), basePriceJod: body.basePriceJod ?? null, discountPercent: body.discountPercent ?? null } };
   if (method === "POST" && p === "/payments/config") return { action: "payments-config", text: "Changed the payment settings", target: { kind: "site" }, details: { fields: Object.keys(body).slice(0, 20) } };
+  if ((m = p.match(/^\/exams\//))) {
+    const who = out.username ? { kind: "account", id: clean(out.userId, 40), username: out.username } : null;
+    if (method === "PUT" && (m = p.match(/^\/exams\/subjects\/([^/]+)$/))) return { action: "exam-subject", text: `${out.created ? "Set up" : "Changed"} the exams of ${clean(body.name, 80) || m[1]}`, target: { kind: "site" }, details: { subject: clean(m[1], 40), published: !!body.published } };
+    if (method === "DELETE" && (m = p.match(/^\/exams\/subjects\/([^/]+)$/))) return { action: "exam-subject", text: `Removed the exams of ${clean(out.name, 80) || m[1]}`, target: { kind: "site" } };
+    if (method === "POST" && /\/draw-preview$/.test(p)) return null; /* a preview: changes nothing */
+    if (method === "POST" && p === "/exams/questions") return { action: "exam-question", text: `Added a question to ${clean(out.subjectName, 80) || "the question bank"}`, target: { kind: "site" } };
+    if (method === "PUT" && /^\/exams\/questions\/[^/]+$/.test(p)) return { action: "exam-question", text: "Edited a question in the question bank", target: { kind: "site" } };
+    if (method === "DELETE" && /^\/exams\/questions\/[^/]+$/.test(p)) return { action: "exam-question", text: "Deleted a question from the question bank", target: { kind: "site" } };
+    if (method === "POST" && p === "/exams/questions/import") return { action: "exam-question", text: `Imported ${out.imported} questions into ${clean(out.subjectName, 80) || "the question bank"}`, target: { kind: "site" } };
+    if (method === "POST" && /\/dismiss$/.test(p)) return { action: "exam-dismiss", text: `Dismissed a ${clean(out.category, 20)} incident as a false positive${out.lifted === "ban" ? " and lifted the exam ban it caused" : out.lifted === "timeout" ? " and lifted the timeout it caused" : out.lifted === "shortened" ? " and took its time off the timeout" : ""}`, target: who };
+    if (method === "POST" && /\/lift-timeout$/.test(p)) return { action: "exam-lift", text: "Lifted the exam timeout", target: who };
+    if (method === "POST" && /\/revoke-ban$/.test(p)) return { action: "exam-unban", text: "Revoked the exam ban", target: who };
+    if (method === "POST" && /\/users\/[^/]+\/ban$/.test(p)) return { action: "exam-ban", text: `Banned the account from exams${body.reason ? `. Reason: ${clean(body.reason, 200)}` : ""}`, target: who };
+    if (method === "POST" && /\/reset-strikes$/.test(p)) return { action: "exam-strikes-reset", text: `Reset ${out.category ? out.category + " " : ""}exam strikes (${out.reset})`, target: who };
+    if (method === "PUT" && p === "/exams/settings") return { action: "exam-settings", text: "Changed the exam security settings", target: { kind: "site" }, details: { fields: Object.keys(body).slice(0, 10) } };
+    if (method === "POST" && p === "/exams/simulate") return { action: "exam-simulate", text: `Simulated a ${clean(body.category, 20)} report in test mode (${out.counted ? "counted" : "logged only"})`, target: out.username ? { kind: "account", id: clean(out.userId, 40), username: out.username } : null };
+  }
   if (method === "DELETE" && p === "/messages") return { action: "messages-delete", text: `Deleted ${Array.isArray(body.ids) ? body.ids.length : "some"} contact message(s)`, target: { kind: "site" } };
   if (method === "POST" && p === "/downloads") return { action: "download", text: "Started a video download", target: { kind: "site" }, details: { url: clean(body.url, 300) } };
   if (method === "DELETE" && (m = p.match(/^\/downloads\/([^/]+)$/))) return { action: "download-remove", text: "Removed a video download", target: { kind: "site" } };

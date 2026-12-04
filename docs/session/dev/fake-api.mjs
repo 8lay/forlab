@@ -15,6 +15,8 @@ import { loadLectures, registerLectureRoutes } from "../../../api/lectures.js";
 import { jsonErrors } from "../../../api/security.js";
 import { registerVideoRoutes } from "../../../api/videos.js";
 import { paymentsProofBodyParser, registerPaymentRoutes } from "../../../api/payments.js";
+import { registerExamRoutes } from "../../../api/exams.js";
+import { seedExamDemo } from "./exam-demo.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const CONTENT_DIR = path.join(REPO_ROOT, "content");
@@ -164,6 +166,7 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
   });
   app.use("/api/account", accountBodyParser);
   app.use("/api/payments/orders/:id/proof", paymentsProofBodyParser);
+  app.use("/api/admin/exams/questions/import", express.json({ limit: "2mb" }));
   app.use(express.json({ limit: "20kb" }));
   app.get("/debug", (_req, res) => res.json(collection.docs.map((d) => ({ username: d.username, rev: d.rev, data: JSON.parse(d.data) }))));
   const guardDocs = fakeCollection();
@@ -255,6 +258,14 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
     if (!src) return res.sendStatus(404);
     res.type("text/javascript").send(src);
   });
+  /* the exam system, with its own collections; EXAM_DEMO=1 fills it with the demo subjects, questions and accounts */
+  const examCols = new Map();
+  const examCol = (name) => { if (!examCols.has(name)) examCols.set(name, fakeCollection()); return examCols.get(name); };
+  registerExamRoutes(app, { requireAdmin, getAccounts: () => accounts, getPayments: () => payments, getCollection: async (name) => examCol(name), ipKeyOf: (req) => ipKey(secret, req.ip) });
+  app.get("/debug/exams/:name", (req, res) => res.json(examCol("exam_" + req.params.name).docs));
+  app.locals.examCol = examCol;
+  app.locals.entitlementDocs = entitlementDocs;
+
   /* the Downloads tab, with a stand-in yt-dlp (YTDLP_PATH) */
   registerVideoRoutes(app, { requireAdmin, binDir: null, workDir: "/tmp/forlab-fake-downloads" });
   app.post("/debug/voice-reset", (_req, res) => { spoken.length = 0; res.json({ ok: true }); });
@@ -264,5 +275,14 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
 
 if (process.argv[1] && process.argv[1].endsWith("fake-api.mjs")) {
   const port = process.env.PORT || 3999;
-  makeApp(fakeCollection()).listen(port, () => console.log("fake account API on " + port));
+  const users = fakeCollection();
+  const app = makeApp(users);
+  app.listen(port, () => {
+    console.log("fake account API on " + port);
+    /* EXAM_DEMO=1: the exam demo (docs/session/dev/exam-demo.mjs) */
+    if (process.env.EXAM_DEMO === "1") {
+      seedExamDemo({ base: "http://localhost:" + port, examCol: app.locals.examCol, entitlements: app.locals.entitlementDocs, users })
+        .then((r) => console.log("exam demo ready:", JSON.stringify(r))).catch((e) => console.error("exam demo failed", e));
+    }
+  });
 }

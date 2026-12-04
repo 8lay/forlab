@@ -14,6 +14,7 @@ import { registerVoiceRoutes } from "./api/voice.js";
 import { registerLectureRoutes } from "./api/lectures.js";
 import { registerVideoRoutes } from "./api/videos.js";
 import { paymentsProofBodyParser, registerPaymentRoutes } from "./api/payments.js";
+import { registerExamRoutes } from "./api/exams.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -43,6 +44,8 @@ app.use("/api", limiter({ windowMs: 60 * 1000, limit: 600, skip: (req) => req.me
 app.use("/api/account", accountBodyParser);
 // Payment proof uploads can carry a receipt screenshot/PDF (max 3 MB raw -> ~4.1 MB base64).
 app.use("/api/payments/orders/:id/proof", paymentsProofBodyParser);
+// A question-bank import (CSV or JSON) can be large.
+app.use("/api/admin/exams/questions/import", express.json({ limit: "2mb" }));
 app.use(express.json({ limit: "20kb" }));
 
 app.use((req, res, next) => {
@@ -311,6 +314,15 @@ registerLectureRoutes(app, {
 });
 
 registerVoiceRoutes(app, { userFromRequest: (req) => (accounts ? accounts.userFromRequest(req) : null) });
+
+/* the exam system: the exam portal on the admin page and the exam app (api/exams.js) */
+registerExamRoutes(app, {
+  requireAdmin,
+  getAccounts: () => accounts,
+  getPayments: () => payments,
+  getCollection: (name) => collection(name),
+  ipKeyOf: (req) => ipKey(process.env.SESSION_SECRET, req.ip)
+});
 
 /* the Downloads tab on the admin page: YouTube, Facebook and Instagram videos through yt-dlp (bin/, from the deploy) */
 registerVideoRoutes(app, { requireAdmin, binDir: path.join(currentDirectory, "bin") });
