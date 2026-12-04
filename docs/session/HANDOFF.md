@@ -133,15 +133,21 @@ was built recently, and how to test it locally.
    | `deck-audit.js` | every summary line against its lecture's text (lowest match first) |
    | `opening-test.js` | every lecture's opening: its scene and words, the title's line breaks, Find, landing on `#sN` / `#quiz`, refresh, no replay button, pausing, reduced motion |
 
-## Exam system (Phase 1, 2026-12-04)
+## Exam system (2026-12-04)
 
 - **What:** the exam portal (`admin/examportal/`), the browser preview of the exam app (`admin/examportal/client/`) and
   the API (`api/exams.js`). Read `docs/exams/ARCHITECTURE.md` first.
-- **Phase 2 waits for the owner:** the Windows app (C#/.NET 8 WinForms, one signed `.exe`). Do not start packaging
-  until the owner approves Phase 1.
+- **The Windows app** (`exam-client/`, C# WinForms on .NET Framework 4.8, one `.exe` of about 115 KB, nothing else to
+  install). Students download it from `forlab.me/exam/` (`exam/index.html` and `exam/ForlabExam.exe`). It builds here
+  too: `dotnet build exam-client/ForlabExam.csproj -c Release` (the .NET 8 SDK). To publish a new version, follow
+  "Publishing a new version of the app" in ARCHITECTURE: the `.exe` comes from a passing Windows run's artifact, and
+  its SHA-256 goes on the download page. Not signed yet (SmartScreen warns the first time): signing needs the owner's
+  certificate.
 - **Windows checks:** `.github/workflows/exam-client-windows.yml` runs on GitHub's Windows Server 2022/2025 machines
   whenever the app's files change. It proved that display affinity hides the exam window from screenshots and that a
-  black curtain window behind it makes recordings solid black.
+  black curtain window behind it makes recordings solid black. `app-test.ps1` drives the real app like a student
+  (UI Automation ids are the WinForms `Name`s) and checks Print Screen is caught and the picture is black. Windows
+  PowerShell 5.1 reads scripts without a BOM as ANSI: keep `app-test.ps1` saved as UTF-8 **with a BOM** (it has Arabic).
 - **Tests:** `node tools/test-exams.mjs` (in `npm test`); browser: `EXAM_DEMO=1 PORT=3999 node docs/session/dev/fake-api.mjs 3999`,
   then `node docs/session/dev/exam-portal-test.cjs` (pages are served by Playwright itself, with `/api` passed through).
 - **Demo data** (`docs/session/dev/exam-demo.mjs`) comes from the lecture quizzes, nothing invented. Accounts
