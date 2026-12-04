@@ -185,7 +185,9 @@ try {
   ok(start.json.remainingMs > 59 * 60000 && start.json.remainingMs <= 60 * 60000, "the server's clock: 60 minutes");
   eq((await req("POST", "/api/exam/sessions", { token: paid, body: { subjectId: "1904102", unitId: "u1" } })).json.sessionId, sid, "one open exam at a time");
   const q1 = await req("GET", `/api/exam/sessions/${sid}/q/1`, { token: paid });
-  ok(q1.status === 200 && q1.json.choices.length >= 2 && !JSON.stringify(q1.json).match(/correct|marks|unitId|topicId/), "a question comes without its answer, marks or unit");
+  /* look at the field names, not the text: a question's own words may say "correct" or "marks" */
+  const keysOf = (v) => (v && typeof v === "object" ? Object.entries(v).flatMap(([k, x]) => [...(Array.isArray(v) ? [] : [k]), ...keysOf(x)]) : []);
+  ok(q1.status === 200 && q1.json.choices.length >= 2 && !keysOf(q1.json).some((k) => /^(correct|marks|unitId|topicId)$/.test(k)), "a question comes without its answer, marks or unit");
   eq((await req("GET", `/api/exam/sessions/${sid}/q/1`, { token: one })).status, 404, "nobody else can open it");
   const stored = app.locals.examCol("exam_sessions").docs.find((s) => s._id === sid);
   ok(stored.items.every((it) => ["u1", "u2", "u3"].includes(it.unitId)), "the Midterm session holds weeks 1-3 only");
