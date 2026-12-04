@@ -1,0 +1,33 @@
+# The Windows lab for the exam client: runs on real Windows machines, because the client's protections
+# (hiding the exam window from screenshots and recorders) can only be checked on Windows.
+name: Exam client on Windows
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'exam-client/**'
+      - '.github/exam-client/**'
+      - '.github/workflows/exam-client-windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  capture-probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Screenshots and recorders see nothing of the exam window
+        shell: powershell
+        run: ./.github/exam-client/capture-probe.ps1
+      - name: Keep the captured pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capture-probe-${{ matrix.os }}
+          path: probe-shots/
