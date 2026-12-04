@@ -7,3 +7,6 @@ npm-debug.log*
 .DS_Store
 bin/
 .claude/settings.local.json
+
+# screenshots from docs/session/dev/exam-portal-test.cjs
+docs/session/dev/shots/
