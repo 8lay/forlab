@@ -73,8 +73,6 @@
     .split > * { min-width: 0; }
     .tier input { width: 100%; }
     @media (max-width: 560px) {
-      .tier { grid-template-columns: 1fr 4.2rem 4.2rem; }
-      .tier > button { grid-column: 1 / -1; justify-self: start; }
       .row > label { min-width: 0; max-width: 100%; }
       .row select { max-width: 100%; }
       main { padding: 0.6rem; }
@@ -91,7 +89,11 @@
     .topic { display: flex; gap: 0.4rem; align-items: center; margin-top: 0.3rem; }
     .topic input { flex: 1; }
     .count { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); min-width: 4.5rem; text-align: end; }
-    .tier { display: grid; grid-template-columns: 1fr 6rem 6rem auto; gap: 0.4rem; align-items: center; margin-bottom: 0.35rem; }
+    .tier { display: grid; grid-template-columns: 1fr 6rem 7rem 7rem auto; gap: 0.4rem; align-items: center; margin-bottom: 0.35rem; }
+    @media (max-width: 560px) {
+      .tier { grid-template-columns: 1fr 4.2rem 4.6rem 4.6rem; }
+      .tier > button { grid-column: 1 / -1; justify-self: start; }
+    }
     .secret { font-size: 0.78rem; color: var(--warn); }
     .choices .ch { display: flex; gap: 0.45rem; align-items: center; margin-bottom: 0.35rem; }
     .choices .ch input[type="text"] { flex: 1; }
@@ -178,13 +180,15 @@
               <button class="btn small" type="button" data-preset="mf">Use Midterm + Final</button>
               <button class="btn small" type="button" data-preset="fsf">Use First + Second + Final</button>
             </div>
-            <div class="tier muted small"><span>Exam name</span><span>Minutes</span><span>Questions</span><span></span></div>
+            <div class="tier muted small"><span>Exam name</span><span>Minutes</span><span>Questions</span><span>Marks each</span><span></span></div>
+            <p class="muted small">Questions: how many each exam draws. Leave it empty for every question in the exam's units (at most 300). If the bank has fewer, the exam uses all it has. Marks each: leave it empty to keep each question's own marks.</p>
             <div id="tiers"></div>
             <button class="btn small" type="button" id="add-tier">Add an exam</button>
             <h3>A single-unit exam</h3>
             <div class="row">
               <label>Minutes<input type="number" id="ue-min" min="1" max="600" style="width:6rem"></label>
-              <label>Questions<input type="number" id="ue-size" min="1" max="100" style="width:6rem"></label>
+              <label>Questions<input type="number" id="ue-size" min="1" max="100" placeholder="All" style="width:6rem"></label>
+              <label>Marks each<input type="number" id="ue-marks" min="0.25" max="100" step="0.25" placeholder="Own" style="width:6rem"></label>
             </div>
           </div>
 
@@ -469,14 +473,14 @@
       $("#editor").hidden = !draft;
       if (!draft) return;
       $("#s-name").value = draft.name; $("#s-lang").value = draft.lang; $("#s-id").value = draft.id; $("#s-published").checked = !!draft.published;
-      $("#ue-min").value = draft.unitExam.durationMin; $("#ue-size").value = draft.unitExam.size;
+      $("#ue-min").value = draft.unitExam.durationMin; $("#ue-size").value = draft.unitExam.size || ""; $("#ue-marks").value = draft.unitExam.marks || "";
       renderTiers(); renderUnits(); renderDrawChoices();
     }
     /* the editor reads its fields back into the draft before anything is redrawn or saved */
     function readEditor() {
       draft.name = $("#s-name").value; draft.lang = $("#s-lang").value; draft.published = $("#s-published").checked;
-      draft.unitExam = { durationMin: Number($("#ue-min").value), size: Number($("#ue-size").value) };
-      $$("#tiers .tier").forEach((row, i) => { const t = draft.tiers[i]; t.label = $("[data-k=label]", row).value; t.durationMin = Number($("[data-k=min]", row).value); t.size = Number($("[data-k=size]", row).value); });
+      draft.unitExam = { durationMin: Number($("#ue-min").value), size: Number($("#ue-size").value || 0), marks: Number($("#ue-marks").value || 0) };
+      $$("#tiers .tier").forEach((row, i) => { const t = draft.tiers[i]; t.label = $("[data-k=label]", row).value; t.durationMin = Number($("[data-k=min]", row).value); t.size = Number($("[data-k=size]", row).value || 0); t.marks = Number($("[data-k=marks]", row).value || 0); });
       $$("#units .unit").forEach((box, i) => {
         const u = draft.units[i];
         u.number = Number($("[data-k=num]", box).value); u.title = $("[data-k=title]", box).value;
@@ -490,7 +494,8 @@
       $("#tiers").replaceChildren(...draft.tiers.map((t, i) => h("div", { class: "tier" },
         h("input", { type: "text", "data-k": "label", value: t.label, maxlength: 40, dir: "auto", "aria-label": "Exam name", oninput: () => { readEditor(); renderUnits(); renderDrawChoices(); } }),
         h("input", { type: "number", "data-k": "min", value: t.durationMin, min: 1, max: 600, "aria-label": "Minutes" }),
-        h("input", { type: "number", "data-k": "size", value: t.size, min: 1, max: 100, "aria-label": "Questions" }),
+        h("input", { type: "number", "data-k": "size", value: t.size || "", min: 1, max: 100, placeholder: "All", "aria-label": "Questions (empty: all)" }),
+        h("input", { type: "number", "data-k": "marks", value: t.marks || "", min: 0.25, max: 100, step: 0.25, placeholder: "Own", "aria-label": "Marks for each question (empty: each question's own)" }),
         h("button", { class: "btn small danger", type: "button", onclick: () => { readEditor(); const k = t.key; draft.tiers.splice(i, 1); draft.units.forEach((u) => (u.tiers = u.tiers.filter((x) => x !== k))); renderTiers(); renderUnits(); renderDrawChoices(); } }, "Remove"))));
     }
     $("#add-tier").addEventListener("click", () => { readEditor(); draft.tiers.push({ label: "", durationMin: 60, size: 30 }); renderTiers(); renderUnits(); });
@@ -499,7 +504,7 @@
       const next = presets[b.dataset.preset]();
       /* keep a unit's tags where an exam of the same name stays */
       const byLabel = new Map(draft.tiers.map((t) => [t.label.toLowerCase(), t]));
-      next.forEach((t) => { const old = byLabel.get(t.label.toLowerCase()); if (old) Object.assign(t, { key: old.key, durationMin: old.durationMin, size: old.size }); });
+      next.forEach((t) => { const old = byLabel.get(t.label.toLowerCase()); if (old) Object.assign(t, { key: old.key, durationMin: old.durationMin, size: old.size, marks: old.marks }); });
       const keep = new Set(next.map((t) => t.key).filter(Boolean));
       draft.units.forEach((u) => (u.tiers = u.tiers.filter((k) => keep.has(k))));
       draft.tiers = next; renderTiers(); renderUnits(); renderDrawChoices();
@@ -552,7 +557,8 @@
       try {
         const r = await api("POST", `/api/admin/exams/subjects/${encodeURIComponent(draft.id)}/draw-preview`, v.startsWith("t:") ? { tierKey: v.slice(2) } : { unitId: v.slice(2) });
         if (!r.ok) return say(st, r.error, "bad");
-        say(st, `${r.size} questions, ${r.durationMin} minutes. No question appears twice.`, "good");
+        const fewer = r.short ? ` The exam is set to ${r.asked}, but its units have only ${r.available}, so it uses all of them.` : "";
+        say(st, `${r.size} questions, ${r.totalMarks} marks (${r.marksEach ? r.marksEach + " for each question" : "each question's own marks"}), ${r.durationMin} minutes. No question appears twice.${fewer}`, "good");
         out.replaceChildren(...r.plan.map((u) => h("div", { class: "unit" },
           h("div", { class: "head" }, h("b", { dir: "auto" }, unitName(u)), h("span", { class: "sp", style: "flex:1" }), h("span", { class: "mono" }, `${u.quota} of ${u.available}`)),
           h("table", null, h("tbody", null, u.topics.map((t) => h("tr", null,

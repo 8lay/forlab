@@ -119,6 +119,9 @@
     .grid-side .h1 { font-weight: 700; }
     .grid-side .h2 { margin-bottom: 8px; }
     .qgrid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(15, auto); gap: 5px 14px; overflow-y: auto; padding-bottom: 6px; align-content: start; }
+    /* more than 30 questions: rows that wrap, scrolling down */
+    .grid-side.many { flex: 1; min-width: 0; }
+    .qgrid.many { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: repeat(auto-fill, 48px); gap: 5px 8px; }
     .cell { display: flex; align-items: center; gap: 4px; }
     .cell .u { width: 14px; color: #E00000; font-weight: 700; text-align: center; }
     .cell button { width: 30px; height: 22px; min-height: 0; padding: 0; font-size: 11px; position: relative; border-color: #707070; }
@@ -166,6 +169,7 @@
       .exam, .report { flex-direction: column !important; }
       .bottom { flex-direction: column; }
       .tile { min-height: 50px; }
+      .grid-side.many + .rest { display: none; }
       .nav button { min-width: 0; flex: 1 1 120px; height: auto; min-height: 30px; padding: 4px 6px; }
     }
   </style>
@@ -419,6 +423,8 @@
       try { session = { ...session, ...(await api("GET", "/api/exam/sessions/" + session.id)) }; } catch (e) { return handleSessionError(e); }
       if (session.status !== "active") return ended(session);
       syncClock(session.remainingMs);
+      const many = session.answered.length > 30;
+      $("#qgrid").classList.toggle("many", many); $("#qgrid").parentElement.classList.toggle("many", many);
       $("#qgrid").replaceChildren(...session.answered.map((a, i) => h("div", { class: "cell" },
         h("span", { class: "u" }, a ? "" : "U"),
         h("button", { type: "button", class: session.marked[i] ? "marked" : null, title: session.marked[i] ? "Marked" : null, onclick: () => loadQuestion(i + 1) }, String(i + 1)))));

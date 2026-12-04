@@ -66,10 +66,17 @@ const withIds = (b) => b.questions.map((q, i) => ({ ...q, _id: `${b.subject._id}
   const d = drawExam({ subject: efc.subject, choice: { unitId: u1.id }, questions: thin, size: 30 });
   eq(d.questions.length, 30, "still 30 when a topic runs short");
   eq(d.questions.filter((q) => q.topicId === u1.topics[0].id).length, thin.filter((q) => q.topicId === u1.topics[0].id).length, "the short topic gives everything it has");
-  /* too few questions in total: a clear error, never a short or repeated exam */
+  /* fewer questions than the exam asks for: the exam takes all of them, never a repeat */
   const ch2 = dm.subject.units.find((u) => u.number === 2);
   const small = drawExam({ subject: dm.subject, choice: { unitId: ch2.id }, questions: withIds(dm), size: 30 });
-  ok(small.error && /only 10/.test(small.error), "fewer than 30 in the pool is refused: " + small.error);
+  ok(!small.error && small.questions.length === 10 && small.size === 10 && small.short === true && new Set(small.questions.map((q) => q._id)).size === 10, "asked for 30 with 10 in the bank: all 10, once each");
+  const all = drawExam({ subject: dm.subject, choice: { unitId: ch2.id }, questions: withIds(dm), size: 0 });
+  ok(all.questions.length === 10 && all.short === false, "size 0 means every question in the unit");
+  ok(/no questions/.test(drawExam({ subject: dm.subject, choice: { unitId: ch2.id }, questions: [], size: 30 }).error || ""), "no questions at all is refused");
+  {
+    const v = validateStructure({ name: "x", tiers: [{ label: "A", size: 0, marks: 2.5 }, { label: "B", size: 500, marks: -1 }], unitExam: { size: "", marks: "" } }, "abc").value;
+    eq([v.tiers[0].size, v.tiers[0].marks, v.tiers[1].size, v.tiers[1].marks, v.unitExam.size, v.unitExam.marks], [0, 2.5, 30, 0, 0, 0], "exam settings: all questions, marks each, and bad values fall back");
+  }
   const second = drawExam({ subject: dm.subject, choice: { tierKey: "second" }, questions: withIds(dm), size: 10 });
   eq(second.questions.length, 10, "an exam of 10 when the admin sets the size to 10");
   const ncSecond = drawExam({ subject: nc.subject, choice: { tierKey: "second" }, questions: withIds(nc), size: 30 });
@@ -264,6 +271,23 @@ try {
   eq((await req("PUT", "/api/admin/exams/subjects/discrete-math", { token: ADMIN, body: trimmed })).status, 409, "removing a unit that still has questions is refused");
   const prev = await req("POST", "/api/admin/exams/subjects/1904102/draw-preview", { token: ADMIN, body: { tierKey: "final" } });
   eq(prev.json.plan.reduce((n, u) => n + u.quota, 0), 30, "the draw preview shares out 30");
+  {
+    /* an exam set to every question, 2 marks each */
+    const efcS = subjects.find((s) => s.id === "1904102");
+    const set = { ...efcS, tiers: efcS.tiers.map((t) => (t.key === "final" ? { ...t, size: 0, marks: 2 } : t)) };
+    eq((await req("PUT", "/api/admin/exams/subjects/1904102", { token: ADMIN, body: set })).status, 200, "an exam can be set to all questions, 2 marks each");
+    const p2 = (await req("POST", "/api/admin/exams/subjects/1904102/draw-preview", { token: ADMIN, body: { tierKey: "final" } })).json;
+    ok(p2.ok && p2.size === Math.min(p2.available, 300) && p2.size > 30 && p2.totalMarks === 2 * p2.size && p2.marksEach === 2, "the preview draws them all at 2 marks each: " + p2.size + "/" + p2.totalMarks);
+    await req("PUT", "/api/admin/exams/settings", { token: ADMIN, body: { webClient: "everyone" } });
+    const begin = () => req("POST", "/api/exam/sessions", { token: one, body: { subjectId: "1904102", tierKey: "final" } });
+    let st = await begin();
+    /* this student's earlier exam from the tests above is still open: close it in the store */
+    if (st.status === 409) { app.locals.examCol("exam_sessions").docs.filter((x) => x._id === st.json.sessionId).forEach((x) => (x.status = "submitted")); st = await begin(); }
+    eq([st.status, st.json.count], [201, p2.size], "a student's exam has every question");
+    const res = await req("POST", `/api/exam/sessions/${st.json.id}/submit`, { token: one });
+    eq(res.json.result && res.json.result.total, 2 * p2.size, "and is marked out of 2 for each: " + JSON.stringify(res.json).slice(0, 160));
+    eq((await req("PUT", "/api/admin/exams/subjects/1904102", { token: ADMIN, body: efcS })).status, 200, "settings put back");
+  }
   eq((await req("GET", "/api/admin/exams/subjects")).status, 401, "the portal needs an admin");
 } finally {
   server.close();

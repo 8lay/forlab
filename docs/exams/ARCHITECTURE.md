@@ -67,7 +67,7 @@ its time is up.
 | Collection | One document per | Fields |
 |---|---|---|
 | `users`, `entitlements` | (existing) | accounts and roles; `(userId, subjectId)` access from CliQ payments |
-| `exam_subjects` | subject | `_id` (subject id), `name`, `lang` (`en`/`ar`), `published`, `tiers` [`{key, label, durationMin, size}`], `unitExam` `{durationMin, size}`, `units` [`{id, number, title, tiers: [key], topics: [{id, title}]}`] |
+| `exam_subjects` | subject | `_id` (subject id), `name`, `lang` (`en`/`ar`), `published`, `tiers` [`{key, label, durationMin, size, marks}`], `unitExam` `{durationMin, size, marks}` (`size` 0 = every question; `marks` 0 = each question's own), `units` [`{id, number, title, tiers: [key], topics: [{id, title}]}`] |
 | `exam_questions` | question | `subjectId`, `unitId`, `topicId`, `text`, `dir`, `choices` [`{id, text}`], `correct` (choice id), `marks` |
 | `exam_sessions` | exam sitting | `userId`, `subjectId`, `mode` (`unit`/`tier`), `label`, `items` (the drawn questions, copied with their answers, choices shuffled), `answers`, `marked`, `startedAt`, `endsAt`, `lastSeen`, `status` (`active`, `submitted`, `expired`, `stopped`), `result`, `key` (the desktop app's signing key) |
 | `exam_incidents` | violation report | `userId`, `sessionId`, `at`, `category`, `reasonCode`, `confidence`, `signals`, `accepted`, `client` (app version, OS, build, machine), `network` (hashed), `status` (`counted`, `logged`, `dismissed`, `reset`), `why`, `strikeNo`, `penalty`, `test`, `decidedBy` |
@@ -115,8 +115,11 @@ Stratified, never a flat random pick:
 3. **Inside each unit, topics share evenly**, the same way.
 4. **A topic with too few questions** gives all it has; its unfilled places go to the other topics (and a short unit's
    to the other units).
-5. **Too few questions in all** (fewer than the exam's size): the exam does not start, and the student sees the
-   server's message (for example "This exam needs 30 questions, but its unit has only 10").
+5. **Fewer questions in all than the exam's size:** the exam uses every question its units have (each once), and the
+   portal's draw preview says so. With no questions at all the exam does not start. The admin chooses each exam's
+   **Questions** (empty = every question in its units, at most 300) and **Marks each** (empty = each question's own
+   marks; a number gives every question in that exam the same marks). The exam app's report wraps the question
+   numbers into rows when there are more than 30.
 6. Questions are sampled without repeats, then shuffled, and each question's choices are shuffled.
 
 The portal's **Try a draw** shows the shares for any exam without starting one.
@@ -190,10 +193,10 @@ for any account through the same checks.
 
 ## Testing
 
-- `node tools/test-exams.mjs` (part of `npm test`): 380 checks. The draw (evenness, short topics, too few questions,
+- `node tools/test-exams.mjs` (part of `npm test`): 391 checks. The draw (evenness, short topics, too few questions,
   no repeats, the Midterm staying in weeks 1-3), what students can and cannot see, entitlement, the judge and the
   ladders, overrides, signatures and the server's clock.
-- `docs/session/dev/exam-portal-test.cjs`: the portal and the exam app on the website in a real browser (60 checks, screenshots in
+- `docs/session/dev/exam-portal-test.cjs`: the portal and the exam app on the website in a real browser (63 checks, screenshots in
   `docs/session/dev/shots/exam/`). Run the fake API first with the demo:
   `EXAM_DEMO=1 PORT=3999 node docs/session/dev/fake-api.mjs 3999`.
 - The demo (`docs/session/dev/exam-demo.mjs`) builds the question bank from the real lecture quizzes (620 questions,

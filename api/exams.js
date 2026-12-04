@@ -7,8 +7,10 @@
 
    Collections (database "forlab"):
      exam_subjects   one per subject: { _id: subjectId, name, lang, published, tiers, unitExam, units, updatedAt }
-                     tiers:    [{ key, label, durationMin, size }]       the subject's exams (Midterm, Final, ...)
-                     unitExam: { durationMin, size }                     a one-unit exam
+                     tiers:    [{ key, label, durationMin, size, marks }] the subject's exams (Midterm, Final, ...)
+                     unitExam: { durationMin, size, marks }              a one-unit exam
+                     size: the most questions an exam draws (0 = every question in its units); with fewer in the
+                     bank the exam takes them all. marks: the marks for each question (0 = each question's own).
                      units:    [{ id, number, title, tiers: [key], topics: [{ id, title }] }]
                      A unit's `tiers` (which exams it is part of) is never sent to a student.
      exam_questions  { _id, subjectId, unitId, topicId, text, dir, choices: [{ id, text }], correct, marks, ... }
@@ -29,6 +31,7 @@ import crypto from "node:crypto";
 
 export const DEFAULT_SIZE = 30;
 export const MAX_SIZE = 100;
+export const ALL_CAP = 300; /* "All questions" never draws more than this */
 export const CATEGORIES = ["recording", "screenshot", "tamper"];
 export const DEFAULT_SETTINGS = Object.freeze({
   ladders: { recording: [5, 15, 45, 120, 360, 1440], screenshot: [2, 6, 18, 60, 180, 720] }, /* minutes */
@@ -64,6 +67,11 @@ const int = (v, min, max, fallback) => {
   const n = Number(v);
   return Number.isInteger(n) && n >= min && n <= max ? n : fallback;
 };
+/* the marks for each question of an exam: 0 means each question keeps its own marks */
+const marksEach = (v) => {
+  const n = Number(v === undefined || v === null || v === "" ? 0 : v);
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? Math.round(n * 100) / 100 : 0;
+};
 export const dirOf = (text) => (ARABIC.test(String(text || "")) ? "rtl" : "ltr");
 
 class Refusal extends Error {
@@ -90,10 +98,10 @@ export function validateStructure(input, subjectId) {
     const key = ID_RE.test(String(t.key || "")) ? String(t.key) : newId(4);
     if (tiers.some((x) => x.key === key)) return { error: "Two exams have the same key." };
     if (tiers.some((x) => x.label.toLowerCase() === label.toLowerCase())) return { error: `There are two exams called "${label}".` };
-    tiers.push({ key, label, durationMin: int(t.durationMin, 1, 600, 60), size: int(t.size, 1, MAX_SIZE, DEFAULT_SIZE) });
+    tiers.push({ key, label, durationMin: int(t.durationMin, 1, 600, 60), size: int(t.size, 0, MAX_SIZE, DEFAULT_SIZE), marks: marksEach(t.marks) });
   }
   const ue = b.unitExam && typeof b.unitExam === "object" ? b.unitExam : {};
-  const unitExam = { durationMin: int(ue.durationMin, 1, 600, 30), size: int(ue.size, 1, MAX_SIZE, DEFAULT_SIZE) };
+  const unitExam = { durationMin: int(ue.durationMin, 1, 600, 30), size: int(ue.size, 0, MAX_SIZE, DEFAULT_SIZE), marks: marksEach(ue.marks) };
 
   const unitsIn = Array.isArray(b.units) ? b.units : [];
   if (unitsIn.length > 50) return { error: "A subject can have at most 50 units." };
@@ -281,7 +289,8 @@ export function eligibleUnits(subject, choice) {
 /* Draws one exam. Units share the questions in proportion to how many topics they have (so a tier exam spreads
    evenly over every topic it covers), and each unit spreads its share evenly over its topics. A topic with too few
    questions gives everything it has, and its unfilled places go to the other topics. No question is drawn twice.
-   Returns { questions, plan } or { error } when the units hold fewer questions than the exam needs. */
+   size is the most questions to draw; 0 means every question in the units (up to ALL_CAP). When the units hold
+   fewer questions than size, the exam takes all of them. Returns { questions, plan, size, short } or { error }. */
 export function drawExam({ subject, choice, questions, size = DEFAULT_SIZE, rand = crypto.randomInt }) {
   const units = eligibleUnits(subject, choice);
   if (!units) return { error: "That exam does not exist." };
@@ -300,9 +309,9 @@ export function drawExam({ subject, choice, questions, size = DEFAULT_SIZE, rand
     return { unitId: u.id, number: u.number, title: u.title, topics, cap: topics.reduce((n, t) => n + t.pool.length, 0), weight: topics.filter((t) => t.pool.length).length };
   });
   const available = plan.reduce((n, u) => n + u.cap, 0);
-  if (available < size) {
-    return { error: `This exam needs ${size} questions, but its ${units.length === 1 ? "unit has" : "units have"} only ${available}. Add questions in the exam portal.`, available, size };
-  }
+  if (available === 0) return { error: `There are no questions in this exam's ${units.length === 1 ? "unit" : "units"} yet. Add questions in the exam portal.`, available, size };
+  const asked = size;
+  size = size > 0 ? Math.min(size, available) : Math.min(available, ALL_CAP);
   const unitShares = allocate(size, plan.map((u) => ({ cap: u.cap, weight: u.weight })), rand);
   const picked = [];
   plan.forEach((u, ui) => {
@@ -314,7 +323,7 @@ export function drawExam({ subject, choice, questions, size = DEFAULT_SIZE, rand
     });
   });
   return {
-    questions: shuffle(picked, rand),
+    questions: shuffle(picked, rand), size, available, short: asked > 0 && available < asked,
     plan: plan.map((u) => ({ unitId: u.unitId, number: u.number, title: u.title, quota: u.quota, available: u.cap,
       topics: u.topics.map((t) => ({ topicId: t.topicId, title: t.title, quota: t.quota, available: t.pool.length })) }))
   };
@@ -610,6 +619,7 @@ export function registerExamRoutes(app, { requireAdmin, getAccounts, getPayments
     const conf = tier || s.unitExam;
     const pool = await (await questionsCol()).find({ subjectId: s._id }).toArray();
     const drawn = drawExam({ subject: s, choice, questions: pool, size: conf.size, rand });
+    const each = marksEach(conf.marks);
     if (drawn.error) refuse(422, drawn.error);
     const start = now();
     const session = {
@@ -618,7 +628,7 @@ export function registerExamRoutes(app, { requireAdmin, getAccounts, getPayments
       label: tier ? tier.label : `Unit ${unit.number}`,
       items: drawn.questions.map((q) => ({
         qid: String(q._id), text: q.text, dir: q.dir, choices: shuffle(q.choices, rand).map((c) => ({ id: c.id, text: c.text })),
-        correct: q.correct, marks: q.marks, unitId: q.unitId, topicId: q.topicId
+        correct: q.correct, marks: each || q.marks, unitId: q.unitId, topicId: q.topicId
       })),
       answers: {}, marked: [], startedAt: start, endsAt: start + conf.durationMin * 60000, lastSeen: start,
       status: "active", client: me.desktop ? String(req.headers["x-forlab-client"]) : "web", preview: !me.desktop,
@@ -784,7 +794,8 @@ export function registerExamRoutes(app, { requireAdmin, getAccounts, getPayments
     if (!conf) refuse(400, "That exam does not exist.");
     const drawn = drawExam({ subject: s, choice, questions: await (await questionsCol()).find({ subjectId: s._id }).toArray(), size: conf.size, rand });
     if (drawn.error) return res.json({ ok: false, error: drawn.error, available: drawn.available, size: drawn.size });
-    res.json({ ok: true, size: conf.size, durationMin: conf.durationMin, plan: drawn.plan, questions: drawn.questions.map((q) => ({ id: q._id, unitId: q.unitId, topicId: q.topicId, text: q.text.slice(0, 120) })) });
+    const each = marksEach(conf.marks), total = drawn.questions.reduce((n, q) => n + (each || q.marks), 0);
+    res.json({ ok: true, size: drawn.size, asked: conf.size, short: drawn.short, available: drawn.available, marksEach: each, totalMarks: Math.round(total * 100) / 100, durationMin: conf.durationMin, plan: drawn.plan, questions: drawn.questions.map((q) => ({ id: q._id, unitId: q.unitId, topicId: q.topicId, text: q.text.slice(0, 120) })) });
   }));
 
   /* --------------------------------------------- admin: question bank */
