@@ -223,10 +223,10 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
     await pg.waitForTimeout(250);
     check((await pg.locator(".tile[aria-checked=true]").count()) === 1, "clicking a tile selects it");
     await pg.screenshot({ path: path.join(SHOTS, "client-4-exam.png") });
-    await pg.click("#next"); await pg.waitForFunction(() => /Question 2 of/.test(document.querySelector("#qnum").textContent));
+    await pg.click("#next"); await pg.waitForFunction(() => /^2 \/ \d+$/.test(document.querySelector("#qnum").textContent));
     await pg.click("#mark"); await pg.waitForTimeout(200);
     check((await pg.getAttribute("#mark", "aria-pressed")) === "true", "Mark this question marks it");
-    await pg.click("#prev"); await pg.waitForFunction(() => /Question 1 of/.test(document.querySelector("#qnum").textContent));
+    await pg.click("#prev"); await pg.waitForFunction(() => /^1 \/ \d+$/.test(document.querySelector("#qnum").textContent));
     check((await pg.locator(".tile[aria-checked=true]").count()) === 1, "the answer is still there after moving away and back");
     await pg.click("#to-report");
     await pg.waitForSelector("#s-report.on .cell");
@@ -235,7 +235,7 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
     check(new Set(cells.map((c) => Math.round(c.x))).size === 2 && cells[14].x < cells[15].x, "two columns: 1-15 and 16-30");
     await pg.screenshot({ path: path.join(SHOTS, "client-5-report.png") });
     await pg.click("#qgrid .cell:nth-child(5) button");
-    await pg.waitForFunction(() => /Question 5 of/.test(document.querySelector("#qnum").textContent));
+    await pg.waitForFunction(() => /^5 \/ \d+$/.test(document.querySelector("#qnum").textContent));
     check(true, "a box in the report jumps to that question");
     await pg.click("#to-report"); await pg.waitForSelector("#s-report.on");
     await pg.click("#end-exam");
