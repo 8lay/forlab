@@ -237,7 +237,8 @@ Final, or any names), its units and topics, and which units each exam covers (ke
 it). It also has the question bank (writing, editing, search, CSV/JSON import), results, and the security centre:
 violation reports, timeouts, bans, and one-click overrides. Students sit exams in the exam app; its screens run in the
 browser at `/admin/examportal/client/` as a preview, for admin and QA accounts unless the portal's settings open it to
-everyone. The Windows app is Phase 2.
+everyone. The Windows app is in `exam-client/` (C# WinForms on .NET Framework 4.8); students download it from
+`forlab.me/exam/`. Desktop requests carry `X-Forlab-Client: exam-desktop/<version>` and are signed with the exam's key.
 
 The API is `api/exams.js` (`/api/exam/...` for students, `/api/admin/exams/...` for admins). It uses the same
 `MONGODB_URI` and sign-in as everything else, and needs no new settings. Collections: `exam_subjects`,

@@ -40,9 +40,14 @@ export const DEFAULT_SETTINGS = Object.freeze({
 /* the signals the server accepts as evidence; anything else (software merely installed, an idle overlay, ...) is kept
    in the record but never counts */
 export const ACCEPTED_SIGNALS = Object.freeze({
-  recording: ["capture-api-active", "recorder-capturing", "duplication-active", "capture-hook-in-process", "capture-device-feed"],
+  /* the Windows app (exam-client/src/Guard.cs) sends: recording-file-growing (a new video file in a capture folder keeps
+     growing), recorder-log-recording (OBS Studio's log says it is recording), recorder-running (a screen recorder is
+     open: never enough alone), recording-hotkey (Win+Alt+R) */
+  recording: ["capture-api-active", "recorder-capturing", "duplication-active", "capture-hook-in-process", "capture-device-feed",
+    "recording-file-growing", "recorder-log-recording", "recorder-running", "recording-hotkey"],
   screenshot: ["printscreen-key", "snip-hotkey", "snipping-tool-opened", "clipboard-image-new", "screenshot-file-created"],
-  tamper: ["debugger-attached", "binary-hash-mismatch", "code-patched-in-memory", "injected-module", "request-signature-invalid"]
+  /* capture-protection-removed: something outside the app turned off the exam window's screen-capture protection */
+  tamper: ["debugger-attached", "binary-hash-mismatch", "code-patched-in-memory", "injected-module", "request-signature-invalid", "capture-protection-removed"]
 });
 const BURST_MS = 2 * 60 * 1000;
 const GRACE_MS = 5000;          /* an answer sent in the last seconds still counts */
@@ -499,7 +504,7 @@ export function registerExamRoutes(app, { requireAdmin, getAccounts, getPayments
     if (!desktop) {
       const web = (await settings()).webClient;
       const staff = role === "admin" || role === "qa";
-      if (web === "off" || (web === "staff" && !staff)) refuse(426, "Exams are taken in the Forlab exam app.");
+      if (web === "off" || (web === "staff" && !staff)) refuse(426, "Exams are taken in the Forlab exam app for Windows. Download it from forlab.me/exam.");
     }
     return { user, role, id: String(user._id), username: user.username, desktop };
   }

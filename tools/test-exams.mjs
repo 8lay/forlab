@@ -104,6 +104,10 @@ const withIds = (b) => b.questions.map((q, i) => ({ ...q, _id: `${b.subject._id}
   const burst = judge(rep("screenshot", ["printscreen-key", "clipboard-image-new"]), s, [{ _id: "x", category: "screenshot", status: "counted", at: T - 30000 }], T);
   ok(!burst.counts && burst.duplicateOf === "x", "a burst within two minutes counts once");
   ok(ACCEPTED_SIGNALS.tamper.includes("debugger-attached"), "tamper signals are listed");
+  ok(!judge(rep("recording", ["recorder-running"]), s, [], T).counts, "a recorder that is only open never counts");
+  ok(judge(rep("recording", ["recorder-running", "recording-file-growing"]), s, [], T).counts, "an open recorder and a growing video file count (the Windows app's signals)");
+  ok(judge(rep("tamper", ["capture-protection-removed", "injected-module"]), s, [], T).counts, "protection removed from outside plus an injected DLL count as tampering");
+  ok(!judge(rep("tamper", ["capture-protection-removed"]), s, [], T).counts, "protection removed alone is only logged");
 
   const mins = (n) => n * 60000;
   eq(penaltyFor(rep("screenshot", []), s, 0, null, T).ms, mins(2), "screenshot strike 1: 2 minutes");

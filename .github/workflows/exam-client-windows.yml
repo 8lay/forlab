@@ -31,3 +31,51 @@ jobs:
         with:
           name: capture-probe-${{ matrix.os }}
           path: probe-shots/
+
+  # The exam app itself: build it, check its signatures against the server's, then drive it like a student
+  # against the local test server (two runs: every screen with screenshots allowed, then protected).
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Install the server's packages
+        run: npm ci --no-audit --no-fund
+      - name: Build the exam app
+        run: dotnet build exam-client/ForlabExam.csproj -c Release -nologo
+      - name: The app's request bodies and signatures match the server's
+        run: node exam-client/tests/sign-check.mjs
+      # The test server is started in the same step as the test: on Windows, a process started in one step does not
+      # live on into the next.
+      - name: Start the test server with the demo exams, then drive the exam app like a student
+        shell: powershell
+        run: |
+          $env:EXAM_DEMO = '1'; $env:VOICE_FAKE = '1'; $env:PORT = '3999'
+          Start-Process node -ArgumentList 'docs/session/dev/fake-api.mjs','3999' -RedirectStandardOutput api.log -RedirectStandardError api.err -WindowStyle Hidden
+          $ok = $false
+          for ($i = 0; $i -lt 60 -and -not $ok; $i++) {
+            Start-Sleep -Seconds 1
+            try { Invoke-RestMethod -Method Post -Uri http://localhost:3999/api/account/login -ContentType 'application/json' -Body '{"username":"demo_one","password":"demo-pass-1"}' | Out-Null; $ok = $true } catch { }
+          }
+          if (-not $ok) { Get-Content api.log, api.err; throw 'the test server did not start' }
+          Start-Sleep -Seconds 3
+          ./.github/exam-client/app-test.ps1
+      - name: Keep the screenshots, the server's log and the app
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: exam-app-${{ matrix.os }}
+          path: |
+            app-shots/
+            api.log
+            api.err
+            exam-client/bin/Release/net48/ForlabExam.exe

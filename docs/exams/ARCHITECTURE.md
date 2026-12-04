@@ -1,12 +1,12 @@
-# The Forlab exam system (Phase 1)
+# The Forlab exam system
 
 Two parts, one server:
 
 - **The exam portal**, `forlab.me/admin/examportal/` (`admin/examportal/index.html`): admins set up each subject's
   exams, write and import questions, see results, and run the security centre.
-- **The exam app**, where students sit exams. The Windows app is Phase 2's packaging. Its screens already run in the
-  browser as a **preview** (`admin/examportal/client/`), against the same server, so the flow can be checked now. The
-  Windows app copies that layout.
+- **The exam app for Windows** (`exam-client/`), where students sit exams. Students download it from
+  `forlab.me/exam/` (`exam/index.html`, the file is `exam/ForlabExam.exe`). The same screens also run in the browser as
+  a **preview** (`admin/examportal/client/`) for admins and QA; the app copies that layout.
 
 The server (`api/exams.js`, mounted by `server.js`) owns everything that matters: the question bank, the answer key,
 which units belong to which exam, drawing each exam, the clock, the marking, and every timeout and ban. The app shows
@@ -18,7 +18,7 @@ one question at a time, sends the chosen option, and reports what it detects. No
 |---|---|---|
 | Server | The existing Express API on Azure, MongoDB Atlas | Accounts, roles, entitlements (CliQ payments), the admin sign-in and the admin log already live there. The exam system reuses them instead of starting a second service. |
 | Exam portal | A static page on forlab.me, like `/admin/` | Same sign-in (`forlab_admin_token`, or an Admin-role account), same look, nothing new to host. |
-| Windows app | C# on .NET 8, **WinForms**, published as one signed `.exe` | WinForms draws real Win32 controls with right-to-left layout for Arabic. The owner wants the **Windows 7/10 look of a classic Windows program** (not Vista, not the older "Windows Classic" 3D look): a grey window (`#F0F0F0`), flat light-grey buttons that turn blue under the mouse, white text boxes, square corners, and **Tahoma** for English and Arabic (no modern fonts). WinForms draws exactly these controls with `Application.EnableVisualStyles()` on Windows 10/11; the app sets `Font = Tahoma`. Its icon is `admin/examportal/client/exam-icon.svg` (an exam paper with a tick), turned into the `.exe`'s `.ico` in Phase 2. The browser preview in `/admin/examportal/client/` shows exactly this look. Calling `SetWindowDisplayAffinity` and the other Win32 checks is direct (P/Invoke). GitHub's Windows machines build and test it (below). Qt would also work but adds a large runtime and a licence question; WPF does not look like Windows 7 without restyling every control. |
+| Windows app | C# **WinForms** on **.NET Framework 4.8**, one `.exe` of about 115 KB | .NET Framework 4.8 is part of every Windows 10 and 11, so students install nothing else, and the file stays tiny. It builds with the .NET SDK on Linux or Windows (`dotnet build exam-client/ForlabExam.csproj -c Release`). WinForms draws real Win32 controls with right-to-left layout for Arabic. The owner wants the **Windows 7/10 look of a classic Windows program** (not Vista, not the older "Windows Classic" 3D look): a grey window (`#F0F0F0`), flat light-grey buttons that turn blue under the mouse, white text boxes, square corners, and **Tahoma** for English and Arabic (no modern fonts). WinForms draws exactly these controls with `Application.EnableVisualStyles()` on Windows 10/11; the app sets `Font = Tahoma`. Its icon is `admin/examportal/client/exam-icon.svg` (an exam paper with a tick), turned into `exam-client/app.ico`. The browser preview in `/admin/examportal/client/` shows exactly this look. Calling `SetWindowDisplayAffinity` and the other Win32 checks is direct (P/Invoke). GitHub's Windows machines build and test it (below). Qt would also work but adds a large runtime and a licence question; WPF does not look like Windows 7 without restyling every control. |
 
 ## How the Windows app is checked, when this session cannot run Windows
 
@@ -38,12 +38,23 @@ What this taught us: a protected window does not turn black in a recording. It *
 whatever is behind it. So the app puts a black curtain window (not protected) behind the exam window. Recorders and
 screenshots then show solid black, as the specification asks. The pictures of every run are kept as the run's artifacts.
 
-Every protection the Windows app gets in Phase 2 gets a test of the same kind in that workflow before it ships.
+The second test, `.github/exam-client/app-test.ps1`, builds the real app and drives it like a student against the
+local test server (`docs/session/dev/fake-api.mjs` with the exam demo), on both Windows versions:
+
+- **Run A** (screenshots allowed for the test only): sign in, English for Computing, Midterm, answer, Next, Mark, the
+  exam report with its U marks, End exam, "Are you sure", the result window "نتيجتك هي: X / 30" with the exam window
+  gone, Ok back to the subjects still signed in, then an Arabic exam (National Culture, unit 4). Screenshots `a1`–`a8`.
+- **Run B** (protected, as students get it): the exam window is at least 97% black in a screen capture; Print Screen
+  is pressed; the picture on the clipboard is black; the server records a counted screenshot incident with two accepted
+  signals; the exam stops; the sign-in screen shows the timeout.
+
+A third check, `exam-client/tests/sign-check.mjs`, proves the app signs requests exactly as the server checks them.
+The tested `.exe` of every run is kept as an artifact (`exam-app-windows-2022`).
 
 **Violations are never lost.** The server is the record, not the app. Reports go to the server the moment they happen.
 Every exam has a heartbeat (`lastSeen`), and the server's clock ends the exam even if the app is closed or the network
-is pulled. In Phase 2 the app will also keep any report it could not send (encrypted with Windows DPAPI) and send it at
-the next start, before signing in. A student who kills the app gains nothing: the exam keeps running on the server and is marked when
+is pulled. The app also keeps any report it could not send (encrypted with Windows DPAPI, in
+`%LOCALAPPDATA%\Forlab\Exam\store.dat`) and sends it after the next sign-in, and every 30 seconds while it runs. A student who kills the app gains nothing: the exam keeps running on the server and is marked when
 its time is up.
 
 ## Data (MongoDB, database `forlab`)
@@ -116,16 +127,27 @@ A report **counts** only when all of these hold:
 
   | Category | Signals the server accepts |
   |---|---|
-  | recording | `capture-api-active`, `recorder-capturing`, `duplication-active`, `capture-hook-in-process`, `capture-device-feed` |
+  | recording | `capture-api-active`, `recorder-capturing`, `duplication-active`, `capture-hook-in-process`, `capture-device-feed`, `recording-file-growing`, `recorder-log-recording`, `recorder-running`, `recording-hotkey` |
   | screenshot | `printscreen-key`, `snip-hotkey`, `snipping-tool-opened`, `clipboard-image-new`, `screenshot-file-created` |
-  | tamper | `debugger-attached`, `binary-hash-mismatch`, `code-patched-in-memory`, `injected-module`, `request-signature-invalid` |
+  | tamper | `debugger-attached`, `binary-hash-mismatch`, `code-patched-in-memory`, `injected-module`, `request-signature-invalid`, `capture-protection-removed` |
 
   Anything else is kept in the record but never counts. That includes software that is merely **installed** or
   **idle**: Xbox Game Bar, NVIDIA/AMD overlays, antivirus, accessibility tools.
 - it is not part of a burst: reports within two minutes of a counted one count once.
 
-So an accidental Print Screen (a key press, but no new picture on the clipboard) is one signal and is only logged.
-OBS installed but not capturing is never a signal.
+What the app watches (`exam-client/src/Guard.cs`), and what each gives:
+
+- **Screenshots:** the Print Screen key, Win+Shift+S, Snipping Tool or Snip & Sketch opening, a new picture on the
+  clipboard, a new picture file in Pictures, Screenshots, Desktop, OneDrive Pictures, ShareX or Greenshot.
+- **Recording:** the OBS log saying "Recording Start", a video file growing in Videos, Captures, Screen Recordings or
+  Bandicam, Win+Alt+R, and a known recorder running (OBS, Bandicam, ShareX, Camtasia, Fraps, Action! …). A recorder
+  that is only **running** is never enough on its own: it needs a second signal such as a growing video file.
+- **Tampering:** a debugger, the window's capture protection being switched off from outside, an unsigned module
+  loaded into the app.
+
+A Print Screen press on Windows 10 and 11 always makes a picture (on the clipboard, or Snipping Tool opens), so **even
+an accidental press is two signals and counts** (a 2-minute timeout the first time, and the exam stops). The picture
+itself is black. OBS installed but not recording is never a signal.
 
 **Penalties** (all stored and enforced on the server, so reinstalling the app or changing the clock does nothing):
 
@@ -155,17 +177,17 @@ for any account through the same checks.
 | Two exams at once, or a second device | One open exam per account (409). |
 | Replaying or editing requests | Desktop requests are signed with the exam's key, the body included, within two minutes. |
 | Using the browser preview to dodge the app's protection | The preview is for admin and QA accounts only, unless an admin opens it to everyone for testing. |
-| Screenshots and recorders | Phase 2: display affinity on every window, over a black curtain (proven in CI), plus detection that reports to the server. |
+| Screenshots and recorders | Display affinity (`WDA_EXCLUDEFROMCAPTURE`) on every app window, over a black curtain on every screen (proven in CI), plus detection that reports to the server. |
 | A phone camera, a capture card on the HDMI output, a virtual machine | No software can stop a camera. The app can detect some virtual machines and capture devices and report them. Forlab's existing hidden marks and watermark help trace a leaked photo. |
-| Debuggers, patching, injection | Phase 2: anti-debug checks, the binary's hash checked by the server, obfuscation, certificate pinning. These slow an attacker down; they do not stop a determined one. That is why the server holds every secret and decision. |
+| Debuggers, patching, injection | Anti-debug checks, the protection re-checked every 1.5 seconds, unsigned modules reported. Not done yet: the binary's hash checked by the server, obfuscation, certificate pinning. These slow an attacker down; they do not stop a determined one. That is why the server holds every secret and decision. |
 | Banning an innocent student | Two independent accepted signals, verified, before anything counts; installed software never counts; one click to undo; everything explained in the record. |
 
 ## Testing
 
-- `node tools/test-exams.mjs` (part of `npm test`): 368 checks. The draw (evenness, short topics, too few questions,
+- `node tools/test-exams.mjs` (part of `npm test`): 372 checks. The draw (evenness, short topics, too few questions,
   no repeats, the Midterm staying in weeks 1-3), what students can and cannot see, entitlement, the judge and the
   ladders, overrides, signatures and the server's clock.
-- `docs/session/dev/exam-portal-test.cjs`: the portal and the app preview in a real browser (52 checks, screenshots in
+- `docs/session/dev/exam-portal-test.cjs`: the portal and the app preview in a real browser (55 checks, screenshots in
   `docs/session/dev/shots/exam/`). Run the fake API first with the demo:
   `EXAM_DEMO=1 PORT=3999 node docs/session/dev/fake-api.mjs 3999`.
 - The demo (`docs/session/dev/exam-demo.mjs`) builds the question bank from the real lecture quizzes (620 questions,
@@ -173,9 +195,17 @@ for any account through the same checks.
   Second + Final. Accounts `demo_paid` (all three subjects), `demo_one` (one), `demo_none` (none) and `demo_staff`
   (QA). Password `demo-pass-1`.
 
-## Phase 2 (waits for the owner's approval)
+## Publishing a new version of the app
 
-The Windows app itself: the five screens in WinForms, the curtain and display affinity on every window and popup,
-detection of capture and screenshot attempts with the signals above, anti-debug and integrity checks, certificate
-pinning, request signing, then obfuscation, Authenticode signing and a single-file `.exe`. Each step gets its test in
-the Windows workflow.
+1. Change the code in `exam-client/`, raise `Version` in `ForlabExam.csproj` and `Api.Version` in `src/Api.cs`.
+2. Push. The "Exam client on Windows" workflow must pass on both Windows versions. Look at its screenshots.
+3. Take `ForlabExam.exe` from that run's `exam-app-windows-2022` artifact, put it at `exam/ForlabExam.exe`, and write
+   its SHA-256 (`sha256sum exam/ForlabExam.exe`) and the version into `exam/index.html`.
+4. Ship as usual. GitHub Pages serves the new file.
+
+## Not done yet
+
+- **Code signing.** The `.exe` is not signed, so Windows SmartScreen says "Windows protected your PC" the first time
+  (the download page explains More info → Run anyway). Signing needs a certificate in the owner's name (Azure Trusted
+  Signing, or an OV/EV code-signing certificate); once there is one, the workflow can sign the file.
+- Obfuscation, certificate pinning and the server checking the binary's hash.

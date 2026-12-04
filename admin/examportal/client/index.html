@@ -312,7 +312,7 @@
       } catch (e) {
         token = null;
         if (e.json && e.json.standing) showSanction(e.json.standing);
-        $("#login-msg").textContent = e.status === 426 ? "Exams are taken in the Forlab exam app for Windows." : e.message;
+        $("#login-msg").textContent = e.status === 426 ? "Exams are taken in the Forlab exam app for Windows. Download it from forlab.me/exam." : e.message;
       } finally { $("#login-go").disabled = false; }
     });
 
