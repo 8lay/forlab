@@ -284,11 +284,14 @@ try {
   Start-Sleep -Seconds 1
   Shot 'b3-after-ok' | Out-Null
   # The test server is in test mode, where a 2-minute timeout lasts 2 seconds: the notice shows only while it lasts.
-  $signin = Id $p.Id 'in-user' 15
-  if (-not $signin) { try { foreach ($kv in [WF]::All([int]$p.Id)) { $e = $AE::FromHandle($kv.Key); Write-Host ("  control '" + $kv.Value + "' off=" + $e.Current.IsOffscreen + " rect=" + $e.Current.BoundingRectangle) } } catch { Write-Host "  list failed: $($_.Exception.Message)" } }
-  $sanction = Id $p.Id 'sanction' 1
-  $lasting = $last -and $last.penalty -and ([double]$last.penalty.until -gt [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())
-  Check ($signin -ne $null -and ($sanction -ne $null -or -not $lasting)) ('after Ok, the sign-in screen' + $(if ($sanction) { ' shows the timeout' } else { ' (the 2-second test timeout was already over)' }))
+  # While the timeout lasts, Ok signs out and the sign-in screen shows it; once it is over, Ok returns to the subjects.
+  $sanction = Id $p.Id 'sanction' 6
+  if ($sanction) { Check $true 'after Ok, the sign-in screen shows the timeout' }
+  else {
+    $subjects = Id $p.Id 'subject-list' 10
+    $over = -not ($last -and $last.penalty -and ([double]$last.penalty.until -gt [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()))
+    Check ($subjects -ne $null -and $over) 'after Ok, the 2-second test timeout was over, so the app went back to the subjects'
+  }
 } catch { Check $false ("run B stopped: " + $_.Exception.Message); Shot 'b-error' | Out-Null }
 finally { if (-not $p.HasExited) { $p.Kill() } }
 
