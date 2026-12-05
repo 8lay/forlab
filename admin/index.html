@@ -1475,6 +1475,7 @@
       if (u.network) return [`Blocked ${blockText(u.network)}${u.network.reason === "strikes" ? " (shortcut attempts)" : ""}${past}`, "bad"];
       return [(u.yourNetwork ? "Open · the network you're on" : "Open") + past, past ? "bad" : ""];
     }
+    let accessSubjectsLoading = false;
     function drawModal() {
       const u = userById(current);
       if (!u) { closeModal(); return; }
@@ -1519,11 +1520,21 @@
       if (accBox) {
         const isAdm = (u.role || "student") === "admin";
         const ents = Array.isArray(u.entitlements) ? u.entitlements : [];
-        accBox.replaceChildren(...SUBJECTS.map((s) => {
+        /* every subject the server can grant (payments config); until that has loaded, the built-in list, then
+           the dialog draws again */
+        const fromServer = payConfig && Array.isArray(payConfig.subjects) && payConfig.subjects.length;
+        if (!fromServer && !accessSubjectsLoading) {
+          accessSubjectsLoading = true;
+          api("/api/admin/payments/config").then((cfg) => { if (!payConfig) payConfig = cfg; if (modal.open) drawModal(); }).catch(() => { accessSubjectsLoading = false; });
+        }
+        const accessSubjects = fromServer ? payConfig.subjects.map((s) => ({ id: s.id, name: s.name.includes(s.id) ? s.name : `${s.name} (${s.id})` })) : SUBJECTS;
+        accBox.replaceChildren(...accessSubjects.map((s) => {
           const row = el("div", "um-access-row");
           const unlocked = isAdm || ents.includes(s.id);
           const left = el("div");
-          left.append(el("b", null, s.name), el("span", "tag " + (unlocked ? "ok" : ""), isAdm ? "Admin (all access)" : unlocked ? "Unlocked" : "Locked (4.1+)"));
+          const nameEl = el("b", null, s.name);
+          nameEl.dir = "auto";
+          left.append(nameEl, el("span", "tag " + (unlocked ? "ok" : ""), isAdm ? "Admin (all access)" : unlocked ? "Unlocked" : "Locked (4.1+)"));
           left.style.display = "flex"; left.style.alignItems = "center"; left.style.gap = "8px"; left.style.flexWrap = "wrap";
           row.append(left);
           if (!isAdm) {
