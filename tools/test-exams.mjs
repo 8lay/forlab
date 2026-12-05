@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import express from "express";
 import {
-  ACCEPTED_SIGNALS, aboutTheOthers, allocate, drawExam, orderChoices, grade, judge, penaltyFor, publicSubject, readReport, readSettings, registerExamRoutes,
+  ACCEPTED_SIGNALS, aboutTheOthers, allocate, drawExam, orderChoices, pointsAtOthers, grade, judge, penaltyFor, publicSubject, readReport, readSettings, registerExamRoutes,
   signRequest, validateQuestion, validateStructure, importRows
 } from "../api/exams.js";
 import { fakeCollection, makeApp } from "../docs/session/dev/fake-api.mjs";
@@ -34,13 +34,16 @@ const withIds = (b) => b.questions.map((q, i) => ({ ...q, _id: `${b.subject._id}
 {
   const qs = withIds(efc);
   /* "all / none of the above" choices always come last; the others are still shuffled */
-  for (const t of ["جميع ما ذكر", "جميع ما ذُكر", "لا شيء مما ذكر", "كل ما سبق", "جميع الإجابات السابقة", "كلاهما", "أ و ب", "All of the above", "None of the above", "Both A and B"]) ok(aboutTheOthers(t), "goes last: " + t);
-  for (const t of ["1976م", "تجميد الأحكام العرفية وتفعيل الحياة النيابية والحزبية", "جميع المواطنين", "Atlas 13 for both students because base GHz is similar, while leaving out all price and weight figures."]) ok(!aboutTheOthers(t), "an ordinary choice stays in the shuffle: " + t);
+  for (const t of ["جميع ما ذكر", "جميع ما ذُكر", "لا شيء مما ذكر", "كل ما سبق", "جميع الإجابات السابقة", "All of the above", "None of the above"]) ok(aboutTheOthers(t) && !pointsAtOthers(t), "goes last: " + t);
+  for (const t of ["كلاهما", "أ و ب", "(أ) و (ب) معاً", "أ، ب، ج", "Both A and B", "A and C", "Both", "Neither a nor b", "both of these"]) ok(pointsAtOthers(t), "keeps the written order: " + t);
+  for (const t of ["1976م", "تجميد الأحكام العرفية وتفعيل الحياة النيابية والحزبية", "جميع المواطنين", "Atlas 13 for both students because base GHz is similar, while leaving out all price and weight figures.", "A byte has 8 bits", "(a, c)", "{(a, b), (b, c)}"]) ok(!aboutTheOthers(t) && !pointsAtOthers(t), "an ordinary choice stays in the shuffle: " + t);
   {
     const cs = [{ id: "a", text: "جميع ما ذكر" }, { id: "b", text: "1976م" }, { id: "c", text: "1984م" }, { id: "d", text: "1989م" }];
     const firsts = new Set();
     for (let i = 0; i < 60; i++) { const o = orderChoices(cs); eq(o[3].id, "a", "جميع ما ذكر is always the last choice"); eq(o.length, 4, "no choice lost"); firsts.add(o[0].id); }
     ok(firsts.size > 1, "the other choices are still shuffled");
+    const named = [{ id: "a", text: "1976م" }, { id: "b", text: "1984م" }, { id: "c", text: "أ و ب" }, { id: "d", text: "لا شيء مما ذكر" }];
+    for (let i = 0; i < 30; i++) eq(orderChoices(named).map((c) => c.id).join(""), "abcd", "a question with أ و ب keeps its written order");
   }
   for (let round = 0; round < 25; round++) {
     /* a unit exam: only that unit, spread evenly over its topics */

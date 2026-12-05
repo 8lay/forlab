@@ -266,26 +266,33 @@ export function allocate(total, buckets, rand = crypto.randomInt) {
   return got;
 }
 
-/* A choice that is about the other choices ("All of the above", "None of the above", "جميع ما ذكر", "لا شيء مما
-   ذكر", "كلاهما", ...) only makes sense at the bottom, so it always goes last. */
-const ABOUT_THE_OTHERS = [
-  /\b(all|none|both|neither|each|any)\s+(of\s+)?(the\s+)?(above|these|those|previous|preceding|mentioned|answers|choices|options)\b/i,
-  /\b(both|neither)\s*\(?[a-d]\)?\s*(and|nor|&)\s*\(?[a-d]\)?(?![a-z])/i,
-  /^\s*(both|neither)\s*[.!]?\s*$/i,
+/* A choice that is about all the other choices ("All of the above", "None of the above", "جميع ما ذكر", "لا شيء
+   مما ذكر", ...) only makes sense at the bottom, so it always goes last. */
+const ABOUT_ALL_OTHERS = [
+  /\b(all|none|each|any)\s+(of\s+)?(the\s+)?(above|these|those|previous|preceding|mentioned|answers|choices|options)\b/i,
   /(جميع|كل|كافة|لا\s*شيء|ولا\s*واحد|ولا\s*واحدة|لا\s*أحد|ليس\s*أي)\s*(من\s*|م)?(ما|مما)\s*(ذكر|ذُكر|سبق|تقدم|تقدّم)/,
   /(جميع|كل|كافة)\s*(الإجابات|الاجابات|الخيارات|البدائل|العبارات)\s*(السابقة|المذكورة|صحيحة)?/,
   /(لا\s*شيء|ولا\s*واحد[ةه]?)\s*(من|مما)\s*(الإجابات|الاجابات|الخيارات|البدائل|سبق|ذكر)/,
-  /(ليس|ليست)\s*(أي|اي)\s*(مما|من)/,
-  /^\s*(كلاهما|كلتاهما|كلا\s*الخيارين|لا\s*هذا\s*ولا\s*ذاك)\s*[.،]?\s*$/,
-  /(^|\s)[(]?[أابجده][)]?\s*و\s*[(]?[أابجده][)]?\s*(معاً|معا|فقط)?\s*[.،]?\s*$/
+  /(ليس|ليست)\s*(أي|اي)\s*(مما|من)/
 ];
-export function aboutTheOthers(text) {
-  const t = String(text || "").replace(/[\u064B-\u0652\u0640]/g, "");
-  return ABOUT_THE_OTHERS.some((re) => re.test(t));
-}
+/* A choice that points at particular choices by their place ("Both A and B", "أ و ب", "كلاهما", "Neither"): moving
+   any choice would make it wrong, so a question with one keeps the order it was written in. */
+const POINTS_AT_OTHERS = [
+  /\b(both|neither|either)\s*\(?[a-e]\)?\s*(and|nor|or|&)\s*\(?[a-e]\)?(?![a-z])/i,
+  /^\s*\(?[a-e]\)?\s*(and|&)\s*\(?[a-e]\)?(\s*(only|both))?\s*[.!]?\s*$/i,
+  /^\s*(both|neither)\s*[.!]?\s*$/i,
+  /\b(both|neither)\s+of\s+(them|these|those|the\s+above)\b/i,
+  /^\s*(كلاهما|كلتاهما|كلا\s*الخيارين|لا\s*هذا\s*ولا\s*ذاك|ولا\s*واحد\s*منهما)\s*[.،]?\s*$/,
+  /(^|\s)[(]?[أابجده][)]?\s*(و|،|,)\s*[(]?[أابجده][)]?(\s*(و|،|,)\s*[(]?[أابجده][)]?)*\s*(معاً|معا|فقط)?\s*[.،]?\s*$/
+];
+const plain = (text) => String(text || "").replace(/[\u064B-\u0652\u0640]/g, "");
+export const aboutTheOthers = (text) => ABOUT_ALL_OTHERS.some((re) => re.test(plain(text)));
+export const pointsAtOthers = (text) => POINTS_AT_OTHERS.some((re) => re.test(plain(text)));
 
-/* the choices in a random order, with any "all / none of the above" choice moved to the bottom */
+/* The choices as the student sees them: shuffled, with any "all / none of the above" choice at the bottom. A question
+   with a choice that names other choices ("Both A and B", "أ و ب") keeps its written order. */
 export function orderChoices(choices, rand = crypto.randomInt) {
+  if (choices.some((c) => pointsAtOthers(c.text))) return [...choices];
   const mixed = shuffle(choices, rand);
   return mixed.filter((c) => !aboutTheOthers(c.text)).concat(mixed.filter((c) => aboutTheOthers(c.text)));
 }
