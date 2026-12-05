@@ -797,6 +797,22 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
       infractions: user.infractions ? { count: user.infractions.count || 0, lastKind: user.infractions.lastKind || null, lastAt: user.infractions.lastAt || null } : { count: 0, lastKind: null, lastAt: null }
     }));
   }
+  /* The admin page's sign-in form: a Forlab account with the Admin role, by its own username and password. Returns
+     the account, or null for anyone else (no such account, wrong password, not an admin, or blocked). The hash
+     always runs, so a missing account takes as long as a wrong password. */
+  async function adminByPassword(username, password) {
+    const credentials = readCredentials({ username, password });
+    if (credentials.error) return null;
+    const collection = await users();
+    const user = collection && credentials.username.length <= 24
+        ? await collection.findOne({ usernameKey: credentials.username.toLowerCase() })
+        : null;
+    const valid = user
+        ? await verifyPassword(credentials.password.slice(0, PASSWORD_MAX), user.password)
+        : (await hashPassword(credentials.password.slice(0, PASSWORD_MAX)), false);
+    if (!valid || roleOf(user) !== "admin" || blockOf(user)) return null;
+    return user;
+  }
   async function findUser(id) {
     const collection = await users();
     if (!collection || !ObjectId.isValid(id)) return null;
@@ -969,7 +985,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     return true;
   }
 
-  return { userFromRequest, allMarks, listUsers, findUser, blockUser, unblockUser, resetUserProgress, resetAllProgress, addFavouriteSubject, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, adsOpen, setAdsOpen, setAdmin, setRole, roleOf, addStrike, shortcutStrike, revokeStrike, clearStrikes, clearStrikeHistory, noteInfraction, addNotice };
+  return { userFromRequest, allMarks, listUsers, findUser, adminByPassword, blockUser, unblockUser, resetUserProgress, resetAllProgress, addFavouriteSubject, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, adsOpen, setAdsOpen, setAdmin, setRole, roleOf, addStrike, shortcutStrike, revokeStrike, clearStrikes, clearStrikeHistory, noteInfraction, addNotice };
 }
 
 export const accountBodyParser = express.json({ limit: "100kb" });

@@ -94,6 +94,29 @@ try {
   for (const secret of ["admin-pass", "wrong-pass", "password123", soloA, malA, solo.token]) assert.ok(!all.includes(secret), "nothing secret in the log");
   assert.equal((await logDocs()).filter((e) => e.action === "owner-signin").length, 1, "only the successful owner sign-in");
 
+  /* ---- an Admin-role account signs in on the form with its own Forlab username and password */
+  const formIn = (username, password) => req("POST", "/api/admin/login", { body: { username, password } });
+  const soloForm = await formIn("Solowarz", "password123");
+  assert.equal(soloForm.status, 200, "an admin account signs in with its Forlab password (any letter case in the name)");
+  assert.equal(soloForm.json.username, "solowarz");
+  assert.equal((await req("GET", "/api/admin/me", { token: soloForm.json.token })).json.username, "solowarz");
+  assert.equal((await req("GET", "/api/admin/messages", { token: soloForm.json.token })).status, 200, "the token opens the admin page");
+  assert.equal((await formIn("solowarz", "wrong-pass")).status, 401, "a wrong password is refused");
+  assert.equal((await formIn("nobody-here", "password123")).status, 401, "an unknown account is refused");
+  const studentForm = await formIn("victim", "password123");
+  assert.equal(studentForm.status, 401, "a student account is refused");
+  assert.equal(studentForm.json.error, "Invalid username or password", "with the same plain refusal");
+  assert.equal((await formIn(null, "password123")).status, 401);
+  const formLog = (await logDocs()).filter((e) => e.action === "admin-signin" && /Forlab username and password/.test(e.text));
+  assert.equal(formLog.length, 1, "the account's form sign-in is recorded once");
+  assert.equal(formLog[0].actor.kind, "admin");
+  assert.equal(formLog[0].actor.username, "solowarz");
+  assert.ok(!JSON.stringify(await logDocs()).includes(soloForm.json.token), "its token is not in the log");
+  /* taking the Admin role away ends the form sign-in too */
+  assert.equal((await req("POST", `/api/admin/users/${mallory.id}/role`, { token: OWNER, body: { role: "student" } })).status, 200);
+  assert.equal((await formIn("mallory", "password123")).status, 401, "a former admin is refused");
+  assert.equal((await req("POST", `/api/admin/users/${mallory.id}/role`, { token: OWNER, body: { role: "admin" } })).status, 200);
+
   /* ---- the readers are pinned by account id: renaming another account to "omaradel" gives it nothing */
   assert.equal((await req("POST", "/api/account/username", { token: omar.token, body: { username: "omar_new" } })).status, 200);
   assert.equal((await req("POST", "/api/account/username", { token: mallory.token, body: { username: "omaradel" } })).status, 200);

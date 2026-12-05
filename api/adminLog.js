@@ -95,7 +95,9 @@ export function describe({ method, path: p, body = {}, out = {}, pre = {}, durat
   out = out && typeof out === "object" ? out : {};
   const u = pre.user ? { kind: "account", id: String(pre.user._id), username: pre.user.username } : null;
   let m;
-  if (method === "POST" && p === "/login") return { action: "owner-signin", text: "Signed in to the admin page with the owner's password" };
+  if (method === "POST" && p === "/login") return out.account
+      ? { action: "admin-signin", text: "Signed in to the admin page with their Forlab username and password" }
+      : { action: "owner-signin", text: "Signed in to the admin page with the owner's password" };
   if (method === "POST" && p === "/account-login") return { action: "admin-signin", text: "Opened the admin page" };
   if (method === "POST" && p === "/logout") return { action: "admin-signout", text: "Signed out of the admin page" };
   if (method === "POST" && p === "/attempt") return { action: "admin-page-attempt", text: `Tried a blocked shortcut on the admin page (${clean(body.kind, 20)})` };
@@ -204,7 +206,7 @@ export function adminLogRecorder({ log, getAccounts, ownerName = () => "owner", 
       if (!entry) return;
       const a = req.admin;
       const actor = a ? (a.owner ? { kind: "owner", username: a.username || ownerName(), id: null } : { kind: "admin", username: a.username || null, id: a.id || null })
-        : p === "/login" ? { kind: "owner", username: ownerName(), id: null }
+        : p === "/login" ? (out && out.account ? { kind: "admin", username: out.username ? String(out.username) : null, id: null } : { kind: "owner", username: ownerName(), id: null })
         : p === "/account-login" ? { kind: "admin", username: out && out.username ? String(out.username) : null, id: null }
         : { kind: "system", username: null, id: null };
       log.add({ actor, ...entry });
