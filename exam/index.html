@@ -114,9 +114,12 @@
     .vsb.fits .up:active::before { border-bottom-color: #BFBFBF; }
     .vsb.fits .dn:active::before { border-top-color: #BFBFBF; }
     /* the question counter above the question box, as on the campus exam: "3 / 4" */
-    .qcount { display: inline-block; background: #FFFFFF; padding: 1px 8px; font-size: 18px; font-weight: 700; letter-spacing: 0.04em; direction: ltr; unicode-bidi: isolate; }
+    .qcount { display: inline-block; background: transparent; padding: 1px 8px; font-size: 18px; font-weight: 700; letter-spacing: 0.04em; direction: ltr; unicode-bidi: isolate; }
     .qcount:empty { display: none; }
-    .qbox .q { font-size: 15px; white-space: pre-wrap; user-select: none; }
+    .qbox .q { font-size: 15px; white-space: pre-wrap; user-select: none; cursor: text; }
+    /* the reader's own highlight on the question, drawn by the page (not the browser's selection), so no browser
+       menu or popup ever appears and nothing can be copied */
+    ::highlight(exam-q) { background-color: #0078D7; color: #FFFFFF; }
     .choices { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
     .tile { flex: 1; min-height: 62px; max-height: 110px; background: var(--blue); color: #FFFFFF; border: 0; display: flex; align-items: center; gap: 14px; padding: 10px 22px; text-align: start; font-size: 15px; }
     /* like the campus exam: an answer box does not change colour under the mouse; Mark this question keeps the plain
@@ -437,7 +440,7 @@
         if (q.remainingMs !== undefined && !q.timeUsed) { syncClock(q.remainingMs - (Date.now() - q.fetchedAt)); q.timeUsed = true; }
         $("#qnum").textContent = `${k} / ${q.count}`;
         $("#qnum").setAttribute("aria-label", `Question ${k} of ${q.count}`);
-        const qt = $("#qtext"); qt.textContent = q.text; qt.dir = q.dir;
+        const qt = $("#qtext"); clearQMark(); qt.textContent = q.text; qt.dir = q.dir;
         $("#qs").scrollTop = 0; fitsCheck();
         $("#choices").replaceChildren(...q.choices.map((c) => h("button", { type: "button", class: "tile", role: "radio", "aria-checked": String(q.selected === c.id), dir: q.dir, onclick: () => choose(c.id) },
           h("span", { class: "rb" }, h("i")), h("span", { class: "tx" }, c.text))));
@@ -617,6 +620,42 @@
       location.href = "https://interactive.forlab.me/subjects/";
     });
     window.addEventListener("beforeunload", (ev) => { if (session) { ev.preventDefault(); ev.returnValue = ""; } });
+
+    /* ---------------------------------------------------- highlighting the question by dragging */
+    /* Dragging over the question highlights it, as a selection would. It is a CSS highlight, not a real selection:
+       the browser shows no menu or popup for it, and there is nothing to copy. A click clears it. */
+    const QMARK = !!(window.CSS && CSS.highlights && window.Highlight);
+    let qDrag = null;
+    function clearQMark() { if (QMARK) CSS.highlights.delete("exam-q"); }
+    function caretAt(x, y) {
+      if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); return p ? { node: p.offsetNode, offset: p.offset } : null; }
+      if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); return r ? { node: r.startContainer, offset: r.startOffset } : null; }
+      return null;
+    }
+    function qMarkTo(x, y) {
+      const qt = $("#qtext"), end = caretAt(x, y);
+      if (!qDrag || !end || !qt.contains(end.node)) return;
+      const r = document.createRange();
+      r.setStart(qDrag.node, qDrag.offset);
+      r.setEnd(qDrag.node, qDrag.offset);
+      if (r.comparePoint(end.node, end.offset) < 0) r.setStart(end.node, end.offset); else r.setEnd(end.node, end.offset);
+      if (r.collapsed) clearQMark(); else CSS.highlights.set("exam-q", new Highlight(r));
+    }
+    if (QMARK) {
+      const qt = $("#qtext");
+      qt.addEventListener("pointerdown", (ev) => {
+        if (ev.button !== 0) return;
+        const start = caretAt(ev.clientX, ev.clientY);
+        clearQMark();
+        if (!start || !qt.contains(start.node)) return;
+        ev.preventDefault();
+        qDrag = start;
+        try { qt.setPointerCapture(ev.pointerId); } catch (e) { /* fine */ }
+      });
+      qt.addEventListener("pointermove", (ev) => { if (qDrag) qMarkTo(ev.clientX, ev.clientY); });
+      for (const t of ["pointerup", "pointercancel"]) qt.addEventListener(t, () => { qDrag = null; });
+      document.addEventListener("pointerdown", (ev) => { if (!qt.contains(ev.target)) clearQMark(); });
+    }
 
     /* ---------------------------------------------------- screenshots and copying during an exam */
     /* The owner's rule: Print Screen (it may be an accident) is only a warning, and the exam goes on. The server
