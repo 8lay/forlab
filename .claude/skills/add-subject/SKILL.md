@@ -26,6 +26,8 @@ if the slides do not show them.
 
 In **forlab**:
 - `content/<id>/` (made by `node tools/new-lecture.mjs --subject <id> …`).
+- `content/<id>/subject.json`: `{ "name": "<the subject's name>" }`. The API finds every subject folder by
+  itself (admins can grant it and it can be sold at once); this file only gives it its proper name.
 - `api/payments.js`: the subject in `KNOWN_SUBJECT_NAMES`; a test in `tools/test-payments.mjs` that a payment for
   another subject does not open it.
 - `subjects/index.html` (forlab.me's subjects page): a card linking `https://interactive.forlab.me/subjects/<id>/`.
