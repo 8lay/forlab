@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import express from "express";
 import {
-  ACCEPTED_SIGNALS, allocate, drawExam, grade, judge, penaltyFor, publicSubject, readReport, readSettings, registerExamRoutes,
+  ACCEPTED_SIGNALS, aboutTheOthers, allocate, drawExam, orderChoices, grade, judge, penaltyFor, publicSubject, readReport, readSettings, registerExamRoutes,
   signRequest, validateQuestion, validateStructure, importRows
 } from "../api/exams.js";
 import { fakeCollection, makeApp } from "../docs/session/dev/fake-api.mjs";
@@ -33,6 +33,15 @@ const nc = bank.find((b) => b.subject._id === "3400100");
 const withIds = (b) => b.questions.map((q, i) => ({ ...q, _id: `${b.subject._id}-${i}` }));
 {
   const qs = withIds(efc);
+  /* "all / none of the above" choices always come last; the others are still shuffled */
+  for (const t of ["جميع ما ذكر", "جميع ما ذُكر", "لا شيء مما ذكر", "كل ما سبق", "جميع الإجابات السابقة", "كلاهما", "أ و ب", "All of the above", "None of the above", "Both A and B"]) ok(aboutTheOthers(t), "goes last: " + t);
+  for (const t of ["1976م", "تجميد الأحكام العرفية وتفعيل الحياة النيابية والحزبية", "جميع المواطنين", "Atlas 13 for both students because base GHz is similar, while leaving out all price and weight figures."]) ok(!aboutTheOthers(t), "an ordinary choice stays in the shuffle: " + t);
+  {
+    const cs = [{ id: "a", text: "جميع ما ذكر" }, { id: "b", text: "1976م" }, { id: "c", text: "1984م" }, { id: "d", text: "1989م" }];
+    const firsts = new Set();
+    for (let i = 0; i < 60; i++) { const o = orderChoices(cs); eq(o[3].id, "a", "جميع ما ذكر is always the last choice"); eq(o.length, 4, "no choice lost"); firsts.add(o[0].id); }
+    ok(firsts.size > 1, "the other choices are still shuffled");
+  }
   for (let round = 0; round < 25; round++) {
     /* a unit exam: only that unit, spread evenly over its topics */
     const u2 = efc.subject.units.find((u) => u.number === 2);

@@ -266,6 +266,30 @@ export function allocate(total, buckets, rand = crypto.randomInt) {
   return got;
 }
 
+/* A choice that is about the other choices ("All of the above", "None of the above", "جميع ما ذكر", "لا شيء مما
+   ذكر", "كلاهما", ...) only makes sense at the bottom, so it always goes last. */
+const ABOUT_THE_OTHERS = [
+  /\b(all|none|both|neither|each|any)\s+(of\s+)?(the\s+)?(above|these|those|previous|preceding|mentioned|answers|choices|options)\b/i,
+  /\b(both|neither)\s*\(?[a-d]\)?\s*(and|nor|&)\s*\(?[a-d]\)?(?![a-z])/i,
+  /^\s*(both|neither)\s*[.!]?\s*$/i,
+  /(جميع|كل|كافة|لا\s*شيء|ولا\s*واحد|ولا\s*واحدة|لا\s*أحد|ليس\s*أي)\s*(من\s*|م)?(ما|مما)\s*(ذكر|ذُكر|سبق|تقدم|تقدّم)/,
+  /(جميع|كل|كافة)\s*(الإجابات|الاجابات|الخيارات|البدائل|العبارات)\s*(السابقة|المذكورة|صحيحة)?/,
+  /(لا\s*شيء|ولا\s*واحد[ةه]?)\s*(من|مما)\s*(الإجابات|الاجابات|الخيارات|البدائل|سبق|ذكر)/,
+  /(ليس|ليست)\s*(أي|اي)\s*(مما|من)/,
+  /^\s*(كلاهما|كلتاهما|كلا\s*الخيارين|لا\s*هذا\s*ولا\s*ذاك)\s*[.،]?\s*$/,
+  /(^|\s)[(]?[أابجده][)]?\s*و\s*[(]?[أابجده][)]?\s*(معاً|معا|فقط)?\s*[.،]?\s*$/
+];
+export function aboutTheOthers(text) {
+  const t = String(text || "").replace(/[\u064B-\u0652\u0640]/g, "");
+  return ABOUT_THE_OTHERS.some((re) => re.test(t));
+}
+
+/* the choices in a random order, with any "all / none of the above" choice moved to the bottom */
+export function orderChoices(choices, rand = crypto.randomInt) {
+  const mixed = shuffle(choices, rand);
+  return mixed.filter((c) => !aboutTheOthers(c.text)).concat(mixed.filter((c) => aboutTheOthers(c.text)));
+}
+
 export function shuffle(list, rand = crypto.randomInt) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
@@ -628,7 +652,7 @@ export function registerExamRoutes(app, { requireAdmin, getAccounts, getPayments
       mode: tier ? "tier" : "unit", tierKey: tier ? tier.key : null, unitId: unit ? unit.id : null,
       label: tier ? tier.label : `Unit ${unit.number}`,
       items: drawn.questions.map((q) => ({
-        qid: String(q._id), text: q.text, dir: q.dir, choices: shuffle(q.choices, rand).map((c) => ({ id: c.id, text: c.text })),
+        qid: String(q._id), text: q.text, dir: q.dir, choices: orderChoices(q.choices, rand).map((c) => ({ id: c.id, text: c.text })),
         correct: q.correct, marks: each || q.marks, unitId: q.unitId, topicId: q.topicId
       })),
       answers: {}, marked: [], startedAt: start, endsAt: start + conf.durationMin * 60000, lastSeen: start,
