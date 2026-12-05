@@ -322,6 +322,7 @@ export function drawExam({ subject, choice, questions, size = DEFAULT_SIZE, rand
       picked.push(...shuffle(t.pool, rand).slice(0, t.quota));
     });
   });
+  /* the questions go out in a random order, mixed across units and topics (topic 3, then 1, then 10, ...) */
   return {
     questions: shuffle(picked, rand), size, available, short: asked > 0 && available < asked,
     plan: plan.map((u) => ({ unitId: u.unitId, number: u.number, title: u.title, quota: u.quota, available: u.cap,

@@ -43,6 +43,9 @@ const withIds = (b) => b.questions.map((q, i) => ({ ...q, _id: `${b.subject._id}
     ok(d.questions.every((q) => q.unitId === u2.id), "a unit exam stays in its unit");
     const perTopic = u2.topics.map((t) => d.questions.filter((q) => q.topicId === t.id).length);
     ok(Math.max(...perTopic) - Math.min(...perTopic) <= 1, "even over the unit's topics: " + perTopic);
+    /* the questions come in a random order, mixed across topics, never grouped topic by topic */
+    const runs = d.questions.filter((q, i) => i === 0 || q.topicId !== d.questions[i - 1].topicId).length;
+    ok(runs > u2.topics.length, "a unit exam's topics are mixed, not in topic order: " + d.questions.map((q) => q.topicId).join(" "));
 
     /* the Midterm: only the units tagged Midterm (weeks 1-3), spread over every topic */
     const mid = drawExam({ subject: efc.subject, choice: { tierKey: "midterm" }, questions: qs, size: 30 });
@@ -56,6 +59,8 @@ const withIds = (b) => b.questions.map((q, i) => ({ ...q, _id: `${b.subject._id}
     /* the Final: every week */
     const fin = drawExam({ subject: efc.subject, choice: { tierKey: "final" }, questions: qs, size: 30 });
     eq(new Set(fin.questions.map((q) => q.unitId)).size, 6, "the Final draws from all six weeks");
+    const finRuns = fin.questions.filter((q, i) => i === 0 || q.unitId + q.topicId !== fin.questions[i - 1].unitId + fin.questions[i - 1].topicId).length;
+    ok(finRuns > 17, "a Final's questions are mixed across units and topics: " + finRuns + " runs");
     /* week 5 has two lectures, the others three: units share in proportion to their topics */
     const w5 = fin.plan.find((u) => u.number === 5).quota;
     ok(w5 >= 3 && w5 <= 4, "a week with fewer topics gets a smaller share: " + w5);
