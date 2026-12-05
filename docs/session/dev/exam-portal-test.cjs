@@ -223,6 +223,17 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
     await pg.waitForTimeout(250);
     check((await pg.locator(".tile[aria-checked=true]").count()) === 1, "clicking a tile selects it");
     await pg.screenshot({ path: path.join(SHOTS, "client-4-exam.png") });
+    /* the counter has no box of its own: the page's grey shows through */
+    check(await pg.$eval("#qnum", (e) => getComputedStyle(e).backgroundColor === "rgba(0, 0, 0, 0)"), "the 1 / N counter has no white box");
+    /* dragging over the question highlights it, with no real selection (so no browser popup) and no menu */
+    const qb = await pg.locator("#qtext").boundingBox();
+    await pg.mouse.move(qb.x + 4, qb.y + 8); await pg.mouse.down();
+    await pg.mouse.move(qb.x + Math.min(qb.width - 4, 260), qb.y + 8, { steps: 8 }); await pg.mouse.up();
+    const hl = await pg.evaluate(() => { const h = CSS.highlights.get("exam-q"); const r = h && [...h][0]; return { text: r ? r.toString() : "", sel: String(getSelection()) }; });
+    check(hl.text.length > 3 && hl.sel === "", "dragging highlights part of the question, with no browser selection: " + JSON.stringify(hl));
+    await pg.screenshot({ path: path.join(SHOTS, "client-4b-highlight.png") });
+    await pg.mouse.click(5, 5);
+    check(await pg.evaluate(() => !CSS.highlights.has("exam-q")), "a click elsewhere clears the highlight");
     await pg.click("#next"); await pg.waitForFunction(() => /^2 \/ \d+$/.test(document.querySelector("#qnum").textContent));
     await pg.click("#mark"); await pg.waitForTimeout(200);
     check((await pg.getAttribute("#mark", "aria-pressed")) === "true", "Mark this question marks it");
