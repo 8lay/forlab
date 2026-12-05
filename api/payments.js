@@ -19,6 +19,7 @@ import path from "node:path";
 import express from "express";
 import { Binary, ObjectId } from "mongodb";
 import { limiter as makeLimiter } from "./security.js";
+import { subjectFolders, subjectName } from "./subjectIds.js";
 
 export const BASE_PRICE_FILS = 7000; /* 7.000 JOD */
 export const CURRENCY = "JOD";
@@ -222,13 +223,9 @@ export function discoverSubjects(contentDir) {
   for (const [id, name] of Object.entries(KNOWN_SUBJECT_NAMES)) {
     map.set(id, { id, name });
   }
-  if (contentDir && fs.existsSync(contentDir)) {
-    for (const entry of fs.readdirSync(contentDir)) {
-      const full = path.join(contentDir, entry);
-      if (/^\d{4,10}$/.test(entry) && fs.statSync(full).isDirectory() && !map.has(entry)) {
-        map.set(entry, { id: entry, name: `Subject ${entry}` });
-      }
-    }
+  /* every subject folder in content/, so a new subject can be granted and sold with no change here */
+  for (const id of subjectFolders(contentDir)) {
+    if (!map.has(id)) map.set(id, { id, name: subjectName(contentDir, id) });
   }
   return map;
 }

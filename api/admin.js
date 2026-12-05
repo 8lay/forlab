@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ROLES } from "./accounts.js";
+import { SUBJECT_ID } from "./subjectIds.js";
 import { VOICE_SETS, fixedVoice, makeSpeaker, speechSettings } from "./voice.js";
 /* The owner's routes for accounts: the trace tool's mark seeds, the users list, and blocking.
    requireAdmin: the admin-token middleware. getAccounts: () => what registerAccountRoutes returned.
@@ -80,7 +81,7 @@ export function registerAdminRoutes(app, { requireAdmin, adminAuth, adminLog = n
     const subjects = {};
     if (contentDir && fs.existsSync(contentDir)) {
       for (const subject of fs.readdirSync(contentDir)) {
-        if (!/^(?:discrete-math|\d{4,10})$/.test(subject)) continue;
+        if (!SUBJECT_ID.test(subject)) continue;
         const p = path.join(contentDir, subject, "trace-index.json");
         if (fs.existsSync(p)) {
           try { subjects[subject] = JSON.parse(fs.readFileSync(p, "utf8")); } catch (_) { /* skip damaged file */ }

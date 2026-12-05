@@ -368,6 +368,23 @@ try {
   const audit2 = await req("GET", "/api/admin/payments/audit", { token: ADMIN });
   assert.ok(audit2.json.logs.some((l) => l.action === "SUBJECT_PRICING_UPDATED"));
 
+  /* every subject folder in content/ can be granted, whatever its id, with no list to update */
+  {
+    const fs = await import("node:fs"), os = await import("node:os"), path = await import("node:path");
+    const { discoverSubjects } = await import("../api/payments.js");
+    const found = discoverSubjects(new URL("../content", import.meta.url).pathname);
+    for (const id of fs.readdirSync(new URL("../content", import.meta.url)).filter((d) => !d.startsWith("."))) {
+      if (fs.statSync(new URL(`../content/${id}`, import.meta.url)).isDirectory()) assert.ok(found.has(id), `subject folder ${id} can be granted`);
+    }
+    assert.equal(found.get("discrete-math").name, "Discrete Mathematics");
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "subj-"));
+    fs.mkdirSync(path.join(tmp, "linear-algebra"));
+    fs.mkdirSync(path.join(tmp, "..hidden"));
+    const fresh = discoverSubjects(tmp);
+    assert.equal(fresh.get("linear-algebra").name, "Linear Algebra", "a new subject with no subject.json gets a name from its id");
+    assert.ok(!fresh.has("..hidden"));
+    fs.rmSync(tmp, { recursive: true });
+  }
   console.log("ALL PAYMENT, ANTI-FRAUD, GATING & AUDIT TESTS PASSED!");
 } finally {
   server.close();

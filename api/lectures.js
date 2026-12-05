@@ -7,13 +7,14 @@ import path from "node:path";
 import { limiter } from "./security.js";
 
 import { isPaidLecture } from "./payments.js";
+import { SUBJECT_ID } from "./subjectIds.js";
 
 export function loadLectures(dir) {
   const out = new Map();
   if (!fs.existsSync(dir)) return out;
   for (const subject of fs.readdirSync(dir)) {
     const sub = path.join(dir, subject);
-    if (!/^(?:discrete-math|\d{4,10})$/.test(subject) || !fs.statSync(sub).isDirectory()) continue;
+    if (!SUBJECT_ID.test(subject) || !fs.statSync(sub).isDirectory()) continue;
     for (const file of fs.readdirSync(sub)) {
       /* lecture-1-2.js is the lecture, extra-1-2.js its extra quiz */
       const m = file.match(/^(lecture|extra)-(\d+)-(\d+)\.js$/);
