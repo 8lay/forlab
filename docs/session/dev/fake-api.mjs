@@ -202,8 +202,15 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
 
   app.use("/api/admin", adminLogRecorder({ log: adminLog, getAccounts: () => accounts, ownerName: () => "admin", duration: strikeDuration }));
   accounts = registerAccountRoutes(app, { getSecret: () => secret, getUsers: async () => collection, getSettings: async () => settingsDocs, ipKeyOf: (req) => ipKey(secret, req.ip), limits, strikeDurations: durations });
-  app.post("/api/admin/login", (req, res) => (req.body && req.body.username === "admin" && req.body.password === "admin-pass" ? res.json({ token: "admin-token", expiresIn: 28800 }) : res.status(401).json({ error: "Invalid username or password" })));
   const adminAuth = createAdminAuth({ getSecret: () => secret, ownerName: () => "admin", getAccounts: () => accounts });
+  /* as in server.js: the owner's sign-in, or a Forlab account with the Admin role by its own username and password */
+  app.post("/api/admin/login", async (req, res) => {
+    const { username, password } = req.body ?? {};
+    if (username === "admin" && password === "admin-pass") return res.json({ token: "admin-token", expiresIn: 28800 });
+    const user = typeof username === "string" && typeof password === "string" ? await accounts.adminByPassword(username, password) : null;
+    if (user) return res.json({ token: adminAuth.create(user), username: user.username, account: true, expiresIn: 28800 });
+    return res.status(401).json({ error: "Invalid username or password" });
+  });
   const requireAdmin = (req, res, next) => { if (req.headers.authorization === "Bearer admin-token") { req.admin = { owner: true, id: null, username: "admin" }; return next(); } return adminAuth.requireAdmin(req, res, next); };
 
   payments = registerPaymentRoutes(app, {

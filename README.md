@@ -105,8 +105,9 @@ not someone who downloads the files directly. Text that is retyped by hand loses
 
 ## Admin page
 
-`/admin/` signs in with `ADMIN_USERNAME` / `ADMIN_PASSWORD`, or straight away for a Forlab account with the
-Admin role that is signed in on the site (the header shows those accounts an **Admin** button). An account's
+`/admin/` signs in with `ADMIN_USERNAME` / `ADMIN_PASSWORD`, or with the Forlab username and password of an
+account with the Admin role, or straight away for an Admin-role account that is signed in on the site (the header
+shows those accounts an **Admin** button). An account's
 admin access is checked again on every request, so removing the role ends it at once. The page is never
 covered by a block, and its API routes are never refused, so the owner can always undo a block, including one
 on their own network. Tabs:

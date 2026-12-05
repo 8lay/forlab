@@ -193,30 +193,39 @@ app.post("/api/admin/logout", requireAdmin, (req, res) => {
   return res.json({ ok: true });
 });
 
-app.post("/api/admin/login", adminLoginLimiter, (req, res) => {
+/* The admin page's sign-in form takes two kinds of sign-in: the owner's (ADMIN_USERNAME / ADMIN_PASSWORD), or a
+   Forlab account with the Admin role, by its own username and password. Both get the same plain refusal. */
+app.post("/api/admin/login", adminLoginLimiter, async (req, res) => {
   const { username, password } = req.body ?? {};
 
-  if (
-      !process.env.ADMIN_USERNAME ||
-      !process.env.ADMIN_PASSWORD ||
-      !process.env.SESSION_SECRET
-  ) {
+  if (!process.env.SESSION_SECRET) {
     return res.status(500).json({ error: "Admin login is not configured" });
   }
 
-  if (
-      typeof username !== "string" ||
-      typeof password !== "string" ||
-      !safeEqual(username, process.env.ADMIN_USERNAME) ||
-      !safeEqual(password, process.env.ADMIN_PASSWORD)
-  ) {
+  if (typeof username !== "string" || typeof password !== "string") {
     return res.status(401).json({ error: "Invalid username or password" });
   }
 
-  return res.json({
-    token: adminAuth.create(),
-    expiresIn: 8 * 60 * 60
-  });
+  const ownerUsername = process.env.ADMIN_USERNAME, ownerPassword = process.env.ADMIN_PASSWORD;
+  /* both compared every time, so the answer takes as long whichever one is wrong */
+  const sameUsername = safeEqual(username, ownerUsername ?? "");
+  const samePassword = safeEqual(password, ownerPassword ?? "");
+  const isOwner = !!ownerUsername && !!ownerPassword && sameUsername && samePassword;
+  if (isOwner) {
+    return res.json({ token: adminAuth.create(), expiresIn: 8 * 60 * 60 });
+  }
+
+  try {
+    const user = accounts ? await accounts.adminByPassword(username, password) : null;
+    if (user) {
+      return res.json({ token: adminAuth.create(user), username: user.username, account: true, expiresIn: 8 * 60 * 60 });
+    }
+  } catch (error) {
+    console.error("Admin account sign-in failed", error);
+    return res.status(500).json({ error: "Something went wrong." });
+  }
+
+  return res.status(401).json({ error: "Invalid username or password" });
 });
 
 app.get("/api/admin/messages", requireAdmin, async (_req, res) => {
