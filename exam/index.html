@@ -121,15 +121,27 @@
        menu or popup ever appears and nothing can be copied */
     ::highlight(exam-q) { background-color: #0078D7; color: #FFFFFF; }
     .choices { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
-    .tile { flex: 1; min-height: 62px; max-height: 110px; background: var(--blue); color: #FFFFFF; border: 0; display: flex; align-items: center; gap: 14px; padding: 10px 22px; text-align: start; font-size: 15px; }
+    .tile { flex: 1; min-height: 62px; background: var(--blue); color: #FFFFFF; border: 0; display: flex; align-items: center; gap: 14px; padding: 10px 22px; text-align: start; font-size: 15px; }
     /* like the campus exam: an answer box does not change colour under the mouse; Mark this question keeps the plain
        button look (marked questions show in the exam report) */
     .tile:hover:not(:disabled), .tile:active:not(:disabled) { background: var(--blue); border: 0; }
+    /* every second answer box is a slightly lighter blue: 1st, 3rd ... #0078D7, 2nd, 4th ... lighter */
+    .tile:nth-child(even), .tile:nth-child(even):hover:not(:disabled), .tile:nth-child(even):active:not(:disabled) { background: #1E88DD; }
     .tile:focus-visible { outline-color: #FFFFFF; }
-    /* a Windows 10 radio button: a white circle with a thin dark ring, and a dark dot when chosen */
-    .tile .rb { flex: none; width: 16px; height: 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='%23FFFFFF' stroke='%23333333'/%3E%3C/svg%3E") center / 16px 16px no-repeat; border: 0; }
-    .tile .rb i { display: none; }
-    .tile[aria-checked="true"] .rb { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='%23FFFFFF' stroke='%23333333'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23333333'/%3E%3C/svg%3E"); }
+    /* The Windows 10 radio button, as WinForms draws it: a 13px white circle with a 1px #333333 ring and a dark dot when
+       chosen. Under the mouse (anywhere on its box, like a WinForms label) the ring and dot turn Windows' dark blue
+       #005499 (its usual #0078D7 would vanish on the blue box); held down the circle also fills #CCE4F7. Windows fades between these states, so they do too. */
+    .tile .rb { flex: none; position: relative; box-sizing: border-box; width: 13px; height: 13px; border: 1px solid #333333; border-radius: 50% !important; background: #FFFFFF;
+      transition: border-color .1s ease-out, background-color .1s ease-out; }
+    .tile .rb i { display: block; position: absolute; inset: 2px; border-radius: 50% !important; background: transparent; transition: background-color .1s ease-out; }
+    .tile[aria-checked="true"] .rb i { background: #333333; }
+    .tile:hover:not(:disabled) .rb { border-color: #005499; }
+    .tile:hover:not(:disabled)[aria-checked="true"] .rb i { background: #005499; }
+    .tile:active:not(:disabled) .rb { border-color: #005499; background: #CCE4F7; transition-duration: 0s; }
+    .tile:active:not(:disabled)[aria-checked="true"] .rb i { background: #005499; transition-duration: 0s; }
+    .tile:disabled .rb { border-color: #BCBCBC; }
+    .tile:disabled[aria-checked="true"] .rb i { background: #BCBCBC; }
+    @media (prefers-reduced-motion: reduce) { .tile .rb, .tile .rb i { transition: none; } }
     .tile .tx { flex: 1; }
     /* a tile follows its text's direction: the radio button comes first, at the right edge in Arabic, the left in English */
     .tile .tx { text-align: start; }

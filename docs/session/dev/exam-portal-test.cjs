@@ -223,6 +223,21 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
     await pg.waitForTimeout(250);
     check((await pg.locator(".tile[aria-checked=true]").count()) === 1, "clicking a tile selects it");
     await pg.screenshot({ path: path.join(SHOTS, "client-4-exam.png") });
+    /* the last answer box ends level with the bottom of the question box */
+    const lastTile = await pg.locator(".tile").last().boundingBox(), qbx = await pg.locator("#qbox").boundingBox();
+    check(Math.abs((lastTile.y + lastTile.height) - (qbx.y + qbx.height)) < 2, "the answer boxes end level with the question box: " + Math.round(lastTile.y + lastTile.height) + " vs " + Math.round(qbx.y + qbx.height));
+    /* answer boxes alternate: 1st and 3rd #0078D7, 2nd and 4th a lighter blue */
+    const bgs = await pg.$$eval(".tile", (ts) => ts.map((t) => getComputedStyle(t).backgroundColor));
+    check(bgs[0] === "rgb(0, 120, 215)" && bgs[2] === bgs[0] && bgs[1] === "rgb(30, 136, 221)" && bgs[3] === bgs[1], "answer boxes alternate dark and light blue: " + bgs.join(" "));
+    /* the Windows 10 radio button: 13px, #333 ring, white; the chosen one has a dark dot; blue ring under the mouse */
+    await pg.mouse.move(2, 2); await pg.waitForTimeout(200);
+    const rb = await pg.$$eval(".tile .rb", (rs) => rs.map((r) => ({ w: r.getBoundingClientRect().width, round: getComputedStyle(r).borderTopLeftRadius === "50%", ring: getComputedStyle(r).borderTopColor, dot: getComputedStyle(r.firstElementChild).backgroundColor })));
+    check(rb.every((r) => r.w === 13 && r.round && r.ring === "rgb(51, 51, 51)"), "radio buttons are round, 13px, with a #333 ring: " + JSON.stringify(rb[0]));
+    check(rb[1].dot === "rgb(51, 51, 51)" && rb[0].dot === "rgba(0, 0, 0, 0)", "only the chosen radio button has the dark dot");
+    await pg.locator(".tile").nth(2).hover(); await pg.waitForTimeout(250);
+    check(await pg.locator(".tile").nth(2).locator(".rb").evaluate((r) => getComputedStyle(r).borderTopColor) === "rgb(0, 84, 153)", "under the mouse the ring turns Windows dark blue, visible on the blue box");
+    await pg.screenshot({ path: path.join(SHOTS, "client-4c-radio-hover.png"), clip: await pg.locator("#choices").boundingBox(), scale: "device" });
+    await pg.mouse.move(2, 2);
     /* the counter has no box of its own: the page's grey shows through */
     check(await pg.$eval("#qnum", (e) => getComputedStyle(e).backgroundColor === "rgba(0, 0, 0, 0)"), "the 1 / N counter has no white box");
     /* dragging over the question highlights it, with no real selection (so no browser popup) and no menu */
