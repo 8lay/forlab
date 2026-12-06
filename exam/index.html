@@ -174,13 +174,12 @@
 
     /* Screen 5: the report */
     .report { flex: 1; display: flex; gap: 24px; min-height: 0; }
-    .grid-side { min-width: 170px; display: flex; flex-direction: column; min-height: 0; direction: ltr; }
+    .grid-side { flex: none; min-width: 170px; display: flex; flex-direction: column; min-height: 0; direction: ltr; }
     .grid-side .h1 { font-weight: 700; }
     .grid-side .h2 { margin-bottom: 8px; }
-    .qgrid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(15, auto); gap: 5px 14px; overflow-y: auto; padding-bottom: 6px; align-content: start; }
-    /* more than 30 questions: rows that wrap, scrolling down */
-    .grid-side.many { flex: 1; min-width: 0; }
-    .qgrid.many { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: repeat(auto-fill, 48px); gap: 5px 8px; }
+    /* The question boxes run down in columns, never with a scroll bar: up to 15 to a column, or as many as fit the
+       window's height, and the next one starts a new column to the right (fitReportGrid() sets the rows). */
+    .qgrid { flex: 1 1 0; min-height: 0; width: max-content; display: grid; grid-auto-flow: column; grid-template-rows: repeat(15, auto); gap: 5px 14px; overflow: visible; padding-bottom: 6px; align-content: start; }
     .cell { display: flex; align-items: center; gap: 4px; }
     .cell .u { width: 14px; color: #E00000; font-weight: 700; text-align: center; }
     .cell button { width: 30px; height: 22px; min-height: 0; padding: 0; font-size: 11px; position: relative; border-color: #707070; }
@@ -229,7 +228,8 @@
       .exam, .report { flex-direction: column !important; }
       .bottom { flex-direction: column; }
       .tile { min-height: 50px; }
-      .grid-side.many + .rest { display: none; }
+      .report .rest { display: none; }
+      .grid-side { flex: 1; }
       .nav button { min-width: 0; flex: 1 1 120px; height: auto; min-height: 30px; padding: 4px 6px; }
     }
   </style>
@@ -583,13 +583,22 @@
       try { session = { ...session, ...(await api("GET", "/api/exam/sessions/" + session.id)) }; } catch (e) { return handleSessionError(e); }
       if (session.status !== "active") return ended(session);
       syncClock(session.remainingMs);
-      const many = session.answered.length > 30;
-      $("#qgrid").classList.toggle("many", many); $("#qgrid").parentElement.classList.toggle("many", many);
       $("#qgrid").replaceChildren(...session.answered.map((a, i) => h("div", { class: "cell" },
         h("span", { class: "u" }, a ? "" : "U"),
         h("button", { type: "button", class: session.marked[i] ? "marked" : null, title: session.marked[i] ? "Marked" : null, onclick: () => { reportState("locked"); loadQuestion(i + 1); } }, String(i + 1)))));
       show("s-report");
+      fitReportGrid();
     }
+    /* as many rows as fit the report's height (at most 15), so the boxes go on in a new column, not a scroll bar */
+    function fitReportGrid() {
+      const g = $("#qgrid"), cell = g.firstElementChild;
+      if (!cell || !$("#s-report").classList.contains("on")) return;
+      const gap = parseFloat(getComputedStyle(g).rowGap) || 0, pad = parseFloat(getComputedStyle(g).paddingBottom) || 0;
+      const rows = Math.max(1, Math.min(15, Math.floor((g.clientHeight - pad + gap) / (cell.offsetHeight + gap))));
+      g.style.gridTemplateRows = `repeat(${rows}, auto)`;
+    }
+    addEventListener("resize", fitReportGrid);
+    if (window.ResizeObserver) new ResizeObserver(fitReportGrid).observe($("#qgrid"));
     $("#end-exam").addEventListener("click", () => { $("#ask-end").classList.add("on"); $("#end-no").focus(); });
     $("#end-no").addEventListener("click", () => $("#ask-end").classList.remove("on"));
     $("#end-yes").addEventListener("click", async () => { $("#ask-end").classList.remove("on"); await submit(); });

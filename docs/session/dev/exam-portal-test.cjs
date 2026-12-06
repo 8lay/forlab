@@ -278,6 +278,18 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
     const cells = await pg.$$eval("#qgrid .cell", (cs) => cs.map((c) => ({ u: c.querySelector(".u").textContent, marked: c.querySelector("button").classList.contains("marked"), x: c.getBoundingClientRect().x })));
     check(cells.length === 30 && cells[0].u === "" && cells[1].u === "U" && cells[1].marked && cells.filter((c) => c.u === "U").length === 29, "the report: 1 answered, U beside the other 29, question 2 marked");
     check(new Set(cells.map((c) => Math.round(c.x))).size === 2 && cells[14].x < cells[15].x, "two columns: 1-15 and 16-30");
+    /* a short window: no scroll bar; the boxes that don't fit go on in a new column, all in sight */
+    const noScroll = () => pg.evaluate(() => { const g = document.querySelector("#qgrid"), gb = g.getBoundingClientRect(), cs = [...g.querySelectorAll(".cell")].map((c) => c.getBoundingClientRect());
+      return { scroll: g.scrollHeight > g.clientHeight + 1 || getComputedStyle(g).overflowY === "auto" || getComputedStyle(g).overflowY === "scroll", inside: cs.every((c) => c.bottom <= gb.bottom + 1 && c.right <= innerWidth),
+        cols: new Set(cs.map((c) => Math.round(c.x))).size, rows: getComputedStyle(g).gridTemplateRows.split(" ").length, firstOfCol2: cs.findIndex((c, i) => i > 0 && c.x > cs[0].x) + 1 }; });
+    await pg.evaluate(() => document.fullscreenElement && document.exitFullscreen().catch(() => {})); await pg.waitForTimeout(200);
+    await pg.setViewportSize({ width: 1280, height: 560 }); await pg.waitForTimeout(300);
+    const short = await noScroll();
+    check(!short.scroll && short.inside && short.cols >= 3 && short.rows < 15 && short.firstOfCol2 === short.rows + 1, "a short window: no scroll bar, every box in sight, the rest in new columns: " + JSON.stringify(short));
+    await pg.screenshot({ path: path.join(SHOTS, "client-5-report-short.png") });
+    await pg.setViewportSize({ width: 1280, height: 760 }); await pg.waitForTimeout(300);
+    const tall = await noScroll();
+    check(!tall.scroll && tall.inside && tall.cols === 2 && tall.rows === 15, "a tall window: back to 15 a column: " + JSON.stringify(tall));
     await pg.screenshot({ path: path.join(SHOTS, "client-5-report.png") });
     await pg.click("#qgrid .cell:nth-child(5) button");
     await pg.waitForFunction(() => /^5 \/ \d+$/.test(document.querySelector("#qnum").textContent));
