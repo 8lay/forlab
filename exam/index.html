@@ -160,15 +160,15 @@
     .cbx:focus-visible { outline: 1px dotted #000; }
     button.cbx, button.cbx:hover:not(:disabled), button.cbx:active:not(:disabled) { background: transparent; border: 0; box-shadow: none; min-height: 0; }
     .cbx .box { flex: none; position: relative; width: 13px; height: 13px; border: 1px solid #333333; background: #FFFFFF; transition: border-color .1s ease-out, background-color .1s ease-out; }
-    .cbx .box::after { content: ""; position: absolute; left: 3px; top: 0; width: 4px; height: 8px; border: solid #333333; border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: 0; transition: opacity .1s ease-out; }
+    .cbx .box::after { content: ""; position: absolute; left: 3px; top: 0; width: 4px; height: 8px; border: solid #333333; border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: 0; }
     .cbx[aria-checked="true"] .box::after { opacity: 1; }
     .cbx:hover .box { border-color: #0078D7; }
     .cbx:hover[aria-checked="true"] .box::after { border-color: #0078D7; }
     .cbx:active .box { border-color: #005499; background: #CCE4F7; transition-duration: 0s; }
     .cbx:active[aria-checked="true"] .box::after { border-color: #005499; }
-    @media (prefers-reduced-motion: reduce) { .cbx .box, .cbx .box::after { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .cbx .box { transition: none; } }
     .timer b { font-size: 17px; margin-inline: 6px; }
-    .nav { flex: 1; border: 2px solid var(--panel); border-bottom-width: 6px; padding: 8px; display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 8px 10px; direction: ltr; }
+    .nav { flex: 1; border: 1px solid #7A7A7A; padding: 8px; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 8px 10px; direction: ltr; }
     .nav [hidden] { display: none; }
     .nav button { min-width: 130px; height: 30px; }
 
@@ -507,15 +507,19 @@
       try { session = { ...session, ...(await api("PUT", `/api/exam/sessions/${session.id}/q/${k}`, { choice: id })) }; }
       catch (e) { if (q.selected === id) q.selected = before; paint(); handleSessionError(e); }
     }
+    /* the tick shows at once, like a real check box; the mark is saved in the background and undone if that fails */
     $("#mark").addEventListener("click", async () => {
       const q = current, k = n;
       if (!q) return;
       const want = !q.marked;
+      q.marked = want;
+      $("#mark").setAttribute("aria-checked", String(want));
       try {
         session = { ...session, ...(await api("PUT", `/api/exam/sessions/${session.id}/q/${k}`, { marked: want })) };
-        q.marked = want;
-        if (current === q) $("#mark").setAttribute("aria-checked", String(want));
-      } catch (e) { handleSessionError(e); }
+      } catch (e) {
+        if (q.marked === want) { q.marked = !want; if (current === q) $("#mark").setAttribute("aria-checked", String(!want)); }
+        handleSessionError(e);
+      }
     });
     $("#prev").addEventListener("click", () => n > 1 && loadQuestion(n - 1));
     $("#next").addEventListener("click", () => current && n < current.count && loadQuestion(n + 1));
