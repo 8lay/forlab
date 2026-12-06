@@ -250,8 +250,14 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
     await pg.mouse.click(5, 5);
     check(await pg.evaluate(() => !CSS.highlights.has("exam-q")), "a click elsewhere clears the highlight");
     await pg.click("#next"); await pg.waitForFunction(() => /^2 \/ \d+$/.test(document.querySelector("#qnum").textContent));
-    await pg.click("#mark"); await pg.waitForTimeout(200);
-    check((await pg.getAttribute("#mark", "aria-checked")) === "true", "Mark this question ticks its check box");
+    await pg.click("#mark");
+    check((await pg.getAttribute("#mark", "aria-checked")) === "true", "Mark this question ticks its check box at once, without waiting for the server");
+    await pg.waitForTimeout(300);
+    check((await pg.getAttribute("#mark", "aria-checked")) === "true", "the mark stays once saved");
+    const nav = await pg.evaluate(() => { const b = document.querySelector(".nav").getBoundingClientRect(), p = document.querySelector("#prev").getBoundingClientRect(), x = document.querySelector("#next").getBoundingClientRect();
+      return { dx: Math.abs((p.left + x.right) / 2 - (b.left + b.right) / 2), dy: Math.abs((p.top + p.bottom) / 2 - (b.top + b.bottom) / 2) }; });
+    check(await pg.$eval(".nav", (e) => ["Top", "Right", "Bottom", "Left"].every((sd) => getComputedStyle(e)["border" + sd + "Width"] === "1px" && getComputedStyle(e)["border" + sd + "Color"] === "rgb(122, 122, 122)")), "the Previous / Next box has the same border as the question box");
+    check(nav.dx < 4 && nav.dy < 6, "Previous and Next sit in the middle of their box: " + JSON.stringify(nav));
     await pg.click("#prev"); await pg.waitForFunction(() => /^1 \/ \d+$/.test(document.querySelector("#qnum").textContent));
     check((await pg.locator(".tile[aria-checked=true]").count()) === 1, "the answer is still there after moving away and back");
     /* layout: the counter in its own column beside the question; no frame round the timer; a 13px check box */
