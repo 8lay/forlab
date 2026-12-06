@@ -251,9 +251,22 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
     check(await pg.evaluate(() => !CSS.highlights.has("exam-q")), "a click elsewhere clears the highlight");
     await pg.click("#next"); await pg.waitForFunction(() => /^2 \/ \d+$/.test(document.querySelector("#qnum").textContent));
     await pg.click("#mark"); await pg.waitForTimeout(200);
-    check((await pg.getAttribute("#mark", "aria-pressed")) === "true", "Mark this question marks it");
+    check((await pg.getAttribute("#mark", "aria-checked")) === "true", "Mark this question ticks its check box");
     await pg.click("#prev"); await pg.waitForFunction(() => /^1 \/ \d+$/.test(document.querySelector("#qnum").textContent));
     check((await pg.locator(".tile[aria-checked=true]").count()) === 1, "the answer is still there after moving away and back");
+    /* layout: the counter in its own column beside the question; no frame round the timer; a 13px check box */
+    const lay = await pg.evaluate(() => { const c = document.querySelector("#qnum").getBoundingClientRect(), q = document.querySelector("#qs").getBoundingClientRect(), p = document.querySelector(".qpanel");
+      return { side: c.right <= q.left + 1, top: c.top < q.top + 60, panelBorder: getComputedStyle(p).borderTopWidth + " " + getComputedStyle(p).borderTopColor, timerBorder: getComputedStyle(document.querySelector("#s-exam .timer")).borderTopWidth,
+        box: document.querySelector("#mark .box").getBoundingClientRect().width }; });
+    check(lay.side && lay.top, "English: the 1 / N counter is at the top of its own column, left of the question");
+    check(lay.panelBorder === "1px rgb(122, 122, 122)", "the question panel has a Windows text box border: " + lay.panelBorder);
+    check(lay.timerBorder === "0px" && lay.box === 13, "no frame round the time left; Mark this question is a 13px check box");
+    /* Exam report: hidden until the last question is reached */
+    check(await pg.locator("#to-report").isHidden(), "Exam report is hidden before the last question");
+    for (let i = 0; i < 29; i++) await pg.click("#next");
+    await pg.waitForFunction(() => /^30 \/ 30$/.test(document.querySelector("#qnum").textContent));
+    check(await pg.locator("#to-report").isVisible() && !(await pg.isDisabled("#to-report")), "Exam report appears, ready, at the last question");
+    await pg.screenshot({ path: path.join(SHOTS, "client-4d-last.png") });
     await pg.click("#to-report");
     await pg.waitForSelector("#s-report.on .cell");
     const cells = await pg.$$eval("#qgrid .cell", (cs) => cs.map((c) => ({ u: c.querySelector(".u").textContent, marked: c.querySelector("button").classList.contains("marked"), x: c.getBoundingClientRect().x })));
@@ -263,7 +276,16 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
     await pg.click("#qgrid .cell:nth-child(5) button");
     await pg.waitForFunction(() => /^5 \/ \d+$/.test(document.querySelector("#qnum").textContent));
     check(true, "a box in the report jumps to that question");
+    check(await pg.locator("#to-report").isVisible() && (await pg.isDisabled("#to-report")), "back from the report, Exam report is greyed out");
+    for (let i = 0; i < 24; i++) await pg.click("#next");
+    await pg.waitForFunction(() => /^29 \/ 30$/.test(document.querySelector("#qnum").textContent));
+    check(await pg.isDisabled("#to-report"), "still greyed out one question before the end");
+    await pg.click("#next"); await pg.waitForFunction(() => /^30 \/ 30$/.test(document.querySelector("#qnum").textContent));
+    check(!(await pg.isDisabled("#to-report")), "ready again at the last question");
     await pg.click("#to-report"); await pg.waitForSelector("#s-report.on");
+    const eb = await pg.locator("#end-exam").boundingBox(), vp = pg.viewportSize();
+    check(eb.x < 40 && eb.y + eb.height > vp.height - 40, "End exam is in the bottom left corner: " + JSON.stringify(eb));
+    check(await pg.$eval("#end-exam", (b) => getComputedStyle(b.parentElement).borderTopWidth === "0px"), "End exam has no frame round it");
     await pg.click("#end-exam");
     await pg.waitForSelector("#ask-end.on");
     await pg.screenshot({ path: path.join(SHOTS, "client-5-end.png") });
