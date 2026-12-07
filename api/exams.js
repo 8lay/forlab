@@ -317,12 +317,72 @@ export function eligibleUnits(subject, choice) {
   return null;
 }
 
+/* ------------------------------------------------------------------ variety */
+
+/* A question's words for comparing it with another: no accents or Arabic short vowels, alef/yaa/taa marbuta forms
+   made one, no punctuation, lower case, words of two letters or more. */
+function wordsOf(text) {
+  return new Set(String(text || "").normalize("NFKD").replace(/[\u0300-\u036f\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 2));
+}
+function overlap(a, b) {
+  if (!a.size || !b.size) return 0;
+  let both = 0;
+  for (const w of a) if (b.has(w)) both++;
+  return both / (a.size + b.size - both);
+}
+const answerOf = (q) => { const c = (q.choices || []).find((x) => x.id === q.correct); return c ? [...wordsOf(c.text)].sort().join(" ") : ""; };
+/* Two questions ask about the same thing when their wording is mostly the same, or when they share the right answer
+   and much of their wording. */
+export function sameThing(a, b) {
+  const t = overlap(a.words || wordsOf(a.text), b.words || wordsOf(b.text));
+  if (t >= 0.6) return true;
+  const ra = a.answer ?? answerOf(a), rb = b.answer ?? answerOf(b);
+  return !!ra && ra === rb && t >= 0.3;
+}
+
+/* The order the questions go out in: random, but two questions from the same topic are never side by side unless
+   one topic has more than half the exam (then as few times as possible). */
+export function spreadOrder(questions, rand = crypto.randomInt) {
+  const groups = new Map();
+  for (const q of shuffle(questions, rand)) {
+    const k = q.unitId + "/" + q.topicId;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(q);
+  }
+  const out = [];
+  let last = null;
+  for (let left = questions.length; left > 0; left--) {
+    const live = [...groups.entries()].filter(([, g]) => g.length);
+    const most = Math.max(...live.map(([, g]) => g.length));
+    /* a topic that holds more than half of what is left must go now, or it ends up side by side with itself */
+    let choices = live.filter(([k, g]) => g.length * 2 > left && k !== last);
+    if (!choices.length) choices = live.filter(([k]) => k !== last);
+    if (!choices.length) choices = live;
+    if (most * 2 <= left) {
+      /* weighted by how many each topic has left, so the topics stay mixed all the way through */
+      const total = choices.reduce((n, [, g]) => n + g.length, 0);
+      let r = rand(total);
+      const pick = choices.find(([, g]) => (r -= g.length) < 0) || choices[0];
+      choices = [pick];
+    }
+    const [k, g] = choices[choices.length === 1 ? 0 : rand(choices.length)];
+    out.push(g.shift());
+    last = k;
+  }
+  return out;
+}
+
 /* Draws one exam. Units share the questions in proportion to how many topics they have (so a tier exam spreads
    evenly over every topic it covers), and each unit spreads its share evenly over its topics. A topic with too few
    questions gives everything it has, and its unfilled places go to the other topics. No question is drawn twice.
    size is the most questions to draw; 0 means every question in the units (up to ALL_CAP). When the units hold
-   fewer questions than size, the exam takes all of them. Returns { questions, plan, size, short } or { error }. */
-export function drawExam({ subject, choice, questions, size = DEFAULT_SIZE, rand = crypto.randomInt }) {
+   fewer questions than size, the exam takes all of them. Returns { questions, plan, size, short } or { error }.
+   Variety: within each topic the questions this student has seen least in earlier exams come first (seen: question
+   id -> times seen), a question about the same thing as one already drawn is left for last (sameThing), and the
+   order never puts two questions from one topic side by side when it can be helped (spreadOrder). */
+export function drawExam({ subject, choice, questions, size = DEFAULT_SIZE, rand = crypto.randomInt, seen: seenBefore = new Map() }) {
   const units = eligibleUnits(subject, choice);
   if (!units) return { error: "That exam does not exist." };
   if (units.length === 0) return { error: "No units are part of this exam yet." };
@@ -345,17 +405,28 @@ export function drawExam({ subject, choice, questions, size = DEFAULT_SIZE, rand
   size = size > 0 ? Math.min(size, available) : Math.min(available, ALL_CAP);
   const unitShares = allocate(size, plan.map((u) => ({ cap: u.cap, weight: u.weight })), rand);
   const picked = [];
+  const timesSeen = (q) => seenBefore.get(String(q._id)) || 0;
   plan.forEach((u, ui) => {
     u.quota = unitShares[ui];
     const topicShares = allocate(u.quota, u.topics.map((t) => ({ cap: t.pool.length, weight: 1 })), rand);
     u.topics.forEach((t, ti) => {
       t.quota = topicShares[ti];
-      picked.push(...shuffle(t.pool, rand).slice(0, t.quota));
+      /* least seen first, random among equals; then skip one that asks the same thing as one already drawn, unless
+         nothing else is left */
+      const order = shuffle(t.pool, rand).map((q) => ({ q, n: timesSeen(q), words: wordsOf(q.text), answer: answerOf(q) })).sort((a, b) => a.n - b.n);
+      const took = [], later = [];
+      for (const c of order) {
+        if (took.length >= t.quota) break;
+        if (picked.concat(took).some((p) => sameThing(c, p))) later.push(c); else took.push(c);
+      }
+      while (took.length < t.quota && later.length) took.push(later.shift());
+      picked.push(...took);
     });
   });
-  /* the questions go out in a random order, mixed across units and topics (topic 3, then 1, then 10, ...) */
+  /* the questions go out in a random order, mixed across units and topics (topic 3, then 1, then 10, ...), never two
+     from one topic side by side when it can be helped */
   return {
-    questions: shuffle(picked, rand), size, available, short: asked > 0 && available < asked,
+    questions: spreadOrder(picked.map((c) => c.q), rand), size, available, short: asked > 0 && available < asked,
     plan: plan.map((u) => ({ unitId: u.unitId, number: u.number, title: u.title, quota: u.quota, available: u.cap,
       topics: u.topics.map((t) => ({ topicId: t.topicId, title: t.title, quota: t.quota, available: t.pool.length })) }))
   };
@@ -650,7 +721,12 @@ export function registerExamRoutes(app, { requireAdmin, getAccounts, getPayments
     if (!tier && !unit) refuse(400, "That exam does not exist.");
     const conf = tier || s.unitExam;
     const pool = await (await questionsCol()).find({ subjectId: s._id }).toArray();
-    const drawn = drawExam({ subject: s, choice, questions: pool, size: conf.size, rand });
+    /* how many times this student has already had each question, in their earlier exams in this subject */
+    const seen = new Map();
+    for (const old of await sessions.find({ userId: me.id, subjectId: s._id }).toArray()) {
+      for (const it of old.items || []) seen.set(it.qid, (seen.get(it.qid) || 0) + 1);
+    }
+    const drawn = drawExam({ subject: s, choice, questions: pool, size: conf.size, rand, seen });
     const each = marksEach(conf.marks);
     if (drawn.error) refuse(422, drawn.error);
     const start = now();
