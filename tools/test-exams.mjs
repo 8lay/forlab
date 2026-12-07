@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import express from "express";
 import {
-  ACCEPTED_SIGNALS, aboutTheOthers, allocate, drawExam, orderChoices, pointsAtOthers, grade, judge, penaltyFor, publicSubject, readReport, readSettings, registerExamRoutes,
+  ACCEPTED_SIGNALS, aboutTheOthers, allocate, drawExam, orderChoices, pointsAtOthers, sameThing, spreadOrder, grade, judge, penaltyFor, publicSubject, readReport, readSettings, registerExamRoutes,
   signRequest, validateQuestion, validateStructure, importRows
 } from "../api/exams.js";
 import { fakeCollection, makeApp } from "../docs/session/dev/fake-api.mjs";
@@ -45,6 +45,43 @@ const withIds = (b) => b.questions.map((q, i) => ({ ...q, _id: `${b.subject._id}
     const named = [{ id: "a", text: "1976م" }, { id: "b", text: "1984م" }, { id: "c", text: "أ و ب" }, { id: "d", text: "لا شيء مما ذكر" }];
     for (let i = 0; i < 30; i++) eq(orderChoices(named).map((c) => c.id).join(""), "abcd", "a question with أ و ب keeps its written order");
   }
+  /* ---- variety */
+  {
+    const unit = { id: "v", number: 1, title: "V", tiers: [], topics: [1, 2, 3].map((i) => ({ id: "t" + i, title: "T" + i })) };
+    const subj = { units: [unit], tiers: [] };
+    const mk = (id, topic, text, right = "x" + id) => ({ _id: id, unitId: "v", topicId: topic, text, choices: [{ id: "a", text: right }, { id: "b", text: "other" }], correct: "a" });
+    /* the same thing asked twice */
+    ok(sameThing(mk("1", "t1", "In which year did the economic crisis of 1988 begin in Jordan?"), mk("2", "t1", "In which year did Jordan's 1988 economic crisis begin?")), "near-identical wording is the same thing");
+    ok(sameThing(mk("1", "t1", "متى صدرت وثيقة الميثاق الوطني الأردني؟"), mk("2", "t1", "متى صَدَرت وثيقةُ الميثاقِ الوطني الأردني؟")), "Arabic with and without short vowels is the same thing");
+    ok(!sameThing(mk("1", "t1", "What does CPU stand for?"), mk("2", "t1", "Which part of a computer stores files when it is switched off?")), "different questions are not the same thing");
+    ok(sameThing(mk("1", "t1", "Which law was passed in 1992 about printing and publishing?", "Press and Publications Law"), mk("2", "t1", "In 1992 which law about publishing came out?", "Press and Publications Law")), "same answer and much the same wording is the same thing");
+    ok(!sameThing(mk("1", "t1", "When did the National Charter appear?", "1990"), mk("2", "t1", "When were the riots in the south?", "1990")), "the same answer alone (a year) is not the same thing");
+    /* a pool with a twin: the twin is never drawn while other questions are left */
+    const twinPool = [mk("a1", "t1", "In which year did the economic crisis of 1988 begin in Jordan?"), mk("a2", "t1", "In which year did Jordan's 1988 economic crisis begin?"),
+      ...[3, 4, 5, 6].map((i) => mk("a" + i, "t1", ["What does RAM do?", "Name an input device.", "What is a byte?", "What is an operating system?"][i - 3]))];
+    for (let i = 0; i < 40; i++) {
+      const d = drawExam({ subject: { units: [{ ...unit, topics: [unit.topics[0]] }], tiers: [] }, choice: { unitId: "v" }, questions: twinPool, size: 4 });
+      ok(!(d.questions.some((q) => q._id === "a1") && d.questions.some((q) => q._id === "a2")), "two questions about the same thing are never both drawn while others are left");
+    }
+    /* questions the student has had before come last */
+    const big = []; for (const t of ["t1", "t2", "t3"]) for (let k = 0; k < 10; k++) big.push(mk(t + "-" + k, t, `Question ${t} number ${k} about subject ${t}${k} alpha${k}${t}`));
+    const seen = new Map(big.filter((q) => +q._id.split("-")[1] < 5).map((q) => [q._id, 1]));
+    for (let i = 0; i < 20; i++) {
+      const d = drawExam({ subject: subj, choice: { unitId: "v" }, questions: big, size: 15, seen });
+      ok(d.questions.every((q) => !seen.has(q._id)), "a second exam gives questions the student has not had, while there are enough");
+    }
+    const d2 = drawExam({ subject: subj, choice: { unitId: "v" }, questions: big, size: 24, seen });
+    eq(d2.questions.filter((q) => !seen.has(q._id)).length, 15, "with too few new ones, every new one is used and the rest are the least seen");
+    /* order: two from one topic never side by side when it can be helped */
+    for (let i = 0; i < 50; i++) {
+      const d = drawExam({ subject: subj, choice: { unitId: "v" }, questions: big, size: 15 });
+      ok(d.questions.every((q, j) => !j || q.topicId !== d.questions[j - 1].topicId), "no two questions from one topic side by side: " + d.questions.map((q) => q.topicId.slice(1)).join(""));
+    }
+    const lop = spreadOrder([...Array(6)].map((_, j) => ({ unitId: "v", topicId: "t1", _id: "x" + j })).concat([{ unitId: "v", topicId: "t2", _id: "y" }, { unitId: "v", topicId: "t3", _id: "z" }]));
+    eq(lop.length, 8, "a lopsided exam keeps every question");
+    ok(lop.filter((q, j) => j && q.topicId === lop[j - 1].topicId).length <= 3, "a lopsided exam has as few side-by-side repeats as it can");
+  }
+
   for (let round = 0; round < 25; round++) {
     /* a unit exam: only that unit, spread evenly over its topics */
     const u2 = efc.subject.units.find((u) => u.number === 2);
