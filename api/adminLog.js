@@ -1,4 +1,5 @@
 import { ObjectId } from "mongodb";
+import { namePins } from "./pins.js";
 
 /* The admin log: every change made on the admin page (roles and access given, blocks, strikes, resets, settings)
    and every strike or block the site gives by itself (shortcut strikes on an account or a network, and the blocks
@@ -41,21 +42,9 @@ export function createAdminLog({ getCollection, getUsers, getSettings }) {
     }
   }
 
-  /* the readers' account ids: pinned once per name, the first time an account with that name exists */
-  async function readerIds() {
-    const settings = await getSettings(), users = await getUsers();
-    if (!settings || !users) return {};
-    const doc = (await settings.findOne({ _id: "admin-log-readers" })) || {};
-    const ids = { ...(doc.ids || {}) };
-    let changed = false;
-    for (const name of LOG_READERS) {
-      if (ids[name]) continue;
-      const user = await users.findOne({ usernameKey: name }, { projection: { _id: 1 } });
-      if (user) { ids[name] = String(user._id); changed = true; }
-    }
-    if (changed) await settings.updateOne({ _id: "admin-log-readers" }, { $set: { ids, at: new Date() } }, { upsert: true });
-    return ids;
-  }
+  /* the readers' account ids: pinned once per name, the first time an account with that name exists (api/pins.js) */
+  const readers = namePins({ getSettings, getUsers, docId: "admin-log-readers" });
+  const readerIds = () => readers.ids(LOG_READERS);
 
   /* req.admin from requireAdmin: { owner: true } or { owner: false, id, username } */
   async function canRead(admin) {

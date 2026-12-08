@@ -8,6 +8,7 @@ import { ipKey, registerGuardRoutes } from "./api/guard.js";
 import { registerAdminRoutes } from "./api/admin.js";
 import { createAdminAuth, ownerOnly } from "./api/adminAuth.js";
 import { adminLogRecorder, createAdminLog } from "./api/adminLog.js";
+import { namePins } from "./api/pins.js";
 import { KIND_TEXT, duration } from "./api/strikes.js";
 import { jsonErrors, limiter, refuseCrossSiteWrites, securityHeaders, signedInFirst } from "./api/security.js";
 import { registerVoiceRoutes } from "./api/voice.js";
@@ -100,9 +101,11 @@ async function collection(name) {
   return connectedClient.db("forlab").collection(name);
 }
 
-/* Attempts to open developer tools or take screenshots: three strikes ban the network address for a while.
-   GUARD_EXEMPT_USERS (optional, comma-separated usernames) lists accounts the guard never applies to. */
+/* Attempts to open developer tools or take screenshots: strikes on the reader's account, or in their own browser
+   when they are not signed in (api/guard.js). GUARD_EXEMPT_USERS (optional, comma-separated usernames) lists
+   accounts the guard never applies to. */
 let accounts = null;
+const guardPins = namePins({ getSettings: () => collection("settings"), getUsers: () => collection("users"), docId: "guard-accounts" });
 const guard = registerGuardRoutes(app, {
   getCollection: () => collection("guard"),
   getSecret: () => process.env.SESSION_SECRET,
@@ -124,7 +127,9 @@ const guard = registerGuardRoutes(app, {
   }),
   exemptUsers: () => (process.env.GUARD_EXEMPT_USERS || "").split(",").map((name) => name.trim().toLowerCase()).filter(Boolean),
   /* Only the solowarz account is allowed to take screenshots. */
-  screenshotUsers: () => ["solowarz"]
+  screenshotUsers: () => ["solowarz"],
+  /* each name counts only for the account that first had it (api/pins.js) */
+  isListed: (user, names) => guardPins.has(user, names)
 });
 // A banned address is refused by the public routes. The admin routes stay open so the owner is never locked out.
 app.use(guard.refuseBanned({ skip: (req) => req.path.startsWith("/api/admin") || req.path.startsWith("/api/guard") }));

@@ -195,6 +195,8 @@ Only signed-in users can use it (`POST /api/voice`, with `voice: "male"` or `"fe
   here without a CORS check, which only Forlab's own sites pass, so it cannot act for a signed-in reader. Requests
   with an `Authorization` header are not checked (`api/security.js`, `tools/test-csrf.mjs`). A new client that
   signs in by cookie must send JSON, even when the body is empty.
+- Accounts named in the code or settings (solowarz's screenshot allowance, `GUARD_EXEMPT_USERS`, the admin-log readers)
+  are pinned to the id of the first account with that name (`api/pins.js`), so a rename can't pass them to someone else.
 - Large uploads (a payment receipt, up to 5 MB; a question bank, up to 2 MB) are read only when the request carries a
   valid sign-in, checked from its signature before the body (`signedInFirst` in `api/security.js`).
 - Signing out of an account ends that session on the server too (`POST /api/account/logout` records the token's id in
