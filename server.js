@@ -21,12 +21,15 @@ const port = process.env.PORT || 3000;
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
 const messageLimiter = limiter({ windowMs: 15 * 60 * 1000, limit: 5, message: "Too many messages. Please try again later." });
 
+/* Pages on port 3000 of the same computer may use a copy of the API running there, never the live one. On the live
+   API (Azure sets WEBSITE_SITE_NAME) any program on a student's computer could serve such a page and use their
+   sign-in. */
+const LOCAL_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"];
 const allowedOrigins = new Set([
   "https://forlab.me",
   "https://www.forlab.me",
   "https://interactive.forlab.me",
-  "http://localhost:3000",
-  "http://127.0.0.1:3000"
+  ...(process.env.WEBSITE_SITE_NAME ? [] : LOCAL_ORIGINS)
 ]);
 
 const client = process.env.MONGODB_URI
