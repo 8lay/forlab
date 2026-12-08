@@ -181,7 +181,8 @@ Only signed-in users can use it (`POST /api/voice`, with `voice: "male"` or `"fe
 - Every API response carries `nosniff`, `DENY` framing, `no-referrer`, HSTS, a `default-src 'none'` CSP and
   `no-store`; Express's `X-Powered-By` header is off. Malformed or oversized requests get a short JSON error, never a stack trace.
 - Rate limits are keyed on the client address without its port (Azure can add a changing port, which would let
-  every connection count as a new client). Failed sign-ins are also limited per username (10 per 15 minutes).
+  every connection count as a new client). Failed sign-ins are also limited per username (10 per 15 minutes,
+  from any network), counted together on the site's sign-in and the admin sign-in (`tools/test-admin-login.mjs`).
 - Every address is limited to 600 API calls a minute.
 - Cross-site requests: a request that changes something (POST, PUT, DELETE) and is signed in only by the
   `forlab_auth` cookie must be `Content-Type: application/json`, or it gets 415. Another website cannot send JSON

@@ -184,7 +184,7 @@ export function mergeData(current, patch, base) {
    getSecret: () => the session secret, or a falsy value when it is not configured. */
 /* strikeDurations: how long a strike block lasts, first, second, ... (the last repeats); the same ladder as a
    network's blocks for shortcut attempts (api/guard.js) */
-export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = async () => null, ipKeyOf = () => null, limits = {}, strikeDurations = BAN_DURATIONS }) {
+export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = async () => null, ipKeyOf = () => null, limits = {}, strikeDurations = BAN_DURATIONS, perAccountLimiter = null }) {
   /* Two switches on the admin board, each a settings document: "signups" (new accounts) and "signin" (signing in
      and staying signed in). Both are on unless the owner turned them off; each is read at most every 30 seconds,
      and at once on this server when the owner changes it. */
@@ -223,14 +223,9 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
 
   const limiter = (windowMs, limit, message) => makeLimiter({ windowMs, limit, message });
   /* Password guessing spread over many addresses still hits one account: failed sign-ins are also limited per
-     username. Successful sign-ins do not count. */
-  const accountLimiter = makeLimiter({
-    windowMs: 15 * 60 * 1000,
-    limit: limits.perAccount ?? 10,
-    message: "Too many failed sign-ins for this account. Please wait 15 minutes and try again.",
-    skipSuccessfulRequests: true,
-    keyGenerator: (req) => "user:" + String((req.body && req.body.username) || "").trim().toLowerCase().slice(0, 40)
-  });
+     username. Successful sign-ins do not count. server.js passes the same limiter to the admin sign-in, so both
+     share one count per username. */
+  const accountLimiter = perAccountLimiter || failedSignInLimiter({ limit: limits.perAccount ?? 10 });
   const registerLimiter = limiter(60 * 60 * 1000, limits.register ?? 10, "Too many new accounts from this network. Please try again later.");
   const loginLimiter = limiter(15 * 60 * 1000, limits.login ?? 30, "Too many sign-in attempts. Please try again later.");
   const dataLimiter = limiter(60 * 1000, limits.data ?? 120, "Too many requests. Please slow down.");
@@ -986,6 +981,17 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
   }
 
   return { userFromRequest, allMarks, listUsers, findUser, adminByPassword, blockUser, unblockUser, resetUserProgress, resetAllProgress, addFavouriteSubject, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, adsOpen, setAdsOpen, setAdmin, setRole, roleOf, addStrike, shortcutStrike, revokeStrike, clearStrikes, clearStrikeHistory, noteInfraction, addNotice };
+}
+
+/* Failed sign-ins per username, whichever network they come from (successful ones do not count). */
+export function failedSignInLimiter({ limit = 10, windowMs = 15 * 60 * 1000 } = {}) {
+  return makeLimiter({
+    windowMs,
+    limit,
+    message: "Too many failed sign-ins for this account. Please wait 15 minutes and try again.",
+    skipSuccessfulRequests: true,
+    keyGenerator: (req) => "user:" + String((req.body && req.body.username) || "").trim().toLowerCase().slice(0, 40)
+  });
 }
 
 export const accountBodyParser = express.json({ limit: "100kb" });
