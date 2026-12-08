@@ -113,11 +113,11 @@ const guard = registerGuardRoutes(app, {
       target: { kind: "account", id: String(u._id), username: u.username }, details: { kind, strikes: o.strikes, blocked: !!o.block, until: o.block ? o.block.until : null }
     })) : null;
   },
-  /* the same for a network with no signed-in account */
-  onStrike: ({ id, kind, strikes, until }) => adminLog.add({
-    actor: { kind: "system", username: null, id: null }, action: until ? "auto-block" : "auto-strike",
-    text: `Automatic strike for ${KIND_TEXT[kind] || kind} on a Forlab page, from network ${String(id).slice(0, 6).toUpperCase()} (${strikes} of 3).` + (until ? ` The network was blocked for ${duration(until - Date.now())}.` : ""),
-    target: { kind: "network", id: String(id).slice(0, 6).toUpperCase(), label: "network " + String(id).slice(0, 6).toUpperCase() }, details: { kind, strikes, blocked: !!until, until: until || null }
+  /* the same for a reader who is not signed in: logged on their network, which is never blocked for it */
+  onStrike: ({ id, kind, strikes }) => adminLog.add({
+    actor: { kind: "system", username: null, id: null }, action: "auto-strike",
+    text: `Automatic strike for ${KIND_TEXT[kind] || kind} on a Forlab page, by a reader who was not signed in, from network ${String(id).slice(0, 6).toUpperCase()} (${strikes} from that network today). Only that reader's browser is blocked after 3; the network is not.`,
+    target: { kind: "network", id: String(id).slice(0, 6).toUpperCase(), label: "network " + String(id).slice(0, 6).toUpperCase() }, details: { kind, strikes, blocked: false, until: null }
   }),
   exemptUsers: () => (process.env.GUARD_EXEMPT_USERS || "").split(",").map((name) => name.trim().toLowerCase()).filter(Boolean),
   /* Only the solowarz account is allowed to take screenshots. */
