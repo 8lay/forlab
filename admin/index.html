@@ -824,6 +824,7 @@
       <section id="payments-view" role="tabpanel" aria-labelledby="tab-payments" hidden>
         <h1>CliQ Payments</h1>
         <p class="lead">Verify bank transfers before unlocking Lectures 4.1+, manage the global discount, update CliQ details, and review the full audit trail.</p>
+        <p class="hint" id="pay-owner-note" hidden>Only the owner can change prices, discounts and the CliQ details. You can still check and approve payments.</p>
 
         <div class="pay-grid">
           <div class="pay-card">
@@ -1510,11 +1511,11 @@
         b.setAttribute("aria-pressed", String((u.role || "student") === role));
         b.innerHTML = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ROLE_ICON[role]}</svg>`;
         b.append(roleName(role));
-        b.disabled = busy || (u.you && role !== "admin");
+        b.disabled = busy || !canManage || (u.you && role !== "admin");
         b.addEventListener("click", () => setRole(u, role));
         return b;
       }));
-      $("#um-role-hint").textContent = u.you ? "You can't remove your own Admin role." : "Admins can open this page and sign in while signing in is switched off. QA and Student are labels for now.";
+      $("#um-role-hint").textContent = !canManage ? "Only the owner can change roles." : u.you ? "You can't remove your own Admin role." : "Admins can open this page and sign in while signing in is switched off. QA and Student are labels for now.";
       /* subject access (Lectures 4.1+) */
       const accBox = $("#um-access");
       if (accBox) {
@@ -2683,6 +2684,15 @@
 
     /* ---------------- CliQ payments (config, global discount, verification queue, access management, audit trail) */
     let payConfig = null, payOrders = [], payCounts = {}, payEntitlements = [], payAudit = [];
+    /* only the owner may change prices, discounts, the CliQ details and roles (the server refuses anyone else);
+       /api/admin/me says so in canManage, and other admins see these controls switched off */
+    let canManage = true;
+    function ownerLock() {
+      $("#pay-owner-note").hidden = canManage;
+      if (canManage) return;
+      document.querySelectorAll("#pay-discount-form input, #pay-discount-form button, #pay-config-form input, #pay-config-form button, #pay-subject-prices input, #pay-subject-prices button")
+        .forEach((x) => { x.disabled = true; });
+    }
     let paySub = "queue", payStatusFilter = "submitted", payPolling = false;
     let receiptBlobUrl = null, payActionFn = null;
 
@@ -2791,6 +2801,7 @@
         row.append(info, baseWrap, discWrap, acts);
         return row;
       }));
+      ownerLock();
     }
     function renderPayConfig() {
       if (!payConfig) return;
@@ -3257,6 +3268,8 @@
         box.title = me.owner ? "Signed in with the owner's password" : "Signed in with your Forlab account";
         /* the Admin log tab: only for the owner, solowarz and omaradel (the server decides) */
         $("#tab-log").hidden = !me.canReadLog;
+        canManage = me.canManage !== false;
+        ownerLock();
         if (!me.canReadLog && tab === "log") selectTab("inbox");
         box.hidden = false;
       } catch (e) { box.hidden = true; }

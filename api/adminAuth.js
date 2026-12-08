@@ -79,3 +79,19 @@ export function createAdminAuth({ getSecret, ownerName = () => "owner", getAccou
 
   return { create, read, revoke, who, requireAdmin, bearer };
 }
+
+/* Changes only the owner may make: the CliQ payment details (where students send money), prices and discounts, and
+   account roles (who is an Admin). Any Admin could change these before, so one admin account in the wrong hands
+   could send students' payments elsewhere or make more admins. isOwner(req.admin) says who counts as the owner:
+   the owner's own sign-in, and the accounts that may read the admin log (pinned by id, api/adminLog.js). */
+export const OWNER_ONLY = "Only the owner can change this.";
+export function ownerOnly(isOwner = (admin) => !!admin.owner) {
+  return async (req, res, next) => {
+    try {
+      if (req.admin && (await isOwner(req.admin))) return next();
+    } catch (error) {
+      console.error("Owner check failed", error);
+    }
+    return res.status(403).json({ error: OWNER_ONLY });
+  };
+}

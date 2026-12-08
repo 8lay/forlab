@@ -1,12 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ROLES } from "./accounts.js";
+import { ownerOnly } from "./adminAuth.js";
 import { SUBJECT_ID } from "./subjectIds.js";
 import { VOICE_SETS, fixedVoice, makeSpeaker, speechSettings } from "./voice.js";
 /* The owner's routes for accounts: the trace tool's mark seeds, the users list, and blocking.
    requireAdmin: the admin-token middleware. getAccounts: () => what registerAccountRoutes returned.
    guard: what registerGuardRoutes returned. */
-export function registerAdminRoutes(app, { requireAdmin, adminAuth, adminLog = null, getAccounts, getPayments = () => null, guard, contentDir = null, voiceSettings = null, voiceSynthesize = null }) {
+export function registerAdminRoutes(app, { requireAdmin, adminAuth, adminLog = null, getAccounts, getPayments = () => null, guard, contentDir = null, voiceSettings = null, voiceSynthesize = null, requireOwner = ownerOnly() }) {
   const accounts = getAccounts;
   /* the admin page can't act against the admin using it: their own account, or the network they are on */
   const SELF = "You can't do this to your own account.";
@@ -32,7 +33,8 @@ export function registerAdminRoutes(app, { requireAdmin, adminAuth, adminLog = n
   app.get("/api/admin/me", requireAdmin, async (req, res) => {
     let canReadLog = false;
     try { canReadLog = !!(adminLog && await adminLog.canRead(req.admin)); } catch (error) { console.error("Admin log check failed", error); }
-    return res.json({ ...req.admin, canReadLog });
+    /* canManage: may change roles, prices and the CliQ details (the same people as requireOwner in server.js) */
+    return res.json({ ...req.admin, canReadLog, canManage: !!req.admin.owner || canReadLog });
   });
 
   /* The admin log (api/adminLog.js): only the owner, solowarz and omaradel. Anyone else gets "Not found", the
@@ -100,9 +102,9 @@ export function registerAdminRoutes(app, { requireAdmin, adminAuth, adminLog = n
     }
   });
 
-  // Admins only: an account's role, "admin", "qa" or "student" (admin accounts can sign in while signing in is
-  // switched off). The older body { admin: true|false } still works.
-  app.post("/api/admin/users/:id/role", requireAdmin, async (req, res) => {
+  // The owner only (requireOwner): an account's role, "admin", "qa" or "student" (admin accounts can sign in while
+  // signing in is switched off). The older body { admin: true|false } still works.
+  app.post("/api/admin/users/:id/role", requireAdmin, requireOwner, async (req, res) => {
     const body = req.body || {};
     const role = typeof body.role === "string" ? body.role : typeof body.admin === "boolean" ? (body.admin ? "admin" : "student") : null;
     if (!role || !ROLES.includes(role)) return res.status(400).json({ error: "Choose a role: " + ROLES.join(", ") });

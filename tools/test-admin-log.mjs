@@ -44,7 +44,9 @@ try {
 
   /* ---- what another admin does is recorded, with who did it and to whom */
   assert.equal((await req("POST", `/api/admin/users/${victim.id}/strike`, { token: malA, body: { reason: "Shared answers" } })).status, 200);
-  assert.equal((await req("POST", `/api/admin/users/${victim.id}/role`, { token: malA, body: { role: "qa" } })).status, 200);
+  /* only the owner (and the log readers) may change a role; another admin is refused, and that is not recorded */
+  assert.equal((await req("POST", `/api/admin/users/${victim.id}/role`, { token: malA, body: { role: "qa" } })).status, 403);
+  assert.equal((await req("POST", `/api/admin/users/${victim.id}/role`, { token: soloA, body: { role: "qa" } })).status, 200);
   assert.equal((await req("POST", `/api/admin/users/${victim.id}/block`, { token: malA, body: { account: true, minutes: 90 } })).status, 200);
   assert.equal((await req("POST", `/api/admin/users/${victim.id}/unblock`, { token: malA, body: { account: true } })).status, 200);
   assert.equal((await req("POST", "/api/admin/signups", { token: malA, body: { open: false } })).status, 200);
@@ -62,6 +64,8 @@ try {
   assert.match(strike.text, /Gave a strike \(1 of 3\)\. Reason: Shared answers/);
   const role = by("role").find((e) => e.target.username === "victim");
   assert.match(role.text, /from Student to QA/);
+  assert.equal(role.actor.username, "solowarz");
+  assert.equal(by("role").filter((e) => e.actor.username === "mallory").length, 0, "the refused role change is not recorded");
   assert.equal(by("role").filter((e) => e.actor.kind === "owner").length, 3, "the owner's three role changes are recorded");
   assert.match(by("block")[0].text, /Blocked the account for 2 hours/);
   assert.match(by("unblock")[0].text, /Unblocked the account/);

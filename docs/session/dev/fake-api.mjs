@@ -9,7 +9,7 @@ import { ipKey, registerGuardRoutes } from "../../../api/guard.js";
 import { registerAdminRoutes } from "../../../api/admin.js";
 import { adminLogRecorder, createAdminLog } from "../../../api/adminLog.js";
 import { KIND_TEXT, duration as strikeDuration } from "../../../api/strikes.js";
-import { createAdminAuth } from "../../../api/adminAuth.js";
+import { createAdminAuth, ownerOnly } from "../../../api/adminAuth.js";
 import { registerVoiceRoutes } from "../../../api/voice.js";
 import { loadLectures, registerLectureRoutes } from "../../../api/lectures.js";
 import { jsonErrors, refuseCrossSiteWrites } from "../../../api/security.js";
@@ -215,8 +215,10 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
   });
   const requireAdmin = (req, res, next) => { if (req.headers.authorization === "Bearer admin-token") { req.admin = { owner: true, id: null, username: "admin" }; return next(); } return adminAuth.requireAdmin(req, res, next); };
 
+  const requireOwner = ownerOnly((admin) => adminLog.canRead(admin));
   payments = registerPaymentRoutes(app, {
     requireAdmin,
+    requireOwner,
     getAccounts: () => accounts,
     getSettings: async () => settingsDocs,
     getOrders: async () => orderDocs,
@@ -227,7 +229,7 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
     limits: limits.payments || {}
   });
 
-  registerAdminRoutes(app, { requireAdmin, adminAuth, adminLog, getAccounts: () => accounts, getPayments: () => payments, guard, contentDir: CONTENT_DIR, voiceSettings: () => fakeSettings(), voiceSynthesize: (ssml, c) => fakeSynth(ssml, c) });
+  registerAdminRoutes(app, { requireAdmin, requireOwner, adminAuth, adminLog, getAccounts: () => accounts, getPayments: () => payments, guard, contentDir: CONTENT_DIR, voiceSettings: () => fakeSettings(), voiceSynthesize: (ssml, c) => fakeSynth(ssml, c) });
   const inbox = [
     { _id: "m1", name: "Test sender", email: "sender@example.com", message: "Hello from the test inbox.", createdAt: new Date().toISOString() },
     { _id: "m2", name: "Lina Haddad", email: "lina@example.com", message: "Hi! The lecture on word formation helped a lot.\nCould you add more practice on suffixes like -tion and -ment?", createdAt: new Date(Date.now() - 3 * 3600e3).toISOString() },
