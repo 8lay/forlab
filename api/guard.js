@@ -12,6 +12,8 @@
    getSecret:     () => the session secret.
    userFromRequest: async (req) => the signed-in user, or null.
    exemptUsers:   () => usernames (lower case) the guard never applies to, e.g. the site owner.
+   isListed:      async (user, names) => whether the account is one of those names; server.js pins each name to
+                  one account id (api/pins.js), so taking a name after a rename gives nothing.
    accountStrike: optional async (req, kind) => the signed-in reader's account strike ({ scope: "account", strikes,
                   limit, next, accountBlocked, until }), or null when nobody is signed in. A signed-in reader's
                   attempts count on their account (the same count as the admin page and its strikes); a visitor's on
@@ -46,7 +48,7 @@ export function normaliseIp(raw) {
   return ip.toLowerCase();
 }
 
-export function registerGuardRoutes(app, { getCollection, getSecret, userFromRequest, exemptUsers = () => [], screenshotUsers = () => [], accountStrike = null, onStrike = null, durations = BAN_DURATIONS, limits = {} }) {
+export function registerGuardRoutes(app, { getCollection, getSecret, userFromRequest, exemptUsers = () => [], screenshotUsers = () => [], isListed = null, accountStrike = null, onStrike = null, durations = BAN_DURATIONS, limits = {} }) {
   const strikeLimiter = limiter({ windowMs: MINUTE, limit: limits.strike ?? 20 });
 
   function key(req) {
@@ -64,7 +66,8 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
     if (!list.length) return false;
     try {
       const user = await userFromRequest(req);
-      return !!user && list.includes(String(user.usernameKey || user.username || "").toLowerCase());
+      if (!user) return false;
+      return isListed ? !!(await isListed(user, list)) : list.includes(String(user.usernameKey || user.username || "").toLowerCase());
     } catch {
       return false;
     }

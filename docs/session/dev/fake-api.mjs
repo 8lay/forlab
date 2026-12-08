@@ -8,6 +8,7 @@ import { AUTH_COOKIE, accountBodyParser, registerAccountRoutes } from "../../../
 import { ipKey, registerGuardRoutes } from "../../../api/guard.js";
 import { registerAdminRoutes } from "../../../api/admin.js";
 import { adminLogRecorder, createAdminLog } from "../../../api/adminLog.js";
+import { namePins } from "../../../api/pins.js";
 import { KIND_TEXT, duration as strikeDuration } from "../../../api/strikes.js";
 import { createAdminAuth, ownerOnly } from "../../../api/adminAuth.js";
 import { registerVoiceRoutes } from "../../../api/voice.js";
@@ -186,7 +187,9 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
   const logDocs = fakeLogCollection();
   const adminLog = createAdminLog({ getCollection: async () => logDocs, getUsers: async () => collection, getSettings: async () => settingsDocs });
   app.get("/debug/admin-log", (_req, res) => res.json(logDocs.docs));
+  const guardPins = namePins({ getSettings: async () => settingsDocs, getUsers: async () => collection, docId: "guard-accounts" });
   const guard = registerGuardRoutes(app, { getCollection: async () => guardDocs, getSecret: () => secret, userFromRequest: (req) => accounts.userFromRequest(req), exemptUsers: () => ["owner_user"],
+    screenshotUsers: () => ["solowarz"], isListed: (user, names) => guardPins.has(user, names),
     accountStrike: async (req, kind) => {
       const user = await accounts.userFromRequest(req);
       return user ? accounts.shortcutStrike(user, kind, (o, u) => adminLog.add({ actor: { kind: "system", username: null, id: null }, action: o.block ? "auto-block" : "auto-strike",
