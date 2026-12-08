@@ -245,6 +245,33 @@ export function importRows({ format, text, items }, subject) {
   return errors.length ? { errors } : { value: out };
 }
 
+/* Export: the whole bank of one subject in the same shapes the import takes, so an exported file can be imported
+   again as it is. Questions come in the order of their unit and topic, then oldest first. */
+const csvCell = (v) => { const t = String(v ?? ""); return /[",\r\n]/.test(t) || /^\s|\s$/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+export function exportRows(subject, questions, format) {
+  const place = new Map();
+  subject.units.forEach((u, ui) => u.topics.forEach((t, ti) => place.set(u.id + "\n" + t.id, { u, t, rank: ui * 10000 + ti })));
+  const rows = questions
+    .map((q) => ({ q, at: place.get(q.unitId + "\n" + q.topicId) }))
+    .filter((r) => r.at)
+    .sort((a, b) => a.at.rank - b.at.rank || (a.q.createdAt || 0) - (b.q.createdAt || 0))
+    .map(({ q, at }) => {
+      /* the topic by its title, unless another topic of that unit has the same title */
+      const sameTitle = at.u.topics.filter((t) => t.title.toLowerCase() === at.t.title.toLowerCase()).length > 1;
+      return {
+        unit: at.u.number, topic: sameTitle ? at.t.id : at.t.title, text: q.text,
+        choices: q.choices.map((c) => c.text), correct: Math.max(0, q.choices.findIndex((c) => c.id === q.correct)), marks: q.marks
+      };
+    });
+  if (format === "json") return { count: rows.length, text: JSON.stringify(rows, null, 2) + "\n" };
+  const width = Math.max(4, ...rows.map((r) => r.choices.length));
+  const head = ["unit", "topic", "question", ...Array.from({ length: width }, (_, i) => "choice" + (i + 1)), "correct", "marks"];
+  const lines = [head.join(",")].concat(rows.map((r) =>
+    [r.unit, r.topic, r.text, ...Array.from({ length: width }, (_, i) => r.choices[i] ?? ""), r.correct + 1, r.marks].map(csvCell).join(",")));
+  /* the byte-order mark lets Excel read Arabic text correctly; the import skips it */
+  return { count: rows.length, text: "\uFEFF" + lines.join("\r\n") + "\r\n" };
+}
+
 /* ------------------------------------------------------------------ the stratified draw */
 
 /* Shares `total` places out between buckets as evenly as their weights allow, never giving a bucket more than its
@@ -917,6 +944,14 @@ export function registerExamRoutes(app, { requireAdmin, getAccounts, getPayments
     if (q) list = list.filter((x) => x.text.toLowerCase().includes(q) || x.choices.some((c) => c.text.toLowerCase().includes(q)));
     list.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
     res.json({ total: list.length, questions: list.slice(0, 500).map(adminQuestion) });
+  }));
+
+  app.get("/api/admin/exams/questions/export", requireAdmin, wrap(async (req, res) => {
+    const s = await loadSubject(String(req.query.subjectId || ""));
+    const format = req.query.format === "json" ? "json" : "csv";
+    const out = exportRows(s, await (await questionsCol()).find({ subjectId: s._id }).toArray(), format);
+    const day = new Date(now()).toISOString().slice(0, 10);
+    res.json({ count: out.count, subjectName: s.name, format, filename: `question-bank-${s._id}-${day}.${format}`, text: out.text });
   }));
 
   app.post("/api/admin/exams/questions", requireAdmin, wrap(async (req, res) => {

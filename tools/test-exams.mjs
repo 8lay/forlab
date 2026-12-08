@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import express from "express";
 import {
   ACCEPTED_SIGNALS, aboutTheOthers, allocate, drawExam, orderChoices, pointsAtOthers, sameThing, spreadOrder, grade, judge, penaltyFor, publicSubject, readReport, readSettings, registerExamRoutes,
-  signRequest, validateQuestion, validateStructure, importRows
+  signRequest, validateQuestion, validateStructure, importRows, exportRows
 } from "../api/exams.js";
 import { fakeCollection, makeApp } from "../docs/session/dev/fake-api.mjs";
 import { DEMO_PASSWORD, DEMO_USERS, demoBank, seedExamDemo } from "../docs/session/dev/exam-demo.mjs";
@@ -155,6 +155,24 @@ const withIds = (b) => b.questions.map((q, i) => ({ ...q, _id: `${b.subject._id}
   eq(validateQuestion({ unitId: "u1", topicId: efc.subject.units[0].topics[0].id, text: "ما هو؟", choices: ["أ", "ب"], correct: 1 }, efc.subject).value.dir, "rtl", "Arabic questions are right to left");
   const csvBad = importRows({ format: "csv", text: "unit,topic,question,choice1,choice2,correct\n1,nope,Q?,a,b,1\n" }, efc.subject);
   ok(csvBad.errors && /no topic/.test(csvBad.errors[0]), "an import names the row that is wrong");
+  /* an export imports again as it is, in both formats, with the right answers, marks and tricky text kept */
+  {
+    const unit = nc.subject.units[0], topic = unit.topics[0];
+    const made = [
+      { text: "سؤال فيه \"اقتباس\"، وفاصلة, وسطر\nثانٍ؟", choices: ["أ", "ب, مع فاصلة", "ج", "د", "هـ"], correct: 3, marks: 2 },
+      { text: "Plain question?", choices: ["one", "two"], correct: 0, marks: 1 }
+    ].map((m, i) => ({ ...validateQuestion({ unitId: unit.id, topicId: topic.id, ...m }, nc.subject).value, _id: "x" + i, createdAt: i }));
+    for (const format of ["csv", "json"]) {
+      const out = exportRows(nc.subject, made, format);
+      eq(out.count, 2, `the ${format} export has every question`);
+      const back = importRows({ format, text: out.text }, nc.subject);
+      ok(!back.errors, `the ${format} export imports again: ${back.errors && back.errors[0]}`);
+      eq(back.value.map((q) => [q.unitId, q.topicId, q.text, q.choices.map((c) => c.text), q.choices.findIndex((c) => c.id === q.correct), q.marks]),
+        made.map((q) => [q.unitId, q.topicId, q.text, q.choices.map((c) => c.text), q.choices.findIndex((c) => c.id === q.correct), q.marks]), `the ${format} export keeps text, choices, answer and marks`);
+    }
+    ok(exportRows(nc.subject, made, "csv").text.startsWith("\uFEFFunit,topic,question,choice1,choice2,choice3,choice4,choice5,correct,marks"), "the CSV starts with the import's header, as wide as the longest question");
+    eq(exportRows(nc.subject, [{ ...made[1], unitId: "gone" }], "json").count, 0, "a question whose unit was removed is left out");
+  }
 }
 
 /* ------------------------------------------------ 4. violations: the judge and the ladder */
@@ -321,6 +339,9 @@ try {
   eq(good.json.imported, 1, "a correct CSV imports");
   const found = await req("GET", "/api/admin/exams/questions?subjectId=discrete-math&q=import%20test", { token: ADMIN });
   eq([found.json.total, found.json.questions[0].correct, found.json.questions[0].marks], [1, 1, 2], "it is found by keyword, with its answer and marks");
+  const exp = await req("GET", "/api/admin/exams/questions/export?subjectId=discrete-math&format=csv", { token: ADMIN });
+  ok(exp.status === 200 && /^question-bank-discrete-math-\d{4}-\d\d-\d\d\.csv$/.test(exp.json.filename) && exp.json.text.includes('"Import test, with a comma?",a,b,c,,2,2'), "the admin can export the bank as CSV");
+  eq((await req("GET", "/api/admin/exams/questions/export?subjectId=discrete-math&format=json")).status, 401, "only an admin can export the bank");
   const subjects = (await req("GET", "/api/admin/exams/subjects", { token: ADMIN })).json.subjects;
   const dmS = subjects.find((s) => s.id === "discrete-math");
   const trimmed = { ...dmS, units: dmS.units.slice(0, 1) };

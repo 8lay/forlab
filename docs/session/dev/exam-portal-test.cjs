@@ -146,6 +146,21 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
     await pg.click("#imp-go");
     await pg.waitForSelector("#imp-status li");
     check(/Nothing was imported/.test(await pg.textContent("#imp-status")), "a bad import shows its problems and imports nothing");
+    /* Export: downloads the whole bank as a file the import takes back */
+    for (const format of ["csv", "json"]) {
+      await pg.selectOption("#exp-format", format);
+      const [dl] = await Promise.all([pg.waitForEvent("download"), pg.click("#exp-go")]);
+      const file = fs.readFileSync(await dl.path(), "utf8");
+      const n = Number((await pg.textContent("#exp-status")).match(/Downloaded (\d+)/)[1]);
+      check(dl.suggestedFilename().startsWith("question-bank-discrete-math-") && dl.suggestedFilename().endsWith("." + format), `the ${format} export downloads as ${dl.suggestedFilename()}`);
+      check(format === "csv" ? file.startsWith("\uFEFFunit,topic,question,choice1") && file.trim().split("\r\n").length >= n + 1 : JSON.parse(file).length === n, `the ${format} file holds all ${n} questions`);
+    }
+    await pg.selectOption("#f-subject", "3400100");
+    await pg.waitForFunction(() => document.querySelectorAll("#q-list tr").length > 1);
+    const [ncDl] = await Promise.all([pg.waitForEvent("download"), pg.click("#exp-go")]);
+    check(/[\u0600-\u06FF]/.test(fs.readFileSync(await ncDl.path(), "utf8")), "the National Culture export keeps its Arabic text");
+    await pg.selectOption("#f-subject", "discrete-math");
+    await pg.waitForFunction(() => document.querySelectorAll("#q-list tr").length > 5);
     await pg.screenshot({ path: path.join(SHOTS, "portal-bank.png"), fullPage: true });
 
     /* security: simulate (test mode), the timeout shows, lift it */

@@ -148,6 +148,7 @@ try {
   assert.equal(d({ method: "POST", path: "/blocks/abcdef123/unblock" }).text, "Unblocked network ABCDEF");
   assert.equal(d({ method: "POST", path: "/users/x/block", body: { account: true, network: true, permanent: true } }).text, "Blocked the account and its network permanently");
   assert.equal(d({ method: "POST", path: "/voice/test" }), null);
+  assert.equal(d({ method: "GET", path: "/exams/questions/export", out: { subjectName: "الثقافة الوطنية", count: 120 } }).text, "Downloaded the question bank of الثقافة الوطنية (120 questions, with answers)");
 
   console.log("test-admin-log.mjs: all admin log checks passed.");
 } finally {
