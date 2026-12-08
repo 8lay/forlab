@@ -6,7 +6,7 @@ import { MongoClient, ObjectId } from "mongodb";
 import { AUTH_COOKIE, accountBodyParser, failedSignInLimiter, registerAccountRoutes } from "./api/accounts.js";
 import { ipKey, registerGuardRoutes } from "./api/guard.js";
 import { registerAdminRoutes } from "./api/admin.js";
-import { createAdminAuth } from "./api/adminAuth.js";
+import { createAdminAuth, ownerOnly } from "./api/adminAuth.js";
 import { adminLogRecorder, createAdminLog } from "./api/adminLog.js";
 import { KIND_TEXT, duration } from "./api/strikes.js";
 import { jsonErrors, limiter, refuseCrossSiteWrites, securityHeaders } from "./api/security.js";
@@ -299,7 +299,9 @@ async function startSession() {
 }
 
 let payments = null;
-registerAdminRoutes(app, { requireAdmin, adminAuth, adminLog, getAccounts: () => accounts, getPayments: () => payments, guard, contentDir: path.join(currentDirectory, "content") });
+/* the owner's own sign-in and the admin-log readers may change roles, prices and the CliQ details; other Admins may not */
+const requireOwner = ownerOnly((admin) => adminLog.canRead(admin));
+registerAdminRoutes(app, { requireAdmin, requireOwner, adminAuth, adminLog, getAccounts: () => accounts, getPayments: () => payments, guard, contentDir: path.join(currentDirectory, "content") });
 
 accounts = registerAccountRoutes(app, {
   ipKeyOf: (req) => ipKey(process.env.SESSION_SECRET, req.ip),
@@ -311,6 +313,7 @@ accounts = registerAccountRoutes(app, {
 
 payments = registerPaymentRoutes(app, {
   requireAdmin,
+  requireOwner,
   getAccounts: () => accounts,
   getSettings: () => collection("settings"),
   getOrders: () => collection("payment_orders"),

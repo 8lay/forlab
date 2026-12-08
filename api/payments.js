@@ -18,6 +18,7 @@ import fs from "node:fs";
 import path from "node:path";
 import express from "express";
 import { Binary, ObjectId } from "mongodb";
+import { ownerOnly } from "./adminAuth.js";
 import { limiter as makeLimiter } from "./security.js";
 import { subjectFolders, subjectName } from "./subjectIds.js";
 
@@ -292,7 +293,8 @@ export function registerPaymentRoutes(app, {
   startSession = null,
   contentDir = null,
   env = process.env,
-  limits = {}
+  limits = {},
+  requireOwner = ownerOnly()
 }) {
   const subjects = discoverSubjects(contentDir);
   const subjectList = () => [...subjects.values()];
@@ -848,7 +850,7 @@ export function registerPaymentRoutes(app, {
 
   /* Global Base Price & Discount % endpoint: 0–1000 JOD & 0–100%, validated server-side.
      Immediately affects new orders; historical & pending orders stay locked. */
-  app.post("/api/admin/payments/discount", requireAdmin, async (req, res) => {
+  app.post("/api/admin/payments/discount", requireAdmin, requireOwner, async (req, res) => {
     try {
       const settings = await getSettings();
       if (!settings) return res.status(500).json({ error: "Database is not configured." });
@@ -899,7 +901,7 @@ export function registerPaymentRoutes(app, {
   });
 
   /* Per-subject Base Price & Discount % override endpoint. Passing null/empty resets to global. */
-  app.post("/api/admin/payments/subject-pricing", requireAdmin, async (req, res) => {
+  app.post("/api/admin/payments/subject-pricing", requireAdmin, requireOwner, async (req, res) => {
     try {
       const settings = await getSettings();
       if (!settings) return res.status(500).json({ error: "Database is not configured." });
@@ -966,7 +968,7 @@ export function registerPaymentRoutes(app, {
   });
 
   /* CliQ Details Config endpoint: update CliQ Alias / Receiver Name / Bank Name without redeploying. */
-  app.post("/api/admin/payments/config", requireAdmin, async (req, res) => {
+  app.post("/api/admin/payments/config", requireAdmin, requireOwner, async (req, res) => {
     try {
       const settings = await getSettings();
       if (!settings) return res.status(500).json({ error: "Database is not configured." });

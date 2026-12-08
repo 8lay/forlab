@@ -114,7 +114,9 @@ account with the Admin role, or straight away for an Admin-role account that is 
 shows those accounts an **Admin** button). An account's
 admin access is checked again on every request, so removing the role ends it at once. The page is never
 covered by a block, and its API routes are never refused, so the owner can always undo a block, including one
-on their own network. Tabs:
+on their own network. Only the owner (the `ADMIN_USERNAME` sign-in, and the accounts that may read the admin log)
+can change account roles, prices and discounts, and the CliQ details; other Admins see those controls switched
+off, and the API answers them 403 "Only the owner can change this." Tabs:
 
 - **Inbox**: the contact messages, as before.
 - **Users**: every account, in folding sections by role (Admins, QA, Students) with a count each. A row shows
