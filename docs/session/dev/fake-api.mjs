@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { ObjectId } from "mongodb";
-import { accountBodyParser, registerAccountRoutes } from "../../../api/accounts.js";
+import { AUTH_COOKIE, accountBodyParser, registerAccountRoutes } from "../../../api/accounts.js";
 import { ipKey, registerGuardRoutes } from "../../../api/guard.js";
 import { registerAdminRoutes } from "../../../api/admin.js";
 import { adminLogRecorder, createAdminLog } from "../../../api/adminLog.js";
@@ -12,7 +12,7 @@ import { KIND_TEXT, duration as strikeDuration } from "../../../api/strikes.js";
 import { createAdminAuth } from "../../../api/adminAuth.js";
 import { registerVoiceRoutes } from "../../../api/voice.js";
 import { loadLectures, registerLectureRoutes } from "../../../api/lectures.js";
-import { jsonErrors } from "../../../api/security.js";
+import { jsonErrors, refuseCrossSiteWrites } from "../../../api/security.js";
 import { registerVideoRoutes } from "../../../api/videos.js";
 import { paymentsProofBodyParser, registerPaymentRoutes } from "../../../api/payments.js";
 import { registerExamRoutes } from "../../../api/exams.js";
@@ -168,6 +168,8 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
   app.use("/api/payments/orders/:id/proof", paymentsProofBodyParser);
   app.use("/api/admin/exams/questions/import", express.json({ limit: "2mb" }));
   app.use(express.json({ limit: "20kb" }));
+  /* the same cross-site check as server.js */
+  app.use("/api", refuseCrossSiteWrites({ cookieName: AUTH_COOKIE }));
   app.get("/debug", (_req, res) => res.json(collection.docs.map((d) => ({ username: d.username, rev: d.rev, data: JSON.parse(d.data) }))));
   const guardDocs = fakeCollection();
   const settingsDocs = fakeCollection();
