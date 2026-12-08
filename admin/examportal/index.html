@@ -261,6 +261,17 @@
       </div>
 
       <div class="card">
+        <h2>Export</h2>
+        <p class="muted small">Downloads every question of the subject chosen above, with the right answers, in the same format the import takes,
+          so the file can be imported again as it is. Keep it somewhere private: students must never see it.</p>
+        <div class="row">
+          <label>Format<select id="exp-format"><option value="csv">CSV (opens in Excel)</option><option value="json">JSON</option></select></label>
+          <button class="btn" type="button" id="exp-go">Download</button>
+        </div>
+        <div class="status" id="exp-status"></div>
+      </div>
+
+      <div class="card">
         <h2>Import</h2>
         <p class="muted small">Into the subject chosen above. Nothing is imported unless every row is right.<br>
           CSV: a header row <span class="mono">unit,topic,question,choice1,choice2,choice3,choice4,correct,marks</span>; <span class="mono">unit</span> is the unit's number,
@@ -689,6 +700,23 @@
       catch (e) { alert(e.message); }
     }
     async function refreshCounts() { const r = await api("GET", "/api/admin/exams/subjects"); subjects = r.subjects; renderSubjectList(); if (draft && !draft.counts) return; if (draft) { const s = subjects.find((x) => x.id === draft.id); if (s) draft.counts = s.counts; } }
+
+    $("#exp-go").addEventListener("click", async () => {
+      const st = $("#exp-status");
+      const s = fSubject();
+      if (!s) return say(st, "Choose a subject at the top first.", "bad");
+      const format = $("#exp-format").value;
+      say(st, "Preparing the file…");
+      try {
+        const r = await api("GET", "/api/admin/exams/questions/export?" + new URLSearchParams({ subjectId: s.id, format }));
+        if (!r.count) return say(st, `${s.name} has no questions yet.`, "bad");
+        const url = URL.createObjectURL(new Blob([r.text], { type: format === "json" ? "application/json" : "text/csv;charset=utf-8" }));
+        const link = h("a", { href: url, download: r.filename });
+        document.body.append(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        say(st, `Downloaded ${r.count} question${r.count === 1 ? "" : "s"} of ${s.name} (${r.filename}).`, "good");
+      } catch (e) { say(st, e.message, "bad"); }
+    });
 
     $("#imp-file").addEventListener("change", async () => {
       const f = $("#imp-file").files[0];

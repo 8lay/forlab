@@ -162,6 +162,7 @@ export function describe({ method, path: p, body = {}, out = {}, pre = {}, durat
     if (method === "POST" && p === "/exams/questions") return { action: "exam-question", text: `Added a question to ${clean(out.subjectName, 80) || "the question bank"}`, target: { kind: "site" } };
     if (method === "PUT" && /^\/exams\/questions\/[^/]+$/.test(p)) return { action: "exam-question", text: "Edited a question in the question bank", target: { kind: "site" } };
     if (method === "DELETE" && /^\/exams\/questions\/[^/]+$/.test(p)) return { action: "exam-question", text: "Deleted a question from the question bank", target: { kind: "site" } };
+    if (method === "GET" && p === "/exams/questions/export") return { action: "exam-question", text: `Downloaded the question bank of ${clean(out.subjectName, 80) || "a subject"} (${Number(out.count) || 0} questions, with answers)`, target: { kind: "site" } };
     if (method === "POST" && p === "/exams/questions/import") return { action: "exam-question", text: `Imported ${out.imported} questions into ${clean(out.subjectName, 80) || "the question bank"}`, target: { kind: "site" } };
     if (method === "POST" && /\/dismiss$/.test(p)) return { action: "exam-dismiss", text: `Dismissed a ${clean(out.category, 20)} incident as a false positive${out.lifted === "ban" ? " and lifted the exam ban it caused" : out.lifted === "timeout" ? " and lifted the timeout it caused" : out.lifted === "shortened" ? " and took its time off the timeout" : ""}`, target: who };
     if (method === "POST" && /\/lift-timeout$/.test(p)) return { action: "exam-lift", text: "Lifted the exam timeout", target: who };
@@ -178,11 +179,11 @@ export function describe({ method, path: p, body = {}, out = {}, pre = {}, durat
 }
 
 /* Express middleware for /api/admin: records each change that succeeded (2xx), with who made it.
-   Reads (GET) are not recorded. The account named in the path or body is read before the change, so the entry
+   Reads (GET) are not recorded, except a download of the whole question bank with its answers. The account named in the path or body is read before the change, so the entry
    shows its username and its role before a role change. */
 export function adminLogRecorder({ log, getAccounts, ownerName = () => "owner", duration }) {
   return async function record(req, res, next) {
-    if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") return next();
+    if ((req.method === "GET" && req.path !== "/exams/questions/export") || req.method === "HEAD" || req.method === "OPTIONS") return next();
     const pre = {};
     try {
       const accounts = getAccounts();
