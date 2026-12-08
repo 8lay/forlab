@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node tools/check-content.mjs --all && node tools/test-playbooks.mjs && node tools/test-payments.mjs && node tools/test-strikes.mjs && node tools/test-admin-log.mjs && node tools/test-cookies.mjs && node tools/test-trace.mjs && node tools/test-progress-reset.mjs && node tools/test-mock-bank.mjs && node tools/test-study-notes.mjs && node tools/test-voice-ssml.mjs && node tools/test-exams.mjs && node tools/test-csrf.mjs && node tools/test-admin-login.mjs && node tools/test-guard.mjs && node tools/test-owner-only.mjs && node tools/test-cors.mjs",
+    "test": "node tools/check-content.mjs --all && node tools/test-playbooks.mjs && node tools/test-payments.mjs && node tools/test-strikes.mjs && node tools/test-admin-log.mjs && node tools/test-cookies.mjs && node tools/test-trace.mjs && node tools/test-progress-reset.mjs && node tools/test-mock-bank.mjs && node tools/test-study-notes.mjs && node tools/test-voice-ssml.mjs && node tools/test-exams.mjs && node tools/test-csrf.mjs && node tools/test-admin-login.mjs && node tools/test-guard.mjs && node tools/test-owner-only.mjs && node tools/test-cors.mjs && node tools/test-api-files.mjs",
     "new-lecture": "node tools/new-lecture.mjs"
   },
   "dependencies": {
