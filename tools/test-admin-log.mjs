@@ -149,6 +149,7 @@ try {
   assert.equal(d({ method: "POST", path: "/users/x/block", body: { account: true, network: true, permanent: true } }).text, "Blocked the account and its network permanently");
   assert.equal(d({ method: "POST", path: "/voice/test" }), null);
   assert.equal(d({ method: "GET", path: "/exams/questions/export", out: { subjectName: "الثقافة الوطنية", count: 120 } }).text, "Downloaded the question bank of الثقافة الوطنية (120 questions, with answers)");
+  assert.equal(d({ method: "POST", path: "/exams/questions/import", out: { imported: 79, subjectName: "الثقافة الوطنية", addedTopics: [{ unit: 4, title: "مرتكزات الأمن الوطني الأردني" }] } }).text, 'Imported 79 questions into الثقافة الوطنية and added the topic "مرتكزات الأمن الوطني الأردني" (unit 4)');
 
   console.log("test-admin-log.mjs: all admin log checks passed.");
 } finally {

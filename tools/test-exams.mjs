@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import express from "express";
 import {
   ACCEPTED_SIGNALS, aboutTheOthers, allocate, drawExam, orderChoices, pointsAtOthers, sameThing, spreadOrder, grade, judge, penaltyFor, publicSubject, readReport, readSettings, registerExamRoutes,
-  signRequest, validateQuestion, validateStructure, importRows, exportRows
+  signRequest, validateQuestion, validateStructure, importRows, exportRows, withTopics
 } from "../api/exams.js";
 import { fakeCollection, makeApp } from "../docs/session/dev/fake-api.mjs";
 import { DEMO_PASSWORD, DEMO_USERS, demoBank, seedExamDemo } from "../docs/session/dev/exam-demo.mjs";
@@ -172,6 +172,22 @@ const withIds = (b) => b.questions.map((q, i) => ({ ...q, _id: `${b.subject._id}
     }
     ok(exportRows(nc.subject, made, "csv").text.startsWith("\uFEFFunit,topic,question,choice1,choice2,choice3,choice4,choice5,correct,marks"), "the CSV starts with the import's header, as wide as the longest question");
     eq(exportRows(nc.subject, [{ ...made[1], unitId: "gone" }], "json").count, 0, "a question whose unit was removed is left out");
+  }
+  /* a topic the unit does not have yet: the import names it, and can add it */
+  {
+    const u1 = efc.subject.units[0], t0 = u1.topics[0].title;
+    const csv = (rows) => "unit,topic,question,choice1,choice2,correct\n" + rows.join("\n") + "\n";
+    const only = importRows({ format: "csv", text: csv([`1,New topic,Q1?,a,b,1`, `1,new topic,Q2?,c,d,2`, `1,"${t0}",Q3?,e,f,1`]) }, efc.subject);
+    ok(only.errors && only.onlyMissingTopics, "a file whose only problem is a new topic says so");
+    eq(only.missingTopics.map((m) => [m.unit, m.title]), [[1, "New topic"]], "the new topic is listed once, whatever its letter case");
+    const grown = withTopics(efc.subject, only.missingTopics);
+    eq(grown.added, [{ unit: 1, title: "New topic" }], "the topic is added to its unit");
+    ok(grown.value.units[0].topics.length === u1.topics.length + 1 && efc.subject.units[0].topics.length === u1.topics.length, "the subject itself is not changed until it is saved");
+    const again = importRows({ format: "csv", text: csv([`1,New topic,Q1?,a,b,1`, `1,new topic,Q2?,c,d,2`, `1,"${t0}",Q3?,e,f,1`]) }, grown.value);
+    ok(!again.errors && again.value.length === 3 && again.value[0].topicId === again.value[1].topicId, "then every row imports, into the new topic");
+    const mixed = importRows({ format: "csv", text: csv([`1,New topic,Q1?,a,b,1`, `1,New topic,Q2?,c,c,1`]) }, efc.subject);
+    ok(mixed.errors && !mixed.onlyMissingTopics, "a file with other problems is not offered the new topics");
+    ok(!importRows({ format: "csv", text: csv([`9,New topic,Q1?,a,b,1`]) }, efc.subject).onlyMissingTopics, "a unit that does not exist is never added");
   }
 }
 
@@ -342,6 +358,19 @@ try {
   const exp = await req("GET", "/api/admin/exams/questions/export?subjectId=discrete-math&format=csv", { token: ADMIN });
   ok(exp.status === 200 && /^question-bank-discrete-math-\d{4}-\d\d-\d\d\.csv$/.test(exp.json.filename) && exp.json.text.includes('"Import test, with a comma?",a,b,c,,2,2'), "the admin can export the bank as CSV");
   eq((await req("GET", "/api/admin/exams/questions/export?subjectId=discrete-math&format=json")).status, 401, "only an admin can export the bank");
+  {
+    const body = { subjectId: "discrete-math", format: "csv", text: "unit,topic,question,choice1,choice2,correct\n2,Imported topic,Topic test?,a,b,1\n" };
+    const first = await req("POST", "/api/admin/exams/questions/import", { token: ADMIN, body });
+    ok(first.status === 400 && first.json.onlyMissingTopics && first.json.missingTopics[0].title === "Imported topic", "an import into a topic the unit lacks lists the topic and imports nothing");
+    const second = await req("POST", "/api/admin/exams/questions/import", { token: ADMIN, body: { ...body, addTopics: true } });
+    ok(second.json.imported === 1 && second.json.addedTopics[0].title === "Imported topic", "asked to, it adds the topic and imports");
+    const dmNow = (await req("GET", "/api/admin/exams/subjects", { token: ADMIN })).json.subjects.find((x) => x.id === "discrete-math");
+    const topic = dmNow.units.find((u) => u.number === 2).topics.find((t) => t.title === "Imported topic");
+    ok(topic && dmNow.counts[`${dmNow.units.find((u) => u.number === 2).id}/${topic.id}`] === 1, "the topic is saved with the subject, with its question");
+    const bad = await req("POST", "/api/admin/exams/questions/import", { token: ADMIN, body: { ...body, text: "unit,topic,question,choice1,choice2,correct\n2,Another new topic,Q?,a,a,1\n", addTopics: true } });
+    const dmAfter = (await req("GET", "/api/admin/exams/subjects", { token: ADMIN })).json.subjects.find((x) => x.id === "discrete-math");
+    ok(bad.status === 400 && !bad.json.onlyMissingTopics && !dmAfter.units.some((u) => u.topics.some((t) => t.title === "Another new topic")), "a file with other problems adds no topic");
+  }
   const subjects = (await req("GET", "/api/admin/exams/subjects", { token: ADMIN })).json.subjects;
   const dmS = subjects.find((s) => s.id === "discrete-math");
   const trimmed = { ...dmS, units: dmS.units.slice(0, 1) };
