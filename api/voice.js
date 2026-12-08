@@ -26,6 +26,10 @@ import { limiter } from "./security.js";
 
 const MAX_CHARS = 700;
 const DAILY_CHARS = 120000; /* per account: about eight full lectures a day */
+/* All readers together, per day (UTC): only new text counts, since text already read is answered from the cache.
+   Without it, many new accounts could each use their own allowance and run up the Azure bill. VOICE_DAILY_LIMIT
+   (an app setting, in characters) changes it. */
+const SITE_DAILY_CHARS = 2000000;
 /* the voices tried in order for each choice (unless a setting names one); the first one the region serves is kept */
 export const VOICE_SETS = {
   male: ["en-US-AndrewMultilingualNeural", "en-US-AndrewNeural", "en-US-GuyNeural"],
@@ -165,13 +169,15 @@ export function registerVoiceRoutes(app, {
   settings = () => speechSettings(),
   configured = () => { const c = settings(); return !!(c.key && c.region); },
   synthesize = azureSynthesize,
-  limits = {}
+  limits = {},
+  siteDailyChars = Number(process.env.VOICE_DAILY_LIMIT) > 0 ? Number(process.env.VOICE_DAILY_LIMIT) : SITE_DAILY_CHARS
 }) {
   const speaker = makeSpeaker({ settings, synthesize });
   const perAddress = limiter({ windowMs: 60 * 1000, limit: limits.perMinute ?? 90, message: "The voice is busy. Please wait a moment." });
   const cache = new Map(); /* key -> { audio, type }; the oldest entries are dropped first */
   const CACHE_ITEMS = 500;
   const usage = new Map(); /* user id -> { day, chars } */
+  let site = { day: "", chars: 0, warned: false }; /* everyone's new text today */
 
   app.post("/api/voice", perAddress, async (req, res) => {
     try {
@@ -195,7 +201,13 @@ export function registerVoiceRoutes(app, {
         const used = usage.get(id);
         const chars = (used && used.day === day ? used.chars : 0) + text.length;
         if (chars > DAILY_CHARS) return res.status(429).json({ error: "You have used today's natural voice. The device voice is used until tomorrow.", quota: true });
+        if (site.day !== day) site = { day, chars: 0, warned: false };
+        if (site.chars + text.length > siteDailyChars) {
+          if (!site.warned) { site.warned = true; console.warn(`Voice: today's limit for the whole site (${siteDailyChars} characters) is used up; readers get the device voice until tomorrow.`); }
+          return res.status(429).json({ error: "The natural voice has been used a lot today. The device voice is used until tomorrow.", quota: true });
+        }
         usage.set(id, { day, chars });
+        site.chars += text.length;
         out = await speaker.speak(text.trim(), kind, rate, who);
         cache.set(key, out);
         if (cache.size > CACHE_ITEMS) cache.delete(cache.keys().next().value);
