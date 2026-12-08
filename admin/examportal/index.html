@@ -59,6 +59,8 @@
     .btn:disabled { opacity: 0.5; cursor: default; }
     .status { min-height: 1.3em; font-size: 0.85rem; margin-top: 0.5rem; }
     .status.bad { color: var(--bad); }
+    .imp-add { margin-top: 0.7rem; padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--sunk); color: var(--text); font-size: 0.9rem; }
+    .imp-add p { margin: 0 0 0.3rem; } .imp-add ul { margin: 0 0 0.6rem; }
     .status.good { color: var(--ok); }
     .pill { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.75rem; background: var(--sunk); border: 1px solid var(--line); }
     .pill.good { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
@@ -737,22 +739,37 @@
       $("#imp-text").value = await f.text();
       $("#imp-format").value = /\.json$/i.test(f.name) ? "json" : "csv";
     });
-    $("#imp-go").addEventListener("click", async () => {
+    async function runImport(addTopics) {
       const st = $("#imp-status");
       const s = fSubject();
       if (!s) return say(st, "Choose a subject at the top first.", "bad");
-      say(st, "Importing…");
+      say(st, addTopics ? "Adding the topics and importing…" : "Importing…");
       try {
-        const r = await api("POST", "/api/admin/exams/questions/import", { subjectId: s.id, format: $("#imp-format").value, text: $("#imp-text").value });
-        say(st, `Imported ${r.imported} question${r.imported === 1 ? "" : "s"} into ${s.name}.`, "good");
+        const r = await api("POST", "/api/admin/exams/questions/import", { subjectId: s.id, format: $("#imp-format").value, text: $("#imp-text").value, addTopics });
+        const added = r.addedTopics || [];
+        say(st, `Imported ${r.imported} question${r.imported === 1 ? "" : "s"} into ${s.name}.` +
+          (added.length ? ` Added ${added.length === 1 ? "the topic" : added.length + " topics"}: ${added.map((x) => `${x.title} (unit ${x.unit})`).join(", ")}.` : ""), "good");
         $("#imp-text").value = ""; $("#imp-file").value = "";
+        if (added.length) await loadSubjects(); /* the subject has new topics: refresh the lists and the editor */
         await Promise.all([loadQuestions(), refreshCounts()]);
       } catch (e) {
-        const list = e.json && e.json.errors ? e.json.errors : null;
+        const j = e.json || {}, list = j.errors || null;
+        const missing = j.missingTopics || [];
         st.className = "status bad";
-        st.replaceChildren(list ? `Nothing was imported. ${e.json.count} problem${e.json.count === 1 ? "" : "s"}:` : e.message, ...(list ? [h("ul", null, list.map((x) => h("li", null, x)))] : []));
+        st.replaceChildren(list ? `Nothing was imported. ${j.count} problem${j.count === 1 ? "" : "s"}:` : e.message, ...(list ? [h("ul", null, list.map((x) => h("li", null, x)))] : []));
+        if (missing.length && j.onlyMissingTopics) {
+          /* the file is right apart from topics the subject does not have yet: offer to add them */
+          st.append(h("div", { class: "imp-add" },
+            h("p", null, `The only problem is ${missing.length === 1 ? "a topic" : missing.length + " topics"} that ${s.name} does not have yet:`),
+            h("ul", null, missing.map((m) => h("li", null, `Unit ${m.unit}: `, h("span", { dir: "auto" }, m.title)))),
+            h("button", { class: "btn primary", type: "button", id: "imp-add-go", onclick: () => runImport(true) },
+              missing.length === 1 ? "Add this topic and import" : `Add these ${missing.length} topics and import`)));
+        } else if (missing.length) {
+          st.append(h("p", null, "Some topics are missing too, but fix the other problems first."));
+        }
       }
-    });
+    }
+    $("#imp-go").addEventListener("click", () => runImport(false));
 
     /* ---------------------------------------------------------------- results */
     const STATUS = { active: ["In progress", ""], submitted: ["Submitted", "good"], expired: ["Time ran out", "warn"], stopped: ["Stopped (violation)", "bad"] };

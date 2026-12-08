@@ -183,6 +183,19 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
     await pg.waitForFunction(() => document.querySelectorAll("#q-list tr").length > 1);
     const [ncDl] = await Promise.all([pg.waitForEvent("download"), pg.click("#exp-go")]);
     check(/[\u0600-\u06FF]/.test(fs.readFileSync(await ncDl.path(), "utf8")), "the National Culture export keeps its Arabic text");
+    /* an import into a topic the unit does not have yet offers to add it */
+    await pg.selectOption("#imp-format", "csv");
+    await pg.fill("#imp-text", "unit,topic,question,choice1,choice2,correct\n4,موضوع تجريبي جديد,سؤال تجريبي أول؟,أ,ب,1\n4,موضوع تجريبي جديد,سؤال تجريبي ثانٍ؟,ج,د,2\n");
+    await pg.click("#imp-go");
+    await pg.waitForSelector("#imp-add-go");
+    check(/Add this topic and import/.test(await pg.textContent("#imp-add-go")) && /Unit 4: موضوع تجريبي جديد/.test(await pg.textContent(".imp-add")), "a missing topic is named, with a button to add it");
+    await pg.screenshot({ path: path.join(SHOTS, "portal-import-new-topic.png"), clip: await pg.locator("#imp-status").boundingBox() });
+    await pg.click("#imp-add-go");
+    await pg.waitForFunction(() => /Imported 2 questions/.test(document.querySelector("#imp-status").textContent));
+    check(/Added the topic: موضوع تجريبي جديد \(unit 4\)/.test(await pg.textContent("#imp-status")), "the topic is added and both questions imported");
+    check(await pg.locator("#f-subject").inputValue() === "3400100", "the bank still shows National Culture afterwards");
+    await pg.selectOption("#f-unit", { label: "Unit 4" }).catch(async () => pg.selectOption("#f-unit", { index: 1 }));
+    check((await pg.$$eval("#f-topic option", (o) => o.map((x) => x.textContent))).includes("موضوع تجريبي جديد"), "the new topic is in the topic filter at once");
     await pg.selectOption("#f-subject", "discrete-math");
     await pg.waitForFunction(() => document.querySelectorAll("#q-list tr").length > 5);
     await pg.screenshot({ path: path.join(SHOTS, "portal-bank.png"), fullPage: true });

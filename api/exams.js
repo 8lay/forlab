@@ -233,7 +233,8 @@ export function importRows({ format, text, items }, subject) {
   }
   if (raw.length === 0) return { errors: ["There are no questions in the file."] };
   if (raw.length > 1000) return { errors: ["Import at most 1000 questions at a time."] };
-  const out = [], errors = [];
+  const out = [], errors = [], missingTopics = [];
+  let otherProblems = 0;
   raw.forEach((q, i) => {
     const unit = subject.units.find((u) => u.id === q.unitId || String(u.number) === String(q.unit ?? "").trim());
     const topicKey = String(q.topicId ?? q.topic ?? "").trim().toLowerCase();
@@ -241,8 +242,31 @@ export function importRows({ format, text, items }, subject) {
     const v = validateQuestion({ unitId: unit && unit.id, topicId: topic && topic.id, text: q.text ?? q.question, choices: q.choices, correct: q.correct, marks: q.marks }, subject);
     if (v.error) errors.push(`Question ${i + 1}: ${!unit ? "no unit numbered " + JSON.stringify(q.unit ?? q.unitId ?? "") : !topic ? `no topic "${q.topic ?? q.topicId ?? ""}" in unit ${unit.number}` : v.error}`);
     else out.push(v.value);
+    /* a topic title the unit does not have yet: the admin page offers to add it */
+    const title = clean(q.topic, 120);
+    if (unit && !topic && title) {
+      if (!missingTopics.some((m) => m.unitId === unit.id && m.title.toLowerCase() === title.toLowerCase())) missingTopics.push({ unitId: unit.id, unit: unit.number, title });
+      /* is the row right apart from its topic? */
+      if (validateQuestion({ unitId: unit.id, topicId: "?", text: q.text ?? q.question, choices: q.choices, correct: q.correct, marks: q.marks }, { units: [{ ...unit, topics: [{ id: "?", title }] }] }).error) otherProblems++;
+    } else if (v.error) otherProblems++;
   });
-  return errors.length ? { errors } : { value: out };
+  return errors.length ? { errors, missingTopics, onlyMissingTopics: missingTopics.length > 0 && otherProblems === 0 } : { value: out };
+}
+
+/* The subject with the topics an import named added to their units (at most 50 topics in a unit). */
+export function withTopics(subject, missing) {
+  const units = subject.units.map((u) => ({ ...u, topics: u.topics.slice() }));
+  const added = [];
+  for (const m of missing) {
+    const u = units.find((x) => x.id === m.unitId);
+    if (!u || u.topics.some((t) => t.title.toLowerCase() === m.title.toLowerCase())) continue;
+    if (u.topics.length >= 50) return { error: `Unit ${u.number} already has 50 topics.` };
+    let id = newId(4);
+    while (u.topics.some((t) => t.id === id)) id = newId(4);
+    u.topics.push({ id, title: m.title });
+    added.push({ unit: u.number, title: m.title });
+  }
+  return { value: { ...subject, units }, added };
 }
 
 /* Export: the whole bank of one subject in the same shapes the import takes, so an exported file can be imported
@@ -989,12 +1013,27 @@ export function registerExamRoutes(app, { requireAdmin, getAccounts, getPayments
   app.post("/api/admin/exams/questions/import", requireAdmin, wrap(async (req, res) => {
     const b = req.body || {};
     const s = await loadSubject(String(b.subjectId || ""));
-    const r = importRows({ format: b.format === "csv" ? "csv" : "json", text: b.text, items: b.items }, s);
-    if (r.errors) return res.status(400).json({ error: r.errors[0], errors: r.errors.slice(0, 50), count: r.errors.length });
+    const input = { format: b.format === "csv" ? "csv" : "json", text: b.text, items: b.items };
+    let subject = s, added = [];
+    let r = importRows(input, subject);
+    /* "Add the missing topics and import": only when the topics are the file's only problem */
+    if (r.errors && b.addTopics === true && r.onlyMissingTopics) {
+      const grown = withTopics(s, r.missingTopics);
+      if (grown.error) refuse(400, grown.error);
+      subject = grown.value; added = grown.added;
+      r = importRows(input, subject);
+    }
+    if (r.errors) {
+      return res.status(400).json({
+        error: r.errors[0], errors: r.errors.slice(0, 50), count: r.errors.length,
+        missingTopics: (r.missingTopics || []).map((m) => ({ unit: m.unit, title: m.title })), onlyMissingTopics: !!r.onlyMissingTopics
+      });
+    }
+    if (added.length) await (await subjectsCol()).updateOne({ _id: s._id }, { $set: { units: subject.units, updatedAt: now() } });
     const questions = await questionsCol();
     const t = now();
     for (const q of r.value) await questions.insertOne({ _id: newId(), ...q, createdAt: t, updatedAt: t, createdBy: req.admin ? req.admin.username : null });
-    res.json({ imported: r.value.length, subjectName: s.name });
+    res.json({ imported: r.value.length, subjectName: s.name, addedTopics: added });
   }));
 
   /* --------------------------------------------- admin: results, security and overrides */
