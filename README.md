@@ -195,6 +195,8 @@ Only signed-in users can use it (`POST /api/voice`, with `voice: "male"` or `"fe
   here without a CORS check, which only Forlab's own sites pass, so it cannot act for a signed-in reader. Requests
   with an `Authorization` header are not checked (`api/security.js`, `tools/test-csrf.mjs`). A new client that
   signs in by cookie must send JSON, even when the body is empty.
+- Signing out of an account ends that session on the server too (`POST /api/account/logout` records the token's id in
+  the account's `endedSessions`), so a copy of the token stops working; the reader's other devices stay signed in.
 - Admin sign-out revokes the token on the server (`POST /api/admin/logout`). Admin secrets are compared through fixed-length digests.
 - Pages refuse to be shown inside another site's frame.
 - `sw.js` (served by both sites) shows one "you're offline" screen when there is no connection, instead of an old saved copy of the site. It caches nothing.
