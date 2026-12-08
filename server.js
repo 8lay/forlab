@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { MongoClient, ObjectId } from "mongodb";
-import { AUTH_COOKIE, accountBodyParser, registerAccountRoutes } from "./api/accounts.js";
+import { AUTH_COOKIE, accountBodyParser, failedSignInLimiter, registerAccountRoutes } from "./api/accounts.js";
 import { ipKey, registerGuardRoutes } from "./api/guard.js";
 import { registerAdminRoutes } from "./api/admin.js";
 import { createAdminAuth } from "./api/adminAuth.js";
@@ -191,6 +191,9 @@ app.post("/api/messages", messageLimiter, async (req, res) => {
 });
 
 const adminLoginLimiter = limiter({ windowMs: 15 * 60 * 1000, limit: 10, message: "Too many sign-in attempts. Please try again later." });
+/* Failed sign-ins per username, counted together on the admin sign-in and the site's sign-in, so guessing an admin's
+   password from many networks, or through both doors, still stops after 10 tries in 15 minutes. */
+const signInPerAccount = failedSignInLimiter();
 
 app.post("/api/admin/logout", requireAdmin, (req, res) => {
   adminAuth.revoke(adminAuth.bearer(req));
@@ -199,7 +202,7 @@ app.post("/api/admin/logout", requireAdmin, (req, res) => {
 
 /* The admin page's sign-in form takes two kinds of sign-in: the owner's (ADMIN_USERNAME / ADMIN_PASSWORD), or a
    Forlab account with the Admin role, by its own username and password. Both get the same plain refusal. */
-app.post("/api/admin/login", adminLoginLimiter, async (req, res) => {
+app.post("/api/admin/login", adminLoginLimiter, signInPerAccount, async (req, res) => {
   const { username, password } = req.body ?? {};
 
   if (!process.env.SESSION_SECRET) {
@@ -302,7 +305,8 @@ accounts = registerAccountRoutes(app, {
   ipKeyOf: (req) => ipKey(process.env.SESSION_SECRET, req.ip),
   getSecret: () => process.env.SESSION_SECRET,
   getUsers: () => collection("users"),
-  getSettings: () => collection("settings")
+  getSettings: () => collection("settings"),
+  perAccountLimiter: signInPerAccount
 });
 
 payments = registerPaymentRoutes(app, {
