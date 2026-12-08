@@ -6,6 +6,8 @@
      usernameKey   lower-cased, unique
      password      { salt, hash } from scrypt, both base64
      tokenVersion  bumped when the password changes, which signs out every other device
+     endedSessions [{ j, until }]: sessions signed out on their own device (a token's id and when it would expire),
+                   so a copy of that token stops working too
      data          JSON text: { prefs: {...}, progress: { <subject>: { <key>: {...} } } }
      rev           incremented on every data write (optimistic concurrency)
 */
@@ -242,6 +244,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     const payload = Buffer.from(JSON.stringify({
       id: String(user._id),
       v: user.tokenVersion ?? 0,
+      j: crypto.randomBytes(9).toString("base64url"),
       expiresAt: Date.now() + TOKEN_LIFETIME_MS
     })).toString("base64url");
     const signature = crypto.createHmac("sha256", userKey()).update(payload).digest("base64url");
@@ -269,6 +272,12 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     } catch {
       return null;
     }
+  }
+
+  /* a token still names a live session: the password was not changed since, and it was not signed out */
+  function liveSession(user, claims) {
+    if (!user || (user.tokenVersion ?? 0) !== claims.v) return false;
+    return !(claims.j && Array.isArray(user.endedSessions) && user.endedSessions.some((e) => e && e.j === claims.j));
   }
 
   let indexReady = null;
@@ -332,7 +341,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
       const token = tokenFromRequest(req);
       const claims = readToken(token);
       const user = claims ? await collection.findOne({ _id: new ObjectId(claims.id) }) : null;
-      if (!user || (user.tokenVersion ?? 0) !== claims.v) {
+      if (!liveSession(user, claims)) {
         return res.status(401).json({ error: "Please sign in again" });
       }
       const block = blockOf(user);
@@ -540,8 +549,23 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     return res.json(out);
   }));
 
-  app.post("/api/account/logout", (_req, res) => {
-    clearAuthCookie(_req, res);
+  /* Signing out ends this session on the server too, so a copy of its token (taken from the browser) stops working.
+     Other devices stay signed in. Tokens from before this change have no id; they still expire after 30 days. */
+  app.post("/api/account/logout", async (req, res) => {
+    clearAuthCookie(req, res);
+    try {
+      const claims = getSecret() ? readToken(tokenFromRequest(req)) : null;
+      const collection = claims && claims.j ? await users() : null;
+      const user = collection ? await collection.findOne({ _id: new ObjectId(claims.id) }) : null;
+      if (liveSession(user, claims)) {
+        const now = Date.now();
+        const kept = (Array.isArray(user.endedSessions) ? user.endedSessions : []).filter((e) => e && e.until > now);
+        const endedSessions = [...kept, { j: claims.j, until: claims.expiresAt }].slice(-100);
+        await collection.updateOne({ _id: user._id }, { $set: { endedSessions } });
+      }
+    } catch (error) {
+      console.error("Could not end the session", error);
+    }
     return res.json({ ok: true });
   });
 
@@ -753,7 +777,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     if (!claims) return null;
     const collection = await users();
     const user = collection ? await collection.findOne({ _id: new ObjectId(claims.id) }) : null;
-    if (!user || (user.tokenVersion ?? 0) !== claims.v || blockOf(user) || await paused(user)) return null;
+    if (!liveSession(user, claims) || blockOf(user) || await paused(user)) return null;
     return user;
   }
 
