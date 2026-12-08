@@ -181,6 +181,8 @@ one voice for each: `SPEECH_VOICE_MALE` and `SPEECH_VOICE` (female), for example
 
 Only signed-in users can use it (`POST /api/voice`, with `voice: "male"` or `"female"`), each request is at most 700 characters, each account gets
 120,000 characters a day, and finished audio is cached in memory so a paragraph many students hear is paid for once.
+The whole site also has a daily limit for new text (2,000,000 characters; the app setting `VOICE_DAILY_LIMIT` changes
+it), so many new accounts can't run up the bill. Past either limit, readers get their device's voice until the next day.
 
 ## Security notes
 
