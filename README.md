@@ -197,6 +197,8 @@ it), so many new accounts can't run up the bill. Past either limit, readers get 
   here without a CORS check, which only Forlab's own sites pass, so it cannot act for a signed-in reader. Requests
   with an `Authorization` header are not checked (`api/security.js`, `tools/test-csrf.mjs`). A new client that
   signs in by cookie must send JSON, even when the body is empty.
+- XP is counted by the pages, so the leaderboard counts each item up to 250 XP, at most 6,000 XP a day, and nothing
+  dated in the future (`countedXp` in `api/accounts.js`). Saved progress is not changed.
 - Accounts named in the code or settings (solowarz's screenshot allowance, `GUARD_EXEMPT_USERS`, the admin-log readers)
   are pinned to the id of the first account with that name (`api/pins.js`), so a rename can't pass them to someone else.
 - Large uploads (a payment receipt, up to 5 MB; a question bank, up to 2 MB) are read only when the request carries a
