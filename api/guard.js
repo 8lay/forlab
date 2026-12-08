@@ -1,8 +1,10 @@
 /* Strikes and bans for attempts to open developer tools, view the source, save, print or take a screenshot.
 
-   The pages report each attempt they catch (POST /api/guard/strike). Three strikes from one network address
-   ban that address, and every further ban lasts longer than the one before. Banned addresses are refused by the
-   rest of the API, and the pages ask GET /api/guard/status on load and cover themselves while a ban lasts.
+   The pages report each attempt they catch (POST /api/guard/strike). A signed-in reader's attempt is a strike on
+   their account (api/strikes.js). A reader who is not signed in gets strikes in their own browser only (theme.js
+   counts them and covers the page after three); their network is never blocked for it, because many students share
+   one address. Only the owner blocks a network (the admin page). Blocked addresses are refused by the rest of the
+   API, and the pages ask GET /api/guard/status on load and cover themselves while a block lasts.
 
    Addresses are never stored as they are: each is kept as an HMAC under a key derived from the session secret.
 
@@ -27,8 +29,6 @@ const STRIKE_MEMORY = DAY;
 /* the ban ladder starts again after 30 days without a ban */
 const BAN_MEMORY = 30 * DAY;
 const KINDS = new Set(["devtools", "source", "save", "print", "screenshot", "printscreen"]);
-/* the Print Screen key is never pressed by accident on a lecture page: it is all three strikes at once */
-const INSTANT = new Set(["printscreen"]);
 
 /* the stored form of an address: an HMAC, so addresses are never kept as they are */
 export function ipKey(secret, raw) {
@@ -52,9 +52,11 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
   function key(req) {
     return ipKey(getSecret(), req.ip);
   }
-  /* a block by the owner can be permanent; a block from strikes always ends */
+  /* Only a block by the owner (on the admin page) blocks a network. Strikes from readers who are not signed in no
+     longer do: many students share one address (a university's Wi-Fi, a phone network), and one report, true or
+     made up, would have locked all of them out. Blocks that strikes caused before this change are ignored. */
   function isBanned(doc, now) {
-    return !!doc && (!!doc.permanent || doc.bannedUntil > now);
+    return !!doc && doc.reason !== "strikes" && (!!doc.permanent || doc.bannedUntil > now);
   }
 
   async function inList(req, listFn) {
@@ -172,24 +174,19 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
         const out = await accountStrike(req, kind);
         if (out) return res.json(out);
       }
+      /* A reader who is not signed in: the strike is counted on their network only as a record for the owner (how
+         many today), and never blocks it. Their own browser counts its strikes and covers itself after three
+         ("scope: browser", theme.js). */
       const id = key(req);
-      /* a read, then a conditional write; a lost race is retried so two strikes never count as one */
       for (let attempt = 0; attempt < 5; attempt++) {
         const now = Date.now();
         const doc = await collection.findOne({ _id: id });
         if (isBanned(doc, now)) return res.json(view(doc, now));
-        const strikes = INSTANT.has(kind) ? STRIKE_LIMIT : currentStrikes(doc, now) + 1;
-        const next = { strikes, lastStrikeAt: now, lastKind: kind, bans: pastBans(doc, now), bannedUntil: 0, permanent: false, reason: null, lastBanAt: doc ? doc.lastBanAt || 0 : 0, rev: (doc ? doc.rev || 0 : 0) + 1 };
-        if (strikes >= STRIKE_LIMIT) {
-          next.bannedUntil = now + nextDuration(doc, now);
-          next.reason = "strikes";
-          next.bans += 1;
-          next.lastBanAt = now;
-          next.strikes = 0;
-        }
+        const strikes = currentStrikes(doc, now) + 1;
+        const next = { strikes, lastStrikeAt: now, lastKind: kind, rev: (doc ? doc.rev || 0 : 0) + 1 };
         if (!doc) {
           try {
-            await collection.insertOne({ _id: id, ...next });
+            await collection.insertOne({ _id: id, bans: 0, bannedUntil: 0, permanent: false, reason: null, lastBanAt: 0, ...next });
           } catch (error) {
             if (error && error.code === 11000) continue;
             throw error;
@@ -198,11 +195,9 @@ export function registerGuardRoutes(app, { getCollection, getSecret, userFromReq
           const result = await collection.updateOne({ _id: id, rev: doc.rev || 0 }, { $set: next });
           if (!result.matchedCount) continue;
         }
-        const out = view({ _id: id, ...next }, now);
-        if (next.bannedUntil) out.strikes = STRIKE_LIMIT;
-        /* a strike on a network with no signed-in account (the admin log): its count, and the block it caused */
-        if (onStrike) { try { onStrike({ id, kind, strikes: next.bannedUntil ? STRIKE_LIMIT : strikes, until: next.bannedUntil || 0 }); } catch (error) { console.error("Strike callback failed", error); } }
-        return res.json(out);
+        /* the admin log: a strike from a reader who was not signed in, and how many came from that network today */
+        if (onStrike) { try { onStrike({ id, kind, strikes, until: 0 }); } catch (error) { console.error("Strike callback failed", error); } }
+        return res.json({ scope: "browser", banned: false, until: null, limit: STRIKE_LIMIT, allowScreenshots });
       }
       return res.status(409).json({ error: "Please try again." });
     } catch (error) {

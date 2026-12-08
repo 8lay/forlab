@@ -81,11 +81,11 @@ try {
   assert.deepEqual(accAuto.slice(1).map((e) => e.action), ["auto-strike", "auto-strike"]);
   assert.match(accAuto[0].text, /opening the developer tools .*\(3 of 3\)\. The account was blocked for/);
   assert.equal(accAuto[0].target.username, "victim");
+  /* a reader who is not signed in: each strike is logged on the network, which is never blocked for it */
   const netAuto = auto.filter((e) => e.target.kind === "network");
   assert.equal(netAuto.length, 3);
-  assert.equal(netAuto[0].action, "auto-block");
-  assert.match(netAuto[0].text, /saving the page on a Forlab page, from network \S{6} \(3 of 3\)\. The network was blocked for/);
-  assert.deepEqual(netAuto.slice(1).map((e) => e.action), ["auto-strike", "auto-strike"]);
+  assert.deepEqual(netAuto.map((e) => e.action), ["auto-strike", "auto-strike", "auto-strike"], "no automatic network block");
+  assert.match(netAuto[0].text, /saving the page on a Forlab page, by a reader who was not signed in, from network \S{6} \(3 from that network today\)\. Only that reader's browser is blocked after 3; the network is not\./);
 
   /* ---- the owner's password sign-in is recorded; no password or token is ever stored */
   assert.equal((await req("POST", "/api/admin/login", { body: { username: "admin", password: "admin-pass" } })).status, 200);

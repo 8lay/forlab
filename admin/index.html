@@ -1471,7 +1471,7 @@
     function networkStatus(u) {
       if (!u.networkKnown) return ["Not recorded yet", ""];
       const h = u.history, past = h && (h.bans || h.strikes)
-        ? ` · ${h.bans ? `${h.bans} earlier block${h.bans === 1 ? "" : "s"}, ` : ""}${h.strikes ? `${h.strikes} of 3 strikes, ` : ""}next block ${duration(h.next)}` : "";
+        ? ` · ${[h.bans ? `${h.bans} earlier block${h.bans === 1 ? "" : "s"}` : "", h.strikes ? `${h.strikes} shortcut report${h.strikes === 1 ? "" : "s"} today from readers not signed in` : ""].filter(Boolean).join(", ")}` : "";
       if (u.network) return [`Blocked ${blockText(u.network)}${u.network.reason === "strikes" ? " (shortcut attempts)" : ""}${past}`, "bad"];
       return [(u.yourNetwork ? "Open · the network you're on" : "Open") + past, past ? "bad" : ""];
     }

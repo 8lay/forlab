@@ -61,10 +61,14 @@ cannot be recovered; delete the user's document from the `users` collection and 
 `theme.js` blocks the keyboard shortcuts for developer tools (F12, Ctrl+Shift+I/J/C/K, Cmd+Option+I/J/C),
 view source (Ctrl+U), save (Ctrl+S), print (Ctrl+P and the print menu) and screenshots (Print Screen,
 Cmd+Shift+3/4/5/6), and replaces the browser's right-click menu. Each attempt is a strike reported to
-`POST /api/guard/strike`. Three strikes from one network address block it: 15 minutes, then 1 hour, 6 hours,
-1 day and 7 days. Strikes are forgotten after a day without one, and the ladder restarts after 30 days
-without a block. While blocked, every page is covered by a countdown and the API refuses the address (the
-`/api/admin` routes stay open). Signed-in users see a faint watermark with their username on the study pages.
+`POST /api/guard/strike`. A signed-in reader's strikes are on their account: three block it (15 minutes, then
+1 hour, 6 hours, 1 day and 7 days). A reader who is not signed in gets strikes in their own browser only:
+`theme.js` counts them and covers the page after three, on the same ladder. A network is never blocked for
+strikes, because many students share one address (a university's Wi-Fi), and one made-up report would lock them
+all out; those strikes are only logged on the network for the owner (`tools/test-guard.mjs`). Only the owner
+blocks a network, on the admin page; while it is blocked, every page is covered by a countdown and the API refuses
+the address (the `/api/admin` routes stay open). Signed-in users see a faint watermark with their username on the
+study pages.
 
 Addresses are stored only as HMACs (keyed from `SESSION_SECRET`) in the `guard` collection. To lift a block
 early, delete the documents in that collection.
@@ -192,7 +196,8 @@ Only signed-in users can use it (`POST /api/voice`, with `voice: "male"` or `"fe
 - Admin sign-out revokes the token on the server (`POST /api/admin/logout`). Admin secrets are compared through fixed-length digests.
 - Pages refuse to be shown inside another site's frame.
 - `sw.js` (served by both sites) shows one "you're offline" screen when there is no connection, instead of an old saved copy of the site. It caches nothing.
-- Print Screen is three strikes at once (an immediate block); other shortcuts count one strike each.
+- Print Screen is three strikes at once (an immediate block of the account, or of the browser when nobody is signed
+  in); other shortcuts count one strike each.
 - While Win/Cmd and Shift are held, the page covers itself ("Screenshots are turned off on Forlab"), so a
   Win+Shift+S or Cmd+Shift+3/4/5 capture shows the cover. Plain Print Screen and phone screenshots happen before
   a page hears anything; no website can cover those.

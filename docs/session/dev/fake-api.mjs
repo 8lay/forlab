@@ -193,9 +193,9 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
         text: `Automatic strike for ${KIND_TEXT[kind] || kind} on a Forlab page (${o.strikes} of ${o.limit}).` + (o.block ? ` The account was blocked for ${strikeDuration(o.block.until - Date.now())}.` : ""),
         target: { kind: "account", id: String(u._id), username: u.username }, details: { kind, strikes: o.strikes, blocked: !!o.block } })) : null;
     },
-    onStrike: ({ id, kind, strikes, until }) => adminLog.add({ actor: { kind: "system", username: null, id: null }, action: until ? "auto-block" : "auto-strike",
-      text: `Automatic strike for ${KIND_TEXT[kind] || kind} on a Forlab page, from network ${String(id).slice(0, 6).toUpperCase()} (${strikes} of 3).` + (until ? ` The network was blocked for ${strikeDuration(until - Date.now())}.` : ""),
-      target: { kind: "network", id: String(id).slice(0, 6).toUpperCase(), label: "network " + String(id).slice(0, 6).toUpperCase() }, details: { kind, strikes, blocked: !!until } }),
+    onStrike: ({ id, kind, strikes }) => adminLog.add({ actor: { kind: "system", username: null, id: null }, action: "auto-strike",
+      text: `Automatic strike for ${KIND_TEXT[kind] || kind} on a Forlab page, by a reader who was not signed in, from network ${String(id).slice(0, 6).toUpperCase()} (${strikes} from that network today). Only that reader's browser is blocked after 3; the network is not.`,
+      target: { kind: "network", id: String(id).slice(0, 6).toUpperCase(), label: "network " + String(id).slice(0, 6).toUpperCase() }, details: { kind, strikes, blocked: false } }),
     durations, limits: { strike: 1000 } });
   app.post("/debug/guard-reset", (_req, res) => { guardDocs.docs.length = 0; res.json({ ok: true }); });
   app.get("/debug/guard", (_req, res) => res.json(guardDocs.docs));
