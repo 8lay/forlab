@@ -15,35 +15,40 @@ jobs:
     permissions:
       contents: read #This is required for actions/checkout
 
+    # Actions are pinned to a commit (the tag in the comment), so a moved tag can't change what runs next to the
+    # deploy secret. To update one, put the new tag's commit here (git ls-remote https://github.com/<action> <tag>).
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Node.js version
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22.x'
 
       # the lecture engine, so the content check knows every block type (if this fails, the check uses its own list)
       - name: Check out the lecture site for the content check
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         continue-on-error: true
         with:
           repository: 8lay/forlab-interactive
           path: _site
 
-      # the test step checks every lecture and extra quiz (tools/check-content.mjs); a mistake stops the deploy
-      - name: npm install, build, and test
+      # the test step checks every lecture and extra quiz (tools/check-content.mjs); a mistake stops the deploy.
+      # npm ci installs exactly the versions in package-lock.json.
+      - name: npm ci, build, and test
         env:
           FORLAB_SITE: _site
         run: |
-          npm install
+          npm ci
           npm run build --if-present
           npm run test --if-present
           rm -rf _site
 
       # the Downloads tab on the admin page (api/videos.js): the standalone Linux yt-dlp (it carries its own Python)
-      # and ffmpeg (to join the best video and audio), each checked against its published checksum. If this step fails,
-      # the API still deploys, and the tab says the downloader is not installed.
+      # and ffmpeg (to join the best video and audio), each checked against its published checksum. yt-dlp's list of
+      # checksums must also carry the yt-dlp signing key's signature (the key is kept in tools/yt-dlp-signing-key.asc,
+      # fingerprint AC0CBBE6848D6A873464AF4E57CF65933B5A7581), so a release file swapped by someone without that key
+      # is refused. If this step fails, the API still deploys, and the tab says the downloader is not installed.
       - name: Fetch yt-dlp and ffmpeg
         continue-on-error: true
         run: |
@@ -53,19 +58,22 @@ jobs:
           mkdir -p bin && cd bin
           curl -fsSL --retry 3 -o yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux
           curl -fsSL --retry 3 -o yt.sums https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS
+          curl -fsSL --retry 3 -o yt.sums.sig https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS.sig
+          gpg --batch --yes --dearmor -o "$PWD/yt.gpg" < "$GITHUB_WORKSPACE/tools/yt-dlp-signing-key.asc"
+          gpgv --keyring "$PWD/yt.gpg" yt.sums.sig yt.sums
           echo "$(awk '$2 == "yt-dlp_linux" {print $1}' yt.sums)  yt-dlp" | sha256sum -c -
           FF=ffmpeg-master-latest-linux64-gpl
           curl -fsSL --retry 3 -o ff.tar.xz "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/$FF.tar.xz"
           curl -fsSL --retry 3 -o ff.sums https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/checksums.sha256
           echo "$(awk -v f="$FF.tar.xz" '$2 == f || $2 == "*"f {print $1}' ff.sums)  ff.tar.xz" | sha256sum -c -
           tar -xJf ff.tar.xz --strip-components=2 "$FF/bin/ffmpeg" "$FF/bin/ffprobe"
-          rm -f yt.sums ff.sums ff.tar.xz
+          rm -f yt.sums yt.sums.sig yt.gpg ff.sums ff.tar.xz
           chmod +x yt-dlp ffmpeg ffprobe
           ./yt-dlp --version && ./ffmpeg -version | head -1
 
       - name: 'Deploy to Azure Web App'
         id: deploy-to-webapp
-        uses: azure/webapps-deploy@v3
+        uses: azure/webapps-deploy@02a81bead70021f5284939794bcec79c271ab383 # v3
         with:
           app-name: 'forlab-api-8lay'
           slot-name: 'Production'
