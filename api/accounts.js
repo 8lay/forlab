@@ -20,7 +20,7 @@ import { BAN_DURATIONS } from "./guard.js";
 const scrypt = promisify(crypto.scrypt);
 
 const TOKEN_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
-const AUTH_COOKIE = "forlab_auth";
+export const AUTH_COOKIE = "forlab_auth";
 const MAX_DATA_CHARS = 60000;
 const USERNAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]{2,23}$/;
 const PASSWORD_MIN = 8;

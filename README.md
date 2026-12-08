@@ -183,6 +183,11 @@ Only signed-in users can use it (`POST /api/voice`, with `voice: "male"` or `"fe
 - Rate limits are keyed on the client address without its port (Azure can add a changing port, which would let
   every connection count as a new client). Failed sign-ins are also limited per username (10 per 15 minutes).
 - Every address is limited to 600 API calls a minute.
+- Cross-site requests: a request that changes something (POST, PUT, DELETE) and is signed in only by the
+  `forlab_auth` cookie must be `Content-Type: application/json`, or it gets 415. Another website cannot send JSON
+  here without a CORS check, which only Forlab's own sites pass, so it cannot act for a signed-in reader. Requests
+  with an `Authorization` header are not checked (`api/security.js`, `tools/test-csrf.mjs`). A new client that
+  signs in by cookie must send JSON, even when the body is empty.
 - Admin sign-out revokes the token on the server (`POST /api/admin/logout`). Admin secrets are compared through fixed-length digests.
 - Pages refuse to be shown inside another site's frame.
 - `sw.js` (served by both sites) shows one "you're offline" screen when there is no connection, instead of an old saved copy of the site. It caches nothing.

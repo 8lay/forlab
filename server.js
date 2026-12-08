@@ -3,13 +3,13 @@ import crypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { MongoClient, ObjectId } from "mongodb";
-import { accountBodyParser, registerAccountRoutes } from "./api/accounts.js";
+import { AUTH_COOKIE, accountBodyParser, registerAccountRoutes } from "./api/accounts.js";
 import { ipKey, registerGuardRoutes } from "./api/guard.js";
 import { registerAdminRoutes } from "./api/admin.js";
 import { createAdminAuth } from "./api/adminAuth.js";
 import { adminLogRecorder, createAdminLog } from "./api/adminLog.js";
 import { KIND_TEXT, duration } from "./api/strikes.js";
-import { jsonErrors, limiter, securityHeaders } from "./api/security.js";
+import { jsonErrors, limiter, refuseCrossSiteWrites, securityHeaders } from "./api/security.js";
 import { registerVoiceRoutes } from "./api/voice.js";
 import { registerLectureRoutes } from "./api/lectures.js";
 import { registerVideoRoutes } from "./api/videos.js";
@@ -65,6 +65,10 @@ app.use((req, res, next) => {
 
   next();
 });
+
+/* Another website can make a signed-in reader's browser send requests here: writes signed in by the cookie must be
+   JSON, which that website cannot send (api/security.js). */
+app.use("/api", refuseCrossSiteWrites({ cookieName: AUTH_COOKIE }));
 
 /* Compares fixed-length digests, so the time taken reveals neither the content nor the length of a secret. */
 function safeEqual(left, right) {

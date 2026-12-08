@@ -33,6 +33,25 @@ export function securityHeaders(_req, res, next) {
   next();
 }
 
+/* Cross-site request forgery: the sign-in cookie goes with every request the browser makes to the API, even one
+   that another website starts. Such a website can send a plain form or a "no-cors" fetch, but it cannot send
+   "Content-Type: application/json" without the browser first asking the API (a CORS check), which refuses every
+   site but Forlab's own. So a request that changes something and is signed in only by the cookie must be JSON.
+   Requests with an Authorization header (the admin pages, the exam app, the pages once signed in) are never sent by
+   another site without that same check, so they pass. */
+const READ_ONLY = new Set(["GET", "HEAD", "OPTIONS"]);
+export function hasCookie(header, name) {
+  return typeof header === "string" && header.split(";").some((part) => part.split("=")[0].trim() === name);
+}
+export function refuseCrossSiteWrites({ cookieName }) {
+  return (req, res, next) => {
+    if (READ_ONLY.has(req.method) || req.headers.authorization || !hasCookie(req.headers.cookie, cookieName)) return next();
+    const type = String(req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
+    if (type === "application/json") return next();
+    return res.status(415).json({ error: "Send this request as JSON." });
+  };
+}
+
 /* The last middleware: body-parser and route errors answer in JSON, without stack traces. */
 export function jsonErrors(error, _req, res, _next) {
   if (res.headersSent) return;
