@@ -381,8 +381,20 @@
     const say = (el, text, kind) => { el.textContent = text || ""; el.className = "status" + (kind ? " " + kind : ""); };
     const token = () => { try { return sessionStorage.getItem(TOKEN); } catch (e) { return null; } };
 
+    /* When the server cannot be reached (for example for a minute while it restarts after an update), requests that
+       change nothing are tried again twice. Others are not, so nothing is saved twice. */
+    const OFFLINE = "Could not reach the server. It may be restarting after an update: try again in a minute.";
+    const changesNothing = (method, path) => method === "GET" || /\/draw-preview$/.test(path);
     async function api(method, path, body) {
-      const r = await fetch(API + path, { method, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() }, body: body === undefined ? undefined : JSON.stringify(body) });
+      let r;
+      for (let tries = 0; ; tries++) {
+        const retry = changesNothing(method, path) && tries < 2;
+        try { r = await fetch(API + path, { method, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() }, body: body === undefined ? undefined : JSON.stringify(body) }); }
+        catch { if (!retry) throw new Error(OFFLINE); r = null; }
+        if (r && !(retry && [502, 503, 504].includes(r.status))) break;
+        await new Promise((done) => setTimeout(done, 1500 * (tries + 1)));
+      }
+      if ([502, 503, 504].includes(r.status)) throw new Error(OFFLINE);
       const json = await r.json().catch(() => ({}));
       if (r.status === 401) { showLogin(); throw new Error("Please sign in again."); }
       if (!r.ok) { const e = new Error(json.error || "Something went wrong."); e.json = json; e.status = r.status; throw e; }

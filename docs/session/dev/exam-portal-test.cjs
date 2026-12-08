@@ -65,6 +65,30 @@ const wideOf = (pg) => pg.evaluate(() => document.documentElement.scrollWidth - 
     check(quotas.length === 6 && quotas.reduce((a, b) => a + b, 0) === 30, "the Final draw shares 30 over six weeks: " + quotas);
     await pg.screenshot({ path: path.join(SHOTS, "portal-subjects.png"), fullPage: true });
 
+    /* the server restarting (after an update): a draw is tried again; a save is not, and says so plainly */
+    {
+      let calls = 0, down = 1;
+      const hit = async (route) => { calls++; if (down-- > 0) return route.abort("connectionrefused"); return route.fallback(); };
+      await pg.route("**/draw-preview", hit);
+      await pg.evaluate(() => { document.querySelector("#draw-out").replaceChildren(); document.querySelector("#draw-status").textContent = ""; });
+      await pg.click("#draw-go");
+      await pg.waitForSelector("#draw-out .unit", { timeout: 15000 });
+      check(calls === 2, "a draw that could not reach the server is tried again and works: " + calls + " requests");
+      calls = 0; down = 99;
+      await pg.click("#draw-go");
+      await pg.waitForFunction(() => /Could not reach the server/.test(document.querySelector("#draw-status").textContent), null, { timeout: 15000 });
+      check(calls === 3, "a draw is tried three times in all, then says the server could not be reached: " + calls + " requests");
+      await pg.unroute("**/draw-preview", hit);
+      let saves = 0;
+      const saveHit = (route) => { saves++; return route.abort("connectionrefused"); };
+      await pg.route("**/api/admin/exams/subjects/1904102", saveHit);
+      await pg.evaluate(() => (document.querySelector("#save-status").textContent = ""));
+      await pg.click("#save-subject");
+      await pg.waitForFunction(() => /Could not reach the server/.test(document.querySelector("#save-status").textContent), null, { timeout: 15000 });
+      check(saves === 1, "a save that could not reach the server is not sent again: " + saves + " request");
+      await pg.unroute("**/api/admin/exams/subjects/1904102", saveHit);
+    }
+
     /* each exam chooses how many questions (empty: all of them) and the marks for each question */
     const finalRow = pg.locator("#tiers .tier").nth(1);
     check((await finalRow.locator("[data-k=size]").inputValue()) === "30" && (await finalRow.locator("[data-k=marks]").getAttribute("placeholder")) === "Own", "each exam has Questions and Marks each");
