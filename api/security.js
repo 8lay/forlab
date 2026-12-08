@@ -52,6 +52,19 @@ export function refuseCrossSiteWrites({ cookieName }) {
   };
 }
 
+/* Large uploads (a payment receipt, a question bank) are read only for a request that carries a valid sign-in, checked
+   from its signature alone, before the body: otherwise anyone could make the server read and parse megabytes of
+   JSON again and again without signing in. The route still checks the account itself afterwards. Reads and CORS
+   checks (GET, HEAD, OPTIONS) pass, so the browser's check before an upload still gets its answer. */
+export function signedInFirst(isSignedIn, error = "Please sign in to continue.") {
+  return (req, res, next) => {
+    if (READ_ONLY.has(req.method)) return next();
+    let ok = false;
+    try { ok = !!isSignedIn(req); } catch { ok = false; }
+    return ok ? next() : res.status(401).json({ error });
+  };
+}
+
 /* The last middleware: body-parser and route errors answer in JSON, without stack traces. */
 export function jsonErrors(error, _req, res, _next) {
   if (res.headersSent) return;

@@ -1004,7 +1004,11 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     return true;
   }
 
-  return { userFromRequest, allMarks, listUsers, findUser, adminByPassword, blockUser, unblockUser, resetUserProgress, resetAllProgress, addFavouriteSubject, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, adsOpen, setAdsOpen, setAdmin, setRole, roleOf, addStrike, shortcutStrike, revokeStrike, clearStrikes, clearStrikeHistory, noteInfraction, addNotice };
+  /* the request carries a sign-in token with a right signature that has not expired (no database read): checked
+     before a large body is read (security.js signedInFirst) */
+  const hasSignedToken = (req) => !!(getSecret() && readToken(tokenFromRequest(req)));
+
+  return { userFromRequest, hasSignedToken, allMarks, listUsers, findUser, adminByPassword, blockUser, unblockUser, resetUserProgress, resetAllProgress, addFavouriteSubject, signupsOpen, setSignupsOpen, signinOpen, setSigninOpen, adsOpen, setAdsOpen, setAdmin, setRole, roleOf, addStrike, shortcutStrike, revokeStrike, clearStrikes, clearStrikeHistory, noteInfraction, addNotice };
 }
 
 /* Failed sign-ins per username, whichever network they come from (successful ones do not count). */

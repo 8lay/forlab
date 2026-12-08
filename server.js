@@ -9,7 +9,7 @@ import { registerAdminRoutes } from "./api/admin.js";
 import { createAdminAuth, ownerOnly } from "./api/adminAuth.js";
 import { adminLogRecorder, createAdminLog } from "./api/adminLog.js";
 import { KIND_TEXT, duration } from "./api/strikes.js";
-import { jsonErrors, limiter, refuseCrossSiteWrites, securityHeaders } from "./api/security.js";
+import { jsonErrors, limiter, refuseCrossSiteWrites, securityHeaders, signedInFirst } from "./api/security.js";
 import { registerVoiceRoutes } from "./api/voice.js";
 import { registerLectureRoutes } from "./api/lectures.js";
 import { registerVideoRoutes } from "./api/videos.js";
@@ -46,9 +46,9 @@ app.use("/api", limiter({ windowMs: 60 * 1000, limit: 600, skip: (req) => req.me
 // Account requests can carry a user's saved progress, so they get a larger body limit.
 app.use("/api/account", accountBodyParser);
 // Payment proof uploads can carry a receipt screenshot/PDF (max 3 MB raw -> ~4.1 MB base64).
-app.use("/api/payments/orders/:id/proof", paymentsProofBodyParser);
+app.use("/api/payments/orders/:id/proof", signedInFirst((req) => !!accounts && accounts.hasSignedToken(req)), paymentsProofBodyParser);
 // A question-bank import (CSV or JSON) can be large.
-app.use("/api/admin/exams/questions/import", express.json({ limit: "2mb" }));
+app.use("/api/admin/exams/questions/import", signedInFirst((req) => !!adminAuth.read(adminAuth.bearer(req)), "Authentication required"), express.json({ limit: "2mb" }));
 app.use(express.json({ limit: "20kb" }));
 
 app.use((req, res, next) => {

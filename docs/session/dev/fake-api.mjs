@@ -12,7 +12,7 @@ import { KIND_TEXT, duration as strikeDuration } from "../../../api/strikes.js";
 import { createAdminAuth, ownerOnly } from "../../../api/adminAuth.js";
 import { registerVoiceRoutes } from "../../../api/voice.js";
 import { loadLectures, registerLectureRoutes } from "../../../api/lectures.js";
-import { jsonErrors, refuseCrossSiteWrites } from "../../../api/security.js";
+import { jsonErrors, refuseCrossSiteWrites, signedInFirst } from "../../../api/security.js";
 import { registerVideoRoutes } from "../../../api/videos.js";
 import { paymentsProofBodyParser, registerPaymentRoutes } from "../../../api/payments.js";
 import { registerExamRoutes } from "../../../api/exams.js";
@@ -165,8 +165,8 @@ export function makeApp(collection, secret = "test-secret", limits = { register:
     next();
   });
   app.use("/api/account", accountBodyParser);
-  app.use("/api/payments/orders/:id/proof", paymentsProofBodyParser);
-  app.use("/api/admin/exams/questions/import", express.json({ limit: "2mb" }));
+  app.use("/api/payments/orders/:id/proof", signedInFirst((req) => !!accounts && accounts.hasSignedToken(req)), paymentsProofBodyParser);
+  app.use("/api/admin/exams/questions/import", signedInFirst((req) => req.headers.authorization === "Bearer admin-token" || !!adminAuth.read(adminAuth.bearer(req)), "Authentication required"), express.json({ limit: "2mb" }));
   app.use(express.json({ limit: "20kb" }));
   /* the same cross-site check as server.js */
   app.use("/api", refuseCrossSiteWrites({ cookieName: AUTH_COOKIE }));
