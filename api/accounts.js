@@ -613,6 +613,26 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     return { level: lvl, title };
   }
 
+  /* XP is counted by the pages, so a reader could save any number. The leaderboard counts each item up to XP_ITEM_MAX
+     (the pages give at most 160 for one item), at most XP_DAY_MAX a day, and nothing dated more than a day ahead.
+     The saved progress itself is not changed. */
+  const XP_ITEM_MAX = 250, XP_DAY_MAX = 6000;
+  function countedXp(items, cut, monthStart, now = Date.now()) {
+    let totalXp = 0, monthlyXp = 0;
+    const perDay = new Map();
+    for (const it of Object.values(items)) {
+      const at = Number(it && it.at);
+      if (!it || !(at > cut) || at > now + 86400000 || !(Number(it.v) > 0)) continue;
+      const day = new Date(at).toISOString().slice(0, 10), used = perDay.get(day) || 0;
+      const v = Math.min(Math.floor(Number(it.v)), XP_ITEM_MAX, XP_DAY_MAX - used);
+      if (v <= 0) continue;
+      perDay.set(day, used + v);
+      totalXp += v;
+      if (at >= monthStart) monthlyXp += v;
+    }
+    return { totalXp, monthlyXp };
+  }
+
   app.get(["/api/leaderboard", "/api/account/leaderboard"], dataLimiter, async (req, res) => {
     try {
       const now = new Date();
@@ -637,13 +657,7 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
         const xpRec = isPlainObject(efc.xp) ? efc.xp : {};
         const cut = Math.max(Number(u.progressResetAt) || 0, Number(xpRec.resetAt) || 0);
         const items = isPlainObject(xpRec.items) ? xpRec.items : {};
-        let totalXp = 0, monthlyXp = 0;
-        for (const it of Object.values(items)) {
-          if (!it || !(Number(it.at) > cut) || !(Number(it.v) > 0)) continue;
-          const v = Math.floor(Number(it.v));
-          totalXp += v;
-          if (Number(it.at) >= monthStart) monthlyXp += v;
-        }
+        const { totalXp, monthlyXp } = countedXp(items, cut, monthStart);
         const { level, title } = xpLevelOf(totalXp);
         const ld = typeof xpRec.lastDay === "string" ? xpRec.lastDay : "";
         const streak = (ld === todayKey || ld === ydayKey) ? Math.max(0, Math.floor(Number(xpRec.streak) || 0)) : 0;
