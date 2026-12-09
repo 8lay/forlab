@@ -380,6 +380,22 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     const b = user && user.block;
     return b && (b.permanent || b.until > now) ? { until: b.permanent ? null : b.until, permanent: !!b.permanent, reason: b.reason || "admin" } : null;
   }
+  /* A ticket handed to the page that a third strike signed out: with it, that page (and only it) can ask whether
+     its account is still blocked, so a block an admin lifts early stops covering the page at once. */
+  function blockTicketKey() { return crypto.createHmac("sha256", getSecret()).update("forlab/block-ticket/v1").digest(); }
+  function blockTicket(user) {
+    if (!getSecret() || !user) return null;
+    const id = String(user._id);
+    return `b1.${id}.${crypto.createHmac("sha256", blockTicketKey()).update(id).digest("base64url")}`;
+  }
+  function ticketUserId(ticket) {
+    if (!getSecret() || typeof ticket !== "string" || ticket.length > 200) return null;
+    const parts = ticket.split(".");
+    if (parts.length !== 3 || parts[0] !== "b1" || !ObjectId.isValid(parts[1])) return null;
+    const expected = crypto.createHmac("sha256", blockTicketKey()).update(parts[1]).digest("base64url");
+    return safeEqual(parts[2], expected) ? parts[1] : null;
+  }
+
   function refuseBlocked(res, block) {
     return res.status(403).json({
       error: block.permanent ? "This account has been blocked." : "This account is blocked for now.",
@@ -451,6 +467,15 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
   /* Has an account been created on this network? Only the hashed address an account was created from (signupKey,
      never updated afterwards; ipKey is the last one used) is compared, and only yes or no goes back. The header's
      button says "Create account" until one has, then "Sign in". */
+  /* Is the account behind this block ticket still blocked? Only that yes or no (and the block's end) goes back. */
+  app.post("/api/account/block-status", dataLimiter, route(async (req, res, collection) => {
+    res.set("Cache-Control", "no-store");
+    const id = ticketUserId(req.body && req.body.ticket);
+    if (!id) return res.status(400).json({ error: "Unknown ticket." });
+    const b = blockOf(await collection.findOne({ _id: new ObjectId(id) }, { projection: { block: 1 } }));
+    return res.json(b ? { blocked: true, until: b.until, permanent: b.permanent } : { blocked: false });
+  }));
+
   app.get("/api/account/known", dataLimiter, route(async (req, res, collection) => {
     const key = ipKeyOf(req);
     const known = !!(key && await collection.findOne({ signupKey: key }, { projection: { _id: 1 } }));
@@ -907,11 +932,11 @@ export function registerAccountRoutes(app, { getUsers, getSecret, getSettings = 
     if (!r.out.error && onAdded) { try { onAdded(r.out, r.user); } catch (error) { console.error("Strike callback failed", error); } }
     if (r.out.error) {
       const b = blockOf(r.user);
-      return b ? { scope: "account", banned: false, accountBlocked: true, until: b.until, permanent: b.permanent, reason: b.reason, strikes: Strikes.STRIKE_LIMIT, limit: Strikes.STRIKE_LIMIT } : null;
+      return b ? { scope: "account", banned: false, accountBlocked: true, ticket: blockTicket(r.user), until: b.until, permanent: b.permanent, reason: b.reason, strikes: Strikes.STRIKE_LIMIT, limit: Strikes.STRIKE_LIMIT } : null;
     }
     const o = r.out;
     return o.block
-      ? { scope: "account", banned: false, accountBlocked: true, until: o.block.until, permanent: false, reason: "strikes", strikes: o.strikes, limit: o.limit, next: o.next }
+      ? { scope: "account", banned: false, accountBlocked: true, ticket: blockTicket(r.user), until: o.block.until, permanent: false, reason: "strikes", strikes: o.strikes, limit: o.limit, next: o.next }
       : { scope: "account", banned: false, strikes: o.strikes, limit: o.limit, next: o.next };
   }
   async function revokeStrike(id, strikeId) {
