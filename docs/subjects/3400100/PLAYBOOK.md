@@ -23,7 +23,12 @@ playground look, AR Hints, the voice) do not apply here.
 
 - Everything a student reads comes from the unit, in its own Arabic wording. **Nothing is summarised away**: the
   layout changes (points, cards, folding lists, timelines), the words do not. After laying it out, compare the text
-  word for word with the unit (every number, year, name and law kept).
+  word for word with the unit (every number, year, name and law kept). **Not a single word dropped** (the owner,
+  2026-12-09): read the page images, not only the PDF's text layer, which often reorders Arabic letters; a typo in the
+  book is corrected against the image.
+- **Memory hooks** (`hook` blocks, drawn as a yellow sticky note "ملقط ذاكرة") are the owner's own extra: they only
+  count, group or line up the unit's own facts (a sequence of years, how many of each, a contrast between two
+  numbers), never add one.
 - No new facts, examples, dates or explanations. The only exception is an **extra explanation the owner asks for**:
   it goes in an `explain` block (or `{{words}}` inside a sentence), drawn in teal with "توضيح إضافي", never into the
   unit's text.
@@ -45,7 +50,7 @@ playground look, AR Hints, the voice) do not apply here.
 | `words` | exactly **8** of the unit's own words (the opening scene's paper scraps) |
 | `outcomes` | the unit's aims, each starting with a `<b>verb</b>` |
 | Sections | one per part of the unit, in its order, each with `icon` (one of the engine's **line icons**, never an emoji), `art: "sNN.webp"` and `artFront: "sNN-front.webp"`; the last is `"ملخص"` (`extra: true`) |
-| Each section | ends with a `recall` block (questions on the section, answers in the unit's words); the summary does not |
+| Each section | ends with a `drill` block (the owner, 2026-12-09): عدّد cards (`{ k: "count", q, list }`, the whole list in the unit's order, its count shown) and علّل cards (`{ k: "why", q, a }`, the answer in the unit's words); the summary does not |
 | `quizSize` | **12** per attempt, from a bank of at least **40**, at least 8 `topic`s |
 | Extra quiz | four rounds: إحماء (`choice`, سهل), اكتشف الخطأ (`spot`, متوسط), a sort (`sort`, صعب, named for what is sorted), الجولة الدقيقة (`choice`, صعب جدًا) |
 | Summary | the `"ملخص"` section opens with `keynums` (the unit's key numbers and dates in its words), then `points`. No summary page (it needs this subject's own scenes first) |
@@ -56,7 +61,12 @@ playground look, AR Hints, the voice) do not apply here.
   into short ones.
 - Lists of parallel items are numbered (`numbered: true`) and open with their `count` when the unit names how many
   (7 ways, 10 challenges). A lead-in sentence ("ويهدف أيضًا إلى … من خلال:") becomes a heading (`sub`), not a count.
-- Long numbered lists use `fold` (`kind: "list"`); stages of reform a `fold` with `kind: "stages"`.
+- Lists are shown open, never folded (the owner, 2026-12-09): `points` with `cols: 2` and `numbered: true`, each
+  item a short card; a list inside an item is `<ol class='sl-sub'>`. Groups of lists get a `sub` heading each.
+  Challenges and corruption use `tone: "warn"`.
+- Counts are prominent: a group's number goes in `count` and in the section's `statgrid`; years, percentages and
+  amounts are date badges. A number in the text that is not a year (1881 border crossings) is written `{{1881}}`
+  in the build so it is not drawn as a year, and a range of years is one badge ("2004-2006"), so it reads in order.
 - Exam anchors (`anchor`): key definitions as `concept`, facts to fix as `fact`, traps as `warn`.
 - Key numbers open a section as a `statgrid`; quotes are `quote` cards; stories over time are `paperstory`;
   dated measures a `timeline`; levels inside levels `rings`.
@@ -78,7 +88,14 @@ playground look, AR Hints, the voice) do not apply here.
 
 ## 5. Each unit gets its own design (never borrowed from another unit or subject)
 
-**The subject's look is "the national archive"** (`lecture.css`, the section headed `"the national archive"`), and every
+**The study surface is a sketchbook** (the owner chose it on 2026-12-09; `lecture.css`, the section headed
+"sketchbook"): ruled paper with a red margin line, every card a thin hand-drawn pen frame, headings with a red pen
+stroke, key words under a yellow highlighter, numbered rings drawn in red ink, dates in blue pen, memory hooks on a
+yellow sticky note with a paper clip, عدّد/علّل cards with a green tab. From 1100 px wide the page uses the landscape
+screen: lists, drills and groups in two columns. The archive stage below stays as it is (dark in every theme). It
+replaces the parchment and "record sheet" lists of the study surface.
+
+**The subject's stage look is "the national archive"** (`lecture.css`, the section headed `"the national archive"`), and every
 unit uses it without any work:
 
 - **Two surfaces.** The study surface is parchment (the theme tokens; a site theme the reader picks replaces it), where
