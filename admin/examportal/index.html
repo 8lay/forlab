@@ -99,10 +99,25 @@
     .secret { font-size: 0.78rem; color: var(--warn); }
     .choices .ch { display: flex; gap: 0.45rem; align-items: center; margin-bottom: 0.35rem; }
     .choices .ch input[type="text"] { flex: 1; }
-    .q-row td:first-child { max-width: 36rem; }
     .q-text { white-space: pre-wrap; }
-    .q-opts { margin: 0.25rem 0 0; padding-inline-start: 1.1rem; color: var(--muted); }
-    .q-opts .right { color: var(--ok); font-weight: 600; }
+    /* the question bank: one block per topic, one card per question */
+    .q-group { margin-top: 1.1rem; }
+    .q-group:first-child { margin-top: 0.4rem; }
+    .q-group-head { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; padding-bottom: 0.45rem; border-bottom: 1px solid var(--line); }
+    .q-group-head b { font-size: 1.02rem; }
+    .q-pill { font: 600 0.72rem/1 var(--mono); padding: 0.3rem 0.5rem; border-radius: 999px; background: var(--sunk); color: var(--muted); border: 1px solid var(--line); }
+    .q-card { display: grid; grid-template-columns: auto 1fr auto; gap: 0.4rem 0.8rem; padding: 0.85rem 0.2rem; border-bottom: 1px solid var(--line); }
+    .q-card:last-child { border-bottom: 0; }
+    .q-num { font: 600 0.8rem/1.6 var(--mono); color: var(--muted); min-width: 1.8rem; }
+    .q-body { min-width: 0; }
+    .q-body .q-text { font-weight: 600; line-height: 1.6; }
+    .q-opts { list-style: none; margin: 0.55rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.4rem; }
+    .q-opts li { padding: 0.4rem 0.65rem; border: 1px solid var(--line); border-radius: 8px; background: var(--sunk); color: var(--muted); line-height: 1.5; }
+    .q-opts li.right { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+    .q-opts li.right::before { content: "\2713  "; }
+    .q-side { display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; }
+    .q-side .btns { display: flex; gap: 0.3rem; }
+    @media (max-width: 640px) { .q-card { grid-template-columns: 1fr; } .q-side { flex-direction: row; justify-content: space-between; align-items: center; } }
     .plan { display: grid; gap: 0.35rem; }
     .bar { height: 0.55rem; background: var(--sunk); border-radius: 999px; overflow: hidden; }
     .bar > i { display: block; height: 100%; background: var(--accent); }
@@ -259,7 +274,7 @@
 
       <div class="card">
         <h2>Questions <span class="muted small" id="q-total"></span></h2>
-        <div class="tbl"><table><thead><tr><th>Question</th><th>Unit / topic</th><th>Marks</th><th></th></tr></thead><tbody id="q-list"></tbody></table></div>
+        <div id="q-list"></div>
       </div>
 
       <div class="card">
@@ -608,12 +623,17 @@
       fillFilterTopics();
       fillAuthorUnits();
     }
+    /* every topic can be picked straight away: grouped by unit, each with how many questions it has */
     function fillFilterTopics() {
-      const s = fSubject(), unit = s && s.units.find((x) => x.id === $("#f-unit").value), t = $("#f-topic"), before = t.value;
-      t.replaceChildren(h("option", { value: "" }, unit ? "All topics" : "Choose a unit first"), ...(unit ? unit.topics : []).map((x) => h("option", { value: x.id }, x.title)));
-      t.disabled = !unit;
-      if (unit && unit.topics.some((x) => x.id === before)) t.value = before;
+      const s = fSubject(), t = $("#f-topic"), before = t.value, unitId = $("#f-unit").value;
+      const units = s ? s.units.filter((u) => !unitId || u.id === unitId) : [];
+      const opt = (u, x) => h("option", { value: u.id + "/" + x.id }, `${x.title} (${(s.counts || {})[u.id + "/" + x.id] || 0})`);
+      t.replaceChildren(h("option", { value: "" }, "All topics"),
+        ...units.map((u) => h("optgroup", { label: unitName(u) }, ...u.topics.map((x) => opt(u, x)))));
+      t.disabled = false;
+      if ([...t.options].some((o) => o.value === before)) t.value = before;
     }
+    const fTopic = () => { const v = $("#f-topic").value; const i = v.indexOf("/"); return i < 0 ? null : { unitId: v.slice(0, i), topicId: v.slice(i + 1) }; };
     function fillAuthorUnits(keep) {
       const s = fSubject(), u = $("#q-unit");
       const want = keep ? keep.unitId : ($("#f-unit").value || u.value);
@@ -623,13 +643,19 @@
     }
     function fillAuthorTopics(keep) {
       const s = fSubject(), unit = s && s.units.find((x) => x.id === $("#q-unit").value), t = $("#q-topic");
-      const want = keep ? keep.topicId : ($("#f-topic").value || t.value);
+      const want = keep ? keep.topicId : ((fTopic() || {}).topicId || t.value);
       t.replaceChildren(...(unit ? unit.topics : []).map((x) => h("option", { value: x.id }, x.title)));
       if (unit && unit.topics.some((x) => x.id === want)) t.value = want;
     }
     $("#f-subject").addEventListener("change", () => { fillFilterUnits(); resetAuthor(); loadQuestions(); });
     $("#f-unit").addEventListener("change", () => { fillFilterTopics(); if (!editing) fillAuthorUnits(); loadQuestions(); });
-    $("#f-topic").addEventListener("change", () => { if (!editing) fillAuthorTopics(); loadQuestions(); });
+    $("#f-topic").addEventListener("change", () => {
+      const ft = fTopic();
+      /* picking a topic also picks its unit */
+      if (ft && $("#f-unit").value !== ft.unitId) { const v = $("#f-topic").value; $("#f-unit").value = ft.unitId; fillFilterTopics(); $("#f-topic").value = v; if (!editing) fillAuthorUnits(); }
+      else if (!editing) fillAuthorTopics();
+      loadQuestions();
+    });
     let searchTimer = null;
     $("#f-q").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(loadQuestions, 250); });
     $("#q-unit").addEventListener("change", () => fillAuthorTopics());
@@ -678,25 +704,39 @@
       if (!s) { $("#q-list").replaceChildren(); $("#q-total").textContent = ""; return; }
       const qs = new URLSearchParams({ subjectId: s.id });
       if ($("#f-unit").value) qs.set("unitId", $("#f-unit").value);
-      if ($("#f-topic").value) qs.set("topicId", $("#f-topic").value);
+      const ft = fTopic();
+      if (ft) { qs.set("unitId", ft.unitId); qs.set("topicId", ft.topicId); }
       if ($("#f-q").value.trim()) qs.set("q", $("#f-q").value.trim());
       try {
         const r = await api("GET", "/api/admin/exams/questions?" + qs);
         questions = r.questions;
         $("#q-total").textContent = r.total > questions.length ? `(${r.total}, showing the newest ${questions.length})` : `(${r.total})`;
-        const unitOf = (id) => s.units.find((u) => u.id === id);
-        $("#q-list").replaceChildren(...questions.map((q) => {
-          const u = unitOf(q.unitId), t = u && u.topics.find((x) => x.id === q.topicId);
-          return h("tr", { class: "q-row" },
-            h("td", { dir: q.dir }, h("div", { class: "q-text" }, q.text), h("ol", { class: "q-opts" }, q.choices.map((c, i) => h("li", { class: i === q.correct ? "right" : null }, c.text)))),
-            h("td", { class: "small" }, u ? `Unit ${u.number}` : "?", h("br"), h("span", { class: "muted", dir: "auto" }, t ? t.title : "")),
-            h("td", { class: "mono" }, q.marks),
-            h("td", null,
-              h("button", { class: "btn small", type: "button", onclick: () => editQuestion(q) }, "Edit"), " ",
-              h("button", { class: "btn small danger", type: "button", onclick: () => deleteQuestion(q) }, "Delete")));
+        /* grouped by topic, in the subject's own unit and topic order */
+        const groups = [];
+        s.units.forEach((u) => u.topics.forEach((t) => {
+          const list = questions.filter((q) => q.unitId === u.id && q.topicId === t.id);
+          if (list.length) groups.push({ u, t, list });
         }));
-        if (!questions.length) $("#q-list").append(h("tr", null, h("td", { colspan: 4, class: "muted" }, "No questions match.")));
-      } catch (e) { $("#q-list").replaceChildren(h("tr", null, h("td", { colspan: 4, class: "status bad" }, e.message))); }
+        const placed = new Set(groups.flatMap((g) => g.list));
+        const lost = questions.filter((q) => !placed.has(q));
+        if (lost.length) groups.push({ u: null, t: null, list: lost });
+        $("#q-list").replaceChildren(...groups.map((g) => h("div", { class: "q-group" },
+          h("div", { class: "q-group-head" },
+            h("span", { class: "q-pill" }, g.u ? `Unit ${g.u.number}` : "No topic"),
+            h("b", { dir: "auto" }, g.t ? g.t.title : "Questions whose unit or topic was removed"),
+            h("span", { class: "muted small" }, g.list.length === 1 ? "1 question" : `${g.list.length} questions`)),
+          ...g.list.map((q, n) => h("div", { class: "q-card" },
+            h("div", { class: "q-num" }, String(n + 1)),
+            h("div", { class: "q-body", dir: q.dir },
+              h("div", { class: "q-text" }, q.text),
+              h("ol", { class: "q-opts" }, q.choices.map((c, i) => h("li", { class: i === q.correct ? "right" : null }, c.text)))),
+            h("div", { class: "q-side" },
+              h("span", { class: "q-pill" }, q.marks === 1 ? "1 mark" : `${q.marks} marks`),
+              h("div", { class: "btns" },
+                h("button", { class: "btn small", type: "button", onclick: () => editQuestion(q) }, "Edit"),
+                h("button", { class: "btn small danger", type: "button", onclick: () => deleteQuestion(q) }, "Delete"))))))));
+        if (!questions.length) $("#q-list").append(h("p", { class: "muted" }, "No questions match."));
+      } catch (e) { $("#q-list").replaceChildren(h("p", { class: "status bad" }, e.message)); }
     }
     function editQuestion(q) {
       editing = q.id;
@@ -713,7 +753,7 @@
       try { await api("DELETE", "/api/admin/exams/questions/" + q.id); await Promise.all([loadQuestions(), refreshCounts()]); }
       catch (e) { alert(e.message); }
     }
-    async function refreshCounts() { const r = await api("GET", "/api/admin/exams/subjects"); subjects = r.subjects; renderSubjectList(); if (draft && !draft.counts) return; if (draft) { const s = subjects.find((x) => x.id === draft.id); if (s) draft.counts = s.counts; } }
+    async function refreshCounts() { const r = await api("GET", "/api/admin/exams/subjects"); subjects = r.subjects; renderSubjectList(); fillFilterTopics(); if (draft && !draft.counts) return; if (draft) { const s = subjects.find((x) => x.id === draft.id); if (s) draft.counts = s.counts; } }
 
     $("#exp-go").addEventListener("click", async () => {
       const st = $("#exp-status");
