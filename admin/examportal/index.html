@@ -101,6 +101,14 @@
     .choices .ch input[type="text"] { flex: 1; }
     .q-text { white-space: pre-wrap; }
     /* the question bank: one block per topic, one card per question */
+    /* the topic picker right above the questions: one button per topic, with its count */
+    .q-topics { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0.9rem; }
+    .q-topics .unit { width: 100%; font: 600 0.72rem/1 var(--mono); color: var(--muted); margin-top: 0.35rem; }
+    .q-topics button { font: inherit; font-size: 0.9rem; padding: 0.4rem 0.75rem; border-radius: 999px; border: 1px solid var(--line); background: var(--sunk); color: var(--text); cursor: pointer; }
+    .q-topics button:hover { border-color: var(--accent); }
+    .q-topics button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+    .q-topics button .n { opacity: 0.7; margin-inline-start: 0.35rem; font-family: var(--mono); font-size: 0.78rem; }
+    .q-topics button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .q-group { margin-top: 1.1rem; }
     .q-group:first-child { margin-top: 0.4rem; }
     .q-group-head { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; padding-bottom: 0.45rem; border-bottom: 1px solid var(--line); }
@@ -274,6 +282,7 @@
 
       <div class="card">
         <h2>Questions <span class="muted small" id="q-total"></span></h2>
+        <div class="q-topics" id="q-topics" role="tablist" aria-label="Topic"></div>
         <div id="q-list"></div>
       </div>
 
@@ -631,7 +640,34 @@
       t.replaceChildren(h("option", { value: "" }, "All topics"),
         ...units.map((u) => h("optgroup", { label: unitName(u) }, ...u.topics.map((x) => opt(u, x)))));
       t.disabled = false;
-      if ([...t.options].some((o) => o.value === before)) t.value = before;
+      if ((before || topicChosen) && [...t.options].some((o) => o.value === before)) t.value = before;
+      /* start on the first topic that has questions, not on the whole bank */
+      else if (!topicChosen && s) { const first = units.flatMap((u) => u.topics.map((x) => ({ u, x }))).find(({ u, x }) => (s.counts || {})[u.id + "/" + x.id]); if (first) t.value = first.u.id + "/" + first.x.id; }
+      drawTopicPicker();
+    }
+    let topicChosen = false;
+    function drawTopicPicker() {
+      const s = fSubject(), t = $("#f-topic"), box = $("#q-topics");
+      if (!box) return;
+      const out = [];
+      const btn = (value, label, n) => h("button", { type: "button", role: "tab", "aria-selected": String(t.value === value), dir: "auto",
+        onclick: () => {
+          topicChosen = true;
+          /* "All topics" means the whole bank, every unit */
+          if (!value && $("#f-unit").value) { $("#f-unit").value = ""; fillFilterTopics(); if (!editing) fillAuthorUnits(); }
+          t.value = value; t.dispatchEvent(new Event("change"));
+        } }, label, n === null ? null : h("span", { class: "n" }, String(n)));
+      const total = s ? Object.values(s.counts || {}).reduce((a, b) => a + b, 0) : 0;
+      out.push(btn("", "All topics", total));
+      for (const g of t.querySelectorAll("optgroup")) {
+        out.push(h("div", { class: "unit" }, g.label));
+        for (const o of g.querySelectorAll("option")) {
+          const [uid, tid] = [o.value.slice(0, o.value.indexOf("/")), o.value.slice(o.value.indexOf("/") + 1)];
+          const unit = s.units.find((u) => u.id === uid), topic = unit && unit.topics.find((x) => x.id === tid);
+          out.push(btn(o.value, topic ? topic.title : o.textContent, (s.counts || {})[o.value] || 0));
+        }
+      }
+      box.replaceChildren(...out);
     }
     const fTopic = () => { const v = $("#f-topic").value; const i = v.indexOf("/"); return i < 0 ? null : { unitId: v.slice(0, i), topicId: v.slice(i + 1) }; };
     function fillAuthorUnits(keep) {
@@ -647,13 +683,15 @@
       t.replaceChildren(...(unit ? unit.topics : []).map((x) => h("option", { value: x.id }, x.title)));
       if (unit && unit.topics.some((x) => x.id === want)) t.value = want;
     }
-    $("#f-subject").addEventListener("change", () => { fillFilterUnits(); resetAuthor(); loadQuestions(); });
+    $("#f-subject").addEventListener("change", () => { topicChosen = false; $("#f-topic").value = ""; fillFilterUnits(); resetAuthor(); loadQuestions(); });
     $("#f-unit").addEventListener("change", () => { fillFilterTopics(); if (!editing) fillAuthorUnits(); loadQuestions(); });
     $("#f-topic").addEventListener("change", () => {
+      topicChosen = true;
       const ft = fTopic();
       /* picking a topic also picks its unit */
       if (ft && $("#f-unit").value !== ft.unitId) { const v = $("#f-topic").value; $("#f-unit").value = ft.unitId; fillFilterTopics(); $("#f-topic").value = v; if (!editing) fillAuthorUnits(); }
       else if (!editing) fillAuthorTopics();
+      drawTopicPicker();
       loadQuestions();
     });
     let searchTimer = null;
