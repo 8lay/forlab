@@ -287,7 +287,7 @@ try {
   }
 
   /* ...but paying for English for Computing does not open National Culture (3400100): its Unit 4 (4.1) is paid on its own */
-  for (const p of ["/api/lectures/3400100/4.1", "/api/lectures/3400100/4.1/extra"]) {
+  for (const p of ["/api/lectures/3400100/4.1", "/api/lectures/3400100/4.1/extra", "/api/lectures/3400100/4.1/pages/1"]) {
     const r = await req("GET", p, { token: s1.json.token });
     assert.equal(r.status, 403, `Expected 403 for ${p} without National Culture access`);
     assert.equal(r.json.paymentRequired, true);
@@ -354,6 +354,16 @@ try {
 
   /* Student 2 has no entitlement for 3400100, but 100% discount grants free access */
   assert.equal((await req("GET", "/api/lectures/3400100/4.1", { token: s2.json.token })).status, 200);
+
+  const book = "/api/lectures/3400100/4.1/pages/";
+  assert.equal((await req("GET", book + "1")).status, 401);
+  for (const page of [1, 31]) {
+    const r = await req("GET", book + page, { token: s2.json.token });
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get("cache-control"), "private, no-store");
+    assert.equal(Buffer.from(r.json.image, "base64").toString("ascii", 8, 12), "WEBP");
+  }
+  assert.equal((await req("GET", book + "32", { token: s2.json.token })).status, 404);
 
   /* Resetting 3400100 pricing restores global price and 403 gate */
   const subReset = await req("POST", "/api/admin/payments/subject-pricing", {

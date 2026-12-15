@@ -224,6 +224,25 @@ export function registerLectureRoutes(app, {
     }
   });
 
+  // Facsimiles use the same account and subject access as the lesson. Read just the requested page.
+  app.get("/api/lectures/:subject/:code/pages/:page", perAddress, async (req, res) => {
+    const { subject, code, page } = req.params;
+    if (!lectures.has(subject + "/" + code) || !/^[1-9]\d{0,3}$/.test(page)) {
+      return res.status(404).json({ error: "No such page." });
+    }
+    try {
+      if (!(await checkLectureAccess(req, res, subject, code))) return;
+      const file = path.join(dir, subject, "book-" + code.replace(".", "-"), page + ".webp");
+      const image = await fs.promises.readFile(file, "base64");
+      res.set("Cache-Control", "private, no-store");
+      return res.json({ image });
+    } catch (err) {
+      if (err.code === "ENOENT") return res.status(404).json({ error: "No such page." });
+      console.error("Lecture page failed", err);
+      return res.status(500).json({ error: "Could not load this page." });
+    }
+  });
+
   app.get(["/api/lectures/:subject/:code", "/api/lectures/:subject/:code/:part"], perAddress, async (req, res) => {
     try {
       if (req.params.part && req.params.part !== "extra") return res.status(404).json({ error: "No such lecture." });
