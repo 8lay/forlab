@@ -562,6 +562,8 @@
     #receipt-modal { width: min(680px, calc(100vw - 24px)); max-height: min(86vh, 780px); padding: 0; overflow: auto; border-radius: 14px; }
     .rm-body { padding: 16px 20px 20px; display: grid; gap: 12px; }
     .rm-stage { border: 1px solid var(--line); border-radius: 10px; background: var(--sunk); overflow: hidden; display: grid; place-items: center; min-height: 220px; }
+    .rm-sk { display: grid; gap: 12px; width: min(300px, 80%); margin: 28px auto; padding: 22px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+    .sk-row { align-items: center; color: var(--ink); }
     .rm-stage img { max-width: 100%; max-height: 60vh; display: block; object-fit: contain; }
     .rm-stage iframe { width: 100%; height: 60vh; border: 0; background: #fff; }
     #pay-action-modal { width: min(460px, calc(100vw - 24px)); }
@@ -861,7 +863,7 @@
           <div class="pay-card">
             <div class="pay-card-head">
               <h2>CliQ Details Config</h2>
-              <span class="tag" id="pay-cfg-badge">Loading…</span>
+              <span class="tag" id="pay-cfg-badge"><span class="fl-sk" style="width:5.6em" aria-hidden="true"></span><span class="fl-sk-sr">Loading…</span></span>
             </div>
             <form id="pay-config-form" class="pay-form-grid">
               <label class="field">CliQ Alias<input class="input mono" id="pay-alias" maxlength="80" placeholder="e.g. FORLAB" autocomplete="off" required></label>
@@ -975,7 +977,7 @@
       <button class="iconbtn" id="rm-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="rm-body">
-      <div class="rm-stage" id="rm-stage"><p class="muted">Loading receipt…</p></div>
+      <div class="rm-stage" id="rm-stage"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <span class="muted" id="rm-meta" style="font-size:.82rem"></span>
         <a class="btn" id="rm-download" download hidden>Download receipt</a>
@@ -1020,6 +1022,32 @@
     const when = (ms) => new Date(ms).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
     const blockText = (b) => (b.permanent ? "permanently" : `until ${when(b.until)}`);
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    /* while a list loads for the first time: grey rows in the shape of the real ones, shimmering (.fl-sk in theme.js).
+       A list that already shows something keeps it until the fresh copy replaces it. */
+    const SK_W = [[38, 64], [52, 48], [30, 72], [46, 56]];
+    function skeleton(box, rows = 4) {
+      if (box.childElementCount) return;
+      const list = box.classList.contains("list") ? null : el("div", "list");
+      const made = Array.from({ length: rows }, (_, i) => {
+        const r = el("div", "row sk-row");
+        r.setAttribute("aria-hidden", "true");
+        r.innerHTML = `<div class="row-main"><span class="fl-sk" style="width:${SK_W[i % 4][0]}%"></span><span class="fl-sk" style="width:${SK_W[i % 4][1]}%;height:.7em;margin-top:9px"></span></div><span class="fl-sk pill" style="width:64px;height:1.4em"></span>`;
+        return r;
+      });
+      const sr = el("p", "fl-sk-sr", "Loading…");
+      sr.setAttribute("role", "status");
+      if (list) { list.append(...made); box.replaceChildren(list, sr); } else box.replaceChildren(...made, sr);
+    }
+    /* the receipt while it downloads: a slip of grey lines */
+    function receiptSkeleton() {
+      const box = el("div", "rm-sk");
+      box.setAttribute("aria-hidden", "true");
+      box.innerHTML = [["46%", ".75em"], ["72%", "1.9em"], ["90%", ".75em"], ["64%", ".75em"], ["82%", ".75em"], ["40%", ".75em"], ["100%", "64px"]]
+        .map(([w, h]) => `<span class="fl-sk" style="width:${w};height:${h}"></span>`).join("");
+      const sr = el("p", "fl-sk-sr", "Loading receipt…");
+      sr.setAttribute("role", "status");
+      return [box, sr];
+    }
     const button = (label, cls, fn) => { const b = el("button", "btn " + (cls || ""), label); b.type = "button"; b.addEventListener("click", fn); return b; };
 
     async function api(path, options = {}) {
@@ -1180,6 +1208,7 @@
       $("#select-all").indeterminate = picked.length > 0 && picked.length < all.length;
     }
     async function loadMessages() {
+      skeleton($("#messages"));
       messages = await api("/api/admin/messages");
       renderMessages();
     }
@@ -1190,6 +1219,7 @@
     /* ---------------- users */
     async function loadUsers() {
       loadSignups();
+      skeleton($("#users"), 5);
       try { users = (await api("/api/admin/users")).users || []; renderUsers(); }
       catch (error) { report($("#users"), error); }
     }
@@ -1834,7 +1864,7 @@
     async function loadLog(reset) {
       const list = $("#log");
       try {
-        if (reset) { logEntries = []; list.replaceChildren(el("div", "empty", "Loading…")); }
+        if (reset) { logEntries = []; list.replaceChildren(); skeleton(list, 6); }
         const before = !reset && logEntries.length ? `?before=${encodeURIComponent(logEntries[logEntries.length - 1].id)}` : "";
         const r = await api("/api/admin/log" + before);
         logEntries = logEntries.concat(r.entries || []);
@@ -1875,6 +1905,7 @@
     $("#log-older").addEventListener("click", () => loadLog(false));
 
     async function loadBlocks() {
+      skeleton($("#blocks"), 2);
       try {
         const result = await api("/api/admin/blocks");
         blocks = result.blocks || [];
@@ -2661,6 +2692,7 @@
       }));
     }
     async function loadDownloads() {
+      skeleton($("#dl-jobs"), 2);
       try { downloads = (await api("/api/admin/downloads")).jobs || []; renderDownloads(); }
       catch (e) { report($("#dl-jobs"), e); }
     }
@@ -3035,6 +3067,7 @@
       renderPayAudit();
     }
     async function loadPayments() {
+      skeleton($("#pay-orders"), 3); skeleton($("#pay-entitlements"), 3); skeleton($("#pay-audit-list"), 3);
       try {
         const [cfg, ordersRes, entRes, auditRes] = await Promise.all([
           api("/api/admin/payments/config"),
@@ -3054,6 +3087,9 @@
         renderPayAudit();
       } catch (err) {
         report($("#pay-orders"), err);
+        /* the other lists and the badge stop loading too */
+        for (const id of ["#pay-entitlements", "#pay-audit-list"]) if ($(id).querySelector(".sk-row")) $(id).replaceChildren();
+        if ($("#pay-cfg-badge .fl-sk")) $("#pay-cfg-badge").textContent = "Not loaded";
       }
     }
     async function refreshPendingBadge() {
@@ -3085,7 +3121,7 @@
       $("#rm-sub").textContent = `${order.username} · Expected ${order.amountJod} JOD${order.txReference ? " · CliQ Ref " + order.txReference : ""}`;
       $("#rm-meta").textContent = order.receiptMeta ? `${order.receiptMeta.originalName || "receipt"} · ${order.receiptMeta.mimeType} · ${SIZE(order.receiptMeta.size || 0)}` : "";
       $("#rm-download").hidden = true;
-      $("#rm-stage").replaceChildren(el("p", "muted", "Loading receipt…"));
+      $("#rm-stage").replaceChildren(...receiptSkeleton());
       if (!receiptModal.open) receiptModal.showModal();
       try {
         const resp = await fetch(`${API_URL}/api/admin/payments/orders/${encodeURIComponent(order.id)}/receipt`, {
