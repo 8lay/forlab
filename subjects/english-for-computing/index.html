@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-page="study-guide">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="Complete 6-week study guide for English for Computing (1904102): 17 lectures covering IT vocabulary, hardware, software, networking, programming, and cybersecurity.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://forlab.me/subjects/english-for-computing/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <script src="/theme.js"></script>
+  <title>English for Computing (1904102) Study Guide — ForLab</title>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #5b677d;
+      --paper: #f6f7fb;
+      --card: #ffffff;
+      --line: rgba(15, 23, 42, .10);
+      --blue: #0038d1;
+      --sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--t-text, var(--ink));
+      background: var(--t-bg, var(--paper));
+      font: 1rem/1.7 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--t-accent, var(--blue)); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { width: min(980px, calc(100% - 40px)); margin: auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--t-line, var(--line));
+    }
+    .logo { font-weight: 900; letter-spacing: -.02em; font-size: 1.25rem; color: var(--t-text, var(--ink)); }
+    .logo i { color: var(--t-accent, var(--blue)); font-style: normal; }
+    .nav-links { display: flex; gap: 20px; font-size: .94rem; color: var(--t-muted, var(--muted)); }
+    .nav-links a { color: inherit; }
+    main { padding: 48px 0 84px; }
+    .kicker {
+      color: var(--t-accent, var(--blue));
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 10px 0 12px; font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: 1.1; letter-spacing: -.03em; }
+    .lead { color: var(--t-muted, var(--muted)); font-size: 1.1rem; max-width: 720px; margin: 0 0 24px; }
+    .hero-acts { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: .92rem;
+      font-weight: 700;
+      background: var(--t-accent, var(--blue));
+      color: #ffffff;
+    }
+    .btn:hover { text-decoration: none; opacity: .92; }
+    .btn.secondary {
+      background: var(--t-card, var(--card));
+      color: var(--t-text, var(--ink));
+      border: 1px solid var(--t-line, var(--line));
+    }
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 36px;
+      padding: 18px;
+      background: var(--t-card, var(--card));
+      border: 1px solid var(--t-line, var(--line));
+      border-radius: 18px;
+    }
+    .toc-link {
+      font-size: .85rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--t-line, var(--line));
+      color: var(--t-text, var(--ink));
+    }
+    .toc-link b { color: var(--t-accent, var(--blue)); }
+    .lec-card {
+      background: var(--t-card, var(--card));
+      border: 1px solid var(--t-line, var(--line));
+      border-radius: 22px;
+      padding: 28px 32px;
+      margin-bottom: 22px;
+    }
+    .lec-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .lec-code {
+      font-size: .78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--t-accent, var(--blue));
+    }
+    .lec-short {
+      font-size: .82rem;
+      color: var(--t-muted, var(--muted));
+    }
+    .lec-card h2 { margin: 0 0 10px; font-size: 1.4rem; line-height: 1.28; letter-spacing: -.015em; }
+    .lec-intro { margin: 0 0 16px; color: var(--t-muted, var(--muted)); }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+    .chip {
+      font-size: .8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(0, 56, 209, .07);
+      color: var(--t-accent, var(--blue));
+    }
+    .subblock { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--t-line, var(--line)); }
+    .subblock h3 { margin: 0 0 8px; font-size: .95rem; font-weight: 700; }
+    .subblock ul { margin: 0; padding-left: 20px; }
+    .subblock li { margin-bottom: 5px; font-size: .95rem; }
+    .topics-line { margin: 0; font-size: .94rem; color: var(--t-muted, var(--muted)); }
+    footer {
+      border-top: 1px solid var(--t-line, var(--line));
+      padding: 28px 0 40px;
+      font-size: .9rem;
+      color: var(--t-muted, var(--muted));
+    }
+    .foot-in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .foot-links a { color: inherit; }
+    @media (max-width: 640px) {
+      .lec-card { padding: 22px 20px; }
+      header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/">For<i>Lab</i>.</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/subjects/">Subjects</a>
+        <a href="/about/">About</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="kicker">Course Study Guide · 1904102</div>
+      <h1>English for Computing</h1>
+      <p class="lead">A complete 17-lecture study guide covering the English vocabulary, reading skills, and technical concepts used across computer science, networking, programming, and cybersecurity.</p>
+      <div class="hero-acts">
+        <a class="btn" href="https://interactive.forlab.me/subjects/1904102/">Launch interactive lab ↗</a>
+        <a class="btn secondary" href="/subjects/">← All subjects</a>
+      </div>
+
+      <nav class="toc" aria-label="Lecture index"><a class="toc-link" href="#lec-1.1"><b>1.1</b> English in the IT profession</a><a class="toc-link" href="#lec-1.2"><b>1.2</b> Vocabulary, abbreviations and word formation</a><a class="toc-link" href="#lec-1.3"><b>1.3</b> IT study, skills, careers and roles</a><a class="toc-link" href="#lec-2.1"><b>2.1</b> Computer hardware vocabulary</a><a class="toc-link" href="#lec-2.2"><b>2.2</b> Describing components and their functions</a><a class="toc-link" href="#lec-2.3"><b>2.3</b> Reading specifications and comparing devices</a><a class="toc-link" href="#lec-3.1"><b>3.1</b> Software terminology and types of software</a><a class="toc-link" href="#lec-3.2"><b>3.2</b> Operating systems, applications and UI language</a><a class="toc-link" href="#lec-3.3"><b>3.3</b> Describing software functions, installation and use</a><a class="toc-link" href="#lec-4.1"><b>4.1</b> Number systems terminology</a><a class="toc-link" href="#lec-4.2"><b>4.2</b> Bits, bytes and simple conversions</a><a class="toc-link" href="#lec-4.3"><b>4.3</b> Algorithms and flowcharting</a><a class="toc-link" href="#lec-5.1"><b>5.1</b> Number conversions, addition and subtraction</a><a class="toc-link" href="#lec-5.2"><b>5.2</b> Worked examples: flowcharts and pseudocode</a><a class="toc-link" href="#lec-6.1"><b>6.1</b> Cybersecurity terminology</a><a class="toc-link" href="#lec-6.2"><b>6.2</b> Malware, phishing and attacks</a><a class="toc-link" href="#lec-6.3"><b>6.3</b> Security incidents and solutions</a></nav>
+
+      
+      <article class="lec-card" id="lec-1.1">
+        <div class="lec-meta">
+          <span class="lec-code">Week 1 · Lecture 1.1</span>
+          <span class="lec-short">English in the IT profession</span>
+        </div>
+        <h2>Introduction to English for Computing and the role of English in the IT profession</h2>
+        <p class="lec-intro">English is already on your screen, inside your code and in every manual you open. This lecture shows where it lives in computing and how to read it.</p>
+        <div class="chips" aria-label="Key terms"><span class="chip">Log in</span><span class="chip">Settings</span><span class="chip">Download</span><span class="chip">if · else</span><span class="chip">Update</span><span class="chip">Wi-Fi</span><span class="chip">Share</span><span class="chip">README</span></div>
+        <div class="subblock">
+                 <h3>Learning outcomes</h3>
+                 <ul><li><b>Explain</b> at least three reasons why English is important in IT study and work.</li><li><b>Identify</b> where English is used in computing: code, interfaces, documentation and communication.</li><li><b>Interpret</b> common on-screen messages and say what the user should do.</li><li><b>Use</b> key interface verbs correctly, e.g. <i>log in</i> (verb) vs <i>login</i> (noun).</li><li><b>Set up</b> a personal glossary entry with a definition and a computing example.</li></ul>
+               </div>
+        <div class="subblock">
+                 <h3>Topics covered</h3>
+                 <p class="topics-line">Why English matters · Where you meet English · Code is partly English · On-screen messages · Verbs for using a computer · What does the message mean? · Same problem, different audience · Reading: a junior developer</p>
+               </div>
+        
+      </article>
+
+      <article class="lec-card" id="lec-1.2">
+        <div class="lec-meta">
+          <span class="lec-code">Week 1 · Lecture 1.2</span>
+          <span class="lec-short">Vocabulary, abbreviations and word formation</span>
+        </div>
+        <h2>Core computing vocabulary, abbreviations, and word formation</h2>
+        <p class="lec-intro">Learn the core terms every IT student needs, how computing words are shortened and pronounced, and how to build new words from smaller parts.</p>
+        <div class="chips" aria-label="Key terms"><span class="chip">hardware</span><span class="chip">USB</span><span class="chip">re + boot</span><span class="chip">malware</span><span class="chip">GUI</span><span class="chip">un + install</span><span class="chip">the cloud</span><span class="chip">keyboard</span></div>
+        <div class="subblock">
+                 <h3>Learning outcomes</h3>
+                 <ul><li><b>Define and use</b> core computing terms, including uncountable nouns and common collocations.</li><li><b>Distinguish</b> initialisms, acronyms, clippings and blends, and pronounce common examples.</li><li><b>Expand</b> common computing abbreviations and choose <i>a</i> or <i>an</i> correctly.</li><li><b>Form</b> computing words with prefixes, suffixes and compounds.</li><li><b>Choose</b> the correct word-family form (verb, noun, adjective, person) in a sentence.</li></ul>
+               </div>
+        <div class="subblock">
+                 <h3>Topics covered</h3>
+                 <p class="topics-line">Warm-up · What a computer does · Core terms · Common errors · Abbreviation types · Practice: abbreviations · Word formation · Prefixes</p>
+               </div>
+        
+      </article>
+
+      <article class="lec-card" id="lec-1.3">
+        <div class="lec-meta">
+          <span class="lec-code">Week 1 · Lecture 1.3</span>
+          <span class="lec-short">IT study, skills, careers and roles</span>
+        </div>
+        <h2>Talking about IT study, skills, careers, and professional roles</h2>
+        <p class="lec-intro">Describe what you study, say who does what in IT, talk about your skills, and hold a short professional conversation at a careers day.</p>
+        <div class="chips" aria-label="Key terms"><span class="chip">web developer</span><span class="chip">I'm good at…</span><span class="chip">QA tester</span><span class="chip">teamwork</span><span class="chip">SQL</span><span class="chip">What do you mean by…?</span><span class="chip">degree</span><span class="chip">analyst</span></div>
+        <div class="subblock">
+                 <h3>Learning outcomes</h3>
+                 <ul><li><b>Describe</b> your IT studies using accurate academic vocabulary.</li><li><b>Match</b> common IT job titles to their main duties.</li><li><b>Describe</b> skills and personal qualities with <i>good at</i>, <i>can</i> and <i>be able to</i>.</li><li><b>Ask and answer</b> questions about IT careers, including a clarification question.</li><li><b>Introduce yourself</b> professionally in about 30 seconds.</li></ul>
+               </div>
+        <div class="subblock">
+                 <h3>Topics covered</h3>
+                 <p class="topics-line">Your studies · Who does what? · Describing jobs · Who says this? · Skills and qualities · Model dialogue · Useful phrases · Role-play</p>
+               </div>
+        
+      </article>
+
+      <article class="lec-card" id="lec-2.1">
+        <div class="lec-meta">
+          <span class="lec-code">Week 2 · Lecture 2.1</span>
+          <span class="lec-short">Computer hardware vocabulary</span>
+        </div>
+        <h2>Computer hardware vocabulary: CPU, memory, storage, and input/output devices</h2>
+        <p class="lec-intro">Open the case and name what is inside. Learn the words for processing, memory and storage, read a spec sheet, and give upgrade advice with a reason.</p>
+        <div class="chips" aria-label="Key terms"><span class="chip">CPU</span><span class="chip">16 GB RAM</span><span class="chip">NVMe SSD</span><span class="chip">motherboard</span><span class="chip">GPU</span><span class="chip">cache</span><span class="chip">USB-C</span><span class="chip">1 TB</span></div>
+        <div class="subblock">
+                 <h3>Learning outcomes</h3>
+                 <ul><li><b>Identify</b> the main internal components of a computer and state their functions.</li><li><b>Define</b> key terms for processing, memory and storage: CPU, core, cache, RAM, DDR5, SSD, NVMe.</li><li><b>Distinguish</b> memory from storage, and HDD, SATA SSD and NVMe SSD.</li><li><b>Expand</b> hardware abbreviations and use capacity units (KB–TB) correctly.</li><li><b>Use</b> hardware vocabulary to explain a problem and recommend an upgrade.</li></ul>
+               </div>
+        <div class="subblock">
+                 <h3>Topics covered</h3>
+                 <p class="topics-line">Inside the system unit · How the parts work together · CPU and GPU · Memory or storage? · Storage devices · Units of capacity · Input, output, ports · Hardware abbreviations</p>
+               </div>
+        
+      </article>
+
+      <article class="lec-card" id="lec-2.2">
+        <div class="lec-meta">
+          <span class="lec-code">Week 2 · Lecture 2.2</span>
+          <span class="lec-short">Describing components and their functions</span>
+        </div>
+        <h2>Describing computer components and their functions</h2>
+        <p class="lec-intro">You know the names of the parts. Now say what each one does, define it in one sentence, describe where it is, and write a clear technical description.</p>
+        <div class="chips" aria-label="Key terms"><span class="chip">is used to…</span><span class="chip">processes</span><span class="chip">a device that…</span><span class="chip">is mounted on</span><span class="chip">stores</span><span class="chip">allows users to…</span><span class="chip">supplies</span><span class="chip">is connected to</span></div>
+        <div class="subblock">
+                 <h3>Learning outcomes</h3>
+                 <ul><li><b>Use</b> five sentence patterns to describe the function of a component.</li><li><b>Choose</b> accurate verbs for functions: <i>process, store, display, supply, connect…</i></li><li><b>Define</b> a component with a relative clause: <i>An SSD is a storage device that…</i></li><li><b>Describe</b> where a component is and how it is connected.</li><li><b>Write</b> a structured technical description (90–120 words) and present it orally.</li></ul>
+               </div>
+        <div class="subblock">
+                 <h3>Topics covered</h3>
+                 <p class="topics-line">Five function patterns · Verbs for functions · Defining a component · Find the error · Where is it? · Model description · Complete the descriptions · Writing task</p>
+               </div>
+        
+      </article>
+
+      <article class="lec-card" id="lec-2.3">
+        <div class="lec-meta">
+          <span class="lec-code">Week 2 · Lecture 2.3</span>
+          <span class="lec-short">Reading specifications and comparing devices</span>
+        </div>
+        <h2>Reading computer specifications and comparing devices</h2>
+        <p class="lec-intro">Read a spec sheet like the ones in shops and on websites, say the numbers aloud, separate facts from marketing claims, and compare devices to recommend the right one.</p>
+        <div class="chips" aria-label="Key terms"><span class="chip">4.4 GHz</span><span class="chip">512 GB SSD</span><span class="chip">up to 12 hours</span><span class="chip">lighter than</span><span class="chip">60 Wh</span><span class="chip">the most powerful</span><span class="chip">14-inch</span><span class="chip">as fast as</span></div>
+        <div class="subblock">
+                 <h3>Learning outcomes</h3>
+                 <ul><li><b>Interpret</b> common specification labels, units and abbreviations (GHz, GB, SSD, Wh, Hz).</li><li><b>Read aloud</b> numbers, decimals and measurements accurately.</li><li><b>Scan</b> a spec sheet and read a product page critically (facts, claims, small print).</li><li><b>Compare</b> devices with comparatives, superlatives and <i>as … as</i>.</li><li><b>Recommend</b> a device for a user and support it with evidence from the specs.</li></ul>
+               </div>
+        <div class="subblock">
+                 <h3>Topics covered</h3>
+                 <p class="topics-line">Facts, claims, small print · Reading a spec sheet · Numbers aloud · Processor speed · Scan a spec sheet · Facts, claims, small print · Language of comparison · Comparative vs superlative</p>
+               </div>
+        
+      </article>
+
+      <article class="lec-card" id="lec-3.1">
+        <div class="lec-meta">
+          <span class="lec-code">Week 3 · Lecture 3.1</span>
+          <span class="lec-short">Software terminology and types of software</span>
+        </div>
+        <h2>Software terminology and types of software</h2>
+        <p class="lec-intro">In Week 2 we described the hardware: the parts you can touch. Now we move to software: the programs that make the hardware useful. Learn its layers, its types, its licences and the words that go with it.</p>
+        <div class="chips" aria-label="Key terms"><span class="chip">operating system</span><span class="chip">driver</span><span class="chip">open source</span><span class="chip">patch</span><span class="chip">is a type of</span><span class="chip">firmware</span><span class="chip">compiler</span><span class="chip">up to date</span></div>
+        <div class="subblock">
+                 <h3>Learning outcomes</h3>
+                 <ul><li><b>Define</b> core software terms: program, application, source code, driver, firmware, update, patch.</li><li><b>Classify</b> software into system, application and programming software.</li><li><b>Use</b> classification language: <i>is a type of, includes, can be divided into, such as</i>.</li><li><b>Explain</b> common licence types: proprietary, open source, freeware, freemium, subscription.</li><li><b>Use</b> software word families and collocations accurately (<i>install → installation, installer</i>).</li></ul>
+               </div>
+        <div class="subblock">
+                 <h3>Topics covered</h3>
+                 <p class="topics-line">Layers of software · Three main types · Language for classifying · Licence types · Word families · Classify the software · Reading</p>
+               </div>
+        
+      </article>
+
+      <article class="lec-card" id="lec-3.2">
+        <div class="lec-meta">
+          <span class="lec-code">Week 3 · Lecture 3.2</span>
+          <span class="lec-short">Operating systems, applications and UI language</span>
+        </div>
+        <h2>Operating systems, applications, and user-interface language</h2>
+        <p class="lec-intro">Last lecture we classified software. Now look closely at the most important system software, the operating system, and at the language you read on screen: menus, buttons, messages and help pages.</p>
+        <div class="chips" aria-label="Key terms"><span class="chip">Select Save</span><span class="chip">dialog box</span><span class="chip">Android</span><span class="chip">Go to Settings &gt; Privacy</span><span class="chip">checkbox</span><span class="chip">runs on</span><span class="chip">Turn on Dark mode</span><span class="chip">GUI</span></div>
+        <div class="subblock">
+                 <h3>Learning outcomes</h3>
+                 <ul><li><b>Explain</b> the main functions of an operating system.</li><li><b>Distinguish</b> desktop, mobile, web and cross-platform applications.</li><li><b>Name</b> the elements of a graphical user interface (GUI).</li><li><b>Understand</b> UI instructions and system messages: <i>select, clear, enter, go to…</i></li><li><b>Read</b> a help page and follow its instructions accurately.</li></ul>
+               </div>
+        <div class="subblock">
+                 <h3>Topics covered</h3>
+                 <p class="topics-line">Which OS do people use? · What an OS does · OS and applications · Parts of a GUI · Verbs for instructions · System messages · Reading: a help page · Complete the instructions</p>
+               </div>
+        
+      </article>
+
+      <article class="lec-card" id="lec-3.3">
+        <div class="lec-meta">
+          <span class="lec-code">Week 3 · Lecture 3.3</span>
+          <span class="lec-short">Describing software functions, installation and use</span>
+        </div>
+        <h2>Describing software functions, installation, and use</h2>
+        <p class="lec-intro">You can classify software and understand the language on screen. Now describe software yourself: what it does, what it needs, and how it is installed.</p>
+        <div class="chips" aria-label="Key terms"><span class="chip">lets users…</span><span class="chip">is installed</span><span class="chip">requirements</span><span class="chip">First, … Finally, …</span><span class="chip">allows users to…</span><span class="chip">freemium</span><span class="chip">are copied</span><span class="chip">runs on</span></div>
+        <div class="subblock">
+                 <h3>Learning outcomes</h3>
+                 <ul><li><b>Describe</b> what software does: <i>lets users…, allows users to…, supports…</i></li><li><b>Distinguish</b> functions, features, platforms, requirements and licence.</li><li><b>Read</b> system requirements and decide if software will run on a computer.</li><li><b>Describe</b> an installation process with the passive and sequence words.</li><li><b>Write</b> a structured description of a piece of software (100–130 words).</li></ul>
+               </div>
+        <div class="subblock">
+                 <h3>Topics covered</h3>
+                 <p class="topics-line">What software does · Function, feature, requirement? · System requirements · How software is installed · The passive · An automatic update · Model description · Writing task</p>
+               </div>
+        
+      </article>
+
+      <article class="lec-card" id="lec-4.1">
+        <div class="lec-meta">
+          <span class="lec-code">Week 4 · Lecture 4.1</span>
+          <span class="lec-short">Number systems terminology</span>
+        </div>
+        <h2>Number systems terminology: decimal, binary, octal, and hexadecimal</h2>
+        <p class="lec-intro">Colour codes, IP addresses, file permissions, memory addresses: computing is full of numbers that are not written in ordinary decimal. Learn the words to name, read and explain them.</p>
+        <div class="chips" aria-label="Key terms"><span class="chip">0x2F</span><span class="chip">1011₂</span><span class="chip">base 16</span><span class="chip">bit</span><span class="chip">#FF0000</span><span class="chip">place value</span><span class="chip">chmod 755</span><span class="chip">2⁸</span></div>
+        <div class="subblock">
+                 <h3>Learning outcomes</h3>
+                 <ul><li><b>Define</b> key terms: number system, base, digit, bit, place value, power.</li><li><b>Compare</b> decimal, binary, octal and hexadecimal: base, digits and uses.</li><li><b>Explain</b> place value in decimal and binary.</li><li><b>Say</b> numbers, powers and notations aloud correctly.</li><li><b>Use</b> word parts and sentence patterns to describe number systems.</li></ul>
+               </div>
+        <div class="subblock">
+                 <h3>Topics covered</h3>
+                 <p class="topics-line">Key terms · Four number systems · Numbers in computing · Place value · Saying numbers aloud · Word parts · Identify and complete · Reading: why binary?</p>
+               </div>
+        
+      </article>
+
+      <article class="lec-card" id="lec-4.2">
+        <div class="lec-meta">
+          <span class="lec-code">Week 4 · Lecture 4.2</span>
+          <span class="lec-short">Bits, bytes and simple conversions</span>
+        </div>
+        <h2>Reading and explaining number representations, bits, bytes, and simple conversions</h2>
+        <p class="lec-intro">One byte can hold a number, a letter or a colour. Learn the units from a bit to a terabyte, convert numbers between binary, decimal and hex, and explain every step in clear English.</p>
+        <div class="chips" aria-label="Key terms"><span class="chip">bit</span><span class="chip">nibble</span><span class="chip">byte</span><span class="chip">0x41</span><span class="chip">100 Mbps</span><span class="chip">KiB</span><span class="chip">UTF-8</span><span class="chip">U+0627</span></div>
+        <div class="subblock">
+                 <h3>Learning outcomes</h3>
+                 <ul><li><b>Explain</b> bits, nibbles, bytes and larger units, including <i>b</i> vs <i>B</i>.</li><li><b>Describe</b> what one byte can represent: a number, a character, a colour value.</li><li><b>Convert</b> small numbers between binary, decimal and hex.</li><li><b>Explain</b> a conversion step by step in clear English.</li><li><b>Read</b> a technical text about character encoding (ASCII, Unicode, UTF-8).</li></ul>
+               </div>
+        <div class="subblock">
+                 <h3>Topics covered</h3>
+                 <p class="topics-line">Warm-up · Bits, bytes, bigger units · What one byte can represent · Binary to decimal · Decimal to binary · Binary and hexadecimal · Explaining a conversion · Convert and explain</p>
+               </div>
+        
+      </article>
+
+      <article class="lec-card" id="lec-4.3">
+        <div class="lec-meta">
+          <span class="lec-code">Week 4 · Lecture 4.3</span>
+          <span class="lec-short">Algorithms and flowcharting</span>
+        </div>
+        <h2>Algorithms and flowcharting: terminology, symbols, sequence, decision, and iteration</h2>
+        <p class="lec-intro">Before writing code, developers plan the steps. Learn the core terms, standard flowchart symbols, the three control structures and pseudocode, and describe every path in clear English.</p>
+        <div class="chips" aria-label="Key terms"><span class="chip">algorithm</span><span class="chip">sequence</span><span class="chip">selection</span><span class="chip">iteration</span><span class="chip">condition</span><span class="chip">variable</span><span class="chip">pseudocode</span><span class="chip">flowchart</span></div>
+        <div class="subblock">
+                 <h3>Learning outcomes</h3>
+                 <ul><li><b>Define</b> key terms: <i>algorithm, sequence, selection, iteration, condition, variable</i>.</li><li><b>Name</b> standard flowchart symbols and say what each one shows.</li><li><b>Recognize</b> sequence, decision and iteration in flowcharts and pseudocode.</li><li><b>Describe</b> a flowchart in clear English: <i>If … otherwise …; repeat … until …</i></li><li><b>Draw</b> and <b>present</b> a simple flowchart in a group.</li></ul>
+               </div>
+        <div class="subblock">
+                 <h3>Topics covered</h3>
+                 <p class="topics-line">Warm-up · Key terms · Flowchart symbols · Three control structures · Worked example: login · Describing algorithms · Flowchart to pseudocode · Guided practice</p>
+               </div>
+        
+      </article>
+
+      <article class="lec-card" id="lec-5.1">
+        <div class="lec-meta">
+          <span class="lec-code">Week 5 · Lecture 5.1</span>
+          <span class="lec-short">Number conversions, addition and subtraction</span>
+        </div>
+        <h2>Worked examples: number conversions, addition and subtraction</h2>
+        <p class="lec-intro">Turn the four number systems from Lecture 4.1 and 4.2 into confident step-by-step calculation. Convert between binary, octal, decimal and hexadecimal, add and subtract in any base using carries and borrows, and check every result in decimal.</p>
+        <div class="chips" aria-label="Key terms"><span class="chip">binary</span><span class="chip">octal</span><span class="chip">hexadecimal</span><span class="chip">decimal</span><span class="chip">carry</span><span class="chip">borrow</span><span class="chip">place value</span><span class="chip">regroup</span></div>
+        <div class="subblock">
+                 <h3>Learning outcomes</h3>
+                 <ul><li><b>Convert</b> binary numbers to decimal, octal and hexadecimal.</li><li><b>Convert</b> octal numbers to binary, decimal and hexadecimal.</li><li><b>Convert</b> hexadecimal numbers to binary, decimal and octal.</li><li><b>Add</b> and <b>subtract</b> in decimal, binary, octal and hexadecimal, using carries and borrows.</li><li><b>Explain</b> each step in clear English and <b>check</b> the answer in decimal.</li></ul>
+               </div>
+        <div class="subblock">
+                 <h3>Topics covered</h3>
+                 <p class="topics-line">Warm-up · Key facts 0–15 · Binary conversions · Octal &amp; hex → binary · Octal ↔ Hex bridge · Octal &amp; Hex → Decimal · Arithmetic rules · Binary &amp; Octal Challenge</p>
+               </div>
+        
+      </article>
+
+      <article class="lec-card" id="lec-5.2">
+        <div class="lec-meta">
+          <span class="lec-code">Week 5 · Lecture 5.2</span>
+          <span class="lec-short">Worked examples: flowcharts and pseudocode</span>
+        </div>
+        <h2>Worked examples: flowcharts and pseudocode</h2>
+        <p class="lec-intro">Apply sequence, selection and iteration to seven classic computing problems. Match every flowchart symbol to its line of pseudocode, trace each algorithm by hand with test and boundary data, spot common errors, and describe the logic in clear English.</p>
+        <div class="chips" aria-label="Key terms"><span class="chip">sequence</span><span class="chip">selection</span><span class="chip">iteration</span><span class="chip">trace table</span><span class="chip">counter</span><span class="chip">total</span><span class="chip">boundary</span><span class="chip">pseudocode</span></div>
+        <div class="subblock">
+                 <h3>Learning outcomes</h3>
+                 <ul><li><b>Read</b> a flowchart and <b>match</b> each symbol to a line of pseudocode.</li><li><b>Recognize</b> sequence, selection and iteration in seven worked problems.</li><li><b>Trace</b> an algorithm with test data in a trace table.</li><li><b>Find and correct</b> common errors in flowcharts and pseudocode.</li><li><b>Describe</b> each algorithm in clear English and <b>write</b> your own.</li></ul>
+               </div>
+        <div class="subblock">
+                 <h3>Topics covered</h3>
+                 <p class="topics-line">Warm-up · Symbols &amp; keywords · Sequence (1–3) · Selection (4) · Iteration: Evens (5) · Counter &amp; total (6) · Counted loop (7) · Debug &amp; explain</p>
+               </div>
+        
+      </article>
+
+      <article class="lec-card" id="lec-6.1">
+        <div class="lec-meta">
+          <span class="lec-code">Week 6 · Lecture 6.1</span>
+          <span class="lec-short">Cybersecurity terminology</span>
+        </div>
+        <h2>Essential cybersecurity terminology</h2>
+        <p class="lec-intro">Learn the key words of cybersecurity: asset, threat, vulnerability, risk, attack, incident and breach. Explain the CIA triad, name common security controls and what they protect, use the word families, and explain a security term to a non-expert with an analogy.</p>
+        <div class="chips" aria-label="Key terms"><span class="chip">asset</span><span class="chip">threat</span><span class="chip">vulnerability</span><span class="chip">risk</span><span class="chip">breach</span><span class="chip">CIA</span><span class="chip">firewall</span><span class="chip">MFA</span></div>
+        <div class="subblock">
+                 <h3>Learning outcomes</h3>
+                 <ul><li><b>Define</b> key terms: asset, threat, vulnerability, risk, attack, incident, breach.</li><li><b>Explain</b> confidentiality, integrity and availability (the CIA triad).</li><li><b>Name</b> common security controls and what they protect.</li><li><b>Use</b> word families: secure → security, authorise → unauthorised, encrypt → encryption.</li><li><b>Explain</b> a security term to a non-expert with an analogy.</li></ul>
+               </div>
+        <div class="subblock">
+                 <h3>Topics covered</h3>
+                 <p class="topics-line">Key terms · Threat, vulnerability, risk · The CIA triad · Security controls · Word families · In numbers · Guided practice · Reading</p>
+               </div>
+        
+      </article>
+
+      <article class="lec-card" id="lec-6.2">
+        <div class="lec-meta">
+          <span class="lec-code">Week 6 · Lecture 6.2</span>
+          <span class="lec-short">Malware, phishing and attacks</span>
+        </div>
+        <h2>Malware, phishing, authentication, encryption, and cyberattacks</h2>
+        <p class="lec-intro">Describe common types of malware, find the red flags in a phishing message, explain authentication factors, MFA and current password guidance, see how encryption protects data, and read an IT security alert and follow its advice.</p>
+        <div class="chips" aria-label="Key terms"><span class="chip">malware</span><span class="chip">phishing</span><span class="chip">red flags</span><span class="chip">MFA</span><span class="chip">encryption</span><span class="chip">ciphertext</span><span class="chip">DDoS</span><span class="chip">zero-day</span></div>
+        <div class="subblock">
+                 <h3>Learning outcomes</h3>
+                 <ul><li><b>Describe</b> common types of malware: virus, worm, trojan, ransomware, spyware.</li><li><b>Identify</b> the red flags in a phishing message.</li><li><b>Explain</b> authentication factors, MFA and current password guidance.</li><li><b>Explain</b> how encryption protects data.</li><li><b>Read</b> an IT security alert and follow its advice.</li></ul>
+               </div>
+        <div class="subblock">
+                 <h3>Topics covered</h3>
+                 <p class="topics-line">Warm-up · Types of malware · A phishing email · Social engineering · Authentication · Encryption · Cyberattacks · Reading</p>
+               </div>
+        
+      </article>
+
+      <article class="lec-card" id="lec-6.3">
+        <div class="lec-meta">
+          <span class="lec-code">Week 6 · Lecture 6.3</span>
+          <span class="lec-short">Security incidents and solutions</span>
+        </div>
+        <h2>Describing security incidents and recommending appropriate solutions</h2>
+        <p class="lec-intro">Describe the main steps in responding to an incident, describe a security incident with past tenses and the passive, organise a short incident report, recommend solutions with should, must, recommend + -ing and advise … to, and write an 80–100-word incident description.</p>
+        <div class="chips" aria-label="Key terms"><span class="chip">incident</span><span class="chip">notice</span><span class="chip">contain</span><span class="chip">report</span><span class="chip">recover</span><span class="chip">timeline</span><span class="chip">must</span><span class="chip">should</span></div>
+        <div class="subblock">
+                 <h3>Learning outcomes</h3>
+                 <ul><li><b>Describe</b> the main steps in responding to an incident.</li><li><b>Describe</b> a security incident with past tenses and the passive.</li><li><b>Organise</b> a short incident report: summary, timeline, impact, cause, actions.</li><li><b>Recommend</b> solutions with should, must, recommend + -ing, advise … to.</li><li><b>Write</b> an 80–100-word incident description with two recommendations.</li></ul>
+               </div>
+        <div class="subblock">
+                 <h3>Topics covered</h3>
+                 <p class="topics-line">Warm-up · Responding · Describing · Incident report · Recommending · Incident to solution · Reading · Complete the report</p>
+               </div>
+        
+      </article>
+    </main>
+
+    <footer>
+      <div class="foot-in">
+        <span>© 2026 ForLab. All rights reserved.</span>
+        <div class="foot-links">
+          <a href="/">Home</a>
+          <a href="/subjects/">Subjects</a>
+          <a href="/about/">About</a>
+          <a href="/privacy/">Privacy Policy</a>
+          <a href="/#contact">Contact</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

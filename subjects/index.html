@@ -9,56 +9,220 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ForLab">
   <meta name="robots" content="index, follow">
-  <meta name="description" content="Explore interactive visual lecture subjects on ForLab, including English for Computing (1904102).">
+  <meta name="description" content="Explore ForLab's university courses and public study guides: English for Computing (1904102), Discrete Mathematics, and National Culture (3400100).">
   <link rel="canonical" href="https://forlab.me/subjects/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="ForLab">
-  <meta property="og:title" content="Subjects — ForLab">
-  <meta property="og:description" content="Pick a subject on ForLab and enter a collection of interactive visual lectures.">
-  <meta property="og:url" content="https://forlab.me/subjects/">
-  <meta property="og:image" content="https://forlab.me/og-image.png">
   <link rel="stylesheet" href="/fonts/fonts.css">
   <script src="/theme.js"></script>
-  <title>Subjects — ForLab</title>
+  <title>Subjects &amp; Study Guides — ForLab</title>
   <style>
-    :root { --ink:#122033; --muted:#68788f; --paper:#f7f9fc; --blue:#2878f0; --mint:#2ec9a6; --line:rgba(18,32,51,.1); }
-    * { box-sizing:border-box; } body { margin:0; color:var(--ink); background:radial-gradient(circle at 90% 0%,#d7f8ef,transparent 28rem),var(--paper); font:1rem/1.6 "IBM Plex Sans", system-ui,sans-serif; }
-    a { color:inherit; text-decoration:none; } .wrap { width:min(1100px,calc(100% - 40px)); margin:auto; }
-    header { display:flex; justify-content:space-between; align-items:center; padding:28px 0; } .logo { font-weight:900; letter-spacing:-.02em; font-size:1.25rem; } .logo i { color:var(--blue); font-style:normal; }
-    .back { color:var(--muted); font-size:.94rem; } main { padding:75px 0 120px; } .kicker { color:var(--blue); font-size:.78rem; font-weight:900; letter-spacing:.15em; text-transform:uppercase; }
-    h1 { max-width:650px; margin:14px 0; font-size:clamp(3rem,8vw,6.6rem); line-height:.9; letter-spacing:-.035em; } .intro { max-width:580px; color:var(--muted); font-size:1.125rem; }
-    .subjects { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:60px; } .subject { min-height:245px; padding:24px; display:flex; flex-direction:column; justify-content:space-between; border:1px solid var(--line); border-radius:28px; background:rgba(255,255,255,.78); box-shadow:0 25px 70px rgba(38,65,103,.1); transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease; }
-    .subject:hover { transform:translateY(-8px); box-shadow:0 35px 80px rgba(38,65,103,.17); } .subject.active { background:linear-gradient(145deg,#2878f0,#5d6eff); color:white; } .subject.locked { opacity:.62; }
-    .icon { font-size:2.1rem; } h2 { margin:20px 0 3px; font-size:1.35rem; } .subject p { margin:0; color:var(--muted); } .active p { color:#dce7ff; } .go { margin-top:22px; font-weight:800; } .locked .go { color:var(--muted); }
-    .loader { position:fixed; inset:0; z-index:20; display:grid; place-items:center; overflow:hidden; background:var(--paper); transition:opacity .7s cubic-bezier(.22,1,.36,1),visibility .7s ease; } .loader.is-hidden { opacity:0; visibility:hidden; pointer-events:none; } .loader::before,.loader::after { content:""; position:absolute; border-radius:50%; filter:blur(2px); } .loader::before { width:430px; height:430px; background:radial-gradient(circle,rgba(40,120,240,.12),transparent 68%); } .loader::after { width:280px; height:280px; background:radial-gradient(circle,rgba(46,201,166,.14),transparent 68%); transform:translate(120px,-100px); } .loader-inner { position:relative; z-index:1; width:min(340px,calc(100% - 48px)); text-align:center; } .loader-mark { position:relative; width:104px; height:104px; margin:0 auto 28px; display:grid; place-items:center; border-radius:32px 42px 38px 45px; color:white; font-size:2rem; background:linear-gradient(145deg,#2878f0,#6b5cff 68%,#bda9ff); box-shadow:18px 22px 45px rgba(40,120,240,.25),inset -10px -12px 18px rgba(12,44,124,.2); animation:loader-breathe 2.8s ease-in-out infinite; } .loader-mark::before,.loader-mark::after { content:""; position:absolute; border:1px solid rgba(40,120,240,.28); border-radius:50%; pointer-events:none; } .loader-mark::before { width:164px; height:58px; transform:rotate(28deg); } .loader-mark::after { width:190px; height:84px; border-color:rgba(46,201,166,.3); transform:rotate(-32deg); } .loader-dot { position:absolute; width:8px; height:8px; border-radius:50%; background:var(--mint); box-shadow:0 0 0 5px rgba(46,201,166,.13),0 0 18px rgba(46,201,166,.5); animation:loader-orbit 2.8s linear infinite; } .loader-dot.one { top:4px; left:47px; } .loader-dot.two { right:3px; bottom:23px; animation-delay:-.9s; background:var(--yellow); box-shadow:0 0 0 5px rgba(255,211,90,.16),0 0 18px rgba(255,211,90,.5); } .loader-dot.three { bottom:3px; left:22px; animation-delay:-1.8s; } .loader-brand { margin:0; font-size:1.25rem; font-weight:900; letter-spacing:-.02em; } .loader-brand i { color:var(--blue); font-style:normal; } .loader-copy { margin:7px 0 22px; color:var(--muted); font-size:.9rem; } .loader-track { height:4px; overflow:hidden; border-radius:99px; background:rgba(18,32,51,.1); } .loader-progress { width:35%; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--blue),var(--mint)); box-shadow:0 0 14px rgba(40,120,240,.35); animation:loader-progress 1.2s cubic-bezier(.22,1,.36,1) infinite; } @keyframes loader-breathe { 0%,100% { transform:translateY(0) rotate(-4deg) scale(1); } 50% { transform:translateY(-8px) rotate(4deg) scale(1.04); } } @keyframes loader-orbit { 0% { transform:rotate(0deg) translateX(83px) rotate(0deg); } 100% { transform:rotate(360deg) translateX(83px) rotate(-360deg); } } @keyframes loader-progress { 0% { transform:translateX(-120%); } 55%,100% { transform:translateX(310%); } }
-    @media(prefers-reduced-motion:reduce) { .loader-mark,.loader-dot,.loader-progress { animation:none; } .loader { transition:none; } }
-    @media(max-width:720px) { .subjects { grid-template-columns:1fr; } main { padding-top:45px; } }
+    :root {
+      --ink: #0f172a;
+      --muted: #5b677d;
+      --paper: #f6f7fb;
+      --card: #ffffff;
+      --blue: #0038d1;
+      --mint: #129e7e;
+      --line: rgba(15, 23, 42, .10);
+      --sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--t-text, var(--ink));
+      background: var(--t-bg, var(--paper));
+      font: 1rem/1.6 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1100px, calc(100% - 40px)); margin: auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--t-line, var(--line));
+    }
+    .logo { font-weight: 900; letter-spacing: -.02em; font-size: 1.25rem; }
+    .logo i { color: var(--t-accent, var(--blue)); font-style: normal; }
+    .nav-links { display: flex; gap: 20px; font-size: .94rem; color: var(--t-muted, var(--muted)); }
+    .nav-links a:hover { color: var(--t-text, var(--ink)); }
+    main { padding: 56px 0 88px; }
+    .kicker {
+      color: var(--t-accent, var(--blue));
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 680px;
+      margin: 12px 0 14px;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      line-height: 1.05;
+      letter-spacing: -.035em;
+    }
+    .intro { max-width: 640px; color: var(--t-muted, var(--muted)); font-size: 1.1rem; margin: 0; }
+    .subjects {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 44px;
+    }
+    .subject {
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid var(--t-line, var(--line));
+      border-radius: 24px;
+      background: var(--t-card, var(--card));
+      box-shadow: 0 16px 40px rgba(15, 23, 42, .05);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .subject:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 24px 54px rgba(15, 23, 42, .10);
+    }
+    .badge {
+      display: inline-block;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 56, 209, .08);
+      color: var(--t-accent, var(--blue));
+      margin-bottom: 14px;
+    }
+    .subject h2 { margin: 0 0 8px; font-size: 1.35rem; line-height: 1.25; }
+    .subject p { margin: 0 0 16px; color: var(--t-muted, var(--muted)); font-size: .96rem; }
+    .topics {
+      margin: 0 0 22px;
+      padding-left: 18px;
+      font-size: .9rem;
+      color: var(--t-muted, var(--muted));
+    }
+    .topics li { margin-bottom: 4px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: .88rem;
+      font-weight: 700;
+      background: var(--t-accent, var(--blue));
+      color: #ffffff;
+    }
+    .btn.secondary {
+      background: transparent;
+      color: var(--t-text, var(--ink));
+      border: 1px solid var(--t-line, var(--line));
+    }
+    footer {
+      border-top: 1px solid var(--t-line, var(--line));
+      padding: 28px 0 40px;
+      font-size: .9rem;
+      color: var(--t-muted, var(--muted));
+    }
+    .foot-in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    @media (max-width: 900px) { .subjects { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    }
   </style>
 </head>
 <body>
-  <div class="loader" id="loader" role="status" aria-label="Loading Forlab"><div class="loader-inner"><div class="loader-mark" aria-hidden="true">✦<span class="loader-dot one"></span><span class="loader-dot two"></span><span class="loader-dot three"></span></div><p class="loader-brand">For<i>Lab</i>.</p><p class="loader-copy">Warming up your next small win</p><div class="loader-track" aria-hidden="true"><div class="loader-progress"></div></div></div></div>
   <div class="wrap">
-    <header><a class="logo" href="https://forlab.me">For<i>Lab</i>.</a><a class="back" href="https://forlab.me">← Back home</a></header>
+    <header>
+      <a class="logo" href="/">For<i>Lab</i>.</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/subjects/">Subjects</a>
+        <a href="/about/">About</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+    </header>
+
     <main>
-      <div class="kicker">Choose your adventure</div>
-      <h1>What are you curious about?</h1>
-      <p class="intro">Pick a subject and enter a collection of visual lectures. More worlds are on the way.</p>
+      <div class="kicker">Courses &amp; Study Guides</div>
+      <h1>Pick a subject to study.</h1>
+      <p class="intro">Browse our public course study guides right here on ForLab, or jump straight into the interactive visual lectures and practice quizzes.</p>
+
       <div class="subjects">
-        <a class="subject active" href="https://interactive.forlab.me/subjects/1904102/"><div><div class="icon">✦</div><h2>English for Computing</h2><p>Language, logic, and the words behind the machine.</p></div><div class="go">Start exploring ↗</div></a>
-        <a class="subject active" href="https://interactive.forlab.me/subjects/3400100/"><div><div class="icon">✦</div><h2 lang="ar" dir="rtl">الثقافة الوطنية</h2><p>National Culture (3400100): Unit 4, Jordanian national security, told in animated pages.</p></div><div class="go">Start exploring ↗</div></a>
-        <div class="subject locked"><div><div class="icon">◌</div><h2>Computer Science</h2><p>Algorithms and systems, coming soon.</p></div><div class="go">In the lab soon</div></div>
-        <div class="subject locked"><div><div class="icon">⌁</div><h2>Artificial Intelligence</h2><p>Patterns, models, and machine-made magic.</p></div><div class="go">In the lab soon</div></div>
-        <div class="subject locked"><div><div class="icon">⌘</div><h2>Design &amp; Creativity</h2><p>Make better things by thinking differently.</p></div><div class="go">In the lab soon</div></div>
-        <div class="subject locked"><div><div class="icon">＋</div><h2>Mathematics</h2><p>Find the elegant shape hidden in a problem.</p></div><div class="go">In the lab soon</div></div>
-        <div class="subject locked"><div><div class="icon">?</div><h2>Your next subject</h2><p>Tell us what you want to understand.</p></div><div class="go">Coming soon</div></div>
+        <article class="subject">
+          <div>
+            <span class="badge">1904102 · 17 Lectures</span>
+            <h2>English for Computing</h2>
+            <p>Practical English for computer science and IT students: reading interfaces, hardware and software vocabulary, networking, programming terminology, and cybersecurity.</p>
+            <ul class="topics">
+              <li>Week 1: English in the IT profession &amp; technical text</li>
+              <li>Week 2–3: Hardware, software, OS &amp; networking</li>
+              <li>Week 4–6: Programming, databases &amp; cybersecurity</li>
+            </ul>
+          </div>
+          <div class="actions">
+            <a class="btn" href="/subjects/english-for-computing/">Read study guide</a>
+            <a class="btn secondary" href="https://interactive.forlab.me/subjects/1904102/">Interactive lab ↗</a>
+          </div>
+        </article>
+
+        <article class="subject">
+          <div>
+            <span class="badge">Discrete Math · 6 Lectures</span>
+            <h2>Discrete Mathematics</h2>
+            <p>Foundations of mathematical reasoning for computer science: propositional logic, truth tables, quantifiers, formal proofs, sets, and functions.</p>
+            <ul class="topics">
+              <li>Propositional logic, bit operations &amp; equivalences</li>
+              <li>Predicates, quantifiers &amp; rules of inference</li>
+              <li>Proof techniques, sets &amp; functions</li>
+            </ul>
+          </div>
+          <div class="actions">
+            <a class="btn" href="/subjects/discrete-math/">Read study guide</a>
+            <a class="btn secondary" href="https://interactive.forlab.me/subjects/discrete-math/">Interactive lab ↗</a>
+          </div>
+        </article>
+
+        <article class="subject">
+          <div>
+            <span class="badge">3400100 · Unit 4</span>
+            <h2 lang="ar" dir="rtl">الثقافة الوطنية — National Culture</h2>
+            <p>Unit 4 (Jordanian National Security): origins of the concept, national, regional, and international levels, dimensions, pillars, and historical challenges.</p>
+            <ul class="topics">
+              <li>Origins &amp; three core axes of national security</li>
+              <li>Political, economic, social &amp; cultural dimensions</li>
+              <li>Internal/external challenges &amp; institutional responses</li>
+            </ul>
+          </div>
+          <div class="actions">
+            <a class="btn" href="/subjects/national-culture/">Read study guide</a>
+            <a class="btn secondary" href="https://interactive.forlab.me/subjects/3400100/">Interactive lab ↗</a>
+          </div>
+        </article>
       </div>
     </main>
+
+    <footer>
+      <div class="foot-in">
+        <span>© 2026 ForLab. All rights reserved.</span>
+        <div class="foot-links">
+          <a href="/">Home</a>
+          <a href="/subjects/">Subjects</a>
+          <a href="/about/">About</a>
+          <a href="/privacy/">Privacy Policy</a>
+          <a href="/#contact">Contact</a>
+        </div>
+      </div>
+    </footer>
   </div>
-  <script>const loader = document.querySelector("#loader"); const loaderStartedAt = performance.now(); window.addEventListener("load", () => { const remaining = Math.max(0, 900 - (performance.now() - loaderStartedAt)); window.setTimeout(() => loader.classList.add("is-hidden"), remaining); });</script>
 </body>
 </html>
