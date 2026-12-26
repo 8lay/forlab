@@ -2,7 +2,7 @@
 
    The question bank is built from the real quiz questions in the lecture files (content/), so nothing here is
    invented: each lecture becomes a topic, each week or chapter a unit.
-     English for Computing (1904102)   Midterm + Final        weeks 1-6, Midterm = weeks 1-3, Final = all
+     English for Computing (1904102)   Midterm + Final        every week, Midterm = weeks 1-3, Final = all
      Discrete Mathematics              First + Second + Final chapter 1 = First, chapter 2 = Second (10 questions)
      الثقافة الوطنية (3400100)          First + Second + Final only unit 4 exists, tagged First and Final; Second has
                                                               no units yet, to show that edge case

@@ -211,7 +211,7 @@ A scene may carry `icon` (an emoji badge before its number), and a year in runni
 | `timeline` | dated steps down a line that fills as the reader scrolls; tap a step to keep it lit | `label?`, `items: [{ when?, html }]` (`when: "—"` for a step without a date) | NC 4.1 |
 | `keynums` | a strip of the lecture's own numbers and dates, each with the lecture's words; scrolls sideways inside itself | `label?`, `items: [{ n, html }]` | NC 4.1 |
 | `rings` | levels inside levels: tap a ring for its text | `label?`, `items: [{ name, html }]`, innermost first, 2–4 | NC 4.1 |
-| `order` | tap items in order | `items: [{ k, size? }]`, `label`, `tray?` (start order), `seq: true` for a sequence (add `time: true` when the order is by date: no "Step" labels, the first stop says earliest and the last latest; every item needs its own exact year, never a vague one such as "after 2012") (steps, report sections) instead of smallest-to-largest | 4.2, 6.3 |
+| `order` | tap items in order | `items: [{ k, size? }]`, `label`, `tray?` (start order), `early: true` on a step that may also come one place sooner, `seq: true` for a sequence (add `time: true` when the order is by date: no "Step" labels, the first stop says earliest and the last latest; every item needs its own exact year, never a vague one such as "after 2012") (steps, report sections) instead of smallest-to-largest | 4.2, 6.3 |
 | `riskscene` | a house or a network: the threat keeps trying until the control closes the vulnerability; a risk meter | `scenes: [{ art: "house" \| "network", name, asset, threat, vuln, risk, control, closed }]`, `note` | 6.1 |
 | `ciatriad` | the CIA triangle: tap a goal, tap a control to light the goals it protects, or decide which goal a situation harms | `goals: [{ k: c \| i \| a, name, means, ex, controls }]`, `controls: [{ name, does, protects }]`, `cases: [{ t, g }]`, `modes?: ["goals", "controls", "harmed"]` | 6.1 |
 | `inbox` | subject lines to mark real or suspicious | `items: [{ subject, verdict: "real" \| "suspicious", why }]` | 6.2 |
@@ -223,6 +223,26 @@ A scene may carry `icon` (an emoji badge before its number), and a year in runni
 | `incidentlab` | a lab PC through the response steps, with Back / Play / Next | `steps: [{ name, html }]`, `note?` | 6.3 |
 | `incidentdesk` | tap an incident for its immediate action and prevention | `items: [{ icon, incident, now, prevent }]` (now and prevent split on `;`) | 6.3 |
 | `writecheck` | a writing box with a word count and a checklist that ticks itself | `choices`, `checks: [{ k: when \| cont \| passive \| perfect \| recs \| words, label }]`, `min`, `max`, `placeholder?` | 6.3 |
+| `trainlab` | a model learns to predict a flat's price in the five steps of the process | `steps: [{ name, html }]` (5), `axes: [x, y]`, `data`, `label`, `seen`, `unseen`, `answer`, `fresh` | 7.1 |
+| `learntypes` | three types of machine learning, each played as an animation | `modes: [{ k: sup \| uns \| rei, name, how, ex, words }]`, `go`, `again` | 7.1 |
+| `spamlab` | build an email, let the model classify it, report spam and it learns | `signals: [{ k: words \| link \| sender, label }]`, `ask`, `go`, `spam`, `ham`, `saysSpam`, `saysHam`, `fp`, `report`, `learned`, `another`, `model` | 7.1 |
+| `applab` | eight AI applications, each shown at work | `items: [{ k: code \| spam \| rec \| vision \| speech \| trans \| chat \| anom, name, does, ex }]` | 7.2 |
+| `coderun` | run a short program line by line with different input, and see it fail | `file`, `prompt`, `lines: [html]`, `runs: [{ label, path: [line numbers], out, ok, note }]` | 7.2 |
+| `balance` | a scale the reader loads with points for both sides | `left, right: { name, items: [{ b, html }] }`, `hint`, `done`, `heavy: [left, right]` | 7.3 |
+| `trustwheel` | qualities round a wheel: explore, or say which one is missing | `center`, `tabs: [2]`, `items: [{ icon, name, means }]`, `ask`, `cases: [{ t, g, why }]` | 7.3 |
+| `gazelab` | eye-tracking patterns drawn on a page | `patterns: [{ k: f \| cake \| spot, name, html }]`, `mirror: { label, html }` | 9.1 |
+| `readlens` | one text in three modes: Read, Skim (first sentences stay sharp) and Scan (the facts light up), with a timer | `label`, `title`, `sections: [{ h, sents }]`, `modes: [{ name, html, secs? }]` | 9.1 |
+| `scanrace` | a timed race: tap the cell of the table that answers | `title`, `head`, `rows`, `items: [{ q, cells: [[row, col]], why }]` | 9.1 |
+| `docpage` | a documentation page with twelve numbered parts, and a find-the-part test | `page: { url, site, version, nav, crumbs, … }`, `parts: [{ name, html }]`, `ask` | 9.2 |
+| `semver` | release a patch, minor or major version and watch the number change | `start: [4, 3, 1]`, `names`, `kinds: [{ i, name, html }]` | 9.2 |
+| `clues` | tap the words that signal the meaning (or the signal) in a sentence | `hint`, `items: [{ s, clue, means, note? }]`; in `s`, `{word}` is the new word and `[words]` the signal | 9.1, 9.3 |
+| `mainidea` | tap the sentence that holds the main idea, or say that it is not written | `none`, `items: [{ sents, at: index \| -1, idea, why }]` | 9.3 |
+| `parse` | a sentence in coloured, named parts; hide the names to test yourself | `items: [{ tab, parts: [[text, name, colour 1–4] \| text], note? }]` | 7.2, 9.3, 10.1, 10.2 |
+| `packetflow` | a packet travels between stations, one stage at a time | `nodes: [{ k, name, icon, x, y }]`, `links`, `steps: [{ name, html, from, to, icon, tag, back? }]` | 10.1 |
+| `timewords` | two events on a time line for each time word | `items: [{ word, kind: next \| while \| after \| until, a, b, html, use }]` | 10.1 |
+| `safetysigns` | the four levels of safety message as signs | `levels: [{ k: danger \| warning \| caution \| notice, name, risk, ex, who }]`, `people`, `things` | 10.2 |
+| `ssdlab` | a hardware procedure carried out on a drawn computer | `before`, `signs: [{ k, html }]`, `steps: [html]` (7) | 10.2 |
+| `sketchpad` | a drawing board: boxes, lines and labels | `tools: [4 names]`, `hint`, `labelHint` | 10.2 |
 
 ## A new kind of animation
 

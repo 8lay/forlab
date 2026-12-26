@@ -107,12 +107,13 @@ const withIds = (b) => b.questions.map((q, i) => ({ ...q, _id: `${b.subject._id}
 
     /* the Final: every week */
     const fin = drawExam({ subject: efc.subject, choice: { tierKey: "final" }, questions: qs, size: 30 });
-    eq(new Set(fin.questions.map((q) => q.unitId)).size, 6, "the Final draws from all six weeks");
+    eq(new Set(fin.questions.map((q) => q.unitId)).size, efc.subject.units.length, "the Final draws from every week that has lectures");
     const finRuns = fin.questions.filter((q, i) => i === 0 || q.unitId + q.topicId !== fin.questions[i - 1].unitId + fin.questions[i - 1].topicId).length;
     ok(finRuns > 17, "a Final's questions are mixed across units and topics: " + finRuns + " runs");
     /* week 5 has two lectures, the others three: units share in proportion to their topics */
     const w5 = fin.plan.find((u) => u.number === 5).quota;
-    ok(w5 >= 3 && w5 <= 4, "a week with fewer topics gets a smaller share: " + w5);
+    const fair = 30 * 2 / efc.subject.units.reduce((n, u) => n + u.topics.length, 0);
+    ok(w5 >= Math.floor(fair) && w5 <= Math.ceil(fair), "a week with fewer topics gets a smaller share: " + w5);
   }
   /* a topic with too few questions: give all it has, top up from the others */
   const u1 = efc.subject.units.find((u) => u.number === 1);
@@ -187,7 +188,7 @@ const withIds = (b) => b.questions.map((q, i) => ({ ...q, _id: `${b.subject._id}
     ok(!again.errors && again.value.length === 3 && again.value[0].topicId === again.value[1].topicId, "then every row imports, into the new topic");
     const mixed = importRows({ format: "csv", text: csv([`1,New topic,Q1?,a,b,1`, `1,New topic,Q2?,c,c,1`]) }, efc.subject);
     ok(mixed.errors && !mixed.onlyMissingTopics, "a file with other problems is not offered the new topics");
-    ok(!importRows({ format: "csv", text: csv([`9,New topic,Q1?,a,b,1`]) }, efc.subject).onlyMissingTopics, "a unit that does not exist is never added");
+    ok(!importRows({ format: "csv", text: csv([`99,New topic,Q1?,a,b,1`]) }, efc.subject).onlyMissingTopics, "a unit that does not exist is never added");
   }
 }
 
