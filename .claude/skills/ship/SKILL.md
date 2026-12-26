@@ -25,4 +25,5 @@ the deploy succeeded. Never leave a change on a branch.
    and the result.
 
 When a change spans both repositories, merge the side the other depends on first: the API before the pages that
-call it, and lecture content before course.json lists it.
+call it, and lecture content before course.json lists it. One exception: when the content uses a **new block
+type**, merge forlab-interactive first, because the API's deploy checks the content against that repository's `main`.

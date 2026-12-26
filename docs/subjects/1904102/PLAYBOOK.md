@@ -90,7 +90,9 @@ In **forlab**:
 1. `node tools/new-lecture.mjs N.M "Short" "Full title"`: the two files, prev / next, the `course.json` row.
 2. Write `lecture-N-M.js` and `extra-N-M.js` to the house shape above.
 3. `node tools/check-content.mjs N.M` until "All good" (it also checks `rules.json`).
-4. Add `["N.M","Short"]` to the lecture list in `admin/index.html`.
+4. Add `["N.M","Short"]` to the lecture list in `admin/index.html`, and the lecture's card and index link to the public
+   study guide, `subjects/english-for-computing/index.html` (copy the last card's shape; raise the number of lectures
+   in its description).
 5. New computing terms the lecture teaches go into `dictionary.js` with their Arabic (AR Hints). Then copy
    `dictionary.js` to forlab-interactive (byte-identical) and raise the `?v=` where `theme.js` loads `/ar-hints.js`
    (also byte-identical in both).
@@ -111,7 +113,8 @@ In **forlab-interactive**:
 1. Run the `curriculum-checker` agent on the new files with the source. Fix every must-fix item.
 2. Run the `check-lecture` skill in forlab-interactive: the lecture at five widths, several themes, reduced
    motion, the extra quiz and the summary page. Look at the opening next to the earlier weeks.
-3. Ship both with the `ship` skill: forlab (content) first, then forlab-interactive (pages). Merge them yourself
-   and confirm both deploys.
+3. Ship both with the `ship` skill. If the lecture uses a **new block type**, merge forlab-interactive (pages and
+   engine) first: the API's deploy runs the content check against forlab-interactive's `main` and fails on a block it
+   does not know. With no new block type, merge forlab (content) first. Merge them yourself and confirm both deploys.
 4. Tell the owner, in a few lines: what the lecture has, any new block or week design, and anything in the slides
    that was left out and why.
