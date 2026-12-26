@@ -1,4 +1,4 @@
-# Session handoff (2026-11-20)
+# Session handoff (2026-12-26)
 
 Read this first in a new session. It covers how the owner wants work done, how the two sites fit together, what
 was built recently, and how to test it locally.
@@ -75,6 +75,18 @@ was built recently, and how to test it locally.
 - **Phones:** the stage is 40% as tall as it is wide, at least 190px; its sides are cut on phones.
 - **Known, older issue:** lecture 3.1 scrolls sideways by 40px below about 350px wide: a table in section 4 (also on main
   before the openings).
+
+## Weeks 7, 9 and 10 (2026-12-26)
+
+- **Lectures added:** 7.1, 7.2, 7.3 (AI), 9.1, 9.2, 9.3 (reading technical texts), 10.1, 10.2 (processes and procedures).
+- **There is no week 8.** The course's Week 8 links opened the Week 7.1–7.3 PDFs: the files are named `Week_8.x_…_Week_7.x`
+  and their slides say "WEEK 7". They are on the site once, as 7.1–7.3, and 9.1 follows 7.3. If real week 8 slides arrive,
+  add them as a new week (its own colours and scenes) and change the previous and next links of 7.3 and 9.1.
+- **10.3 is not on the site:** 10.2's last slide names it as the next lecture, but its slides were not supplied.
+- **10.2, speaking task:** the lecturer's diagram cards are not in the PDF, so the page has a drawing board and no cards.
+- **10.1, warm-up:** the slides give no answer order. "Two ticks" is accepted before or after "download" (`early: true`).
+- **Blocks:** 20 new ones in `08-blocks-ai.js`, `08-blocks-reading.js` and `08-blocks-process.js`. Their classes start with
+  `vx-`, and every rule in `lecture.css` for a short name inside them (`.ring`, `.case`, `.drv` …) is scoped to `.vx`.
 
 ## Admin Downloads tab (`api/videos.js`, `admin/index.html`)
 

@@ -12,7 +12,7 @@ window.LECTURE = {
     "<b>Write</b> an 80–100-word incident description with two recommendations."
   ],
   prev: { href: "../lecture-6-2/", label: "Lecture 6.2" },
-  next: null,
+  next: { href: "../lecture-7-1/", label: "Lecture 7.1" },
 
   scenes: [
     {
